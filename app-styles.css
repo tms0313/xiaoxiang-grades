@@ -429,7 +429,19 @@ tr:hover td { background:#fafbfd; }
   border-radius:6px !important;
 }
 .teacher-account-table .action-buttons { display:inline-flex; align-items:center; flex-wrap:nowrap; gap:4px; white-space:nowrap; }
-.teacher-account-table .action-buttons .btn { flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:27px !important; min-height:27px !important; padding:0 7px !important; font-size: 14px !important; font-weight:700 !important; line-height:27px !important; border-radius:5px !important; white-space:nowrap; }
+.teacher-account-table .action-buttons .btn {
+  flex:0 0 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  height:27px !important;
+  min-height:27px !important;
+  padding:0 7px !important;
+  font-size: 14px !important;
+  font-weight:700 !important;
+  line-height:27px !important;
+  border-radius:5px !important;
+  white-space:nowrap;
+}
 .teacher-assignment-table td:last-child { white-space:nowrap; }
 .teacher-assignment-table td:last-child .btn { flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:27px !important; min-height:27px !important; padding:0 7px !important; font-size: 14px !important; font-weight:700 !important; line-height:27px !important; border-radius:5px !important; white-space:nowrap; }
 /* 週考檢閱紀錄：檢閱時間欄位統一 18px，手機與桌面一致 */
