@@ -652,7 +652,12 @@ body.teacher-page .topbar { background:#23466b !important; }
 }
 .guardian-unbound-row td { background:#fffaf0; }
 .password-table-wrap { max-width:820px; }
-.password-management-table { width:100%; min-width:0; max-width:820px; table-layout:fixed; }
+.password-management-table {
+  width:100%;
+  min-width:0;
+  max-width:820px;
+  table-layout:fixed;
+}
 .password-management-table th:nth-child(1),.password-management-table td:nth-child(1) { width:24%; }
 .password-management-table th:nth-child(2),.password-management-table td:nth-child(2) { width:48%; }
 .password-management-table th:nth-child(3),.password-management-table td:nth-child(3) { width:28%; }
