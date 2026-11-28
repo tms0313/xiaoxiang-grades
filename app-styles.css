@@ -318,7 +318,24 @@ tr:hover td { background:#fafbfd; }
 .overview-table th:nth-child(8),.overview-table td:nth-child(8) { width:21%; }
 .overview-table .action-cell { min-width:100px; }
 .overview-table .action-buttons { gap:3px; }
-.overview-table .overview-status-button { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:58px; height:30px; min-height:30px; margin:0; padding:0 9px; border-radius:6px; font-size: 18px !important; font-weight:800; line-height:30px; white-space:nowrap; vertical-align:middle; }
+.overview-table .overview-status-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:auto;
+  min-width:58px;
+  height:30px;
+  min-height:30px;
+  margin:0;
+  padding:0 9px;
+  border-radius:6px;
+  font-size: 18px !important;
+  font-weight:800;
+  line-height:30px;
+  white-space:nowrap;
+  vertical-align:middle;
+}
 .overview-table .overview-status-leave { background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
 .overview-table .overview-status-missing { background:#fde8e8 !important; color:#b42318 !important; border:1px solid #f4b8b8; }
 .overview-table .overview-missing-select { display:inline-flex; flex:0 0 auto; align-items:center; gap:4px; height:30px; margin-right:6px; font-size: 14px; line-height:30px; white-space:nowrap; box-sizing:border-box; }
