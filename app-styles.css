@@ -485,7 +485,13 @@ tr:hover td { background:#fafbfd; }
   line-height:30px !important;
   border-radius:6px !important;
 }
-.teacher-account-table .action-buttons { display:inline-flex; align-items:center; flex-wrap:nowrap; gap:4px; white-space:nowrap; }
+.teacher-account-table .action-buttons {
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:4px;
+  white-space:nowrap;
+}
 .teacher-account-table .action-buttons .btn {
   flex:0 0 auto !important;
   width:auto !important;
@@ -499,7 +505,9 @@ tr:hover td { background:#fafbfd; }
   border-radius:5px !important;
   white-space:nowrap;
 }
-.teacher-assignment-table td:last-child { white-space:nowrap; }
+.teacher-assignment-table td:last-child {
+  white-space:nowrap;
+}
 .teacher-assignment-table td:last-child .btn {
   flex:0 0 auto !important;
   width:auto !important;
