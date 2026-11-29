@@ -81,6 +81,17 @@ async function refreshOverviewData() {
 }
 
 // ==================================================
+// 週成績總覽預設考試週期
+// ==================================================
+
+function getOverviewInitialExamId(preservedFilters, sortedExams) {
+  // 有傳入篩選條件時，包含使用者明確選擇「全部考試週期」的空字串，都必須保留。
+  if (preservedFilters) return String(preservedFilters.examId || "");
+  const latestExam = Array.isArray(sortedExams) ? sortedExams[0] : null;
+  return latestExam && latestExam.id != null ? String(latestExam.id) : "";
+}
+
+// ==================================================
 // 7. 成績總覽
 // ==================================================
 
@@ -600,9 +611,9 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     updateOverviewPerfPanel();
   }
 
+  $("overviewExam").value = getOverviewInitialExamId(preservedFilters, examsByDateDescCache);
   if (preservedFilters) {
     $("overviewSearch").value = preservedFilters.search || "";
-    $("overviewExam").value = preservedFilters.examId || "";
     $("overviewClass").value = preservedFilters.className || "";
     $("overviewSubject").value = preservedFilters.subject || "";
     $("overviewStatus").value = preservedFilters.status || "all";
