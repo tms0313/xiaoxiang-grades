@@ -270,15 +270,17 @@ async function renderParentDashboard() {
   const attendanceRecordRequests = await Promise.all([
     weeklySessionIds.length
       ? fetchAllRows(() => db.from("attendance_records")
-          .select("student_id,attendance_status,late_minutes,checkin_status")
+          .select("id,student_id,attendance_status,late_minutes,checkin_status")
           .in("session_id", weeklySessionIds)
-          .in("student_id", studentIds))
+          .in("student_id", studentIds)
+          .order("id", { ascending: true }))
       : Promise.resolve({ data: [], error: null }),
     monthlySessionIds.length
       ? fetchAllRows(() => db.from("attendance_records")
-          .select("student_id,attendance_status,late_minutes,checkin_status")
+          .select("id,student_id,attendance_status,late_minutes,checkin_status")
           .in("session_id", monthlySessionIds)
-          .in("student_id", studentIds))
+          .in("student_id", studentIds)
+          .order("id", { ascending: true }))
       : Promise.resolve({ data: [], error: null })
   ]);
   if (requestId !== parentDashboardRequestId) return;
