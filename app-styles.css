@@ -89,7 +89,18 @@ button { cursor:pointer; }
 .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
 #teacherAssignmentPanel .form-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
 #teacherAssignmentPanel .form-grid .field { min-width:0; width:100%; }
-#teacherAssignmentPanel .form-grid select { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:40px; height:40px; padding:0 12px; line-height:1.4; white-space:nowrap; }
+#teacherAssignmentPanel .form-grid select {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:40px;
+  height:40px;
+  padding:0 12px;
+  line-height:1.4;
+  white-space:nowrap;
+}
 .alumni-score-form {
   background:#f7f9fc;
   border:1px solid #dfe7ef;
