@@ -5,6 +5,11 @@
    包含登入、首次登入密碼設定、密碼修改及系統初始化流程。
    ================================================== */
 
+// 自動化字體稽核使用專用 URL 標記，仍正常驗證帳號與角色，但不污染正式登入紀錄。
+function isAutomatedAuditSession() {
+  return new URLSearchParams(window.location.search).get("automation-audit") === "1";
+}
+
 // 只在使用者明確輸入帳密並成功驗證後記錄登入；重新載入既有 Session 不算新登入。
 let pendingLoginEventUserId = "";
 
@@ -73,7 +78,9 @@ async function handleLogin(event) {
     if (result.error) throw result.error;
 
     currentUser = result.data.user;
-    pendingLoginEventUserId = currentUser && currentUser.id ? String(currentUser.id) : "";
+    pendingLoginEventUserId = !isAutomatedAuditSession() && currentUser && currentUser.id
+      ? String(currentUser.id)
+      : "";
     await loadCurrentProfile();
 
   } catch (error) {

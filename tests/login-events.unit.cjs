@@ -51,3 +51,13 @@ test("logout clears a pending login event", () => {
   const reset = section("function resetSessionStateAfterLogout()", "async function handleLogout()");
   assert.match(reset, /pendingLoginEventUserId = ""/);
 });
+
+test("automated typography audits opt out of production login-event recording", () => {
+  assert.match(source, /function isAutomatedAuditSession\(\)[\s\S]*?get\("automation-audit"\) === "1"/);
+  const handle = section("async function handleLogin(event)", "function resetSessionStateAfterLogout()");
+  assert.match(handle, /!isAutomatedAuditSession\(\) && currentUser && currentUser\.id/);
+  for (const file of ["font-audit.spec.js", "font-audit-mobile.spec.js"]) {
+    const auditSource = fs.readFileSync(path.join(__dirname, file), "utf8");
+    assert.match(auditSource, /page\.goto\('\/\?automation-audit=1'\)/);
+  }
+});

@@ -34,7 +34,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   page.on('console', msg => { if (msg.type() === 'error') pageErrors.push(msg.text()); });
 
   async function login(email, password) {
-    await page.goto('/');
+    await page.goto('/?automation-audit=1');
     await expect(page.locator('#loginForm')).toBeVisible();
     if (loginControlRows.length === 0) {
       const loginControls = await page.locator('#loginForm input').evaluateAll(elements =>
