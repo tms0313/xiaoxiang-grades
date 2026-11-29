@@ -148,6 +148,7 @@ async function renderParentDashboard() {
     db.from("exams")
       .select("id, title, start_date, end_date")
       .order("start_date", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: false })
       .limit(3)
   ]);
 
