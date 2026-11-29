@@ -349,7 +349,18 @@ tr:hover td { background:#fafbfd; }
 }
 .overview-table .overview-status-leave { background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
 .overview-table .overview-status-missing { background:#fde8e8 !important; color:#b42318 !important; border:1px solid #f4b8b8; }
-.overview-table .overview-missing-select { display:inline-flex; flex:0 0 auto; align-items:center; gap:4px; height:30px; margin-right:6px; font-size: 14px; line-height:30px; white-space:nowrap; box-sizing:border-box; }
+.overview-table .overview-missing-select {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:4px;
+  height:30px;
+  margin-right:6px;
+  font-size: 14px;
+  line-height:30px;
+  white-space:nowrap;
+  box-sizing:border-box;
+}
 .overview-table .overview-missing-select input {
   appearance:auto;
   -webkit-appearance:checkbox;
