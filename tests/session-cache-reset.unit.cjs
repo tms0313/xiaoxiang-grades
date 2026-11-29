@@ -34,6 +34,7 @@ function loadLogoutReset() {
     let parentExamReleaseRefreshTimer = 202;
     let overviewAutoRefreshBusy = true;
     let currentUser = { id: 'old-user' };
+    let pendingLoginEventUserId = 'old-user';
     let currentProfile = { role: 'admin' };
     let profileRolesCache = [{ role: 'teacher' }];
     let teacherRoleIdsCache = new Set(['old-teacher']);
@@ -123,7 +124,7 @@ function loadLogoutReset() {
         appSessionGeneration, dashboardRenderRequestId, parentDashboardRequestId,
         teacherDashboardRequestId, attendanceLoadRequestId, attendanceCalendarRequestId,
         attendanceWeeklyOverviewRequestId, overviewAutoRefreshTimer, parentExamReleaseRefreshTimer,
-        overviewAutoRefreshBusy, currentUser, currentProfile, profileRolesCache, teacherRoleIdsCache,
+        overviewAutoRefreshBusy, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
         studentsCache, examsCache, examsByIdCache, examsByDateDescCache, profilesCache,
         studentsByIdCache, activeStudentsCache, explicitlyActiveStudentsCache,
         activeStudentsByClassCache, parentProfilesByIdCache, scoresCache, scoresByIdCache,
@@ -165,6 +166,7 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.overviewAutoRefreshBusy, false);
 
   assert.equal(state.currentUser, null);
+  assert.equal(state.pendingLoginEventUserId, '');
   assert.equal(state.currentProfile, null);
   assert.equal(state.profileRolesCache.length, 0);
   assert.equal(state.teacherRoleIdsCache.size, 0);

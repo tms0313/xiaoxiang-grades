@@ -5,6 +5,9 @@
    包含登入、首次登入密碼設定、密碼修改及系統初始化流程。
    ================================================== */
 
+// 只在使用者明確輸入帳密並成功驗證後記錄登入；重新載入既有 Session 不算新登入。
+let pendingLoginEventUserId = "";
+
 function loginPage() {
   document.body.classList.remove("parent-page");
   appRoot.innerHTML =
@@ -70,9 +73,11 @@ async function handleLogin(event) {
     if (result.error) throw result.error;
 
     currentUser = result.data.user;
+    pendingLoginEventUserId = currentUser && currentUser.id ? String(currentUser.id) : "";
     await loadCurrentProfile();
 
   } catch (error) {
+    pendingLoginEventUserId = "";
     showMessage("登入失敗：" + error.message, "error");
     button.disabled = false;
     button.textContent = "登入系統";
@@ -96,6 +101,7 @@ function resetSessionStateAfterLogout() {
   overviewAutoRefreshBusy = false;
 
   currentUser = null;
+  pendingLoginEventUserId = "";
   currentProfile = null;
   profileRolesCache = [];
   teacherRoleIdsCache = new Set();
@@ -185,11 +191,13 @@ async function loadCurrentProfile() {
   ) return;
 
   if (result.error) {
+    if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
     showMessage("讀取使用者資料失敗：" + result.error.message, "error");
     return;
   }
 
   if (!result.data) {
+    if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
     await db.auth.signOut();
     loginPage();
     showMessage("找不到使用者資料，請聯絡管理員。", "error");
@@ -205,24 +213,30 @@ async function loadCurrentProfile() {
   }
 
   if (!["admin", "parent", "teacher"].includes(currentProfile.role)) {
+    if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
     await db.auth.signOut();
     loginPage();
     showMessage("此帳號沒有系統使用權限。", "error");
     return;
   }
 
-  await recordSuccessfulLogin();
-  if (
-    sessionGeneration !== appSessionGeneration ||
-    !currentUser ||
-    String(currentUser.id) !== String(profileUserId)
-  ) return;
+  // 只有本次明確帳密登入的使用者會新增事件；既有 Session 初始化與 Ctrl+F5 不寫入。
+  if (pendingLoginEventUserId === String(profileUserId)) {
+    pendingLoginEventUserId = "";
+    await recordSuccessfulLogin(profileUserId);
+    if (
+      sessionGeneration !== appSessionGeneration ||
+      !currentUser ||
+      String(currentUser.id) !== String(profileUserId)
+    ) return;
+  }
   await renderDashboard();
 }
 
-async function recordSuccessfulLogin() {
+async function recordSuccessfulLogin(userId) {
+  if (!userId) return;
   try {
-    const result = await db.from("login_events").insert({ user_id: currentUser.id });
+    const result = await db.from("login_events").insert({ user_id: userId });
     if (result.error) {
       console.warn("登入紀錄寫入失敗", result.error);
     }

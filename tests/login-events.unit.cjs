@@ -1,0 +1,53 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "app-auth.js"), "utf8");
+
+function section(startText, endText) {
+  const start = source.indexOf(startText);
+  const end = source.indexOf(endText, start);
+  assert.ok(start >= 0 && end > start, startText + " must exist");
+  return source.slice(start, end);
+}
+
+test("a persisted session on page initialization does not create a login event", () => {
+  const initialize = section("async function initializeApp()", "\n}\n");
+  assert.match(initialize, /await loadCurrentProfile\(\);/);
+  assert.doesNotMatch(initialize, /recordSuccessfulLogin/);
+});
+
+test("only explicit password sign-in marks a login event as pending", () => {
+  const handle = section("async function handleLogin(event)", "function resetSessionStateAfterLogout()");
+  assert.match(handle, /db\.auth\.signInWithPassword\(loginCredentials\)/);
+  assert.match(handle, /pendingLoginEventUserId = currentUser && currentUser\.id \? String\(currentUser\.id\) : ""/);
+  assert.match(handle, /catch \(error\) \{\s*pendingLoginEventUserId = ""/);
+});
+
+test("the event is written only after the same user's profile and role are validated", () => {
+  const load = section("async function loadCurrentProfile()", "async function recordSuccessfulLogin(");
+  assert.match(load, /!\["admin", "parent", "teacher"\]\.includes\(currentProfile\.role\)/);
+  assert.match(load, /pendingLoginEventUserId === String\(profileUserId\)/);
+  assert.match(load, /recordSuccessfulLogin\(profileUserId\)/);
+  assert.match(load, /pendingLoginEventUserId = ""/);
+});
+
+test("login event inserts the captured user id, not mutable global session state", () => {
+  const record = section("async function recordSuccessfulLogin(userId)", "function renderFirstLoginPasswordChange()");
+  assert.match(record, /if \(!userId\) return/);
+  assert.match(record, /insert\(\{ user_id: userId \}\)/);
+  assert.doesNotMatch(record, /currentUser\.id/);
+});
+
+test("first-login password completion can finish the pending login record", () => {
+  const load = section("async function loadCurrentProfile()", "async function recordSuccessfulLogin(");
+  const save = section("async function saveTeacherFirstLoginPassword(event)", "async function changeOwnPassword()");
+  assert.match(load, /must_change_password === true\) \{\s*renderFirstLoginPasswordChange\(\);\s*return;/);
+  assert.match(save, /await loadCurrentProfile\(\);/);
+});
+
+test("logout clears a pending login event", () => {
+  const reset = section("function resetSessionStateAfterLogout()", "async function handleLogout()");
+  assert.match(reset, /pendingLoginEventUserId = ""/);
+});
