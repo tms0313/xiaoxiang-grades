@@ -21,7 +21,8 @@ test("a persisted session on page initialization does not create a login event",
 test("only explicit password sign-in marks a login event as pending", () => {
   const handle = section("async function handleLogin(event)", "function resetSessionStateAfterLogout()");
   assert.match(handle, /db\.auth\.signInWithPassword\(loginCredentials\)/);
-  assert.match(handle, /pendingLoginEventUserId = !isAutomatedAuditSession\(\) && currentUser && currentUser\.id/);\n  assert.match(handle, /\? String\(currentUser\.id\)\\s*: ""/);
+  assert.match(handle, /pendingLoginEventUserId = !isAutomatedAuditSession\(\) && currentUser && currentUser\.id/);
+  assert.match(handle, /\? String\(currentUser\.id\)\s*: ""/);
   assert.match(handle, /catch \(error\) \{\s*pendingLoginEventUserId = ""/);
 });
 
