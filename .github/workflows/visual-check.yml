@@ -44,6 +44,8 @@ jobs:
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
           node --check tests/parent-monthly-attendance.unit.cjs
+          node --check tests/parent-attendance-pagination.unit.cjs
+          node --check tests/parent-latest-exams-order.unit.cjs
           node --check tests/teacher-score-pagination.unit.cjs
           node --check app-export.js
           node --check app-students.js
@@ -86,6 +88,10 @@ jobs:
         run: npm run test:attendance-record-validation
       - name: Run parent monthly attendance regression tests
         run: npm run test:parent-monthly-attendance
+      - name: Run parent attendance pagination regression tests
+        run: npm run test:parent-attendance-pagination
+      - name: Run parent latest-three exam ordering regression tests
+        run: npm run test:parent-latest-exams-order
       - name: Run teacher score pagination regression tests
         run: npm run test:teacher-score-pagination
       - name: Run application script-loading integration test
