@@ -141,7 +141,7 @@ function loadLogoutReset() {
       extractFunction(teacherDashboardSource, 'resetTeacherDashboardStateAfterLogout'),
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
       extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
-      extractFunction(bulkSource, 'resetScoreEntrySessionStateAfterLogout'),
+      extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
       extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
     ].join('\n') +
     authSource.slice(start, end) +
@@ -237,7 +237,7 @@ test('admin and overview requests discard results started under an earlier sessi
   assert.match(authSource, /resetTeacherDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /resetAttendanceStateAfterLogout\(\)/);
   assert.match(authSource, /resetSingleScoreEntrySessionStateAfterLogout\(\)/);
-  assert.match(authSource, /resetScoreEntrySessionStateAfterLogout\(\)/);
+  assert.match(authSource, /resetBulkScoreEntrySessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetAdminDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /const sessionGeneration = appSessionGeneration;[\s\S]*?profileUserId = currentUser && currentUser\.id/);
   assert.match(authSource, /String\(currentUser\.id\) !== String\(profileUserId\)/);
