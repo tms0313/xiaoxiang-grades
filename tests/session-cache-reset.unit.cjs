@@ -17,7 +17,7 @@ const adminDataSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-da
 const overviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
 
 function extractFunction(source, name) {
-  const start = source.indexOf('function ' + name + '()');
+  const start = source.indexOf('function ' + name + '(');
   assert.ok(start >= 0, name + ' must exist');
   const end = source.indexOf('\n}', start);
   assert.ok(end > start, name + ' must have a closing brace');
