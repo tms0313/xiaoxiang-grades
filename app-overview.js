@@ -250,6 +250,56 @@ function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
   return classCollator.compare(a.scope, b.scope);
 }
 
+function buildOverviewMissingRows(examsToCheck, className, subject, matchedStudentIds, indexes) {
+  const rows = [];
+  const matchingEnrolledStudentsByClassSubject = new Map();
+  let matchedEnrolledGroupCount = 0;
+  let registeredGroupsCheckedCount = 0;
+
+  (examsToCheck || []).forEach(function (selectedExam) {
+    const currentExamId = String(selectedExam.id);
+    const examGroups = indexes.registeredGroupsByExam.get(currentExamId);
+    if (!examGroups) return;
+    registeredGroupsCheckedCount += examGroups.size;
+
+    examGroups.forEach(function (registeredGroup) {
+      const targetClass = registeredGroup.className;
+      const targetSubject = registeredGroup.subject;
+      if (className && targetClass !== className) return;
+      if (subject && targetSubject !== subject) return;
+
+      const enrollmentKey = indexes.keyOf(targetClass, targetSubject);
+      if (!matchingEnrolledStudentsByClassSubject.has(enrollmentKey)) {
+        const enrollmentGroup = indexes.enrolledStudentsByClassSubject.get(enrollmentKey);
+        const matchedStudents = enrollmentGroup
+          ? enrollmentGroup.students.filter(student => matchedStudentIds.has(String(student.id)))
+          : [];
+        matchingEnrolledStudentsByClassSubject.set(enrollmentKey, matchedStudents);
+        if (matchedStudents.length) matchedEnrolledGroupCount += 1;
+      }
+      const enrolledStudents = matchingEnrolledStudentsByClassSubject.get(enrollmentKey);
+      if (!enrolledStudents || !enrolledStudents.length) return;
+
+      registeredGroup.scopes.forEach(function (scope) {
+        enrolledStudents.forEach(function (student) {
+          const recordKey = indexes.keyOf(currentExamId, student.id, targetSubject, scope);
+          if (!indexes.scoreKeys.has(recordKey) && !indexes.exclusionKeys.has(recordKey)) {
+            rows.push({
+              missing: true,
+              student: student,
+              exam: selectedExam,
+              subject: targetSubject,
+              scope: scope
+            });
+          }
+        });
+      });
+    });
+  });
+
+  return { rows, registeredGroupsCheckedCount, matchedEnrolledGroupCount };
+}
+
 // 建立總覽篩選與未登錄比對所需索引；純資料處理，不操作 DOM 或改寫快取。
 function buildOverviewIndexes() {
   const studentById = studentsByIdCache;
@@ -658,52 +708,17 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     const examsToCheck = examId
       ? [getExam(examId)].filter(Boolean)
       : overviewExamsByDateDesc;
-    // 只在實際遇到已登錄的班級／科目組合時，才篩選該組修課學生；
-    // 同一組合跨多場考試時共用結果，避免每次搜尋掃描全部修課群組。
-    const matchingEnrolledStudentsByClassSubject = new Map();
-    let matchedEnrolledGroupCount = 0;
-
-    let registeredGroupsCheckedCount = 0;
-    examsToCheck.forEach(function (selectedExam) {
-      const currentExamId = String(selectedExam.id);
-      const examGroups = registeredGroupsByExam.get(currentExamId);
-      if (!examGroups) return;
-      registeredGroupsCheckedCount += examGroups.size;
-
-      examGroups.forEach(function (registeredGroup) {
-        const targetClass = registeredGroup.className;
-        const targetSubject = registeredGroup.subject;
-        if (className && targetClass !== className) return;
-        if (subject && targetSubject !== subject) return;
-
-        const enrollmentKey = keyOf(targetClass, targetSubject);
-        if (!matchingEnrolledStudentsByClassSubject.has(enrollmentKey)) {
-          const enrollmentGroup = enrolledStudentsByClassSubject.get(enrollmentKey);
-          const matchedStudents = enrollmentGroup
-            ? enrollmentGroup.students.filter(student => matchedStudentIds.has(String(student.id)))
-            : [];
-          matchingEnrolledStudentsByClassSubject.set(enrollmentKey, matchedStudents);
-          if (matchedStudents.length) matchedEnrolledGroupCount += 1;
-        }
-        const enrolledStudents = matchingEnrolledStudentsByClassSubject.get(enrollmentKey);
-        if (!enrolledStudents || !enrolledStudents.length) return;
-
-        registeredGroup.scopes.forEach(function (scope) {
-          enrolledStudents.forEach(function (student) {
-            const recordKey = keyOf(currentExamId, student.id, targetSubject, scope);
-            if (!scoreKeys.has(recordKey) && !exclusionKeys.has(recordKey)) {
-              rows.push({
-                missing: true,
-                student: student,
-                exam: selectedExam,
-                subject: targetSubject,
-                scope: scope
-              });
-            }
-          });
-        });
-      });
+    // 僅比對實際登錄群組，並排除已有成績或已手動排除的項目。
+    const missingResult = buildOverviewMissingRows(examsToCheck, className, subject, matchedStudentIds, {
+      keyOf,
+      registeredGroupsByExam,
+      enrolledStudentsByClassSubject,
+      scoreKeys,
+      exclusionKeys
     });
+    rows.push(...missingResult.rows);
+    const registeredGroupsCheckedCount = missingResult.registeredGroupsCheckedCount;
+    const matchedEnrolledGroupCount = missingResult.matchedEnrolledGroupCount;
 
         const missingCompareMs = performance.now() - missingCompareStartedAt;
     const rowsBeforeStatus = rows.length;
