@@ -64,6 +64,7 @@ const getScoreCandidates = loadOverviewFunction('getOverviewScoreCandidates');
 const matchesScoreFilters = loadOverviewFunction('matchesOverviewScoreFilters');
 const buildStatusRows = loadOverviewFunction('buildOverviewStatusRows');
 const compareSortableRows = loadOverviewFunction('compareOverviewSortableRows');
+const buildMissingRows = loadOverviewFunction('buildOverviewMissingRows');
 
 test('overview indexes group registered scores by exam, class, and subject', () => {
   const indexes = loadOverviewIndexes({
@@ -210,4 +211,45 @@ test('overview sorting prioritizes date, exam, class, registered scores, student
   ];
   rows.sort((a, b) => compareSortableRows(a, b, collator, collator));
   assert.deepEqual(rows.map(row => row.id), ['code2', 'code10', 'missing', 'older']);
+});
+
+
+test('missing comparison respects class, subject, enrollment, existing scores, and exclusions', () => {
+  const students = [
+    { id: 's1', class_name: '國一班', student_code: '001' },
+    { id: 's2', class_name: '國一班', student_code: '002' },
+    { id: 's3', class_name: '國二班', student_code: '003' }
+  ];
+  const keyOf = (...parts) => parts.map(value => String(value == null ? '' : value).trim()).join('\u001f');
+  const mathKey = keyOf('國一班', '數學');
+  const englishKey = keyOf('國二班', '英文');
+  const indexes = {
+    keyOf,
+    registeredGroupsByExam: new Map([
+      ['e1', new Map([
+        ['math', { className: '國一班', subject: '數學', scopes: new Set(['Unit 1', 'Unit 2', 'Unit 3']) }],
+        ['english', { className: '國二班', subject: '英文', scopes: new Set(['Lesson 1']) }]
+      ])],
+      ['e2', new Map([
+        ['math', { className: '國一班', subject: '數學', scopes: new Set(['Unit 1']) }]
+      ])]
+    ]),
+    enrolledStudentsByClassSubject: new Map([
+      [mathKey, { students: [students[0], students[1], students[2]] }],
+      [englishKey, { students: [students[2]] }]
+    ]),
+    scoreKeys: new Set([keyOf('e1', 's1', '數學', 'Unit 1')]),
+    exclusionKeys: new Set([keyOf('e1', 's2', '數學', 'Unit 2')])
+  };
+  const exams = [{ id: 'e1' }, { id: 'e2' }];
+  const result = buildMissingRows(exams, '國一班', '數學', new Set(['s1', 's2']), indexes);
+
+  assert.equal(result.registeredGroupsCheckedCount, 3);
+  assert.equal(result.matchedEnrolledGroupCount, 1);
+  assert.equal(result.rows.length, 6);
+  assert.equal(result.rows.some(row => row.student.id === 's3'), false);
+  assert.equal(result.rows.some(row => row.subject === '英文'), false);
+  assert.equal(result.rows.some(row => row.exam.id === 'e1' && row.student.id === 's1' && row.scope === 'Unit 1'), false);
+  assert.equal(result.rows.some(row => row.exam.id === 'e1' && row.student.id === 's2' && row.scope === 'Unit 2'), false);
+  assert.equal(result.rows.every(row => row.missing === true), true);
 });
