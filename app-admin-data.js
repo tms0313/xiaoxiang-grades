@@ -42,6 +42,7 @@ async function cleanupPreviousWeekExclusions() {
 
 async function loadAdminData() {
   const sessionGeneration = appSessionGeneration;
+  const scoreCacheRevisionAtStart = scoresCacheRevision;
   const adminLoadStartedAt = performance.now();
   const adminQueriesStartedAt = performance.now();
   const measureAdminQuery = async (name, queryFactory) => {
@@ -77,9 +78,12 @@ async function loadAdminData() {
   studentsCache = results[0].data || [];
   examsCache = results[1].data || [];
   rebuildExamIndexes();
-  scoresCache = results[3].data || [];
-  rebuildScoresByIdCache();
-  invalidateAdminHighestPreviewCache();
+  // 若查詢期間已有成績寫入或其他快取更新，不套用這份可能過期的整表查詢結果。
+  if (isScoreCacheRevisionCurrent(scoreCacheRevisionAtStart)) {
+    scoresCache = results[3].data || [];
+    rebuildScoresByIdCache();
+    invalidateAdminHighestPreviewCache();
+  }
   guardianLinksCache = results[4].data || [];
   rebuildGuardianBindingIndexes();
   studentSubjectsCache = results[5].data || [];
