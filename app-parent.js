@@ -680,3 +680,9 @@ async function renderParentDashboard() {
     }, Math.max(0, nextExamReleaseTimestamp - Date.now()));
   }
 }
+
+function resetParentSessionStateAfterLogout() {
+  parentDashboardRequestId++;
+  if (parentExamReleaseRefreshTimer) window.clearTimeout(parentExamReleaseRefreshTimer);
+  parentExamReleaseRefreshTimer = null;
+}
