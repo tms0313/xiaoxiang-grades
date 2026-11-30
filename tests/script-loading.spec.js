@@ -110,6 +110,7 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.saveScore === 'function' &&
       typeof window.resetSingleScoreEntrySessionStateAfterLogout === 'function',
     bulkScoreEntry: typeof window.initializeWeeklyScoreEntryPanels === 'function' &&
+      typeof window.resetBulkScoreEntrySessionStateAfterLogout === 'function' &&
       typeof window.renderExistingWeeklyScores === 'function' &&
       typeof window.saveExistingWeeklyScore === 'function' &&
       typeof window.renderBulkScoreEntryRows === 'function' &&
