@@ -1,8 +1,8 @@
 // ==================================================
 // 小象成績管理系統｜週成績批次登錄模組
-// 負責批次名冊、草稿保存、成績索引、單筆及批次儲存。
-// 依賴 app.js 的資料快取與工作階段狀態、app-utils.js 共用工具，
-// 以及 app-score-entry.js 的頁面初始化與單筆登錄流程。
+// 負責批次名冊、草稿、既有成績查詢與修改、批次儲存及其事件。
+// 對外僅提供 initializeWeeklyScoreEntryPanels() 與 resetBulkScoreEntrySessionStateAfterLogout()。
+// 依賴 app.js 的共用資料快取、app-utils.js 工具，以及 app-score-entry.js 建立的頁面 DOM 契約。
 // ==================================================
 
 const BULK_SCORE_DRAFT_KEY = "xiaoxiang_bulk_score_entry_draft_v1";
@@ -776,7 +776,7 @@ async function saveBulkScores() {
   }
 }
 
-function resetScoreEntrySessionStateAfterLogout() {
+function resetBulkScoreEntrySessionStateAfterLogout() {
   if (bulkScoreDraftSaveTimer) {
     clearTimeout(bulkScoreDraftSaveTimer);
     bulkScoreDraftSaveTimer = null;
