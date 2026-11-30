@@ -112,6 +112,8 @@ function areRowsEqualByFields(previousRows, nextRows, fields) {
 
 async function refreshOverviewData() {
   const sessionGeneration = appSessionGeneration;
+  // 記錄請求開始時的排除快取參考；若等待期間有人工操作或其他載入更新快取，不套用可能過期的查詢結果。
+  const exclusionsAtRequestStart = missingExclusionsCache;
   const results = await Promise.all([
     fetchAllRows(() => db.from("scores").select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").order("id", { ascending: true })),
     fetchAllRows(() => db.from("score_missing_exclusions").select("id, exam_id, student_id, subject, scope").order("id", { ascending: true }))
@@ -129,13 +131,16 @@ async function refreshOverviewData() {
 
   const nextScores = results[0].data || [];
   const nextExclusions = results[1].data || [];
-  const previousExclusions = missingExclusionsCache;
+  const previousExclusions = exclusionsAtRequestStart;
+  const canApplyFetchedExclusions = shouldApplyOverviewExclusionRefresh(
+    missingExclusionsCache, exclusionsAtRequestStart
+  );
   const scoresChanged = !areRowsEqualByFields(
     scoresCache,
     nextScores,
     ["id", "student_id", "exam_id", "subject", "scope", "score", "correct_count", "grade_level"]
   );
-  const exclusionsChanged = !areRowsEqualByFields(
+  const exclusionsChanged = canApplyFetchedExclusions && !areRowsEqualByFields(
     previousExclusions,
     nextExclusions,
     ["id", "exam_id", "student_id", "subject", "scope"]
@@ -147,7 +152,7 @@ async function refreshOverviewData() {
     rebuildScoresByIdCache();
     invalidateAdminHighestPreviewCache();
   }
-  if (exclusionsChanged) {
+  if (canApplyFetchedExclusions && exclusionsChanged) {
     missingExclusionsCache = nextExclusions;
   }
 
@@ -165,6 +170,11 @@ async function refreshOverviewData() {
       missingExclusionsCache,
       ["id", "exam_id", "student_id", "subject", "scope"]
     );
+}
+
+// 只在查詢期間快取參考未改變時，才允許套用該次非同步讀取結果。
+function shouldApplyOverviewExclusionRefresh(currentCache, cacheAtRequestStart) {
+  return currentCache === cacheAtRequestStart;
 }
 
 // ==================================================
