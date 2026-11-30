@@ -386,6 +386,30 @@ function buildOverviewIndexes() {
   };
 }
 
+// 純函式計算總覽分頁狀態；頁碼以 0 起算，至少保留一個邏輯頁面供空資料狀態使用。
+function getOverviewPaginationState(totalRows, pageSize, currentPage) {
+  const normalizedTotalRows = Math.max(0, Number(totalRows) || 0);
+  const normalizedPageSize = Math.max(1, Math.floor(Number(pageSize) || 1));
+  const totalPages = Math.max(1, Math.ceil(normalizedTotalRows / normalizedPageSize));
+  const normalizedCurrentPage = Math.min(
+    Math.max(Math.floor(Number(currentPage) || 0), 0),
+    totalPages - 1
+  );
+  const startIndex = normalizedCurrentPage * normalizedPageSize;
+  const endIndex = Math.min(startIndex + normalizedPageSize, normalizedTotalRows);
+
+  return {
+    totalRows: normalizedTotalRows,
+    pageSize: normalizedPageSize,
+    totalPages,
+    currentPage: normalizedCurrentPage,
+    startIndex,
+    endIndex,
+    hasPreviousPage: normalizedTotalRows > 0 && normalizedCurrentPage > 0,
+    hasNextPage: normalizedTotalRows > 0 && normalizedCurrentPage < totalPages - 1
+  };
+}
+
 // ==================================================
 // 7. 成績總覽
 // ==================================================
@@ -622,11 +646,13 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
 
   function renderOverviewPage() {
     const renderStartedAt = performance.now();
-    const totalRows = overviewFilteredRows.length;
-    const totalPages = Math.max(1, Math.ceil(totalRows / overviewPageSize));
-    overviewCurrentPage = Math.min(Math.max(overviewCurrentPage, 0), totalPages - 1);
-    const startIndex = overviewCurrentPage * overviewPageSize;
-    const pageRows = overviewFilteredRows.slice(startIndex, startIndex + overviewPageSize);
+    const pagination = getOverviewPaginationState(
+      overviewFilteredRows.length, overviewPageSize, overviewCurrentPage
+    );
+    const totalRows = pagination.totalRows;
+    const totalPages = pagination.totalPages;
+    overviewCurrentPage = pagination.currentPage;
+    const pageRows = overviewFilteredRows.slice(pagination.startIndex, pagination.endIndex);
     const renderedExamIds = new Set();
 
     $("overviewRows").innerHTML =
@@ -792,14 +818,19 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   }
 
   $("overviewPrevPage").addEventListener("click", function () {
-    if (overviewCurrentPage <= 0) return;
-    overviewCurrentPage--;
+    const pagination = getOverviewPaginationState(
+      overviewFilteredRows.length, overviewPageSize, overviewCurrentPage
+    );
+    if (!pagination.hasPreviousPage) return;
+    overviewCurrentPage = pagination.currentPage - 1;
     renderOverviewPage();
   });
   $("overviewNextPage").addEventListener("click", function () {
-    const totalPages = Math.ceil(overviewFilteredRows.length / overviewPageSize);
-    if (overviewCurrentPage >= totalPages - 1) return;
-    overviewCurrentPage++;
+    const pagination = getOverviewPaginationState(
+      overviewFilteredRows.length, overviewPageSize, overviewCurrentPage
+    );
+    if (!pagination.hasNextPage) return;
+    overviewCurrentPage = pagination.currentPage + 1;
     renderOverviewPage();
   });
   $("selectAllMissingButton").addEventListener("click", function () {
