@@ -143,6 +143,7 @@ function loadLogoutReset() {
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
       extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
       extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
+      extractFunction(overviewSource, 'stopOverviewAutoRefresh'),
       extractFunction(overviewSource, 'resetOverviewSessionStateAfterLogout'),
       extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
     ].join('\n') +
