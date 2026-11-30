@@ -68,7 +68,7 @@ test('confirmed successful batch writes advance revision before the final cache 
   const sendBatch = handler.indexOf('const results = await Promise.all(batch.map');
   const successCount = handler.indexOf('batchSaved += 1');
   const postWriteMark = handler.indexOf('if (batchSaved) markScoresCacheChanged()');
-  const refresh = handler.indexOf('await refreshScoreCacheForScope(examId, subject, scope)');
+  const refresh = handler.lastIndexOf('await refreshScoreCacheForScope(examId, subject, scope)');
 
   assert.ok(preWriteMark >= 0 && preWriteMark < sendBatch);
   assert.ok(successCount > sendBatch && successCount < postWriteMark);
