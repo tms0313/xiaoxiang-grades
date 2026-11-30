@@ -23,6 +23,7 @@ const EXPECTED_LOCAL_SCRIPTS = [
   'app-admin-dashboard.js',
   'app-auth.js',
   'app-admin-data.js',
+  'app-state.js',
   'app.js'
 ];
 
@@ -81,6 +82,7 @@ test('all local application scripts are versioned, present and loaded in depende
     adminAudit: typeof window.renderLoginLogs === 'function',
     guardians: typeof window.renderGuardians === 'function',
     teachers: typeof window.renderTeacherManagement === 'function',
+    appState: typeof window.resetSharedAppStateAfterLogout === 'function',
     adminData: typeof window.loadAdminData === 'function' &&
       typeof window.cleanupPreviousWeekExclusions === 'function' &&
       typeof window.hasLatestExamReachedReleaseTime === 'function',
@@ -140,6 +142,7 @@ test('all local application scripts are versioned, present and loaded in depende
     teacherDashboard: true,
     auth: true,
     adminData: true,
+    appState: true,
     adminDashboard: true,
     appStyles: true
   });
