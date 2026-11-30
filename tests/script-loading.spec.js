@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
+const scoreEntrySource = fs.readFileSync(path.join(ROOT, 'app-score-entry.js'), 'utf8');
+const bulkScoreEntrySource = fs.readFileSync(path.join(ROOT, 'app-score-entry-bulk.js'), 'utf8');
 const EXPECTED_LOCAL_SCRIPTS = [
   'config.js',
   'attendance.js',
@@ -105,9 +107,12 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.buildParentBottomNav === 'function' &&
       typeof window.bindParentActionButtons === 'function',
     scoreEntry: typeof window.renderScoreEntry === 'function' &&
+      typeof window.saveScore === 'function' &&
+      typeof window.resetSingleScoreEntrySessionStateAfterLogout === 'function',
+    bulkScoreEntry: typeof window.initializeWeeklyScoreEntryPanels === 'function' &&
       typeof window.renderExistingWeeklyScores === 'function' &&
-      typeof window.saveExistingWeeklyScore === 'function',
-    bulkScoreEntry: typeof window.renderBulkScoreEntryRows === 'function' &&
+      typeof window.saveExistingWeeklyScore === 'function' &&
+      typeof window.renderBulkScoreEntryRows === 'function' &&
       typeof window.saveBulkScores === 'function' &&
       typeof window.saveSingleBulkScoreRow === 'function' &&
       typeof window.saveBulkScoreDraft === 'function',
@@ -123,6 +128,11 @@ test('all local application scripts are versioned, present and loaded in depende
       sheet.href && new URL(sheet.href).pathname.endsWith('/app-styles.css')
     )
   }));
+
+  expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
+  expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|saveBulkScores/);
+  expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);
+  expect(bulkScoreEntrySource).toMatch(/function rebuildScoreEntryStudentsByClassSubject\(\)/);
 
   expect(moduleEntrypoints).toEqual({
     attendance: true,
