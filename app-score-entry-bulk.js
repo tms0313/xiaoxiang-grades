@@ -726,6 +726,8 @@ async function saveBulkScores() {
     const batchSize = 8;
     for (let start = 0; start < entries.length; start += batchSize) {
       const batch = entries.slice(start, start + batchSize);
+      // 寫入開始前先讓既有查詢失效；成功回應後會再推進一次，涵蓋寫入期間啟動的查詢。
+      markScoresCacheChanged();
       const results = await Promise.all(batch.map(async function (entry) {
         try {
           const duplicate = existingScoreByStudent.get(String(entry.studentId));
