@@ -178,6 +178,92 @@ function getOverviewInitialExamId(preservedFilters, sortedExams) {
   return latestExam && latestExam.id != null ? String(latestExam.id) : "";
 }
 
+// 建立總覽篩選與未登錄比對所需索引；純資料處理，不操作 DOM 或改寫快取。
+function buildOverviewIndexes() {
+  const studentById = studentsByIdCache;
+  const keyOf = (...parts) => parts.map(value => String(value == null ? "" : value).trim()).join("\u001f");
+  const scoreKeys = new Set();
+  const registeredGroupsByExam = new Map();
+  const scoresByExam = new Map();
+  const scoresByClass = new Map();
+  const scoresBySubject = new Map();
+  const studentSearchIndex = new Map();
+
+  studentsCache.forEach(function (student) {
+    studentSearchIndex.set(String(student.id), (
+      String(student.full_name || "") + "\u001f" +
+      String(student.student_code || "")
+    ).toLowerCase());
+  });
+
+  function addToIndex(index, key, value) {
+    const normalizedKey = String(key == null ? "" : key);
+    if (!index.has(normalizedKey)) index.set(normalizedKey, []);
+    index.get(normalizedKey).push(value);
+  }
+
+  scoresCache.forEach(function (score) {
+    const student = studentById.get(String(score.student_id));
+    if (!student) return;
+    addToIndex(scoresByExam, score.exam_id, score);
+    addToIndex(scoresByClass, student.class_name, score);
+    addToIndex(scoresBySubject, score.subject, score);
+    const normalizedScope = String(score.scope || "").trim();
+    scoreKeys.add(keyOf(score.exam_id, score.student_id, score.subject, normalizedScope));
+    if (score.grade_level === "請假" || !normalizedScope) return;
+    const groupKey = keyOf(score.exam_id, student.class_name, score.subject);
+    const examKey = String(score.exam_id);
+    if (!registeredGroupsByExam.has(examKey)) registeredGroupsByExam.set(examKey, new Map());
+    const examGroups = registeredGroupsByExam.get(examKey);
+    let registeredGroup = examGroups.get(groupKey);
+    if (!registeredGroup) {
+      registeredGroup = {
+        className: student.class_name,
+        subject: score.subject,
+        scopes: new Set()
+      };
+      examGroups.set(groupKey, registeredGroup);
+    }
+    registeredGroup.scopes.add(normalizedScope);
+  });
+
+  const exclusionKeys = new Set(missingExclusionsCache.map(item =>
+    keyOf(item.exam_id, item.student_id, item.subject, item.scope || "")
+  ));
+  const enrolledStudentsByClassSubject = new Map();
+  studentSubjectsCache.forEach(function (item) {
+    if (item.is_active !== true) return;
+    const student = studentById.get(String(item.student_id));
+    if (!student || student.is_active === false) return;
+    const groupKey = keyOf(student.class_name, item.subject);
+    if (!enrolledStudentsByClassSubject.has(groupKey)) {
+      enrolledStudentsByClassSubject.set(groupKey, {
+        ids: new Set(),
+        students: [],
+        className: student.class_name,
+        subject: item.subject
+      });
+    }
+    const group = enrolledStudentsByClassSubject.get(groupKey);
+    const studentId = String(student.id);
+    if (group.ids.has(studentId)) return;
+    group.ids.add(studentId);
+    group.students.push(student);
+  });
+
+  return {
+    keyOf,
+    scoreKeys,
+    registeredGroupsByExam,
+    scoresByExam,
+    scoresByClass,
+    scoresBySubject,
+    studentSearchIndex,
+    exclusionKeys,
+    enrolledStudentsByClassSubject
+  };
+}
+
 // ==================================================
 // 7. 成績總覽
 // ==================================================
@@ -360,75 +446,17 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
 
   // 每次畫面重繪時建立一次索引；搜尋、篩選操作直接重用。
   const overviewIndexBuildStartedAt = performance.now();
-  const keyOf = (...parts) => parts.map(value => String(value == null ? "" : value).trim()).join("\u001f");
-  const scoreKeys = new Set();
-  const registeredGroupsByExam = new Map();
-  const scoresByExam = new Map();
-  const scoresByClass = new Map();
-  const scoresBySubject = new Map();
-  const studentSearchIndex = new Map();
-
-  studentsCache.forEach(function (student) {
-    studentSearchIndex.set(String(student.id), (
-      String(student.full_name || "") + "\u001f" +
-      String(student.student_code || "")
-    ).toLowerCase());
-  });
-
-  function addToIndex(index, key, value) {
-    const normalizedKey = String(key == null ? "" : key);
-    if (!index.has(normalizedKey)) index.set(normalizedKey, []);
-    index.get(normalizedKey).push(value);
-  }
-
-  scoresCache.forEach(function (score) {
-    const student = studentById.get(String(score.student_id));
-    if (!student) return;
-    addToIndex(scoresByExam, score.exam_id, score);
-    addToIndex(scoresByClass, student.class_name, score);
-    addToIndex(scoresBySubject, score.subject, score);
-    const normalizedScope = String(score.scope || "").trim();
-    scoreKeys.add(keyOf(score.exam_id, score.student_id, score.subject, normalizedScope));
-    if (score.grade_level === "請假" || !normalizedScope) return;
-    const groupKey = keyOf(score.exam_id, student.class_name, score.subject);
-    const examKey = String(score.exam_id);
-    if (!registeredGroupsByExam.has(examKey)) registeredGroupsByExam.set(examKey, new Map());
-    const examGroups = registeredGroupsByExam.get(examKey);
-    let registeredGroup = examGroups.get(groupKey);
-    if (!registeredGroup) {
-      registeredGroup = {
-        className: student.class_name,
-        subject: score.subject,
-        scopes: new Set()
-      };
-      examGroups.set(groupKey, registeredGroup);
-    }
-    registeredGroup.scopes.add(normalizedScope);
-  });
-
-  const exclusionKeys = new Set(missingExclusionsCache.map(item =>
-    keyOf(item.exam_id, item.student_id, item.subject, item.scope || "")
-  ));
-  const enrolledStudentsByClassSubject = new Map();
-  studentSubjectsCache.forEach(function (item) {
-    if (item.is_active !== true) return;
-    const student = studentById.get(String(item.student_id));
-    if (!student || student.is_active === false) return;
-    const groupKey = keyOf(student.class_name, item.subject);
-    if (!enrolledStudentsByClassSubject.has(groupKey)) {
-      enrolledStudentsByClassSubject.set(groupKey, {
-        ids: new Set(),
-        students: [],
-        className: student.class_name,
-        subject: item.subject
-      });
-    }
-    const group = enrolledStudentsByClassSubject.get(groupKey);
-    const studentId = String(student.id);
-    if (group.ids.has(studentId)) return;
-    group.ids.add(studentId);
-    group.students.push(student);
-  });
+  const {
+    keyOf,
+    scoreKeys,
+    registeredGroupsByExam,
+    scoresByExam,
+    scoresByClass,
+    scoresBySubject,
+    studentSearchIndex,
+    exclusionKeys,
+    enrolledStudentsByClassSubject
+  } = buildOverviewIndexes();
   // 考試日期排序不隨搜尋條件改變，在本次畫面生命週期只計算一次。
   const overviewExamsByDateDesc = examsByDateDescCache;
   const overviewIndexBuildMs = performance.now() - overviewIndexBuildStartedAt;
