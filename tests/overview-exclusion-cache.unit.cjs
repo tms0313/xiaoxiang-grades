@@ -62,7 +62,7 @@ test('upsert normalizes null and empty scopes and preserves unrelated rows', () 
   const result = upsertOverviewMissingExclusion([first, unrelated], confirmed);
 
   assert.deepEqual(
-    result.map(row => row.id),
+    Array.from(result, row => row.id),
     ['b', 'c']
   );
   assert.equal(result[0], unrelated);
@@ -88,8 +88,8 @@ test('remove deletes only the requested exclusion ID and is safe when repeated',
   const once = removeOverviewMissingExclusion(rows, 'b');
   const twice = removeOverviewMissingExclusion(once, 'b');
 
-  assert.deepEqual(once.map(row => row.id), ['a', 'c']);
-  assert.deepEqual(twice.map(row => row.id), ['a', 'c']);
+  assert.deepEqual(Array.from(once, row => row.id), ['a', 'c']);
+  assert.deepEqual(Array.from(twice, row => row.id), ['a', 'c']);
 });
 
 test('batch, single exclusion and restore all use the cache helpers after database confirmation', () => {
