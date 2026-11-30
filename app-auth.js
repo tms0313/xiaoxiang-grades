@@ -98,6 +98,7 @@ function resetSessionStateAfterLogout() {
   resetParentSessionStateAfterLogout();
   resetTeacherDashboardStateAfterLogout();
   resetAttendanceStateAfterLogout();
+  resetSingleScoreEntrySessionStateAfterLogout();
   resetScoreEntrySessionStateAfterLogout();
   resetAdminDashboardStateAfterLogout();
 }
