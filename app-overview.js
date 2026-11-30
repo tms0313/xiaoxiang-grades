@@ -178,6 +178,78 @@ function getOverviewInitialExamId(preservedFilters, sortedExams) {
   return latestExam && latestExam.id != null ? String(latestExam.id) : "";
 }
 
+function getOverviewMatchedStudentIds(search, className, students, searchIndex) {
+  const matchedIds = new Set();
+  (students || []).forEach(function (student) {
+    if (!student || (className && student.class_name !== className)) return;
+    if (search && !(searchIndex.get(String(student.id)) || "").includes(search)) return;
+    matchedIds.add(String(student.id));
+  });
+  return matchedIds;
+}
+
+function getOverviewScoreCandidates(examId, className, subject, scores, indexes) {
+  let candidates = scores;
+  if (examId) candidates = indexes.scoresByExam.get(String(examId)) || [];
+  if (className) {
+    const classCandidates = indexes.scoresByClass.get(className) || [];
+    if (classCandidates.length < candidates.length) candidates = classCandidates;
+  }
+  if (subject) {
+    const subjectCandidates = indexes.scoresBySubject.get(subject) || [];
+    if (subjectCandidates.length < candidates.length) candidates = subjectCandidates;
+  }
+  return candidates;
+}
+
+function matchesOverviewScoreFilters(score, examId, subject, matchedStudentIds) {
+  if (examId && String(score.exam_id) !== String(examId)) return false;
+  if (subject && score.subject !== subject) return false;
+  return matchedStudentIds.has(String(score.student_id));
+}
+
+function buildOverviewStatusRows(rows, status, scoreClassFn) {
+  let missingCount = 0;
+  const sortableRows = [];
+  (rows || []).forEach(function (item) {
+    if (item.missing) missingCount += 1;
+    let include = true;
+    if (status === "missing") include = !!item.missing;
+    else if (status !== "all") {
+      if (item.missing || !item.score) include = false;
+      else if (status === "leave") include = item.score.grade_level === "請假";
+      else if (status === "absent") include = item.score.grade_level === "缺考";
+      else if (status === "low") {
+        include = item.score.grade_level !== "請假" && item.score.grade_level !== "缺考" &&
+          scoreClassFn(item.score.score, item.student.class_name, item.score.subject) === "low-score";
+      }
+    }
+    if (!include) return;
+    sortableRows.push({
+      item: item,
+      date: String((item.exam && (item.exam.end_date || item.exam.start_date)) || ""),
+      examId: String(item.exam && item.exam.id || ""),
+      className: String(item.student.class_name || ""),
+      missing: !!item.missing,
+      studentCode: String(item.student.student_code || ""),
+      scope: String(item.scope || (item.score && item.score.scope) || "")
+    });
+  });
+  return { sortableRows, missingCount };
+}
+
+function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
+  if (a.date !== b.date) return b.date.localeCompare(a.date);
+  const examCompare = a.examId.localeCompare(b.examId);
+  if (examCompare !== 0) return examCompare;
+  const classCompare = classCollator.compare(a.className, b.className);
+  if (classCompare !== 0) return classCompare;
+  if (a.missing !== b.missing) return a.missing ? 1 : -1;
+  const codeCompare = codeCollator.compare(a.studentCode, b.studentCode);
+  if (codeCompare !== 0) return codeCompare;
+  return classCollator.compare(a.scope, b.scope);
+}
+
 // 建立總覽篩選與未登錄比對所需索引；純資料處理，不操作 DOM 或改寫快取。
 function buildOverviewIndexes() {
   const studentById = studentsByIdCache;
@@ -557,35 +629,23 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     // 只有搜尋文字或班級改變時才重建符合學生集合；考試、科目、狀態篩選共用此集合。
     const matchedStudentCacheKey = JSON.stringify([search, className]);
     if (matchedStudentCacheKey !== matchedStudentCacheSignature) {
-      matchedStudentIdsCache = new Set();
-      studentsCache.forEach(function (student) {
-        if (!student || (className && student.class_name !== className)) return;
-        if (search && !(studentSearchIndex.get(String(student.id)) || "").includes(search)) return;
-        matchedStudentIdsCache.add(String(student.id));
-      });
+      matchedStudentIdsCache = getOverviewMatchedStudentIds(
+        search, className, studentsCache, studentSearchIndex
+      );
       matchedStudentCacheSignature = matchedStudentCacheKey;
     }
     const matchedStudentIds = matchedStudentIdsCache;
 
     // 依目前篩選條件選擇資料量最小的索引作為候選集，避免每次輸入都掃描全部成績。
-    let scoreCandidates = scoresCache;
-    if (examId) scoreCandidates = scoresByExam.get(String(examId)) || [];
-    if (className) {
-      const classCandidates = scoresByClass.get(className) || [];
-      if (classCandidates.length < scoreCandidates.length) scoreCandidates = classCandidates;
-    }
-    if (subject) {
-      const subjectCandidates = scoresBySubject.get(subject) || [];
-      if (subjectCandidates.length < scoreCandidates.length) scoreCandidates = subjectCandidates;
-    }
+    const scoreCandidates = getOverviewScoreCandidates(examId, className, subject, scoresCache, {
+      scoresByExam, scoresByClass, scoresBySubject
+    });
 
     const scoreScanStartedAt = performance.now();
     let rows = [];
     scoreCandidates.forEach(function (score) {
-      if (examId && String(score.exam_id) !== String(examId)) return;
-      if (subject && score.subject !== subject) return;
+      if (!matchesOverviewScoreFilters(score, examId, subject, matchedStudentIds)) return;
       const studentId = String(score.student_id);
-      if (!matchedStudentIds.has(studentId)) return;
       const student = studentById.get(studentId);
       if (!student) return;
       const exam = getExam(score.exam_id);
@@ -648,50 +708,15 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
         const missingCompareMs = performance.now() - missingCompareStartedAt;
     const rowsBeforeStatus = rows.length;
     const statusFilterStartedAt = performance.now();
-    let missingCount = 0;
-    const sortableRows = [];
-
-    // 同一輪遍歷同時計算未登錄數量、狀態篩選及排序欄位，避免建立中間 filteredRows 陣列。
-    rows.forEach(function (item) {
-      if (item.missing) missingCount += 1;
-      let include = true;
-      if (status === "missing") include = !!item.missing;
-      else if (status !== "all") {
-        if (item.missing || !item.score) include = false;
-        else if (status === "leave") include = item.score.grade_level === "請假";
-        else if (status === "absent") include = item.score.grade_level === "缺考";
-        else if (status === "low") {
-          include = item.score.grade_level !== "請假" && item.score.grade_level !== "缺考" &&
-            scoreClass(item.score.score, item.student.class_name, item.score.subject) === "low-score";
-        }
-      }
-      if (!include) return;
-      sortableRows.push({
-        item: item,
-        date: String((item.exam && (item.exam.end_date || item.exam.start_date)) || ""),
-        examId: String(item.exam && item.exam.id || ""),
-        className: String(item.student.class_name || ""),
-        missing: !!item.missing,
-        studentCode: String(item.student.student_code || ""),
-        scope: String(item.scope || (item.score && item.score.scope) || "")
-      });
-    });
-
+    const statusResult = buildOverviewStatusRows(rows, status, scoreClass);
+    const sortableRows = statusResult.sortableRows;
+    const missingCount = statusResult.missingCount;
     const statusFilterMs = performance.now() - statusFilterStartedAt;
 
     // 排序欄位已在前一輪遍歷建立，排序比較器不再反覆讀取物件或轉換字串。
     const sortStartedAt = performance.now();
-
     sortableRows.sort(function (a, b) {
-      if (a.date !== b.date) return b.date.localeCompare(a.date);
-      const examCompare = a.examId.localeCompare(b.examId);
-      if (examCompare !== 0) return examCompare;
-      const classCompare = overviewClassCollator.compare(a.className, b.className);
-      if (classCompare !== 0) return classCompare;
-      if (a.missing !== b.missing) return a.missing ? 1 : -1;
-      const codeCompare = overviewCodeCollator.compare(a.studentCode, b.studentCode);
-      if (codeCompare !== 0) return codeCompare;
-      return overviewClassCollator.compare(a.scope, b.scope);
+      return compareOverviewSortableRows(a, b, overviewClassCollator, overviewCodeCollator);
     });
     const sortedRows = sortableRows.map(entry => entry.item);
     const sortMs = performance.now() - sortStartedAt;
