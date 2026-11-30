@@ -5,9 +5,23 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const authSource = fs.readFileSync(path.join(__dirname, '..', 'app-auth.js'), 'utf8');
+const stateSource = fs.readFileSync(path.join(__dirname, '..', 'app-state.js'), 'utf8');
+const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
+const teacherDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-teacher-dashboard.js'), 'utf8');
+const bulkSource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-bulk.js'), 'utf8');
+const adminDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const adminDataSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-data.js'), 'utf8');
 const overviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
+
+function extractFunction(source, name) {
+  const start = source.indexOf('function ' + name + '()');
+  assert.ok(start >= 0, name + ' must exist');
+  const end = source.indexOf('\n}', start);
+  assert.ok(end > start, name + ' must have a closing brace');
+  return source.slice(start, end + 2);
+}
 
 function loadLogoutReset() {
   const start = authSource.indexOf('function resetSessionStateAfterLogout()');
@@ -117,7 +131,16 @@ function loadLogoutReset() {
     }
   `;
   vm.runInNewContext(
-    declarations + authSource.slice(start, end) +
+    declarations +
+    [
+      extractFunction(stateSource, 'resetSharedAppStateAfterLogout'),
+      extractFunction(parentSource, 'resetParentSessionStateAfterLogout'),
+      extractFunction(teacherDashboardSource, 'resetTeacherDashboardStateAfterLogout'),
+      extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
+      extractFunction(bulkSource, 'resetScoreEntrySessionStateAfterLogout'),
+      extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
+    ].join('\n') +
+    authSource.slice(start, end) +
     `
       resetSessionStateAfterLogout();
       globalThis.snapshot = {
@@ -203,7 +226,13 @@ test('logout clears role caches, stops timers and invalidates pending requests',
 
 test('admin and overview requests discard results started under an earlier session', () => {
   assert.match(appSource, /let appSessionGeneration = 0;/);
-  assert.match(authSource, /appSessionGeneration\+\+/);
+  assert.match(stateSource, /appSessionGeneration\+\+/);
+  assert.match(authSource, /resetSharedAppStateAfterLogout\(\)/);
+  assert.match(authSource, /resetParentSessionStateAfterLogout\(\)/);
+  assert.match(authSource, /resetTeacherDashboardStateAfterLogout\(\)/);
+  assert.match(authSource, /resetAttendanceStateAfterLogout\(\)/);
+  assert.match(authSource, /resetScoreEntrySessionStateAfterLogout\(\)/);
+  assert.match(authSource, /resetAdminDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /const sessionGeneration = appSessionGeneration;[\s\S]*?profileUserId = currentUser && currentUser\.id/);
   assert.match(authSource, /String\(currentUser\.id\) !== String\(profileUserId\)/);
   assert.match(adminDataSource, /const sessionGeneration = appSessionGeneration;/);
