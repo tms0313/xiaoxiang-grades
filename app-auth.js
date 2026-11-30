@@ -92,77 +92,14 @@ async function handleLogin(event) {
 }
 
 function resetSessionStateAfterLogout() {
-  // 先使所有舊帳號的非同步請求失效，再清除計時器與快取。
-  appSessionGeneration++;
-  dashboardRenderRequestId++;
-  parentDashboardRequestId++;
-  teacherDashboardRequestId++;
-  attendanceLoadRequestId++;
-  attendanceCalendarRequestId++;
-  attendanceWeeklyOverviewRequestId++;
-
-  if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
-  if (parentExamReleaseRefreshTimer) clearTimeout(parentExamReleaseRefreshTimer);
-  overviewAutoRefreshTimer = null;
-  parentExamReleaseRefreshTimer = null;
-  overviewAutoRefreshBusy = false;
-
-  currentUser = null;
+  // 登出事件只負責協調各模組；模組內部狀態由各模組自行重設。
   pendingLoginEventUserId = "";
-  currentProfile = null;
-  profileRolesCache = [];
-  teacherRoleIdsCache = new Set();
-
-  studentsCache = [];
-  examsCache = [];
-  rebuildExamIndexes();
-  profilesCache = [];
-  rebuildAdminEntityIndexes();
-
-  scoresCache = [];
-  rebuildScoresByIdCache();
-  invalidateAdminHighestPreviewCache();
-  missingExclusionsCache = [];
-
-  guardianLinksCache = [];
-  rebuildGuardianBindingIndexes();
-  studentSubjectsCache = [];
-  rebuildActiveSubjectsByStudentCache();
-
-  teacherProfilesCache = [];
-  teacherProfilesByIdCache = new Map();
-  teacherAssignmentsCache = [];
-  teacherStudentsCache = [];
-  teacherExamsCache = [];
-  teacherExamsByIdCache = new Map();
-  teacherExamOptionsCache = "";
-  teacherScoresCache = [];
-  teacherStudentSubjectsCache = [];
-  teacherPermittedSubjectsByClass = new Map();
-  teacherStudentsByClassSubject = new Map();
-  teacherScoresByStudentExamSubject = new Map();
-
-  scoreEntryStudentsByClassSubject = new Map();
-  bulkEntryExistingScoresByStudent = new Map();
-  bulkEntryScoreContextKey = "";
-  teacherSelectedExamId = "";
-  teacherSelectedClassName = "";
-  scoreEntrySavedCount = 0;
-
-  adminHighestPreviewExamId = "";
-  adminHighestPreviewClassName = "";
-  adminHighestPreviewSubject = "";
-  adminDataLoadMetrics = null;
-  activeTab = "overview";
-
-  attendanceSelectedDate = "";
-  attendanceSelectedSession = null;
-  attendanceLoadedStudents = [];
-  attendanceSavedSessionId = "";
-  attendanceCalendarMonth = "";
-  attendanceCalendarMarkedDates = new Set();
-  attendanceWeeklyOverviewWeek = "";
-  attendanceWeeklyOverviewClass = "";
+  resetSharedAppStateAfterLogout();
+  resetParentSessionStateAfterLogout();
+  resetTeacherDashboardStateAfterLogout();
+  resetAttendanceStateAfterLogout();
+  resetScoreEntrySessionStateAfterLogout();
+  resetAdminDashboardStateAfterLogout();
 }
 
 async function handleLogout() {
