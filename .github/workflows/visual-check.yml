@@ -40,6 +40,7 @@ jobs:
           node --check tests/login-events.unit.cjs
           node --check tests/weekly-score-entry-sort.unit.cjs
           node --check tests/overview-default-exam.unit.cjs
+          node --check tests/overview-pagination.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
