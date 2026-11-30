@@ -33,6 +33,7 @@ function loadLogoutReset() {
   const sandbox = {
     clearedIntervals,
     clearedTimeouts,
+    window: { clearTimeout(value) { clearedTimeouts.push(value); } },
     clearInterval(value) { clearedIntervals.push(value); },
     clearTimeout(value) { clearedTimeouts.push(value); }
   };
