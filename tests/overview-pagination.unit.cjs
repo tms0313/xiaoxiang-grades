@@ -11,7 +11,7 @@ assert.ok(start >= 0 && end > start, 'overview pagination helper must exist');
 
 const sandbox = {};
 vm.runInNewContext(
-  source.slice(start, end) + '\\nglobalThis.getOverviewPaginationState = getOverviewPaginationState;',
+  source.slice(start, end) + '\nglobalThis.getOverviewPaginationState = getOverviewPaginationState;',
   sandbox
 );
 const getPagination = sandbox.getOverviewPaginationState;
