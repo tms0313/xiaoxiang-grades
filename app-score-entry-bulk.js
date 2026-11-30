@@ -442,6 +442,7 @@ async function saveExistingWeeklyScore(row) {
 
 async function refreshScoreCacheForScope(examId, subject, scope) {
   const sessionGeneration = appSessionGeneration;
+  const scoreCacheRevisionAtStart = scoresCacheRevision;
   const sessionUserId = currentUser && currentUser.id;
   const result = await db
     .from("scores")
@@ -454,6 +455,11 @@ async function refreshScoreCacheForScope(examId, subject, scope) {
     throw new Error("成績已儲存，但同步本機成績快取失敗：" + result.error.message);
   }
   if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return [];
+  if (!isScoreCacheRevisionCurrent(scoreCacheRevisionAtStart)) {
+    bulkEntryExistingScoresByStudent = new Map();
+    bulkEntryScoreContextKey = "__stale__";
+    throw new Error("成績同步期間快取已有其他更新，為避免覆蓋較新的資料，已略過這次同步；請重新整理後確認。");
+  }
 
   const refreshedRows = result.data || [];
   const normalizedExamId = String(examId);
@@ -734,14 +740,18 @@ async function saveBulkScores() {
       }));
       if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
+      let batchSaved = 0;
       results.forEach(function (item) {
         if (item.error) {
           const student = studentById.get(String(item.entry.studentId));
           failures.push((student ? student.full_name : item.entry.studentId) + "：" + item.error.message);
         } else {
           saved += 1;
+          batchSaved += 1;
         }
       });
+      // DB 已確認寫入後立即推進 revision，讓先前啟動的管理資料查詢失效。
+      if (batchSaved) markScoresCacheChanged();
 
       message.textContent = "已處理 " + Math.min(start + batch.length, entries.length) +
         " / " + entries.length + " 筆成績……";
