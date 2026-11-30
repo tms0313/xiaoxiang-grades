@@ -1,0 +1,34 @@
+/* ==================================================
+   小象文教機構｜共用工作階段與資料快取重設
+   僅管理跨功能共用狀態；各功能模組自行重設其內部狀態。
+   ================================================== */
+
+function resetSharedAppStateAfterLogout() {
+  // 先讓所有共用資料請求失效，再清空共用資料快取。
+  appSessionGeneration++;
+  dashboardRenderRequestId++;
+
+  currentUser = null;
+  currentProfile = null;
+  profileRolesCache = [];
+  teacherRoleIdsCache = new Set();
+
+  studentsCache = [];
+  examsCache = [];
+  rebuildExamIndexes();
+  profilesCache = [];
+  rebuildAdminEntityIndexes();
+
+  scoresCache = [];
+  rebuildScoresByIdCache();
+  invalidateAdminHighestPreviewCache();
+  missingExclusionsCache = [];
+
+  guardianLinksCache = [];
+  rebuildGuardianBindingIndexes();
+  studentSubjectsCache = [];
+  rebuildActiveSubjectsByStudentCache();
+
+  teacherProfilesCache = [];
+  teacherProfilesByIdCache = new Map();
+}
