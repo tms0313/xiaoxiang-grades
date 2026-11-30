@@ -456,6 +456,19 @@ function clearOverviewMissingSelection(selectedItems) {
   return selectedItems.size;
 }
 
+ 
+// 以與單筆勾選相同的複合鍵去重，避免欄位值含分隔符時發生鍵值碰撞。
+function dedupeOverviewMissingReminderItems(items) {
+  const uniqueItems = new Map();
+  (items || []).forEach(function (item) {
+    const key = getOverviewMissingSelectionKey(
+      item.examId, item.studentId, item.subject, item.scope || ""
+    );
+    uniqueItems.set(key, item);
+  });
+  return Array.from(uniqueItems.values());
+}
+
 // ==================================================
 // 7. 成績總覽
 // ==================================================
@@ -963,9 +976,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
 // ==================================================
 
 async function excludeMissingRemindersBatch(items) {
-  const uniqueItems = Array.from(new Map(items.map(item => [
-    [item.examId, item.studentId, item.subject, item.scope || ""].join("|"), item
-  ])).values());
+  const uniqueItems = dedupeOverviewMissingReminderItems(items);
   const details = uniqueItems.map(item => {
     const student = studentsByIdCache.get(String(item.studentId));
     const exam = examsByIdCache.get(String(item.examId));
