@@ -29,7 +29,8 @@
     "test:overview-batch-exclusion-dedupe": "node --test tests/overview-batch-exclusion-dedupe.unit.cjs",
     "test:overview-exclusion-cache": "node --test tests/overview-exclusion-cache.unit.cjs",
     "test:overview-refresh-exclusion-race": "node --test tests/overview-refresh-exclusion-race.unit.cjs",
-    "test:overview-refresh-score-race": "node --test tests/overview-refresh-score-race.unit.cjs"
+    "test:overview-refresh-score-race": "node --test tests/overview-refresh-score-race.unit.cjs",
+    "test:admin-bulk-score-cache-race": "node --test tests/admin-bulk-score-cache-race.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
