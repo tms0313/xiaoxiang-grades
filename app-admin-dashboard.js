@@ -318,3 +318,14 @@ function renderAdminClassHighestPreview() {
     renderAdminClassHighestPreview();
   });
 }
+
+function resetAdminDashboardStateAfterLogout() {
+  if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
+  overviewAutoRefreshTimer = null;
+  overviewAutoRefreshBusy = false;
+  adminHighestPreviewExamId = "";
+  adminHighestPreviewClassName = "";
+  adminHighestPreviewSubject = "";
+  adminDataLoadMetrics = null;
+  activeTab = "overview";
+}
