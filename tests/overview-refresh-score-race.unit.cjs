@@ -10,11 +10,11 @@ const bulkSource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-b
 
 function loadGuard() {
   const start = overviewSource.indexOf('function shouldApplyOverviewScoreRefresh(');
-  const end = overviewSource.indexOf('\\n}', start) + 2;
+  const end = overviewSource.indexOf('\n}', start) + 2;
   assert.ok(start >= 0 && end > start, 'score refresh guard must exist');
   const sandbox = {};
   vm.runInNewContext(
-    overviewSource.slice(start, end) + '\\nglobalThis.api = { shouldApplyOverviewScoreRefresh };',
+    overviewSource.slice(start, end) + '\nglobalThis.api = { shouldApplyOverviewScoreRefresh };',
     sandbox
   );
   return sandbox.api.shouldApplyOverviewScoreRefresh;
@@ -37,7 +37,7 @@ test('score refresh rejects an old result after multiple mutations or a reload/r
 
 test('refresh captures the score revision before awaiting and guards the score assignment', () => {
   const start = overviewSource.indexOf('async function refreshOverviewData(');
-  const end = overviewSource.indexOf('\\n}', start) + 2;
+  const end = overviewSource.indexOf('\n}', start) + 2;
   const handler = overviewSource.slice(start, end);
   const capture = handler.indexOf('const scoresRevisionAtRequestStart = scoresCacheRevision');
   const awaitRequests = handler.indexOf('const results = await Promise.all');
@@ -47,33 +47,33 @@ test('refresh captures the score revision before awaiting and guards the score a
   assert.ok(capture >= 0 && capture < awaitRequests);
   assert.ok(guard > awaitRequests);
   assert.ok(assignment > guard);
-  assert.match(handler, /if \\(scoresChanged\\)\\s*\\{\\s*scoresCache = nextScores;/);
+  assert.match(handler, /if \(scoresChanged\)\s*\{\s*scoresCache = nextScores;/);
 });
 
 test('central cache rebuild and local upsert/remove operations advance the revision', () => {
   assert.match(appSource, /let scoresCacheRevision = 0/);
-  assert.match(appSource, /function markScoresCacheChanged\\(\\)\\s*\\{\\s*scoresCacheRevision \\+= 1;/);
-  assert.match(appSource, /function rebuildScoresByIdCache\\(\\)\\s*\\{\\s*markScoresCacheChanged\\(\\);/);
+  assert.match(appSource, /function markScoresCacheChanged\(\)\s*\{\s*scoresCacheRevision \+= 1;/);
+  assert.match(appSource, /function rebuildScoresByIdCache\(\)\s*\{\s*markScoresCacheChanged\(\);/);
   const upsertStart = appSource.indexOf('function upsertScoreToLocalCache(');
-  const upsertEnd = appSource.indexOf('\\n}', upsertStart) + 2;
-  assert.match(appSource.slice(upsertStart, upsertEnd), /markScoresCacheChanged\\(\\);/);
+  const upsertEnd = appSource.indexOf('\n}', upsertStart) + 2;
+  assert.match(appSource.slice(upsertStart, upsertEnd), /markScoresCacheChanged\(\);/);
   const removeStart = appSource.indexOf('function removeScoreFromLocalCache(');
-  const removeEnd = appSource.indexOf('\\n}', removeStart) + 2;
-  assert.match(appSource.slice(removeStart, removeEnd), /markScoresCacheChanged\\(\\);/);
+  const removeEnd = appSource.indexOf('\n}', removeStart) + 2;
+  assert.match(appSource.slice(removeStart, removeEnd), /markScoresCacheChanged\(\);/);
 });
 
 test('in-place score edit and bulk single-row save advance the revision', () => {
-  assert.match(overviewSource, /Object\\.assign\\(score, result\\.data\\);\\s*markScoresCacheChanged\\(\\);/);
+  assert.match(overviewSource, /Object\.assign\(score, result\.data\);\s*markScoresCacheChanged\(\);/);
   const start = bulkSource.indexOf('async function saveSingleBulkScoreRow(');
-  const end = bulkSource.indexOf('\\n}', start) + 2;
-  assert.match(bulkSource.slice(start, end), /markScoresCacheChanged\\(\\);/);
+  const end = bulkSource.indexOf('\n}', start) + 2;
+  assert.match(bulkSource.slice(start, end), /markScoresCacheChanged\(\);/);
 });
 
 test('bulk scope refresh and existing-score edit rebuild the indexes after mutation', () => {
   const refreshStart = bulkSource.indexOf('async function refreshScoreCacheForScope(');
-  const refreshEnd = bulkSource.indexOf('\\n}', refreshStart) + 2;
-  assert.match(bulkSource.slice(refreshStart, refreshEnd), /scoresCache\\.length = retainedCount;[\\s\\S]*?scoresCache\\.push\\(item\\);[\\s\\S]*?rebuildScoresByIdCache\\(\\);/);
+  const refreshEnd = bulkSource.indexOf('\n}', refreshStart) + 2;
+  assert.match(bulkSource.slice(refreshStart, refreshEnd), /scoresCache\.length = retainedCount;[\s\S]*?scoresCache\.push\(item\);[\s\S]*?rebuildScoresByIdCache\(\);/);
   const editStart = bulkSource.indexOf('async function saveExistingWeeklyScore(');
-  const editEnd = bulkSource.indexOf('\\n}', editStart) + 2;
-  assert.match(bulkSource.slice(editStart, editEnd), /Object\\.assign\\(item, result\\.data\\);[\\s\\S]*?rebuildScoresByIdCache\\(\\);/);
+  const editEnd = bulkSource.indexOf('\n}', editStart) + 2;
+  assert.match(bulkSource.slice(editStart, editEnd), /Object\.assign\(item, result\.data\);[\s\S]*?rebuildScoresByIdCache\(\);/);
 });
