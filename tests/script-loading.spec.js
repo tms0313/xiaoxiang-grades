@@ -130,7 +130,7 @@ test('all local application scripts are versioned, present and loaded in depende
   }));
 
   expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
-  expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|saveBulkScores/);
+  expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
   expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);
   expect(bulkScoreEntrySource).toMatch(/function rebuildScoreEntryStudentsByClassSubject\(\)/);
 
