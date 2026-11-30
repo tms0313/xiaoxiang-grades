@@ -410,6 +410,52 @@ function getOverviewPaginationState(totalRows, pageSize, currentPage) {
   };
 }
 
+
+// 未登錄提醒勾選狀態的純資料操作；由總覽事件處理器呼叫，便於獨立回歸測試。
+function getOverviewMissingSelectionKey(examId, studentId, subject, scope) {
+  return JSON.stringify([
+    String(examId),
+    String(studentId),
+    String(subject),
+    String(scope || "")
+  ]);
+}
+
+function updateOverviewMissingSelection(selectedItems, item, isSelected) {
+  const selectionKey = getOverviewMissingSelectionKey(
+    item.examId, item.studentId, item.subject, item.scope
+  );
+  if (isSelected) {
+    selectedItems.set(selectionKey, {
+      examId: item.examId,
+      studentId: item.studentId,
+      subject: item.subject,
+      scope: item.scope || ""
+    });
+  } else {
+    selectedItems.delete(selectionKey);
+  }
+  return selectedItems.size;
+}
+
+function addOverviewMissingRowsToSelection(selectedItems, rows, startIndex, endIndex) {
+  (rows || []).slice(startIndex, endIndex).forEach(function (item) {
+    if (!item || !item.missing) return;
+    updateOverviewMissingSelection(selectedItems, {
+      examId: item.exam.id,
+      studentId: item.student.id,
+      subject: item.subject,
+      scope: item.scope || ""
+    }, true);
+  });
+  return selectedItems.size;
+}
+
+function clearOverviewMissingSelection(selectedItems) {
+  selectedItems.clear();
+  return selectedItems.size;
+}
+
 // ==================================================
 // 7. 成績總覽
 // ==================================================
@@ -491,12 +537,8 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   let overviewFilteredRows = [];
   let lastOverviewFilterSignature = null;
 
-  function missingSelectionKey(examId, studentId, subject, scope) {
-    return JSON.stringify([String(examId), String(studentId), String(subject), String(scope || "")]);
-  }
-
   function buildMissingOverviewRow(student, exam, subject, scope, showExamRange) {
-    const selectionKey = missingSelectionKey(exam.id, student.id, subject, scope);
+    const selectionKey = getOverviewMissingSelectionKey(exam.id, student.id, subject, scope);
     const selectedAttribute = selectedMissingItems.has(selectionKey) ? " checked" : "";
     return (
       "<tr class='overview-missing-row'>" +
@@ -835,36 +877,27 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   });
   $("selectAllMissingButton").addEventListener("click", function () {
     const startIndex = overviewCurrentPage * overviewPageSize;
-    overviewFilteredRows.slice(startIndex, startIndex + overviewPageSize).forEach(function (item) {
-      if (!item.missing) return;
-      const selectionKey = missingSelectionKey(item.exam.id, item.student.id, item.subject, item.scope);
-      selectedMissingItems.set(selectionKey, {
-        examId: item.exam.id,
-        studentId: item.student.id,
-        subject: item.subject,
-        scope: item.scope || ""
-      });
-    });
+    addOverviewMissingRowsToSelection(
+      selectedMissingItems,
+      overviewFilteredRows,
+      startIndex,
+      startIndex + overviewPageSize
+    );
     renderOverviewPage();
   });
   $("clearMissingSelectionButton").addEventListener("click", function () {
-    selectedMissingItems.clear();
+    clearOverviewMissingSelection(selectedMissingItems);
     renderOverviewPage();
   });
   content.onchange = function (event) {
     if (!event.target.matches("[data-select-missing]")) return;
     const box = event.target;
-    const selectionKey = box.dataset.selectionKey;
-    if (box.checked) {
-      selectedMissingItems.set(selectionKey, {
-        examId: box.dataset.examId,
-        studentId: box.dataset.studentId,
-        subject: box.dataset.subject,
-        scope: box.dataset.scope || ""
-      });
-    } else {
-      selectedMissingItems.delete(selectionKey);
-    }
+    updateOverviewMissingSelection(selectedMissingItems, {
+      examId: box.dataset.examId,
+      studentId: box.dataset.studentId,
+      subject: box.dataset.subject,
+      scope: box.dataset.scope || ""
+    }, box.checked);
     updateMissingSelectionCount();
   };
   $("batchExcludeMissingButton").addEventListener("click", async function () {
