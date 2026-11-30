@@ -64,12 +64,15 @@ test('confirmed successful batch writes advance revision before the final cache 
   const start = bulkSource.indexOf('async function saveBulkScores(');
   const end = bulkSource.indexOf('\n}', start) + 2;
   const handler = bulkSource.slice(start, end);
+  const preWriteMark = handler.indexOf('markScoresCacheChanged();');
+  const sendBatch = handler.indexOf('const results = await Promise.all(batch.map');
   const successCount = handler.indexOf('batchSaved += 1');
-  const mark = handler.indexOf('if (batchSaved) markScoresCacheChanged()');
+  const postWriteMark = handler.indexOf('if (batchSaved) markScoresCacheChanged()');
   const refresh = handler.indexOf('await refreshScoreCacheForScope(examId, subject, scope)');
 
-  assert.ok(successCount >= 0 && successCount < mark);
-  assert.ok(mark > successCount && mark < refresh);
+  assert.ok(preWriteMark >= 0 && preWriteMark < sendBatch);
+  assert.ok(successCount > sendBatch && successCount < postWriteMark);
+  assert.ok(postWriteMark > successCount && postWriteMark < refresh);
 });
 
 test('stale scope refresh invalidates the local duplicate index to force a fresh check', () => {
