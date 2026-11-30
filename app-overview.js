@@ -112,7 +112,8 @@ function areRowsEqualByFields(previousRows, nextRows, fields) {
 
 async function refreshOverviewData() {
   const sessionGeneration = appSessionGeneration;
-  // 記錄請求開始時的排除快取參考；若等待期間有人工操作或其他載入更新快取，不套用可能過期的查詢結果。
+  // 記錄兩種快取的請求起始狀態，避免非同步結果覆蓋等待期間的人工更新。
+  const scoresRevisionAtRequestStart = scoresCacheRevision;
   const exclusionsAtRequestStart = missingExclusionsCache;
   const results = await Promise.all([
     fetchAllRows(() => db.from("scores").select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").order("id", { ascending: true })),
@@ -135,7 +136,10 @@ async function refreshOverviewData() {
   const canApplyFetchedExclusions = shouldApplyOverviewExclusionRefresh(
     missingExclusionsCache, exclusionsAtRequestStart
   );
-  const scoresChanged = !areRowsEqualByFields(
+  const canApplyFetchedScores = shouldApplyOverviewScoreRefresh(
+    scoresCacheRevision, scoresRevisionAtRequestStart
+  );
+  const scoresChanged = canApplyFetchedScores && !areRowsEqualByFields(
     scoresCache,
     nextScores,
     ["id", "student_id", "exam_id", "subject", "scope", "score", "correct_count", "grade_level"]
@@ -175,6 +179,11 @@ async function refreshOverviewData() {
 // 只在查詢期間快取參考未改變時，才允許套用該次非同步讀取結果。
 function shouldApplyOverviewExclusionRefresh(currentCache, cacheAtRequestStart) {
   return currentCache === cacheAtRequestStart;
+}
+
+// 成績快取可能原地修改，因此使用 revision 而非陣列參考判斷非同步查詢是否仍有效。
+function shouldApplyOverviewScoreRefresh(currentRevision, revisionAtRequestStart) {
+  return currentRevision === revisionAtRequestStart;
 }
 
 // ==================================================
@@ -1460,6 +1469,7 @@ async function editScore(scoreId, missingEntry) {
           score.student_id, score.exam_id, score.subject, score.scope
         );
         Object.assign(score, result.data);
+        markScoresCacheChanged();
         scoresByIdCache.set(String(scoreId), score);
         updateScoreCompositeIndex(score, previousCompositeKey);
         invalidateAdminHighestPreviewCache();
