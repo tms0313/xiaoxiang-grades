@@ -102,12 +102,13 @@ async function renderTeacherDashboard() {
       teacherScoreQueries.push(function () {
         return fetchAllRows(() =>
           db.from("scores")
-            .select("student_id, exam_id, subject, scope, grade_level, score, correct_count")
+            .select("id, student_id, exam_id, subject, scope, grade_level, score, correct_count")
             .eq("subject", assignment.subject)
             .in("student_id", batchIds)
             .order("student_id", { ascending: true })
             .order("exam_id", { ascending: true })
             .order("scope", { ascending: true })
+            .order("id", { ascending: true })
         );
       });
     }
