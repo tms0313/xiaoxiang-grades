@@ -118,3 +118,16 @@ test('batch partial failures retain successful cache updates and render after al
   assert.ok(handler.indexOf('renderOverview(overviewFilters, keepPanelOpen)') > handler.indexOf('for (const item of uniqueItems)'));
   assert.match(handler, /if \(failures\.length\)/);
 });
+
+
+test('excluded reminder rows are rendered only when the hidden panel is first opened', () => {
+  const renderStart = source.indexOf('function renderOverview(');
+  const renderEnd = source.indexOf('\n}\n\n// ==================================================', renderStart);
+  const render = source.slice(renderStart, renderEnd);
+
+  assert.match(render, /function renderExcludedReminderRows\(\)[\s\S]*?tbody\.dataset\.loaded === "true"[\s\S]*?buildExcludedReminderRows\(\)/);
+  assert.match(render, /<tbody id='excludedReminderRows' data-loaded='false'>/);
+  assert.doesNotMatch(render, /<tbody id='excludedReminderRows'>\s*["+]\s*\(buildExcludedReminderRows\(\)/);
+  assert.match(render, /if \(opening\) renderExcludedReminderRows\(\)/);
+  assert.match(render, /if \(keepExcludedPanelOpen\)[\s\S]*?renderExcludedReminderRows\(\)/);
+});
