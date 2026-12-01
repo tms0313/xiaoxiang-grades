@@ -6,22 +6,36 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
 
-function loadOverviewFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
-  const end = source.indexOf('\n}', start) + 2;
-  assert.ok(start >= 0 && end > start, name + ' helper must exist');
+function loadOverviewSelectionHelpers() {
+  const names = [
+    'getOverviewMissingSelectionKey',
+    'updateOverviewMissingSelection',
+    'addOverviewMissingRowsToSelection',
+    'clearOverviewMissingSelection'
+  ];
+  const declarations = names.map(name => {
+    const start = source.indexOf('function ' + name + '(');
+    const end = source.indexOf('\n}', start) + 2;
+    assert.ok(start >= 0 && end > start, name + ' helper must exist');
+    return source.slice(start, end);
+  });
   const sandbox = {};
   vm.runInNewContext(
-    source.slice(start, end) + '\nglobalThis.loaded = ' + name + ';',
+    declarations.join('\n') +
+      '\nglobalThis.selectionHelpers = {' +
+      ' getOverviewMissingSelectionKey, updateOverviewMissingSelection,' +
+      ' addOverviewMissingRowsToSelection, clearOverviewMissingSelection' +
+      ' };',
     sandbox
   );
-  return sandbox.loaded;
+  return sandbox.selectionHelpers;
 }
 
-const getSelectionKey = loadOverviewFunction('getOverviewMissingSelectionKey');
-const updateSelection = loadOverviewFunction('updateOverviewMissingSelection');
-const addPageRows = loadOverviewFunction('addOverviewMissingRowsToSelection');
-const clearSelection = loadOverviewFunction('clearOverviewMissingSelection');
+const selectionHelpers = loadOverviewSelectionHelpers();
+const getSelectionKey = selectionHelpers.getOverviewMissingSelectionKey;
+const updateSelection = selectionHelpers.updateOverviewMissingSelection;
+const addPageRows = selectionHelpers.addOverviewMissingRowsToSelection;
+const clearSelection = selectionHelpers.clearOverviewMissingSelection;
 
 function item(examId, studentId, subject = '數學', scope = '第一章') {
   return { examId, studentId, subject, scope };
