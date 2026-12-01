@@ -179,13 +179,23 @@ async function clearAllLoginLogs() {
 // 13-1. 學生週考檢閱紀錄
 // ==================================================
 
+function getDefaultStudentReviewExamId(examList) {
+  if (!Array.isArray(examList) || !examList.length) return "";
+  // 清單依 start_date 由新到舊排序；只採用具備相同排序欄位的週期。
+  const datedExams = examList.filter(exam => exam && exam.start_date);
+  const candidates = datedExams.length ? datedExams : examList;
+  const previousWeekExam = candidates[Math.min(1, candidates.length - 1)];
+  return previousWeekExam && previousWeekExam.id != null
+    ? String(previousWeekExam.id)
+    : "";
+}
+
 async function renderStudentReviewRecords(selectedExamId) {
   const content = $("adminContent");
   // 考試日期索引已於管理資料載入時排序，匯出頁直接共用，避免每次進入頁面重複複製與排序。
   const examList = examsByDateDescCache;
   const activeStudents = explicitlyActiveStudentsCache;
-  const currentExamId = selectedExamId ||
-    (examList.length ? String(examList[0].id) : "");
+  const currentExamId = selectedExamId || getDefaultStudentReviewExamId(examList);
 
   content.innerHTML =
     "<h2 class='section-title'>學生週考檢閱紀錄</h2>" +

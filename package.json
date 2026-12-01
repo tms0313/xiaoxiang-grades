@@ -30,7 +30,8 @@
     "test:overview-exclusion-cache": "node --test tests/overview-exclusion-cache.unit.cjs",
     "test:overview-refresh-exclusion-race": "node --test tests/overview-refresh-exclusion-race.unit.cjs",
     "test:overview-refresh-score-race": "node --test tests/overview-refresh-score-race.unit.cjs",
-    "test:admin-bulk-score-cache-race": "node --test tests/admin-bulk-score-cache-race.unit.cjs"
+    "test:admin-bulk-score-cache-race": "node --test tests/admin-bulk-score-cache-race.unit.cjs",
+    "test:student-review-default-previous-week": "node --test tests/student-review-default-previous-week.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
