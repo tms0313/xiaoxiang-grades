@@ -3,6 +3,18 @@
    保留原有函式名稱、Supabase 呼叫與帳號安全流程。
    依賴 app.js 提供的資料快取與共用函式；由 index.html 在 app.js 前載入。
    ================================================== */
+// 家長綁定清單使用既有 DOM 列做篩選，避免每次輸入關鍵字都重建表格節點。
+function getGuardianRowVisibility(items, selectedClass, keyword) {
+  const classFilter = String(selectedClass || "");
+  const keywordFilter = String(keyword || "").trim().toLocaleLowerCase();
+  return (Array.isArray(items) ? items : []).map(function (item) {
+    const matchesClass = !classFilter || item.className === classFilter;
+    const matchesKeyword = !keywordFilter ||
+      String(item.searchText || "").toLocaleLowerCase().includes(keywordFilter);
+    return matchesClass && matchesKeyword;
+  });
+}
+
 // ==================================================
 // 11. 家長帳號建立、家長及學生綁定
 // ==================================================
@@ -157,23 +169,6 @@ function renderGuardians() {
     guardianRowsByClass.get(item.className).push(item);
   });
 
-  function buildGuardianRows() {
-    const selectedClass = $("guardianClass") ? $("guardianClass").value : "";
-    const keyword = $("guardianKeyword")
-      ? $("guardianKeyword").value.trim().toLocaleLowerCase()
-      : "";
-    const candidates = selectedClass
-      ? (guardianRowsByClass.get(selectedClass) || [])
-      : guardianRowItems;
-    const rows = [];
-
-    candidates.forEach(function (item) {
-      if (keyword && !item.searchText.includes(keyword)) return;
-      rows.push(item.html);
-    });
-
-    return { html: rows.join(""), count: rows.length };
-  }
 
   content.innerHTML =
     "<h2 class='section-title'>家長帳號管理</h2>" +
@@ -212,7 +207,11 @@ function renderGuardians() {
       "<div class='table-wrap'><table class='guardian-management-table'>" +
         "<thead><tr><th>班級</th><th>學生姓名</th><th>家長名稱／帳號</th><th>綁定狀態</th><th>操作</th></tr></thead>" +
         "<tbody id='guardianRows'>" +
-          (buildGuardianRows().html || "<tr><td colspan='5' class='empty'>目前沒有家長帳號資料</td></tr>") +
+          (guardianRowItems.length
+            ? guardianRowItems.map(function (item, index) {
+                return item.html.replace("<tr", "<tr data-guardian-row-index='" + index + "'");
+              }).join("") + "<tr id='guardianNoResults' hidden><td colspan='5' class='empty'>沒有符合條件的家長或學生</td></tr>"
+            : "<tr><td colspan='5' class='empty'>目前沒有家長帳號資料</td></tr>") +
         "</tbody>" +
       "</table></div>" +
     "</div>";
@@ -221,11 +220,22 @@ function renderGuardians() {
   $("guardianForm").addEventListener("submit", saveGuardianBinding);
 
   function refreshGuardianRows() {
-    const result = buildGuardianRows();
-    $("guardianRows").innerHTML =
-      result.html || "<tr><td colspan='5' class='empty'>沒有符合條件的家長或學生</td></tr>";
+    const rows = $("guardianRows").querySelectorAll("[data-guardian-row-index]");
+    const visibility = getGuardianRowVisibility(
+      guardianRowItems,
+      $("guardianClass").value,
+      $("guardianKeyword").value
+    );
+    let visibleCount = 0;
+    rows.forEach(function (row) {
+      const visible = visibility[Number(row.dataset.guardianRowIndex)] === true;
+      row.hidden = !visible;
+      if (visible) visibleCount++;
+    });
+    const noResults = $("guardianNoResults");
+    if (noResults) noResults.hidden = visibleCount > 0;
     const counter = $("guardianResultCount");
-    if (counter) counter.textContent = "符合條件 " + result.count + " 筆";
+    if (counter) counter.textContent = "符合條件 " + visibleCount + " 筆";
   }
 
   $("guardianClass").addEventListener("change", refreshGuardianRows);
