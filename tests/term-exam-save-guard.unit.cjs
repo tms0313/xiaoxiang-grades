@@ -56,11 +56,30 @@ test('term exam batch save rejects concurrent clicks and locks editing before aw
   assert.match(handler, /finally\s*\{\s*termExamSaveInProgress=false;\s*setTermExamSaveUiLocked\(false\);/);
 });
 
-test('successful save avoids refreshing detached term exam page elements', () => {
+test('save and delete mutations are mutually exclusive', () => {
+  const save = getSaveClassSource();
+  const deleteHandler = getDeleteHandlerSource();
+  assert.ok(save.includes('if(termExamSaveInProgress||termExamDeleteInProgress)return;'));
+  assert.ok(deleteHandler.includes('!del || del.disabled || termExamDeleteInProgress || termExamSaveInProgress'));
+  assert.ok(deleteHandler.includes('if (termExamSaveInProgress||termExamDeleteInProgress) return;'));
+});
+
+test('save refreshes only the original connected page instance', () => {
   const handler = getSaveClassSource();
-  const pageGuard = handler.indexOf('$("termExamRoster")?.isConnected&&$("termExamRecords")?.isConnected');
-  const refresh = handler.indexOf('await loadRecords();renderRoster();');
+  assert.ok(handler.includes('const rosterRoot=$("termExamRoster"),recordsRoot=$("termExamRecords");'));
+  const pageGuard = handler.indexOf('rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot)');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
+});
+
+test('loadRecords discards stale responses after the originating page is detached', () => {
+  const start = source.indexOf('async function loadRecords(expectedRoot)');
+  const end = source.indexOf('\n   const saved=read(prefKey,{})', start);
+  assert.ok(start >= 0 && end > start, 'loadRecords with expected root must exist');
+  const loader = source.slice(start, end);
+  const responseGuard = loader.indexOf('if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;');
+  const cacheWrite = loader.indexOf('records=res.data||[];');
+  assert.ok(responseGuard >= 0 && responseGuard < cacheWrite);
 });
 
 
