@@ -80,3 +80,58 @@ test('handles an empty or missing roster without scanning the score index', () =
   assert.equal(buildIndex(null, 'exam-1', '英文', 'Unit 1', scoreIndex).size, 0);
   assert.equal(lookups, 0);
 });
+
+
+test('flushes a pending draft with the previous rendered condition before a filter redraw', () => {
+  const oldCondition = {
+    examId: 'exam-old',
+    className: '國一班',
+    subject: '英文',
+    scope: 'Unit 1'
+  };
+  const root = {
+    querySelectorAll() {
+      return [{
+        dataset: { bulkStudent: 'student-1' },
+        querySelector(selector) {
+          if (selector === '[data-bulk-score]') return { value: '87' };
+          if (selector === '[data-bulk-grade]') return null;
+          if (selector === '[data-bulk-status]') return { value: 'normal' };
+          return null;
+        }
+      }];
+    }
+  };
+  const writes = [];
+  let clearedTimer = null;
+  const sandbox = {
+    BULK_SCORE_DRAFT_KEY: 'bulk-draft',
+    bulkScoreDraftSaveTimer: 123,
+    bulkEntryRenderedCondition: oldCondition,
+    $: () => root,
+    clearTimeout(timer) { clearedTimer = timer; },
+    localStorage: {
+      setItem(key, value) { writes.push({ key, value: JSON.parse(value) }); }
+    },
+    Date
+  };
+  const start = source.indexOf('function persistBulkScoreDraftSnapshot(');
+  const end = source.indexOf('function saveBulkScoreDraft(', start);
+  assert.ok(start >= 0 && end > start, 'draft snapshot and flush helpers must exist');
+  vm.runInNewContext(
+    source.slice(start, end) +
+    '\nglobalThis.flushDraft = flushBulkScoreDraftSaveBeforeRender;' +
+    '\nglobalThis.getTimer = () => bulkScoreDraftSaveTimer;',
+    sandbox
+  );
+
+  sandbox.flushDraft();
+
+  assert.equal(clearedTimer, 123);
+  assert.equal(sandbox.getTimer(), null);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].key, 'bulk-draft');
+  assert.deepEqual(JSON.parse(JSON.stringify(writes[0].value.condition)), oldCondition);
+  assert.equal(writes[0].value.rows['student-1'].score, '87');
+  assert.equal(writes[0].value.rows['student-1'].status, 'normal');
+});
