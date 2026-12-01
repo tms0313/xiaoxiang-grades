@@ -24,6 +24,7 @@ let attendanceSelectedDate = "";
 let attendanceSelectedSession = null;
 let attendanceLoadedStudents = [];
 let attendanceSavedSessionId = "";
+let attendanceInitialDraftRows = [];
 let attendanceLoadRequestId = 0;
 let attendanceCalendarMonth = "";
 let attendanceCalendarMarkedDates = new Set();
@@ -53,6 +54,43 @@ function attendanceWeekRange(dateISO) {
 
 function attendanceEscape(value) {
   return escapeHtml(value == null ? "" : value);
+}
+
+function normalizeAttendanceDraftRows(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .map(row => ({
+      student_id: String(row.student_id == null ? "" : row.student_id),
+      status: String(row.status == null ? "" : row.status),
+      lateRaw: String(row.lateRaw == null ? "" : row.lateRaw),
+      checkin: String(row.checkin == null ? "" : row.checkin)
+    }))
+    .sort((a, b) => a.student_id.localeCompare(b.student_id));
+}
+
+function hasAttendanceDraftChanges(initialRows, currentRows) {
+  return JSON.stringify(normalizeAttendanceDraftRows(initialRows)) !==
+    JSON.stringify(normalizeAttendanceDraftRows(currentRows));
+}
+
+function getAttendanceDraftRows() {
+  return Array.from(
+    document.querySelectorAll("#attendanceSessionContent [data-attendance-row]"),
+    row => ({
+      student_id: row.dataset.studentId,
+      status: row.querySelector(".attendance-status-select").value,
+      lateRaw: row.querySelector(".attendance-late-input").value,
+      checkin: row.querySelector(".attendance-checkin-select").value
+    })
+  );
+}
+
+function attendanceHasUnsavedChanges() {
+  return hasAttendanceDraftChanges(attendanceInitialDraftRows, getAttendanceDraftRows());
+}
+
+function confirmAttendanceDraftDiscard(actionLabel) {
+  return !attendanceHasUnsavedChanges() ||
+    confirm("目前有尚未儲存的出缺席修改。確定要" + actionLabel + "？未儲存的內容將會遺失。");
 }
 
 function attendanceInjectStyles() {
@@ -175,6 +213,7 @@ function renderAttendanceCalendar(errorText) {
 
   calendar.querySelectorAll("[data-attendance-calendar-date]").forEach(button => {
     button.addEventListener("click", function () {
+      if (!confirmAttendanceDraftDiscard("切換日期")) return;
       attendanceSelectedDate = this.dataset.attendanceCalendarDate;
       const dateInput = $("attendanceDate");
       if (dateInput) dateInput.value = attendanceSelectedDate;
@@ -412,6 +451,7 @@ function renderAttendanceManagement() {
 
   content.querySelectorAll("[data-attendance-session]").forEach(button => {
     button.addEventListener("click", async function () {
+      if (!confirmAttendanceDraftDiscard("切換課堂")) return;
       const index = Number(this.dataset.attendanceSession);
       attendanceSelectedSession = sessions[index];
       content.querySelectorAll(".attendance-session-btn").forEach(item => item.classList.remove("active"));
@@ -432,6 +472,7 @@ async function loadAttendanceSessionStudents() {
 
   panel.innerHTML = "<div class='empty'>正在載入學生名單及既有紀錄……</div>";
   attendanceSavedSessionId = "";
+  attendanceInitialDraftRows = [];
 
   // 課堂與學生資料互不依賴，平行讀取以縮短等待時間。
   const [sessionLookup, studentsResult] = await Promise.all([
@@ -565,6 +606,8 @@ async function loadAttendanceSessionStudents() {
         "<div id='attendanceSaveMessage' aria-live='polite'></div>"
       : "<div class='empty'>此班目前沒有啟用中的學生。</div>");
 
+  attendanceInitialDraftRows = getAttendanceDraftRows();
+
   panel.querySelectorAll("[data-attendance-row]").forEach(row => {
     const statusSelect = row.querySelector(".attendance-status-select");
     const lateInput = row.querySelector(".attendance-late-input");
@@ -596,7 +639,9 @@ async function loadAttendanceSessionStudents() {
 
   if ($("attendanceSaveButton")) {
     $("attendanceSaveButton").addEventListener("click", saveAttendanceSessionRecords);
-    $("attendanceReloadButton").addEventListener("click", loadAttendanceSessionStudents);
+    $("attendanceReloadButton").addEventListener("click", function () {
+      if (confirmAttendanceDraftDiscard("重新載入")) loadAttendanceSessionStudents();
+    });
     if ($("attendanceClearSessionButton")) {
       $("attendanceClearSessionButton").addEventListener("click", clearAttendanceSessionRecords);
     }
@@ -727,6 +772,7 @@ async function saveAttendanceSessionRecords() {
       attendanceSelectedSession.time === selectedSession.time
     ) {
       attendanceSavedSessionId = savedSessionId;
+      attendanceInitialDraftRows = rows;
     }
 
     message.className = "attendance-status-message success";
@@ -796,6 +842,7 @@ function resetAttendanceStateAfterLogout() {
   attendanceSelectedSession = null;
   attendanceLoadedStudents = [];
   attendanceSavedSessionId = "";
+  attendanceInitialDraftRows = [];
   attendanceCalendarMonth = "";
   attendanceCalendarMarkedDates = new Set();
   attendanceWeeklyOverviewWeek = "";
