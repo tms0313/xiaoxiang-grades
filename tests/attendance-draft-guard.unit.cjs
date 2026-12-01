@@ -144,7 +144,8 @@ function runAdminTabHashChange(options) {
 }
 
 test('an active attendance save blocks date and session switching before draft checks', () => {
-  const dateHandler = source.slice(source.indexOf("button.addEventListener('click', function () {", source.indexOf('function renderAttendanceCalendar')), source.indexOf('calendar.querySelectorAll("[data-attendance-calendar-month]"'));
+  const dateStart = source.indexOf('calendar.querySelectorAll("[data-attendance-calendar-date]")', source.indexOf('function renderAttendanceCalendar'));
+  const dateHandler = source.slice(dateStart, source.indexOf('calendar.querySelectorAll("[data-attendance-calendar-month]"', dateStart));
   const sessionHandler = source.slice(source.indexOf('content.querySelectorAll("[data-attendance-session]")'), source.indexOf('\n}\n\nasync function loadAttendanceSessionStudents'));
   assert.ok(dateHandler.indexOf('blockAttendanceNavigationDuringSave()') >= 0);
   assert.ok(dateHandler.indexOf('blockAttendanceNavigationDuringSave()') < dateHandler.indexOf('attendanceSelectedDate ='));
