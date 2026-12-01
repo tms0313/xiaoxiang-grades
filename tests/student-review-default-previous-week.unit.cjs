@@ -39,6 +39,15 @@ test('ignores undated records when selecting the previous exam week', () => {
   assert.equal(selectDefaultExam(exams), 'previous');
 });
 
+test('ignores end-date-only records because ordering uses start_date', () => {
+  const exams = [
+    { id: 'latest', start_date: '2026-11-23' },
+    { id: 'previous', start_date: '2026-11-16' },
+    { id: 'end-only', end_date: '2026-11-30' }
+  ];
+  assert.equal(selectDefaultExam(exams), 'previous');
+});
+
 
 test('returns an empty value when no exam period exists', () => {
   assert.equal(selectDefaultExam([]), '');
