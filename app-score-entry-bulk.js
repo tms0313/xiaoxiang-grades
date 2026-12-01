@@ -30,13 +30,21 @@ function rebuildScoreEntryStudentsByClassSubject() {
   });
 }
 
+// 新增範圍只影響補登名單；變更考試、班級或科目才需要重繪既有成績。
+function getWeeklyScoreEntryRefreshTargets(controlId) {
+  if (controlId === "scoreScope") return ["bulk"];
+  if (["scoreExam", "scoreClass", "scoreSubject"].includes(controlId)) return ["existing", "bulk"];
+  return [];
+}
+
 // 對外初始化入口：批次模組自行管理篩選、既有成績及批次名冊的事件與渲染。
 function initializeWeeklyScoreEntryPanels() {
   rebuildScoreEntryStudentsByClassSubject();
   ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"].forEach(function (id) {
     $(id).addEventListener("change", function () {
-      renderExistingWeeklyScores();
-      renderBulkScoreEntryRows();
+      const targets = getWeeklyScoreEntryRefreshTargets(id);
+      if (targets.includes("existing")) renderExistingWeeklyScores();
+      if (targets.includes("bulk")) renderBulkScoreEntryRows();
     });
   });
   $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
