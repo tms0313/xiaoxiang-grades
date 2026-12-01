@@ -126,6 +126,7 @@ function runAdminTabHashChange(options) {
     },
     document: { getElementById() { return {}; } },
     getAdminTabFromHash() { return settings.nextTab || 'scores'; },
+    blockAttendanceNavigationDuringSave() { return settings.saving === true; },
     confirmAttendanceDraftDiscard(label) {
       calls.discard.push(label);
       return settings.allowDiscard === true;
@@ -141,6 +142,28 @@ function runAdminTabHashChange(options) {
   sandbox.api.handleAdminTabHashChange();
   return { activeTab: sandbox.api.getActiveTab(), calls };
 }
+
+test('an active attendance save blocks date and session switching before draft checks', () => {
+  const dateStart = source.indexOf('calendar.querySelectorAll("[data-attendance-calendar-date]")', source.indexOf('function renderAttendanceCalendar'));
+  const dateHandler = source.slice(dateStart, source.indexOf('calendar.querySelectorAll("[data-attendance-calendar-month]"', dateStart));
+  const sessionHandler = source.slice(source.indexOf('content.querySelectorAll("[data-attendance-session]")'), source.indexOf('\n}\n\nasync function loadAttendanceSessionStudents'));
+  assert.ok(dateHandler.indexOf('blockAttendanceNavigationDuringSave()') >= 0);
+  assert.ok(dateHandler.indexOf('blockAttendanceNavigationDuringSave()') < dateHandler.indexOf('attendanceSelectedDate ='));
+  assert.ok(sessionHandler.indexOf('blockAttendanceNavigationDuringSave()') >= 0);
+  assert.ok(sessionHandler.indexOf('blockAttendanceNavigationDuringSave()') < sessionHandler.indexOf('attendanceSelectedSession ='));
+});
+
+test('attendance navigation guard reports and blocks while a save is in progress', () => {
+  const start = source.indexOf('function blockAttendanceNavigationDuringSave()');
+  const end = source.indexOf('\nfunction buildAttendanceWeeklyOverviewSummary', start);
+  assert.ok(start >= 0 && end > start);
+  const message = { className: '', textContent: '' };
+  const sandbox = { $(id) { return id === 'attendanceSaveMessage' ? message : null; } };
+  vm.runInNewContext('let attendanceSaveInProgress = true;\n' + source.slice(start, end) + '\nglobalThis.guard = blockAttendanceNavigationDuringSave;', sandbox);
+  assert.equal(sandbox.guard(), true);
+  assert.equal(message.className, 'attendance-status-message error');
+  assert.match(message.textContent, /正在儲存/);
+});
 
 test('rendering a new attendance management view clears the previous draft snapshot', () => {
   const start = source.indexOf('function renderAttendanceManagement()');
@@ -176,4 +199,13 @@ test('switching between non-attendance admin tabs does not prompt about attendan
   assert.equal(result.activeTab, 'scores');
   assert.deepEqual(result.calls.discard, []);
   assert.equal(result.calls.renders, 1);
+});
+
+
+test('an active attendance save prevents leaving the attendance admin tab', () => {
+  const result = runAdminTabHashChange({ activeTab: 'attendance', nextTab: 'scores', saving: true, allowDiscard: true });
+  assert.equal(result.activeTab, 'attendance');
+  assert.deepEqual(result.calls.discard, []);
+  assert.equal(result.calls.renders, 0);
+  assert.deepEqual(result.calls.replace[0], [null, '', '#admin/attendance']);
 });

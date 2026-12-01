@@ -213,6 +213,7 @@ function renderAttendanceCalendar(errorText) {
 
   calendar.querySelectorAll("[data-attendance-calendar-date]").forEach(button => {
     button.addEventListener("click", function () {
+      if (blockAttendanceNavigationDuringSave()) return;
       if (!confirmAttendanceDraftDiscard("切換日期")) return;
       attendanceSelectedDate = this.dataset.attendanceCalendarDate;
       const dateInput = $("attendanceDate");
@@ -453,6 +454,7 @@ function renderAttendanceManagement() {
 
   content.querySelectorAll("[data-attendance-session]").forEach(button => {
     button.addEventListener("click", async function () {
+      if (blockAttendanceNavigationDuringSave()) return;
       if (!confirmAttendanceDraftDiscard("切換課堂")) return;
       const index = Number(this.dataset.attendanceSession);
       attendanceSelectedSession = sessions[index];
@@ -651,6 +653,17 @@ async function loadAttendanceSessionStudents() {
 }
 
 let attendanceSaveInProgress = false;
+
+// 儲存尚未完成時，禁止離開目前課堂，避免新課堂畫面被前一筆儲存流程干擾。
+function blockAttendanceNavigationDuringSave() {
+  if (!attendanceSaveInProgress) return false;
+  const message = $("attendanceSaveMessage");
+  if (message) {
+    message.className = "attendance-status-message error";
+    message.textContent = "出缺席紀錄正在儲存，請稍候完成後再切換日期或課堂。";
+  }
+  return true;
+}
 
 function buildAttendanceWeeklyOverviewSummary(values) {
   const leaveCount = Number(values.leaveCount || 0);

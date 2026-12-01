@@ -19,6 +19,10 @@ function getAdminTabFromHash() {
 function handleAdminTabHashChange() {
   const nextTab = getAdminTabFromHash();
   if (!nextTab || nextTab === activeTab || !document.getElementById("adminTabs")) return;
+  if (activeTab === "attendance" && nextTab !== "attendance" && blockAttendanceNavigationDuringSave()) {
+    window.history.replaceState(null, "", "#admin/attendance");
+    return;
+  }
   if (
     activeTab === "attendance" &&
     nextTab !== "attendance" &&
