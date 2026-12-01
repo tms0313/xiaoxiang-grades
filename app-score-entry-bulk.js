@@ -446,11 +446,15 @@ async function saveExistingWeeklyScore(row) {
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
   try {
+    // 寫入前推進版本，避免儲存期間啟動的舊查詢在稍後覆蓋本次修改。
+    markScoresCacheChanged();
     const result = await db.from("scores").update({
       score: score, correct_count: correctCount, grade_level: gradeLevel
     }).eq("id", id).select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").single();
     if (result.error) throw result.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    // DB 已確認更新後再次推進版本，涵蓋寫入期間啟動的查詢。
+    markScoresCacheChanged();
     Object.assign(item, result.data);
     rebuildScoresByIdCache();
     updateScoreCompositeIndex(item);
@@ -585,12 +589,16 @@ async function saveSingleBulkScoreRow(row) {
   const sessionUserId = currentUser && currentUser.id;
   try {
     const payload = { student_id: studentId, exam_id: examId, subject, scope, score, correct_count: correctCount, grade_level: gradeLevel };
+    // 寫入前推進版本，避免儲存期間啟動的舊查詢在稍後覆蓋本次修改。
+    markScoresCacheChanged();
     const result = duplicate
       ? await db.from("scores").update(payload).eq("id", duplicate.id).select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").single()
       : await db.from("scores").insert(payload).select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").single();
     if (result.error) throw result.error;
     if (!result.data) throw new Error("成績已送出，但未取得儲存後的資料，請重新整理確認。");
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    // DB 已確認寫入後再次推進版本，涵蓋寫入期間啟動的查詢。
+    markScoresCacheChanged();
 
     // 更新既有物件或附加新資料，維持共用條件索引與 ID 索引的一致性。
     if (duplicate) {
