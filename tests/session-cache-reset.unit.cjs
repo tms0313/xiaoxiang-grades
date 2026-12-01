@@ -259,7 +259,7 @@ test('overview search debounce invalidates queued callbacks and clears its timer
   vm.runInNewContext([
     extractFunction(overviewSource, 'clearOverviewSearchDebounce'),
     extractFunction(overviewSource, 'scheduleOverviewSearch')
-  ].join('\n') + \`
+  ].join('\n') + `
     scheduleOverviewSearch(() => { globalThis.filterCalls++; });
     globalThis.firstTimerId = overviewSearchTimer;
     clearOverviewSearchDebounce();
