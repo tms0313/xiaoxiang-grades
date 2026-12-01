@@ -116,7 +116,7 @@ const adminDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-adm
 function runAdminTabHashChange(options) {
   const settings = options || {};
   const start = adminDashboardSource.indexOf('function handleAdminTabHashChange()');
-  const end = adminDashboardSource.indexOf('\\nfunction renderAdminDashboard()', start);
+  const end = adminDashboardSource.indexOf('\nfunction renderAdminDashboard()', start);
   assert.ok(start >= 0 && end > start, 'admin tab hash handler must exist');
   const calls = { discard: [], replace: [], renders: 0 };
   const sandbox = {
@@ -133,9 +133,9 @@ function runAdminTabHashChange(options) {
     renderAdminTab() { calls.renders += 1; }
   };
   vm.runInNewContext(
-    'let activeTab = ' + JSON.stringify(settings.activeTab || 'attendance') + ';\\n' +
+    'let activeTab = ' + JSON.stringify(settings.activeTab || 'attendance') + ';\n' +
     adminDashboardSource.slice(start, end) +
-    '\\nglobalThis.api = { handleAdminTabHashChange, getActiveTab: () => activeTab };',
+    '\nglobalThis.api = { handleAdminTabHashChange, getActiveTab: () => activeTab };',
     sandbox
   );
   sandbox.api.handleAdminTabHashChange();
