@@ -109,8 +109,8 @@ test('term exam delete UI lock disables both edit and delete actions', () => {
 
 test('term exam delete blocks concurrent edit/delete actions and locks controls before awaiting deletion', () => {
   const handler = getDeleteHandlerSource();
-  assert.match(handler, /if \(termExamDeleteInProgress\) return;/);
-  assert.match(handler, /!del \|\| del\.disabled \|\| termExamDeleteInProgress/);
+  assert.match(handler, /if \(termExamSaveInProgress\|\|termExamDeleteInProgress\) return;/);
+  assert.match(handler, /!del \|\| del\.disabled \|\| termExamDeleteInProgress \|\| termExamSaveInProgress/);
   const lock = handler.indexOf('termExamDeleteInProgress = true;');
   const uiLock = handler.indexOf('setTermExamDeleteUiLocked(recordsRoot, true);');
   const deletion = handler.indexOf('await db.from("term_exam_scores").delete()');
@@ -121,7 +121,7 @@ test('term exam delete blocks concurrent edit/delete actions and locks controls 
 test('term exam delete refreshes only the same connected page that initiated it', () => {
   const handler = getDeleteHandlerSource();
   const pageGuard = handler.indexOf('recordsRoot.isConnected && $("termExamRecords") === recordsRoot');
-  const refresh = handler.indexOf('await loadRecords();');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot);');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
   assert.match(handler, /rosterRoot\.isConnected && \$\("termExamRoster"\) === rosterRoot/);
 });
