@@ -276,9 +276,9 @@ test('overview search debounce invalidates queued callbacks and clears its timer
 });
 
 test('rendering a new overview invalidates the previous search debounce', () => {
-  assert.match(overviewSource, /function renderOverview\\([^)]*\\) \\{\\s*\/\/[^\\n]*\\n  clearOverviewSearchDebounce\\(\\);/);
-  assert.match(overviewSource, /function stopOverviewAutoRefresh\\(\\) \\{[\\s\\S]*?clearOverviewSearchDebounce\\(\\);/);
-  assert.match(overviewSource, /function resetOverviewSessionStateAfterLogout\\(\\) \\{[\\s\\S]*?stopOverviewAutoRefresh\\(\\);/);
+  assert.match(overviewSource, /function renderOverview\([^)]*\) \{\s*\/\/[^\n]*\n  clearOverviewSearchDebounce\(\);/);
+  assert.match(overviewSource, /function stopOverviewAutoRefresh\(\) \{[\s\S]*?clearOverviewSearchDebounce\(\);/);
+  assert.match(overviewSource, /function resetOverviewSessionStateAfterLogout\(\) \{[\s\S]*?stopOverviewAutoRefresh\(\);/);
 });
 
 test('overview timer lifecycle is owned by the overview module', () => {
