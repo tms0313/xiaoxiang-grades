@@ -3,6 +3,74 @@
 // 由 index.html 在 app.js 前載入；沿用 app.js 的共用資料快取與工具函式。
 // ==================================================
 
+let overviewAutoRefreshTimer = null;
+let overviewAutoRefreshBusy = false;
+let overviewAutoRefreshGeneration = 0;
+
+// 總覽模組獨自管理自動更新計時器，避免頁籤與登出協調器操作內部狀態。
+function stopOverviewAutoRefresh() {
+  overviewAutoRefreshGeneration += 1;
+  if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
+  overviewAutoRefreshTimer = null;
+  overviewAutoRefreshBusy = false;
+}
+
+function startOverviewAutoRefresh() {
+  stopOverviewAutoRefresh();
+  const refreshGeneration = overviewAutoRefreshGeneration;
+
+  overviewAutoRefreshTimer = setInterval(async function () {
+    if (
+      refreshGeneration !== overviewAutoRefreshGeneration ||
+      document.visibilityState === "hidden" ||
+      activeTab !== "overview" ||
+      overviewAutoRefreshBusy ||
+      !$("overviewRows")
+    ) return;
+
+    overviewAutoRefreshBusy = true;
+    const currentFilters = {
+      search: $("overviewSearch") ? $("overviewSearch").value : "",
+      examId: $("overviewExam") ? $("overviewExam").value : "",
+      className: $("overviewClass") ? $("overviewClass").value : "",
+      subject: $("overviewSubject") ? $("overviewSubject").value : "",
+      status: $("overviewStatus") ? $("overviewStatus").value : "all"
+    };
+    const currentScrollY = window.scrollY;
+    const excludedPanel = $("excludedRemindersPanel");
+    const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
+
+    try {
+      const dataChanged = await refreshOverviewData();
+      if (refreshGeneration !== overviewAutoRefreshGeneration) return;
+
+      const filtersStillMatch =
+        currentFilters.search === ($("overviewSearch") ? $("overviewSearch").value : "") &&
+        currentFilters.examId === ($("overviewExam") ? $("overviewExam").value : "") &&
+        currentFilters.className === ($("overviewClass") ? $("overviewClass").value : "") &&
+        currentFilters.subject === ($("overviewSubject") ? $("overviewSubject").value : "") &&
+        currentFilters.status === ($("overviewStatus") ? $("overviewStatus").value : "all");
+
+      if (dataChanged && activeTab === "overview" && $("overviewRows") && filtersStillMatch) {
+        renderOverview(currentFilters, keepPanelOpen);
+        window.scrollTo({ top: currentScrollY, behavior: "auto" });
+      }
+    } catch (error) {
+      if (refreshGeneration === overviewAutoRefreshGeneration) {
+        console.error("成績總覽自動更新失敗：", error);
+      }
+    } finally {
+      if (refreshGeneration === overviewAutoRefreshGeneration) {
+        overviewAutoRefreshBusy = false;
+      }
+    }
+  }, 60000);
+}
+
+function resetOverviewSessionStateAfterLogout() {
+  stopOverviewAutoRefresh();
+}
+
 function areRowsEqualByFields(previousRows, nextRows, fields) {
   if (previousRows === nextRows) return true;
   if (!Array.isArray(previousRows) || !Array.isArray(nextRows)) return false;
@@ -739,40 +807,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
 
   filterRows();
 
-  if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
-  overviewAutoRefreshTimer = setInterval(async function () {
-    if (document.visibilityState === "hidden" || activeTab !== "overview" || overviewAutoRefreshBusy || !$("overviewRows")) return;
-
-    overviewAutoRefreshBusy = true;
-    const currentFilters = {
-      search: $("overviewSearch") ? $("overviewSearch").value : "",
-      examId: $("overviewExam") ? $("overviewExam").value : "",
-      className: $("overviewClass") ? $("overviewClass").value : "",
-      subject: $("overviewSubject") ? $("overviewSubject").value : "",
-      status: $("overviewStatus") ? $("overviewStatus").value : "all"
-    };
-    const currentScrollY = window.scrollY;
-    const excludedPanel = $("excludedRemindersPanel");
-    const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
-
-    try {
-      const dataChanged = await refreshOverviewData();
-      const filtersStillMatch =
-        currentFilters.search === ($("overviewSearch") ? $("overviewSearch").value : "") &&
-        currentFilters.examId === ($("overviewExam") ? $("overviewExam").value : "") &&
-        currentFilters.className === ($("overviewClass") ? $("overviewClass").value : "") &&
-        currentFilters.subject === ($("overviewSubject") ? $("overviewSubject").value : "") &&
-        currentFilters.status === ($("overviewStatus") ? $("overviewStatus").value : "all");
-      if (dataChanged && activeTab === "overview" && $("overviewRows") && filtersStillMatch) {
-        renderOverview(currentFilters, keepPanelOpen);
-        window.scrollTo({ top: currentScrollY, behavior: "auto" });
-      }
-    } catch (error) {
-      console.error("成績總覽自動更新失敗：", error);
-    } finally {
-      overviewAutoRefreshBusy = false;
-    }
-  }, 60000);
+  startOverviewAutoRefresh();
 }
 
 // ==================================================

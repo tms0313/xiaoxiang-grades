@@ -49,6 +49,7 @@ function loadLogoutReset() {
     let overviewAutoRefreshTimer = 101;
     let parentExamReleaseRefreshTimer = 202;
     let overviewAutoRefreshBusy = true;
+    let overviewAutoRefreshGeneration = 0;
     let currentUser = { id: 'old-user' };
     let pendingLoginEventUserId = 'old-user';
     let currentProfile = { role: 'admin' };
@@ -142,6 +143,8 @@ function loadLogoutReset() {
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
       extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
       extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
+      extractFunction(overviewSource, 'stopOverviewAutoRefresh'),
+      extractFunction(overviewSource, 'resetOverviewSessionStateAfterLogout'),
       extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
     ].join('\n') +
     authSource.slice(start, end) +
@@ -151,7 +154,7 @@ function loadLogoutReset() {
         appSessionGeneration, dashboardRenderRequestId, parentDashboardRequestId,
         teacherDashboardRequestId, attendanceLoadRequestId, attendanceCalendarRequestId,
         attendanceWeeklyOverviewRequestId, overviewAutoRefreshTimer, parentExamReleaseRefreshTimer,
-        overviewAutoRefreshBusy, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
+        overviewAutoRefreshBusy, overviewAutoRefreshGeneration, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
         studentsCache, examsCache, examsByIdCache, examsByDateDescCache, profilesCache,
         studentsByIdCache, activeStudentsCache, explicitlyActiveStudentsCache,
         activeStudentsByClassCache, parentProfilesByIdCache, scoresCache, scoresByIdCache,
@@ -191,6 +194,7 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.overviewAutoRefreshTimer, null);
   assert.equal(state.parentExamReleaseRefreshTimer, null);
   assert.equal(state.overviewAutoRefreshBusy, false);
+  assert.equal(state.overviewAutoRefreshGeneration, 1);
 
   assert.equal(state.currentUser, null);
   assert.equal(state.pendingLoginEventUserId, '');
@@ -227,6 +231,15 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.attendanceCalendarMarkedDates.size, 0);
   assert.equal(state.attendanceWeeklyOverviewWeek, '');
   assert.equal(state.attendanceWeeklyOverviewClass, '');
+});
+
+test('overview timer lifecycle is owned by the overview module', () => {
+  assert.match(overviewSource, /function startOverviewAutoRefresh\(\)/);
+  assert.match(overviewSource, /function stopOverviewAutoRefresh\(\)/);
+  assert.match(overviewSource, /function resetOverviewSessionStateAfterLogout\(\)[\s\S]*?stopOverviewAutoRefresh\(\)/);
+  assert.match(adminDashboardSource, /if \(activeTab !== "overview"\) stopOverviewAutoRefresh\(\)/);
+  assert.doesNotMatch(adminDashboardSource, /overviewAutoRefreshTimer|overviewAutoRefreshBusy/);
+  assert.doesNotMatch(appSource, /overviewAutoRefreshTimer|overviewAutoRefreshBusy/);
 });
 
 test('admin and overview requests discard results started under an earlier session', () => {

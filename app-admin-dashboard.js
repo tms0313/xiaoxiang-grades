@@ -58,10 +58,7 @@ function renderAdminDashboard() {
 }
 
 function renderAdminTab() {
-  if (activeTab !== "overview" && overviewAutoRefreshTimer) {
-    clearInterval(overviewAutoRefreshTimer);
-    overviewAutoRefreshTimer = null;
-  }
+  if (activeTab !== "overview") stopOverviewAutoRefresh();
   const systemMessage = $("systemMessage");
   const dashboard = document.querySelector(".dashboard");
   const adminTabs = $("adminTabs");
@@ -320,9 +317,6 @@ function renderAdminClassHighestPreview() {
 }
 
 function resetAdminDashboardStateAfterLogout() {
-  if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
-  overviewAutoRefreshTimer = null;
-  overviewAutoRefreshBusy = false;
   adminHighestPreviewExamId = "";
   adminHighestPreviewClassName = "";
   adminHighestPreviewSubject = "";

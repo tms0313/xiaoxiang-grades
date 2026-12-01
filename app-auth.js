@@ -100,6 +100,7 @@ function resetSessionStateAfterLogout() {
   resetAttendanceStateAfterLogout();
   resetSingleScoreEntrySessionStateAfterLogout();
   resetBulkScoreEntrySessionStateAfterLogout();
+  resetOverviewSessionStateAfterLogout();
   resetAdminDashboardStateAfterLogout();
 }
 

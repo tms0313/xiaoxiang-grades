@@ -123,6 +123,9 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.deleteExam === 'function',
     overview: typeof window.renderOverview === 'function' &&
       typeof window.refreshOverviewData === 'function' &&
+      typeof window.startOverviewAutoRefresh === 'function' &&
+      typeof window.stopOverviewAutoRefresh === 'function' &&
+      typeof window.resetOverviewSessionStateAfterLogout === 'function' &&
       typeof window.editScore === 'function' &&
       typeof window.deleteScore === 'function',
     appStyles: [...document.styleSheets].some(sheet =>

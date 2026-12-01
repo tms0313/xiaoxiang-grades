@@ -234,8 +234,6 @@ let activeTab = "overview";
 let adminHighestPreviewExamId = "";
 let adminHighestPreviewClassName = "";
 let adminHighestPreviewSubject = "";
-let overviewAutoRefreshTimer = null;
-let overviewAutoRefreshBusy = false;
 let adminDataLoadMetrics = null;
 
 // ==================================================
