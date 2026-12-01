@@ -151,7 +151,6 @@ function renderGuardians() {
     });
   });
 
-  // 預先建立班級索引；選定班級時只掃描該班列資料，全部班級仍沿用原始順序。
   // 全部班級檢視時固定依國一、國二、國三排列；未綁定家長（無班級）排在最後。
   // 使用穩定排序，班級內原有資料順序不變。
   guardianRowItems.sort(function (a, b) {
@@ -161,14 +160,6 @@ function renderGuardians() {
     const bRank = bIndex < 0 ? classOrder.length : bIndex;
     return aRank - bRank;
   });
-
-  const guardianRowsByClass = new Map();
-  guardianRowItems.forEach(function (item) {
-    if (!item.className) return;
-    if (!guardianRowsByClass.has(item.className)) guardianRowsByClass.set(item.className, []);
-    guardianRowsByClass.get(item.className).push(item);
-  });
-
 
   content.innerHTML =
     "<h2 class='section-title'>家長帳號管理</h2>" +
