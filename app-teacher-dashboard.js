@@ -307,3 +307,19 @@ function renderTeacherResults() {
     await renderDashboard();
   });
 }
+
+function resetTeacherDashboardStateAfterLogout() {
+  teacherDashboardRequestId++;
+  teacherAssignmentsCache = [];
+  teacherStudentsCache = [];
+  teacherExamsCache = [];
+  teacherExamsByIdCache = new Map();
+  teacherExamOptionsCache = "";
+  teacherScoresCache = [];
+  teacherStudentSubjectsCache = [];
+  teacherPermittedSubjectsByClass = new Map();
+  teacherStudentsByClassSubject = new Map();
+  teacherScoresByStudentExamSubject = new Map();
+  teacherSelectedExamId = "";
+  teacherSelectedClassName = "";
+}

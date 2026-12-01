@@ -714,3 +714,10 @@ async function saveBulkScores() {
     button.textContent = "儲存本班成績";
   }
 }
+
+function resetScoreEntrySessionStateAfterLogout() {
+  scoreEntryStudentsByClassSubject = new Map();
+  bulkEntryExistingScoresByStudent = new Map();
+  bulkEntryScoreContextKey = "";
+  scoreEntrySavedCount = 0;
+}

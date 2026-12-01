@@ -787,3 +787,17 @@ async function clearAttendanceSessionRecords() {
     }
   }
 }
+
+function resetAttendanceStateAfterLogout() {
+  attendanceLoadRequestId++;
+  attendanceCalendarRequestId++;
+  attendanceWeeklyOverviewRequestId++;
+  attendanceSelectedDate = "";
+  attendanceSelectedSession = null;
+  attendanceLoadedStudents = [];
+  attendanceSavedSessionId = "";
+  attendanceCalendarMonth = "";
+  attendanceCalendarMarkedDates = new Set();
+  attendanceWeeklyOverviewWeek = "";
+  attendanceWeeklyOverviewClass = "";
+}
