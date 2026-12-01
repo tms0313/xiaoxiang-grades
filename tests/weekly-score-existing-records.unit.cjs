@@ -34,7 +34,8 @@ test('existing records are editable in place and retain their scope identity', (
 test('weekly score entry separates existing-score lookup from scope-required additions', () => {
   assert.match(source, /既有成績查詢與修改/);
   assert.match(bulkSource, /data-bulk-scope/);
-  assert.match(source, /renderExistingWeeklyScores\(\);\s*renderBulkScoreEntryRows\(\);/);
+  assert.match(source, /initializeWeeklyScoreEntryPanels\(\);/);
+  assert.match(bulkSource, /function initializeWeeklyScoreEntryPanels\(\)[\s\S]*?renderExistingWeeklyScores\(\);\s*renderBulkScoreEntryRows\(\);/);
 });
 
 
