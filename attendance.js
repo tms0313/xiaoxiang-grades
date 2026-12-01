@@ -414,6 +414,8 @@ function renderAttendanceManagement() {
   attendanceSelectedSession = null;
   attendanceLoadedStudents = [];
   attendanceSavedSessionId = "";
+  // 新管理頁不再持有前一頁／前一日期的草稿快照，避免空白畫面被誤判為未儲存修改。
+  attendanceInitialDraftRows = [];
 
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
