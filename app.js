@@ -100,6 +100,7 @@ function rebuildAdminEntityIndexes() {
   parentProfilesByIdCache = new Map(profilesCache.map(profile => [String(profile.id), profile]));
 }
 let scoresCache = [];
+let scoresCacheRevision = 0;
 let scoresByIdCache = new Map();
 let scoresByStudentExamSubjectScopeCache = new Map();
 
@@ -112,7 +113,12 @@ function getScoreCompositeKey(studentId, examId, subject, scope) {
   ]);
 }
 
+function markScoresCacheChanged() {
+  scoresCacheRevision += 1;
+}
+
 function rebuildScoresByIdCache() {
+  markScoresCacheChanged();
   const nextIdIndex = new Map();
   const nextCompositeIndex = new Map();
   for (let index = 0; index < scoresCache.length; index += 1) {
@@ -157,6 +163,7 @@ function upsertScoreToLocalCache(score) {
   }
   scoresByIdCache.set(id, score);
   updateScoreCompositeIndex(score);
+  markScoresCacheChanged();
   invalidateAdminHighestPreviewCache();
 }
 
@@ -179,6 +186,7 @@ function removeScoreFromLocalCache(scoreId) {
   scoresByIdCache.delete(id);
   const cacheIndex = scoresCache.indexOf(cachedScore);
   if (cacheIndex >= 0) scoresCache.splice(cacheIndex, 1);
+  markScoresCacheChanged();
   invalidateAdminHighestPreviewCache();
 }
 let adminHighestPreviewCache = new Map();

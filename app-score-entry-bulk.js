@@ -573,6 +573,7 @@ async function saveSingleBulkScoreRow(row) {
       scoresByIdCache.set(String(result.data.id), result.data);
       updateScoreCompositeIndex(result.data);
     }
+    markScoresCacheChanged();
     invalidateAdminHighestPreviewCache();
     const nameCell = row.children[1];
     if (nameCell && !nameCell.textContent.includes("已有成績")) {
