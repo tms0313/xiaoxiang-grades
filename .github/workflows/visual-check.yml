@@ -60,6 +60,7 @@ jobs:
           node --check app-export.js
           node --check app-students.js
           node --check app-term-exams.js
+          node --check tests/term-exam-record-filter.unit.cjs
           node --check app-alumni-mock.js
           node --check app-admin-audit.js
           node --check app-guardians.js
@@ -124,6 +125,8 @@ jobs:
         run: npm run test:teacher-score-pagination
       - name: Run guardian list DOM filtering regression tests
         run: npm run test:guardian-filter-render
+      - name: Run term exam record filter regression tests
+        run: npm run test:term-exam-record-filter
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test
