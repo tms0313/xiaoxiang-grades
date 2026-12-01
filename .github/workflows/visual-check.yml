@@ -61,6 +61,7 @@ jobs:
           node --check app-students.js
           node --check app-term-exams.js
           node --check tests/term-exam-record-filter.unit.cjs
+          node --check tests/term-exam-save-guard.unit.cjs
           node --check tests/weekly-score-refresh-targets.unit.cjs
           node --check tests/weekly-score-existing-index.unit.cjs
           node --check tests/attendance-draft-guard.unit.cjs
@@ -133,6 +134,8 @@ jobs:
         run: npm run test:guardian-filter-render
       - name: Run term exam record filter regression tests
         run: npm run test:term-exam-record-filter
+      - name: Run term exam save concurrency guard tests
+        run: npm run test:term-exam-save-guard
       - name: Run weekly score refresh target regression tests
         run: npm run test:weekly-score-refresh-targets
       - name: Run weekly score composite-index lookup tests

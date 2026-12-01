@@ -3,6 +3,24 @@
 // 段考成績登錄（獨立資料表，不影響週成績）
 // ==================================================
 
+let termExamSaveInProgress = false;
+
+function setTermExamSaveUiLocked(locked) {
+  ["termAcademicYear", "termSemester", "termExamNumber", "termClass"].forEach(function (id) {
+    const control = $(id);
+    if (control) control.disabled = locked;
+  });
+  const roster = $("termExamRoster");
+  if (roster) roster.querySelectorAll("input").forEach(input => { input.disabled = locked; });
+  const saveButton = $("termSaveClassButton");
+  if (saveButton) {
+    saveButton.disabled = locked;
+    saveButton.textContent = locked ? "整班儲存中……" : "儲存整班成績";
+  }
+  const clearButton = $("termClearDraftButton");
+  if (clearButton) clearButton.disabled = locked;
+}
+
 function matchesTermExamRecordFilters(record, studentName, filters) {
   const query = String(filters.name || "").trim().toLocaleLowerCase();
   const name = String(studentName || "").toLocaleLowerCase();
@@ -101,12 +119,14 @@ async function renderTermExamEntry() {
     });
     $("termSaveClassButton").addEventListener("click",saveClass);
     $("termClearDraftButton").addEventListener("click",()=>{if(!confirm("確定清除目前班級尚未儲存的暫存資料？已存入資料庫的成績不會受到影響。"))return;const all=drafts();delete all[cid(c)];write(draftKey,all);renderRoster();});
+    setTermExamSaveUiLocked(termExamSaveInProgress);
     const p=read(prefKey,{});if(p&&cid(p)===cid(c)&&p.studentId){
       const row=Array.from(root.querySelectorAll("tr[data-term-student]")).find(x=>x.dataset.termStudent===String(p.studentId));
       if(row){const sel=p.field==="class_rank"?"[data-term-class-rank]":p.field==="school_rank"?"[data-term-school-rank]":p.field!==""?'[data-term-score="'+p.field+'"]':null;const target=sel?row.querySelector(sel):null;if(target)target.focus({preventScroll:true});}
     }
   }
   async function saveClass(){
+    if(termExamSaveInProgress)return;
     const c=criteria();if(!ready(c)){alert("請先完整選擇學年度、學期、段考及班級。");return;}
     const button=$("termSaveClassButton"),rows=Array.from($("termExamRoster").querySelectorAll("tbody tr[data-term-student]")),payloads=[];
     let oldCount = 0;
@@ -127,13 +147,21 @@ async function renderTermExamEntry() {
     }
     if(!payloads.length){alert("目前沒有可儲存的成績或排名。");return;}
     if(oldCount&&!confirm("本次將儲存 "+payloads.length+" 位學生，其中 "+oldCount+" 位已有段考資料，是否確認更新？"))return;
-    button.disabled=true;button.textContent="整班儲存中……";
+    termExamSaveInProgress=true;
+    setTermExamSaveUiLocked(true);
     try{
       const result=await db.from("term_exam_scores").upsert(payloads,{onConflict:"academic_year,semester,exam_number,student_id"});if(result.error)throw result.error;
-      const all=drafts();delete all[cid(c)];write(draftKey,all);await loadRecords();renderRoster();
-      showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
+      const all=drafts();delete all[cid(c)];write(draftKey,all);
+      // 儲存期間若已切離段考頁，不再操作已卸載的頁面 DOM。
+      if($("termExamRoster")?.isConnected&&$("termExamRecords")?.isConnected){
+        await loadRecords();renderRoster();
+        showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
+      }
     }catch(error){alert("整班儲存失敗："+error.message+"。輸入暫存仍保留，可修正後再試。");}
-    finally{const b=$("termSaveClassButton");if(b){b.disabled=false;b.textContent="儲存整班成績";}}
+    finally{
+      termExamSaveInProgress=false;
+      setTermExamSaveUiLocked(false);
+    }
   }
   function updateClasses(){const sel=$("termClass"),old=sel.value,list=available($("termAcademicYear").value);sel.innerHTML="<option value=''>請選擇班級</option>"+list.map(x=>"<option value='"+x+"'>"+x+"</option>").join("");sel.value=list.includes(old)?old:"";}
   function renderRecords(){
