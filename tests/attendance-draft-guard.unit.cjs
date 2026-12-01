@@ -109,3 +109,71 @@ test('canceling the deletion confirmation keeps the clear action canceled', () =
   );
   assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), false);
 });
+
+
+const adminDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
+
+function runAdminTabHashChange(options) {
+  const settings = options || {};
+  const start = adminDashboardSource.indexOf('function handleAdminTabHashChange()');
+  const end = adminDashboardSource.indexOf('\\nfunction renderAdminDashboard()', start);
+  assert.ok(start >= 0 && end > start, 'admin tab hash handler must exist');
+  const calls = { discard: [], replace: [], renders: 0 };
+  const sandbox = {
+    window: {
+      location: { hash: '#admin/' + (settings.nextTab || 'scores') },
+      history: { replaceState() { calls.replace.push(Array.from(arguments)); } }
+    },
+    document: { getElementById() { return {}; } },
+    getAdminTabFromHash() { return settings.nextTab || 'scores'; },
+    confirmAttendanceDraftDiscard(label) {
+      calls.discard.push(label);
+      return settings.allowDiscard === true;
+    },
+    renderAdminTab() { calls.renders += 1; }
+  };
+  vm.runInNewContext(
+    'let activeTab = ' + JSON.stringify(settings.activeTab || 'attendance') + ';\\n' +
+    adminDashboardSource.slice(start, end) +
+    '\\nglobalThis.api = { handleAdminTabHashChange, getActiveTab: () => activeTab };',
+    sandbox
+  );
+  sandbox.api.handleAdminTabHashChange();
+  return { activeTab: sandbox.api.getActiveTab(), calls };
+}
+
+test('rendering a new attendance management view clears the previous draft snapshot', () => {
+  const start = source.indexOf('function renderAttendanceManagement()');
+  const end = source.indexOf('async function loadAttendanceSessionStudents()', start);
+  assert.ok(start >= 0 && end > start, 'attendance management renderer must exist');
+  const renderer = source.slice(start, end);
+  const selectedSessionReset = renderer.indexOf('attendanceSelectedSession = null;');
+  const snapshotReset = renderer.indexOf('attendanceInitialDraftRows = [];');
+  const contentRender = renderer.indexOf('content.innerHTML =');
+  assert.ok(selectedSessionReset >= 0);
+  assert.ok(snapshotReset > selectedSessionReset && snapshotReset < contentRender);
+});
+
+test('canceling an admin tab switch from attendance restores the attendance hash and keeps the page active', () => {
+  const result = runAdminTabHashChange({ activeTab: 'attendance', nextTab: 'scores', allowDiscard: false });
+  assert.equal(result.activeTab, 'attendance');
+  assert.deepEqual(result.calls.discard, ['離開出缺席管理頁']);
+  assert.equal(result.calls.renders, 0);
+  assert.equal(result.calls.replace.length, 1);
+  assert.deepEqual(result.calls.replace[0], [null, '', '#admin/attendance']);
+});
+
+test('confirming an admin tab switch from attendance renders the requested tab', () => {
+  const result = runAdminTabHashChange({ activeTab: 'attendance', nextTab: 'scores', allowDiscard: true });
+  assert.equal(result.activeTab, 'scores');
+  assert.deepEqual(result.calls.discard, ['離開出缺席管理頁']);
+  assert.equal(result.calls.renders, 1);
+  assert.equal(result.calls.replace.length, 0);
+});
+
+test('switching between non-attendance admin tabs does not prompt about attendance drafts', () => {
+  const result = runAdminTabHashChange({ activeTab: 'overview', nextTab: 'scores', allowDiscard: false });
+  assert.equal(result.activeTab, 'scores');
+  assert.deepEqual(result.calls.discard, []);
+  assert.equal(result.calls.renders, 1);
+});
