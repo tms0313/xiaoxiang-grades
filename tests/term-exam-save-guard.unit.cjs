@@ -42,7 +42,7 @@ test('term exam save UI lock disables selectors, roster inputs, save and draft-c
 
 test('term exam batch save rejects concurrent clicks and locks editing before awaiting the upsert', () => {
   const handler = getSaveClassSource();
-  const duplicateGuard = handler.indexOf('if(termExamSaveInProgress)return;');
+  const duplicateGuard = handler.indexOf('if(termExamSaveInProgress||termExamDeleteInProgress)return;');
   const lockStart = handler.indexOf('termExamSaveInProgress=true;');
   const uiLock = handler.indexOf('setTermExamSaveUiLocked(true);');
   const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
@@ -56,11 +56,30 @@ test('term exam batch save rejects concurrent clicks and locks editing before aw
   assert.match(handler, /finally\s*\{\s*termExamSaveInProgress=false;\s*setTermExamSaveUiLocked\(false\);/);
 });
 
-test('successful save avoids refreshing detached term exam page elements', () => {
+test('save and delete mutations are mutually exclusive', () => {
+  const save = getSaveClassSource();
+  const deleteHandler = getDeleteHandlerSource();
+  assert.ok(save.includes('if(termExamSaveInProgress||termExamDeleteInProgress)return;'));
+  assert.ok(deleteHandler.includes('!del || del.disabled || termExamDeleteInProgress || termExamSaveInProgress'));
+  assert.ok(deleteHandler.includes('if (termExamSaveInProgress||termExamDeleteInProgress) return;'));
+});
+
+test('save refreshes only the original connected page instance', () => {
   const handler = getSaveClassSource();
-  const pageGuard = handler.indexOf('$("termExamRoster")?.isConnected&&$("termExamRecords")?.isConnected');
-  const refresh = handler.indexOf('await loadRecords();renderRoster();');
+  assert.ok(handler.includes('const rosterRoot=$("termExamRoster"),recordsRoot=$("termExamRecords");'));
+  const pageGuard = handler.indexOf('rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot)');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
+});
+
+test('loadRecords discards stale responses after the originating page is detached', () => {
+  const start = source.indexOf('async function loadRecords(expectedRoot)');
+  const end = source.indexOf('\n  const saved=read(prefKey,{})', start);
+  assert.ok(start >= 0 && end > start, 'loadRecords with expected root must exist');
+  const loader = source.slice(start, end);
+  const responseGuard = loader.indexOf('if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;');
+  const cacheWrite = loader.indexOf('records=res.data||[];');
+  assert.ok(responseGuard >= 0 && responseGuard < cacheWrite);
 });
 
 
@@ -90,8 +109,8 @@ test('term exam delete UI lock disables both edit and delete actions', () => {
 
 test('term exam delete blocks concurrent edit/delete actions and locks controls before awaiting deletion', () => {
   const handler = getDeleteHandlerSource();
-  assert.match(handler, /if \(termExamDeleteInProgress\) return;/);
-  assert.match(handler, /!del \|\| del\.disabled \|\| termExamDeleteInProgress/);
+  assert.match(handler, /if \(termExamSaveInProgress\|\|termExamDeleteInProgress\) return;/);
+  assert.match(handler, /!del \|\| del\.disabled \|\| termExamDeleteInProgress \|\| termExamSaveInProgress/);
   const lock = handler.indexOf('termExamDeleteInProgress = true;');
   const uiLock = handler.indexOf('setTermExamDeleteUiLocked(recordsRoot, true);');
   const deletion = handler.indexOf('await db.from("term_exam_scores").delete()');
@@ -102,7 +121,7 @@ test('term exam delete blocks concurrent edit/delete actions and locks controls 
 test('term exam delete refreshes only the same connected page that initiated it', () => {
   const handler = getDeleteHandlerSource();
   const pageGuard = handler.indexOf('recordsRoot.isConnected && $("termExamRecords") === recordsRoot');
-  const refresh = handler.indexOf('await loadRecords();');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot);');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
   assert.match(handler, /rosterRoot\.isConnected && \$\("termExamRoster"\) === rosterRoot/);
 });
