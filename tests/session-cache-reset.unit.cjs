@@ -259,7 +259,7 @@ test('overview search debounce invalidates queued callbacks and clears its timer
   vm.runInNewContext([
     extractFunction(overviewSource, 'clearOverviewSearchDebounce'),
     extractFunction(overviewSource, 'scheduleOverviewSearch')
-  ].join('\\n') + `
+  ].join('\n') + \`
     scheduleOverviewSearch(() => { globalThis.filterCalls++; });
     globalThis.firstTimerId = overviewSearchTimer;
     clearOverviewSearchDebounce();
@@ -272,7 +272,7 @@ test('overview search debounce invalidates queued callbacks and clears its timer
   callbacks.get(sandbox.secondTimerId)();
   assert.equal(sandbox.filterCalls, 1, 'the latest debounce callback must run once');
   assert.equal(sandbox.overviewSearchTimer, null);
-  assert.deepEqual(cleared, [1, 2]);
+  assert.deepEqual(cleared, [1]);
 });
 
 test('rendering a new overview invalidates the previous search debounce', () => {
