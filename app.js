@@ -117,6 +117,10 @@ function markScoresCacheChanged() {
   scoresCacheRevision += 1;
 }
 
+function isScoreCacheRevisionCurrent(revisionAtStart) {
+  return scoresCacheRevision === revisionAtStart;
+}
+
 function rebuildScoresByIdCache() {
   markScoresCacheChanged();
   const nextIdIndex = new Map();

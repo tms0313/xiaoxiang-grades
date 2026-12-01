@@ -47,6 +47,7 @@ jobs:
           node --check tests/overview-exclusion-cache.unit.cjs
           node --check tests/overview-refresh-exclusion-race.unit.cjs
           node --check tests/overview-refresh-score-race.unit.cjs
+          node --check tests/admin-bulk-score-cache-race.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
@@ -101,6 +102,8 @@ jobs:
         run: npm run test:overview-refresh-exclusion-race
       - name: Run weekly overview stale score refresh race tests
         run: npm run test:overview-refresh-score-race
+      - name: Run admin and bulk score cache race tests
+        run: npm run test:admin-bulk-score-cache-race
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
