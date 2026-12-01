@@ -41,6 +41,7 @@ jobs:
           node --check tests/login-events.unit.cjs
           node --check tests/weekly-score-entry-sort.unit.cjs
           node --check tests/overview-default-exam.unit.cjs
+          node --check tests/overview-pagination.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
@@ -83,6 +84,8 @@ jobs:
         run: npm run test:overview-default-exam
       - name: Run weekly overview filter and index regression tests
         run: npm run test:overview
+      - name: Run weekly overview pagination boundary tests
+        run: npm run test:overview-pagination
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
