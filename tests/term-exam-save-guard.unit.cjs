@@ -74,7 +74,7 @@ test('save refreshes only the original connected page instance', () => {
 
 test('loadRecords discards stale responses after the originating page is detached', () => {
   const start = source.indexOf('async function loadRecords(expectedRoot)');
-  const end = source.indexOf('\n   const saved=read(prefKey,{})', start);
+  const end = source.indexOf('\n  const saved=read(prefKey,{})', start);
   assert.ok(start >= 0 && end > start, 'loadRecords with expected root must exist');
   const loader = source.slice(start, end);
   const responseGuard = loader.indexOf('if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;');
