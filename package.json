@@ -24,7 +24,8 @@
     "test:overview-default-exam": "node --test tests/overview-default-exam.unit.cjs",
     "test:overview": "node --test tests/overview-default-exam.unit.cjs",
     "test:overview-pagination": "node --test tests/overview-pagination.unit.cjs",
-    "test:teacher-score-pagination": "node --test tests/teacher-score-pagination.unit.cjs"
+    "test:teacher-score-pagination": "node --test tests/teacher-score-pagination.unit.cjs",
+    "test:overview-missing-selection": "node --test tests/overview-missing-selection.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
