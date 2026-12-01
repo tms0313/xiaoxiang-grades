@@ -64,6 +64,7 @@ jobs:
           node --check tests/weekly-score-refresh-targets.unit.cjs
           node --check tests/weekly-score-existing-index.unit.cjs
           node --check tests/attendance-draft-guard.unit.cjs
+          node --check tests/score-single-write-cache-revision.unit.cjs
           node --check app-alumni-mock.js
           node --check app-admin-audit.js
           node --check app-guardians.js
@@ -110,6 +111,8 @@ jobs:
         run: npm run test:overview-refresh-score-race
       - name: Run admin and bulk score cache race tests
         run: npm run test:admin-bulk-score-cache-race
+      - name: Run single weekly score write cache revision tests
+        run: npm run test:score-single-write-cache-revision
       - name: Run student review previous-week default tests
         run: npm run test:student-review-default-previous-week
       - name: Run static asset cache version test

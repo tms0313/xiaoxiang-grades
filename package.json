@@ -31,6 +31,7 @@
     "test:overview-refresh-exclusion-race": "node --test tests/overview-refresh-exclusion-race.unit.cjs",
     "test:overview-refresh-score-race": "node --test tests/overview-refresh-score-race.unit.cjs",
     "test:admin-bulk-score-cache-race": "node --test tests/admin-bulk-score-cache-race.unit.cjs",
+    "test:score-single-write-cache-revision": "node --test tests/score-single-write-cache-revision.unit.cjs",
     "test:student-review-default-previous-week": "node --test tests/student-review-default-previous-week.unit.cjs",
     "test:guardian-filter-render": "node --test tests/guardian-filter-render.unit.cjs",
     "test:term-exam-record-filter": "node --test tests/term-exam-record-filter.unit.cjs",
