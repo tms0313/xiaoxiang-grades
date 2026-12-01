@@ -142,6 +142,15 @@ function sortWeeklyScoreEntryStudents(students) {
   });
 }
 
+function buildWeeklyScoreEntryExistingScoreIndex(students, examId, subject, scope, scoreIndex) {
+  const result = new Map();
+  (Array.isArray(students) ? students : []).forEach(function (student) {
+    const score = scoreIndex.get(getScoreCompositeKey(student.id, examId, subject, scope));
+    if (score) result.set(String(student.id), score);
+  });
+  return result;
+}
+
 function renderBulkScoreEntryRows() {
   const root = $("bulkScoreEntryContent");
   if (!root) return;
@@ -169,15 +178,11 @@ function renderBulkScoreEntryRows() {
   }).join("");
   const draftRows = readBulkScoreDraft();
   const scope = String($("scoreScope").value || "").trim();
-  // 本次名單的考試、科目與範圍固定，先建立學生成績索引，避免逐列掃描整份成績快取。
-  const existingScoreByStudent = new Map();
-  scoresCache.forEach(function (score) {
-    if (String(score.exam_id) === String(examId) &&
-        score.subject === subject &&
-        String(score.scope || "").trim() === scope) {
-      existingScoreByStudent.set(String(score.student_id), score);
-    }
-  });
+  // 直接使用 app.js 維護的學生／考試／科目／範圍複合索引，
+  // 只查詢目前名冊中的學生，避免每次切換條件都掃描整份成績快取。
+  const existingScoreByStudent = buildWeeklyScoreEntryExistingScoreIndex(
+    students, examId, subject, scope, scoresByStudentExamSubjectScopeCache
+  );
   // 將本次登錄條件的既有成績索引保留給單筆儲存共用，避免每按一次都掃描整份快取。
   bulkEntryExistingScoresByStudent = existingScoreByStudent;
   bulkEntryScoreContextKey = JSON.stringify([String(examId), subject, scope]);
