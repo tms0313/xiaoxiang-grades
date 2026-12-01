@@ -1,11 +1,72 @@
 // ==================================================
 // 小象成績管理系統｜週成績批次登錄模組
-// 負責批次名冊、草稿保存、成績索引、單筆及批次儲存。
-// 依賴 app.js 的資料快取與工作階段狀態、app-utils.js 共用工具，
-// 以及 app-score-entry.js 的頁面初始化與單筆登錄流程。
+// 負責批次名冊、草稿、既有成績查詢與修改、批次儲存及其事件。
+// 對外僅提供 initializeWeeklyScoreEntryPanels() 與 resetBulkScoreEntrySessionStateAfterLogout()。
+// 依賴 app.js 的共用資料快取、app-utils.js 工具，以及 app-score-entry.js 建立的頁面 DOM 契約。
 // ==================================================
 
 const BULK_SCORE_DRAFT_KEY = "xiaoxiang_bulk_score_entry_draft_v1";
+
+let scoreEntryStudentsByClassSubject = new Map();
+let bulkEntryExistingScoresByStudent = new Map();
+let bulkEntryScoreContextKey = "";
+
+function rebuildScoreEntryStudentsByClassSubject() {
+  scoreEntryStudentsByClassSubject = new Map();
+  const activeSubjectStudentIds = new Set();
+  studentSubjectsCache.forEach(function (item) {
+    if (item.is_active === true) {
+      activeSubjectStudentIds.add(JSON.stringify([String(item.student_id), item.subject]));
+    }
+  });
+  studentsCache.forEach(function (student) {
+    if (student.is_active === false) return;
+    SUBJECTS.forEach(function (subject) {
+      if (!activeSubjectStudentIds.has(JSON.stringify([String(student.id), subject]))) return;
+      const key = JSON.stringify([student.class_name, subject]);
+      if (!scoreEntryStudentsByClassSubject.has(key)) scoreEntryStudentsByClassSubject.set(key, []);
+      scoreEntryStudentsByClassSubject.get(key).push(student);
+    });
+  });
+}
+
+// 對外初始化入口：批次模組自行管理篩選、既有成績及批次名冊的事件與渲染。
+function initializeWeeklyScoreEntryPanels() {
+  rebuildScoreEntryStudentsByClassSubject();
+  ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      renderExistingWeeklyScores();
+      renderBulkScoreEntryRows();
+    });
+  });
+  $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
+  $("existingWeeklyScoresContent").addEventListener("click", async function (event) {
+    const button = event.target.closest("[data-save-existing-score]");
+    if (button) await saveExistingWeeklyScore(button.closest("tr[data-existing-score-id]"));
+  });
+  $("bulkScoreEntryContent").addEventListener("click", async function (event) {
+    const button = event.target.closest("[data-save-bulk-row]");
+    if (button) await saveSingleBulkScoreRow(button.closest("tr"));
+  });
+  $("bulkScoreEntryContent").addEventListener("keydown", function (event) {
+    const field = event.target.closest("[data-bulk-score], [data-bulk-grade], [data-bulk-status]");
+    if (!field || event.key !== "Enter") return;
+    event.preventDefault();
+    const row = field.closest("tr[data-bulk-student]");
+    const rows = Array.from($("bulkScoreEntryContent").querySelectorAll("tr[data-bulk-student]"));
+    const currentIndex = rows.indexOf(row);
+    const nextRow = rows[currentIndex + (event.shiftKey ? -1 : 1)];
+    if (!nextRow) return;
+    const selector = ["[data-bulk-score]", "[data-bulk-grade]", "[data-bulk-status]"].find(item => field.matches(item));
+    const nextField = selector ? nextRow.querySelector(selector) : null;
+    if (nextField && !nextField.disabled) {
+      nextField.focus();
+      if (nextField.tagName === "INPUT") nextField.select();
+    }
+  });
+  renderExistingWeeklyScores();
+  renderBulkScoreEntryRows();
+}
 
 function getBulkScoreCondition() {
   return {
@@ -715,9 +776,12 @@ async function saveBulkScores() {
   }
 }
 
-function resetScoreEntrySessionStateAfterLogout() {
+function resetBulkScoreEntrySessionStateAfterLogout() {
+  if (bulkScoreDraftSaveTimer) {
+    clearTimeout(bulkScoreDraftSaveTimer);
+    bulkScoreDraftSaveTimer = null;
+  }
   scoreEntryStudentsByClassSubject = new Map();
   bulkEntryExistingScoresByStudent = new Map();
   bulkEntryScoreContextKey = "";
-  scoreEntrySavedCount = 0;
 }

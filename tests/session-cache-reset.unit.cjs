@@ -10,6 +10,7 @@ const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const teacherDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-teacher-dashboard.js'), 'utf8');
 const bulkSource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-bulk.js'), 'utf8');
+const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
 const adminDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const adminDataSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-data.js'), 'utf8');
@@ -88,6 +89,7 @@ function loadLogoutReset() {
     let scoreEntryStudentsByClassSubject = new Map([['key', []]]);
     let bulkEntryExistingScoresByStudent = new Map([['old-student', {}]]);
     let bulkEntryScoreContextKey = 'old-context';
+    let bulkScoreDraftSaveTimer = 303;
     let teacherSelectedExamId = 'old-exam';
     let teacherSelectedClassName = '國一班';
     let scoreEntrySavedCount = 4;
@@ -138,7 +140,8 @@ function loadLogoutReset() {
       extractFunction(parentSource, 'resetParentSessionStateAfterLogout'),
       extractFunction(teacherDashboardSource, 'resetTeacherDashboardStateAfterLogout'),
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
-      extractFunction(bulkSource, 'resetScoreEntrySessionStateAfterLogout'),
+      extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
+      extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
       extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
     ].join('\n') +
     authSource.slice(start, end) +
@@ -158,7 +161,7 @@ function loadLogoutReset() {
         teacherProfilesByIdCache, teacherAssignmentsCache, teacherStudentsCache, teacherExamsCache,
         teacherExamsByIdCache, teacherExamOptionsCache, teacherScoresCache, teacherStudentSubjectsCache,
         teacherPermittedSubjectsByClass, teacherStudentsByClassSubject, teacherScoresByStudentExamSubject,
-        scoreEntryStudentsByClassSubject, bulkEntryExistingScoresByStudent, bulkEntryScoreContextKey,
+        scoreEntryStudentsByClassSubject, bulkEntryExistingScoresByStudent, bulkEntryScoreContextKey, bulkScoreDraftSaveTimer,
         teacherSelectedExamId, teacherSelectedClassName, scoreEntrySavedCount,
         adminHighestPreviewExamId, adminHighestPreviewClassName, adminHighestPreviewSubject,
         adminDataLoadMetrics, activeTab, attendanceSelectedDate, attendanceSelectedSession,
@@ -184,7 +187,7 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.attendanceWeeklyOverviewRequestId, 7);
 
   assert.deepEqual(sandbox.clearedIntervals, [101]);
-  assert.deepEqual(sandbox.clearedTimeouts, [202]);
+  assert.deepEqual(sandbox.clearedTimeouts, [202, 303]);
   assert.equal(state.overviewAutoRefreshTimer, null);
   assert.equal(state.parentExamReleaseRefreshTimer, null);
   assert.equal(state.overviewAutoRefreshBusy, false);
@@ -210,6 +213,7 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.scoreEntryStudentsByClassSubject.size, 0);
   assert.equal(state.bulkEntryExistingScoresByStudent.size, 0);
   assert.equal(state.bulkEntryScoreContextKey, '');
+  assert.equal(state.bulkScoreDraftSaveTimer, null);
   assert.equal(state.teacherSelectedExamId, '');
   assert.equal(state.teacherSelectedClassName, '');
   assert.equal(state.scoreEntrySavedCount, 0);
@@ -232,7 +236,8 @@ test('admin and overview requests discard results started under an earlier sessi
   assert.match(authSource, /resetParentSessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetTeacherDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /resetAttendanceStateAfterLogout\(\)/);
-  assert.match(authSource, /resetScoreEntrySessionStateAfterLogout\(\)/);
+  assert.match(authSource, /resetSingleScoreEntrySessionStateAfterLogout\(\)/);
+  assert.match(authSource, /resetBulkScoreEntrySessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetAdminDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /const sessionGeneration = appSessionGeneration;[\s\S]*?profileUserId = currentUser && currentUser\.id/);
   assert.match(authSource, /String\(currentUser\.id\) !== String\(profileUserId\)/);

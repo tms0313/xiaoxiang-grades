@@ -1,6 +1,13 @@
 // ==================================================
-// 8. 成績登錄
+// 8. 單筆成績登錄與頁面組裝
+// 負責單筆輸入、考試日期選擇及頁面初始化；批次區塊交由批次模組管理。
 // ==================================================
+
+let scoreEntrySavedCount = 0;
+
+function resetSingleScoreEntrySessionStateAfterLogout() {
+  scoreEntrySavedCount = 0;
+}
 
 const SCORE_ENTRY_PROGRESS_KEY = "xiaoxiang_score_entry_progress_v1";
 
@@ -125,23 +132,6 @@ function setDefaultExamDates() {
 
 function renderScoreEntry() {
   const content = $("adminContent");
-  // 本次成績登錄頁面建立班級／科目學生索引，切換考試範圍時直接重用。
-  scoreEntryStudentsByClassSubject = new Map();
-  const activeSubjectStudentIds = new Set();
-  studentSubjectsCache.forEach(function (item) {
-    if (item.is_active === true) {
-      activeSubjectStudentIds.add(JSON.stringify([String(item.student_id), item.subject]));
-    }
-  });
-  studentsCache.forEach(function (student) {
-    if (student.is_active === false) return;
-    SUBJECTS.forEach(function (subject) {
-      if (!activeSubjectStudentIds.has(JSON.stringify([String(student.id), subject]))) return;
-      const key = JSON.stringify([student.class_name, subject]);
-      if (!scoreEntryStudentsByClassSubject.has(key)) scoreEntryStudentsByClassSubject.set(key, []);
-      scoreEntryStudentsByClassSubject.get(key).push(student);
-    });
-  });
   // 同一頁面的考試選項與考試列表共用排序結果，避免重複排序。
   const sortedExams = examsByDateDescCache;
   const examOptions = sortedExams.map(function (exam) {
@@ -177,37 +167,7 @@ function renderScoreEntry() {
     "<div class='toolbar'><button class='btn btn-success' type='button' id='saveBulkScoresButton'>儲存已填寫的成績</button></div>" +
     "<div id='bulkScoreEntryMessage' class='system-message' role='status'></div></div>";
   setDefaultExamDates();
-  ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"].forEach(function (id) {
-    $(id).addEventListener("change", function () {
-      renderExistingWeeklyScores();
-      renderBulkScoreEntryRows();
-    });
-  });
-  $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
-  $("existingWeeklyScoresContent").addEventListener("click", async function (event) {
-    const button = event.target.closest("[data-save-existing-score]");
-    if (button) await saveExistingWeeklyScore(button.closest("tr[data-existing-score-id]"));
-  });
-  $("bulkScoreEntryContent").addEventListener("click", async function (event) {
-    const button = event.target.closest("[data-save-bulk-row]");
-    if (button) await saveSingleBulkScoreRow(button.closest("tr"));
-  });
-  $("bulkScoreEntryContent").addEventListener("keydown", function (event) {
-    const field = event.target.closest("[data-bulk-score], [data-bulk-grade], [data-bulk-status]");
-    if (!field || event.key !== "Enter") return;
-    event.preventDefault();
-    const row = field.closest("tr[data-bulk-student]");
-    const rows = Array.from($("bulkScoreEntryContent").querySelectorAll("tr[data-bulk-student]"));
-    const currentIndex = rows.indexOf(row);
-    const nextRow = rows[currentIndex + (event.shiftKey ? -1 : 1)];
-    if (!nextRow) return;
-    const selector = ["[data-bulk-score]", "[data-bulk-grade]", "[data-bulk-status]"].find(item => field.matches(item));
-    const nextField = selector ? nextRow.querySelector(selector) : null;
-    if (nextField && !nextField.disabled) {
-      nextField.focus();
-      if (nextField.tagName === "INPUT") nextField.select();
-    }
-  });
+  initializeWeeklyScoreEntryPanels();
   $("examForm").addEventListener("submit", saveExam);
   $("examCancel").addEventListener("click", clearExamForm);
   // 日期選擇器改由頁面容器統一代理事件，避免動態重繪後點擊事件失效。
@@ -255,8 +215,6 @@ function renderScoreEntry() {
     if (editButton) editExam(editButton.dataset.editExam);
     if (deleteButton) await deleteExam(deleteButton.dataset.deleteExam);
   };
-  renderExistingWeeklyScores();
-  renderBulkScoreEntryRows();
 }
 
 function getScoreEntryStudents() {
