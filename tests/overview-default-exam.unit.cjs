@@ -195,10 +195,10 @@ test('status filtering distinguishes missing, leave, absent, low, and all record
   const all = buildStatusRows(rows, 'all', scoreClass);
   assert.equal(all.sortableRows.length, 5);
   assert.equal(all.missingCount, 1);
-  assert.deepEqual(buildStatusRows(rows, 'missing', scoreClass).sortableRows.map(x => x.item.id), ['missing']);
-  assert.deepEqual(buildStatusRows(rows, 'leave', scoreClass).sortableRows.map(x => x.item.id), ['leave']);
-  assert.deepEqual(buildStatusRows(rows, 'absent', scoreClass).sortableRows.map(x => x.item.id), ['absent']);
-  assert.deepEqual(buildStatusRows(rows, 'low', scoreClass).sortableRows.map(x => x.item.id), ['low']);
+  assert.deepEqual(Array.from(buildStatusRows(rows, 'missing', scoreClass).sortableRows, x => x.item.id), ['missing']);
+  assert.deepEqual(Array.from(buildStatusRows(rows, 'leave', scoreClass).sortableRows, x => x.item.id), ['leave']);
+  assert.deepEqual(Array.from(buildStatusRows(rows, 'absent', scoreClass).sortableRows, x => x.item.id), ['absent']);
+  assert.deepEqual(Array.from(buildStatusRows(rows, 'low', scoreClass).sortableRows, x => x.item.id), ['low']);
 });
 
 test('overview sorting prioritizes date, exam, class, registered scores, student code, then scope', () => {
