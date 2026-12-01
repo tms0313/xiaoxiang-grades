@@ -62,6 +62,7 @@ jobs:
           node --check app-term-exams.js
           node --check tests/term-exam-record-filter.unit.cjs
           node --check tests/weekly-score-refresh-targets.unit.cjs
+          node --check tests/attendance-draft-guard.unit.cjs
           node --check app-alumni-mock.js
           node --check app-admin-audit.js
           node --check app-guardians.js
@@ -130,6 +131,8 @@ jobs:
         run: npm run test:term-exam-record-filter
       - name: Run weekly score refresh target regression tests
         run: npm run test:weekly-score-refresh-targets
+      - name: Run attendance unsaved draft protection tests
+        run: npm run test:attendance-draft-guard
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test

@@ -34,7 +34,8 @@
     "test:student-review-default-previous-week": "node --test tests/student-review-default-previous-week.unit.cjs",
     "test:guardian-filter-render": "node --test tests/guardian-filter-render.unit.cjs",
     "test:term-exam-record-filter": "node --test tests/term-exam-record-filter.unit.cjs",
-    "test:weekly-score-refresh-targets": "node --test tests/weekly-score-refresh-targets.unit.cjs"
+    "test:weekly-score-refresh-targets": "node --test tests/weekly-score-refresh-targets.unit.cjs",
+    "test:attendance-draft-guard": "node --test tests/attendance-draft-guard.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
