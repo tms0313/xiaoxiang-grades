@@ -4,6 +4,14 @@
 // ==================================================
 
 let termExamSaveInProgress = false;
+let termExamDeleteInProgress = false;
+
+function setTermExamDeleteUiLocked(root, locked) {
+  if (!root) return;
+  root.querySelectorAll("[data-term-edit], [data-term-delete]").forEach(button => {
+    button.disabled = locked;
+  });
+}
 
 function setTermExamSaveUiLocked(locked) {
   ["termAcademicYear", "termSemester", "termExamNumber", "termClass"].forEach(function (id) {
@@ -179,7 +187,7 @@ async function renderTermExamEntry() {
       year:r.academic_year,semester:r.semester,exam:r.exam_number,className:r.class_name
     },"",{...p,name:""}));
     const sorted=filtered.slice().sort((a,b)=>{const av=a[chosen.key],bv=b[chosen.key];const an=av==null||av===""?null:Number(av),bn=bv==null||bv===""?null:Number(bv);if(an===null&&bn!==null)return 1;if(bn===null&&an!==null)return -1;if(an!==null&&bn!==null&&an!==bn)return (chosen.key==="class_rank"||chosen.key==="school_rank")?an-bn:bn-an;return String(studentsById.get(String(a.student_id))?.full_name||"").localeCompare(String(studentsById.get(String(b.student_id))?.full_name||""),"zh-Hant");});
-    const rows=sorted.map(r=>{const st=studentsById.get(String(r.student_id)),v=r[chosen.key],score=chosen.key!=="class_rank"&&chosen.key!=="school_rank";return "<tr data-term-record data-term-year='"+escapeHtml(r.academic_year)+"' data-term-semester='"+escapeHtml(r.semester)+"' data-term-exam='"+escapeHtml(r.exam_number)+"' data-term-class='"+escapeHtml(r.class_name)+"' data-term-student-name='"+escapeHtml(st?.full_name||"")+"'><td>"+escapeHtml(r.academic_year+" ("+(r.semester==="上學期"?"上":"下")+") "+(["","第一次","第二次","第三次"][Number(r.exam_number)]||""))+"</td><td>"+escapeHtml(r.class_name)+"</td><td>"+escapeHtml(st?.full_name||"學生資料不存在")+"</td><td>"+(v==null?"—":score&&Number(v)<60?"<span class='low-score'>"+escapeHtml(v)+"</span>":escapeHtml(v))+"</td><td class='action-cell'><div class='action-buttons'><button class='btn btn-small' data-term-edit='"+escapeHtml(r.id)+"'>修改</button><button class='btn btn-danger btn-small' data-term-delete='"+escapeHtml(r.id)+"'>刪除</button></div></td></tr>";}).join("");
+    const rows=sorted.map(r=>{const st=studentsById.get(String(r.student_id)),v=r[chosen.key],score=chosen.key!=="class_rank"&&chosen.key!=="school_rank";return "<tr data-term-record data-term-year='"+escapeHtml(r.academic_year)+"' data-term-semester='"+escapeHtml(r.semester)+"' data-term-exam='"+escapeHtml(r.exam_number)+"' data-term-class='"+escapeHtml(r.class_name)+"' data-term-student-name='"+escapeHtml(st?.full_name||"")+"'><td>"+escapeHtml(r.academic_year+" ("+(r.semester==="上學期"?"上":"下")+") "+(["","第一次","第二次","第三次"][Number(r.exam_number)]||""))+"</td><td>"+escapeHtml(r.class_name)+"</td><td>"+escapeHtml(st?.full_name||"學生資料不存在")+"</td><td>"+(v==null?"—":score&&Number(v)<60?"<span class='low-score'>"+escapeHtml(v)+"</span>":escapeHtml(v))+"</td><td class='action-cell'><div class='action-buttons'><button class='btn btn-small' data-term-edit='"+escapeHtml(r.id)+"'"+(termExamDeleteInProgress?" disabled":"")+">修改</button><button class='btn btn-danger btn-small' data-term-delete='"+escapeHtml(r.id)+"'"+(termExamDeleteInProgress?" disabled":"")+">刪除</button></div></td></tr>";}).join("");
     root.innerHTML="<div class='form-grid term-exam-overview-filters' style='row-gap:8px;column-gap:12px;margin-bottom:14px'><div class='field'><label>學年度</label><select id='termFilterYear'><option value=''>全部學年度</option>"+years.map(y=>"<option>"+escapeHtml(y)+"</option>").join("")+"</select></div><div class='field'><label>上下學期</label><select id='termFilterSemester'><option value=''>全部學期</option><option>上學期</option><option>下學期</option></select></div><div class='field'><label>段考</label><select id='termFilterExam'><option value=''>全部段考</option><option value='1'>第一次</option><option value='2'>第二次</option><option value='3'>第三次</option></select></div><div class='field'><label>班級</label><select id='termFilterClass'><option value=''>全部班級</option>"+classes.map(x=>"<option>"+x+"</option>").join("")+"</select></div><div class='field'><label>科目</label><select id='termFilterSubject'>"+options.map(x=>"<option value='"+x.key+"'>"+x.name+"</option>").join("")+"</select></div><div class='field'><label>學生姓名</label><input id='termFilterStudentName' placeholder='輸入學生姓名搜尋'></div></div>"+
       (filtered.length?"<div class='table-wrap'><table class='term-exam-overview-table'><thead><tr><th>考試</th><th>班級</th><th>學生</th><th>"+chosen.name+"</th><th>操作</th></tr></thead><tbody>"+rows+"</tbody></table></div><div id='termFilterNoMatches' class='empty' hidden>目前搜尋條件沒有符合的段考成績。</div>":"<div class='empty'>"+(records.length?"目前篩選條件沒有符合的段考成績。":"目前尚無段考成績。")+"</div>");
     for(const id of ["termFilterYear","termFilterSemester","termFilterExam","termFilterClass","termFilterSubject"]){const el=root.querySelector("#"+id);const map={"termFilterYear":"year","termFilterSemester":"semester","termFilterExam":"exam","termFilterClass":"className","termFilterSubject":"subject"};el.value=p[map[id]]||"";if(id==="termFilterSubject")el.value=chosen.key;el.addEventListener("change",renderRecords);}
@@ -204,6 +212,7 @@ async function renderTermExamEntry() {
     $("termExamRecords").addEventListener("click", async e => {
       const edit = e.target.closest("[data-term-edit]");
       if (edit) {
+        if (termExamDeleteInProgress) return;
         const rec = recordsById.get(edit.dataset.termEdit);
         if (!rec) return;
         $("termAcademicYear").value = rec.academic_year || "";
@@ -232,26 +241,30 @@ async function renderTermExamEntry() {
       }
 
       const del = e.target.closest("[data-term-delete]");
-      if (!del || del.disabled) return;
+      if (!del || del.disabled || termExamDeleteInProgress) return;
       const rec = recordsById.get(del.dataset.termDelete);
       if (!rec || !confirm("確定刪除這筆段考成績嗎？")) return;
 
-      del.disabled = true;
-      const originalText = del.textContent;
-      del.textContent = "刪除中……";
+      const recordsRoot = $("termExamRecords");
+      const rosterRoot = $("termExamRoster");
+      termExamDeleteInProgress = true;
+      setTermExamDeleteUiLocked(recordsRoot, true);
       try {
         const result = await db.from("term_exam_scores").delete().eq("id", rec.id);
         if (result.error) throw result.error;
-        await loadRecords();
-        renderRoster();
-        showMessage("段考成績已刪除。", "success", true);
+        // 只刷新發起刪除操作的頁面，避免切頁後更新已卸載或新建立的畫面。
+        if (recordsRoot.isConnected && $("termExamRecords") === recordsRoot) {
+          await loadRecords();
+          if (rosterRoot.isConnected && $("termExamRoster") === rosterRoot) renderRoster();
+          showMessage("段考成績已刪除。", "success", true);
+        }
       } catch (error) {
         console.error("刪除段考成績失敗：", error);
         alert("刪除段考成績失敗：" + (error?.message || "請稍後再試。"));
       } finally {
-        if (del.isConnected) {
-          del.disabled = false;
-          del.textContent = originalText;
+        termExamDeleteInProgress = false;
+        if (recordsRoot.isConnected && $("termExamRecords") === recordsRoot) {
+          setTermExamDeleteUiLocked(recordsRoot, false);
         }
       }
     });
