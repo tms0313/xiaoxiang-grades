@@ -42,7 +42,7 @@ test('term exam save UI lock disables selectors, roster inputs, save and draft-c
 
 test('term exam batch save rejects concurrent clicks and locks editing before awaiting the upsert', () => {
   const handler = getSaveClassSource();
-  const duplicateGuard = handler.indexOf('if(termExamSaveInProgress)return;');
+  const duplicateGuard = handler.indexOf('if(termExamSaveInProgress||termExamDeleteInProgress)return;');
   const lockStart = handler.indexOf('termExamSaveInProgress=true;');
   const uiLock = handler.indexOf('setTermExamSaveUiLocked(true);');
   const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
