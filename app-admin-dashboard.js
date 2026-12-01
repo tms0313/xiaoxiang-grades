@@ -19,6 +19,15 @@ function getAdminTabFromHash() {
 function handleAdminTabHashChange() {
   const nextTab = getAdminTabFromHash();
   if (!nextTab || nextTab === activeTab || !document.getElementById("adminTabs")) return;
+  if (
+    activeTab === "attendance" &&
+    nextTab !== "attendance" &&
+    !confirmAttendanceDraftDiscard("離開出缺席管理頁")
+  ) {
+    // 使用者取消離開時，還原網址列頁籤，保留目前出缺席畫面及輸入。
+    window.history.replaceState(null, "", "#admin/attendance");
+    return;
+  }
   activeTab = nextTab;
   renderAdminTab();
 }
