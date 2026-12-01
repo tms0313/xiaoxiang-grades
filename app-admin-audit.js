@@ -181,8 +181,10 @@ async function clearAllLoginLogs() {
 
 function getDefaultStudentReviewExamId(examList) {
   if (!Array.isArray(examList) || !examList.length) return "";
-  // 考試清單依日期由新到舊排序；第二筆即最新一週的前一週。
-  const previousWeekExam = examList[Math.min(1, examList.length - 1)];
+  // 只把有考試日期的週期納入前一週判斷，避免無日期資料插入排序後影響預設值。
+  const datedExams = examList.filter(exam => exam && (exam.start_date || exam.end_date));
+  const candidates = datedExams.length ? datedExams : examList;
+  const previousWeekExam = candidates[Math.min(1, candidates.length - 1)];
   return previousWeekExam && previousWeekExam.id != null
     ? String(previousWeekExam.id)
     : "";
