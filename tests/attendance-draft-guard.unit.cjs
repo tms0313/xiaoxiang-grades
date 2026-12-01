@@ -73,7 +73,7 @@ test('clearing a session asks about unsaved draft changes before deletion confir
   };
   vm.runInNewContext(
     source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
-    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    '\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
     sandbox
   );
   assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), true);
@@ -90,7 +90,7 @@ test('canceling the unsaved-draft warning prevents the deletion confirmation', (
   };
   vm.runInNewContext(
     source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
-    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    '\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
     sandbox
   );
   assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), false);
@@ -104,7 +104,7 @@ test('canceling the deletion confirmation keeps the clear action canceled', () =
   };
   vm.runInNewContext(
     source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
-    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    '\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
     sandbox
   );
   assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), false);
