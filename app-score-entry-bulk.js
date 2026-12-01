@@ -96,6 +96,35 @@ function readBulkScoreDraft() {
 }
 
 let bulkScoreDraftSaveTimer = null;
+let bulkEntryRenderedCondition = null;
+
+function persistBulkScoreDraftSnapshot(root, condition) {
+  if (!root || !condition || !condition.examId || !condition.className || !condition.subject || !condition.scope) return;
+  const rows = {};
+  root.querySelectorAll("tr[data-bulk-student]").forEach(function (row) {
+    const input = row.querySelector("[data-bulk-score]");
+    const grade = row.querySelector("[data-bulk-grade]");
+    const status = row.querySelector("[data-bulk-status]");
+    rows[row.dataset.bulkStudent] = {
+      score: input ? input.value : "",
+      grade: grade ? grade.value : "",
+      status: status ? status.value : "normal"
+    };
+  });
+  try {
+    localStorage.setItem(BULK_SCORE_DRAFT_KEY, JSON.stringify({
+      condition: condition, rows: rows, savedAt: new Date().toISOString()
+    }));
+  } catch (error) {}
+}
+
+// 篩選條件即將重繪前，先以舊畫面的條件保存尚未到期的輸入草稿。
+function flushBulkScoreDraftSaveBeforeRender() {
+  if (!bulkScoreDraftSaveTimer) return;
+  clearTimeout(bulkScoreDraftSaveTimer);
+  bulkScoreDraftSaveTimer = null;
+  persistBulkScoreDraftSnapshot($("bulkScoreEntryContent"), bulkEntryRenderedCondition);
+}
 
 function saveBulkScoreDraft(immediate) {
   if (bulkScoreDraftSaveTimer) {
@@ -104,26 +133,7 @@ function saveBulkScoreDraft(immediate) {
   }
   const persist = function () {
     bulkScoreDraftSaveTimer = null;
-    const root = $("bulkScoreEntryContent");
-    if (!root) return;
-    const condition = getBulkScoreCondition();
-    if (!condition.examId || !condition.className || !condition.subject || !condition.scope) return;
-    const rows = {};
-    root.querySelectorAll("tr[data-bulk-student]").forEach(function (row) {
-      const input = row.querySelector("[data-bulk-score]");
-      const grade = row.querySelector("[data-bulk-grade]");
-      const status = row.querySelector("[data-bulk-status]");
-      rows[row.dataset.bulkStudent] = {
-        score: input ? input.value : "",
-        grade: grade ? grade.value : "",
-        status: status ? status.value : "normal"
-      };
-    });
-    try {
-      localStorage.setItem(BULK_SCORE_DRAFT_KEY, JSON.stringify({
-        condition: condition, rows: rows, savedAt: new Date().toISOString()
-      }));
-    } catch (error) {}
+    persistBulkScoreDraftSnapshot($("bulkScoreEntryContent"), bulkEntryRenderedCondition || getBulkScoreCondition());
   };
   if (immediate === true) {
     persist();
@@ -154,6 +164,8 @@ function buildWeeklyScoreEntryExistingScoreIndex(students, examId, subject, scop
 function renderBulkScoreEntryRows() {
   const root = $("bulkScoreEntryContent");
   if (!root) return;
+  flushBulkScoreDraftSaveBeforeRender();
+  bulkEntryRenderedCondition = getBulkScoreCondition();
   const examId = $("scoreExam").value;
   const className = $("scoreClass").value;
   const subject = $("scoreSubject").value;
@@ -810,4 +822,5 @@ function resetBulkScoreEntrySessionStateAfterLogout() {
   scoreEntryStudentsByClassSubject = new Map();
   bulkEntryExistingScoresByStudent = new Map();
   bulkEntryScoreContextKey = "";
+  bulkEntryRenderedCondition = null;
 }
