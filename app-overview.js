@@ -6,13 +6,32 @@
 let overviewAutoRefreshTimer = null;
 let overviewAutoRefreshBusy = false;
 let overviewAutoRefreshGeneration = 0;
+let overviewSearchTimer = null;
+let overviewSearchGeneration = 0;
 
-// 總覽模組獨自管理自動更新計時器，避免頁籤與登出協調器操作內部狀態。
+function clearOverviewSearchDebounce() {
+  overviewSearchGeneration += 1;
+  if (overviewSearchTimer) clearTimeout(overviewSearchTimer);
+  overviewSearchTimer = null;
+}
+
+function scheduleOverviewSearch(filterRows) {
+  clearOverviewSearchDebounce();
+  const scheduledGeneration = overviewSearchGeneration;
+  overviewSearchTimer = setTimeout(function () {
+    if (scheduledGeneration !== overviewSearchGeneration) return;
+    overviewSearchTimer = null;
+    filterRows();
+  }, 180);
+}
+
+// 總覽模組獨自管理自動更新與搜尋計時器，避免頁籤與登出協調器操作內部狀態。
 function stopOverviewAutoRefresh() {
   overviewAutoRefreshGeneration += 1;
   if (overviewAutoRefreshTimer) clearInterval(overviewAutoRefreshTimer);
   overviewAutoRefreshTimer = null;
   overviewAutoRefreshBusy = false;
+  clearOverviewSearchDebounce();
 }
 
 function startOverviewAutoRefresh() {
@@ -164,6 +183,8 @@ function getOverviewInitialExamId(preservedFilters, sortedExams) {
 // ==================================================
 
 function renderOverview(preservedFilters, keepExcludedPanelOpen) {
+  // 重建總覽畫面前，先使上一輪尚未執行的搜尋回呼失效。
+  clearOverviewSearchDebounce();
   const content = $("adminContent");
 
   // 本次畫面渲染共用索引，避免每一筆成績列都重新掃描學生與考試快取。
@@ -236,7 +257,6 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   const overviewCodeCollator = new Intl.Collator(undefined, { numeric: true });
   let overviewCurrentPage = 0;
   let overviewFilteredRows = [];
-  let overviewSearchTimer = null;
   let lastOverviewFilterSignature = null;
 
   function missingSelectionKey(examId, studentId, subject, scope) {
@@ -688,11 +708,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   }
 
   $("overviewSearch").addEventListener("input", function () {
-    if (overviewSearchTimer) clearTimeout(overviewSearchTimer);
-    overviewSearchTimer = setTimeout(function () {
-      overviewSearchTimer = null;
-      filterRows();
-    }, 180);
+    scheduleOverviewSearch(filterRows);
   });
   $("overviewExam").addEventListener("change", filterRows);
   $("overviewClass").addEventListener("change", filterRows);

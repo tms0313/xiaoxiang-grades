@@ -17,7 +17,7 @@ const adminDataSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-da
 const overviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
 
 function extractFunction(source, name) {
-  const start = source.indexOf('function ' + name + '()');
+  const start = source.indexOf('function ' + name + '(');
   assert.ok(start >= 0, name + ' must exist');
   const end = source.indexOf('\n}', start);
   assert.ok(end > start, name + ' must have a closing brace');
@@ -50,6 +50,8 @@ function loadLogoutReset() {
     let parentExamReleaseRefreshTimer = 202;
     let overviewAutoRefreshBusy = true;
     let overviewAutoRefreshGeneration = 0;
+    let overviewSearchTimer = 404;
+    let overviewSearchGeneration = 0;
     let currentUser = { id: 'old-user' };
     let pendingLoginEventUserId = 'old-user';
     let currentProfile = { role: 'admin' };
@@ -143,6 +145,8 @@ function loadLogoutReset() {
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
       extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
       extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
+      extractFunction(overviewSource, 'clearOverviewSearchDebounce'),
+      extractFunction(overviewSource, 'scheduleOverviewSearch'),
       extractFunction(overviewSource, 'stopOverviewAutoRefresh'),
       extractFunction(overviewSource, 'resetOverviewSessionStateAfterLogout'),
       extractFunction(adminDashboardSource, 'resetAdminDashboardStateAfterLogout')
@@ -154,7 +158,7 @@ function loadLogoutReset() {
         appSessionGeneration, dashboardRenderRequestId, parentDashboardRequestId,
         teacherDashboardRequestId, attendanceLoadRequestId, attendanceCalendarRequestId,
         attendanceWeeklyOverviewRequestId, overviewAutoRefreshTimer, parentExamReleaseRefreshTimer,
-        overviewAutoRefreshBusy, overviewAutoRefreshGeneration, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
+        overviewAutoRefreshBusy, overviewAutoRefreshGeneration, overviewSearchTimer, overviewSearchGeneration, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
         studentsCache, examsCache, examsByIdCache, examsByDateDescCache, profilesCache,
         studentsByIdCache, activeStudentsCache, explicitlyActiveStudentsCache,
         activeStudentsByClassCache, parentProfilesByIdCache, scoresCache, scoresByIdCache,
@@ -190,11 +194,14 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.attendanceWeeklyOverviewRequestId, 7);
 
   assert.deepEqual(sandbox.clearedIntervals, [101]);
-  assert.deepEqual(sandbox.clearedTimeouts, [202, 303]);
+  assert.deepEqual(sandbox.clearedTimeouts.slice(0, 2), [202, 303]);
+  assert.ok(sandbox.clearedTimeouts.includes(404), 'logout must clear the pending overview search timer');
   assert.equal(state.overviewAutoRefreshTimer, null);
   assert.equal(state.parentExamReleaseRefreshTimer, null);
   assert.equal(state.overviewAutoRefreshBusy, false);
   assert.equal(state.overviewAutoRefreshGeneration, 1);
+  assert.equal(state.overviewSearchTimer, null);
+  assert.equal(state.overviewSearchGeneration, 1);
 
   assert.equal(state.currentUser, null);
   assert.equal(state.pendingLoginEventUserId, '');
@@ -231,6 +238,47 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.attendanceCalendarMarkedDates.size, 0);
   assert.equal(state.attendanceWeeklyOverviewWeek, '');
   assert.equal(state.attendanceWeeklyOverviewClass, '');
+});
+
+test('overview search debounce invalidates queued callbacks and clears its timer', () => {
+  const callbacks = new Map();
+  const cleared = [];
+  let nextTimerId = 1;
+  let filterCalls = 0;
+  const sandbox = {
+    overviewSearchTimer: null,
+    overviewSearchGeneration: 0,
+    setTimeout(callback, delay) {
+      assert.equal(delay, 180);
+      const id = nextTimerId++;
+      callbacks.set(id, callback);
+      return id;
+    },
+    clearTimeout(id) { cleared.push(id); }
+  };
+  vm.runInNewContext([
+    extractFunction(overviewSource, 'clearOverviewSearchDebounce'),
+    extractFunction(overviewSource, 'scheduleOverviewSearch')
+  ].join('\n') + `
+    scheduleOverviewSearch(() => { globalThis.filterCalls++; });
+    globalThis.firstTimerId = overviewSearchTimer;
+    clearOverviewSearchDebounce();
+    globalThis.afterClearTimer = overviewSearchTimer;
+    scheduleOverviewSearch(() => { globalThis.filterCalls++; });
+    globalThis.secondTimerId = overviewSearchTimer;
+  `, Object.assign(sandbox, {filterCalls:0}));
+  callbacks.get(sandbox.firstTimerId)();
+  assert.equal(sandbox.filterCalls, 0, 'a queued stale callback must not filter a rebuilt view');
+  callbacks.get(sandbox.secondTimerId)();
+  assert.equal(sandbox.filterCalls, 1, 'the latest debounce callback must run once');
+  assert.equal(sandbox.overviewSearchTimer, null);
+  assert.deepEqual(cleared, [1]);
+});
+
+test('rendering a new overview invalidates the previous search debounce', () => {
+  assert.match(overviewSource, /function renderOverview\([^)]*\) \{\s*\/\/[^\n]*\n  clearOverviewSearchDebounce\(\);/);
+  assert.match(overviewSource, /function stopOverviewAutoRefresh\(\) \{[\s\S]*?clearOverviewSearchDebounce\(\);/);
+  assert.match(overviewSource, /function resetOverviewSessionStateAfterLogout\(\) \{[\s\S]*?stopOverviewAutoRefresh\(\);/);
 });
 
 test('overview timer lifecycle is owned by the overview module', () => {
