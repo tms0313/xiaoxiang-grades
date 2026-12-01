@@ -81,6 +81,8 @@ jobs:
         run: npm run test:weekly-score-entry-sort
       - name: Run weekly overview default exam period tests
         run: npm run test:overview-default-exam
+      - name: Run weekly overview filter and index regression tests
+        run: npm run test:overview
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test

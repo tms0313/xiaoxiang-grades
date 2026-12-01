@@ -22,6 +22,7 @@
     "test:parent-attendance-pagination": "node --test tests/parent-attendance-pagination.unit.cjs",
     "test:parent-latest-exams-order": "node --test tests/parent-latest-exams-order.unit.cjs",
     "test:overview-default-exam": "node --test tests/overview-default-exam.unit.cjs",
+    "test:overview": "node --test tests/overview-default-exam.unit.cjs",
     "test:teacher-score-pagination": "node --test tests/teacher-score-pagination.unit.cjs"
   },
   "devDependencies": {
