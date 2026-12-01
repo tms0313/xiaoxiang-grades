@@ -1,0 +1,64 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'app-guardians.js'), 'utf8');
+const start = source.indexOf('function getGuardianRowVisibility(');
+const end = source.indexOf('\n}', start) + 2;
+assert.ok(start >= 0 && end > start, 'guardian visibility helper must exist');
+
+const sandbox = {};
+vm.runInNewContext(
+  source.slice(start, end) + '\nglobalThis.api = { getGuardianRowVisibility };',
+  sandbox
+);
+const { getGuardianRowVisibility } = sandbox.api;
+
+const rows = [
+  { className: '國一班', searchText: 'g101 小明 小明家長 parent@example.com' },
+  { className: '國二班', searchText: 'g201 小華 小華家長 0912345678' },
+  { className: '', searchText: '未綁定學生 未綁定家長帳號' }
+];
+
+test('all classes show linked rows and unbound parent rows', () => {
+  assert.deepEqual(
+    Array.from(getGuardianRowVisibility(rows, '', '')),
+    [true, true, true]
+  );
+});
+
+test('class filtering excludes rows outside the selected class and unbound parents', () => {
+  assert.deepEqual(
+    Array.from(getGuardianRowVisibility(rows, '國一班', '')),
+    [true, false, false]
+  );
+});
+
+test('keyword filtering is trimmed and case-insensitive', () => {
+  assert.deepEqual(
+    Array.from(getGuardianRowVisibility(rows, '', '  PARENT@EXAMPLE.COM  ')),
+    [true, false, false]
+  );
+});
+
+test('class and keyword filters are combined without changing row order', () => {
+  assert.deepEqual(
+    Array.from(getGuardianRowVisibility(rows, '國二班', '0912')),
+    [false, true, false]
+  );
+  assert.deepEqual(
+    Array.from(getGuardianRowVisibility(rows, '國二班', '不存在')),
+    [false, false, false]
+  );
+});
+
+test('guardian filtering updates existing row visibility instead of replacing table HTML', () => {
+  const renderStart = source.indexOf('function renderGuardians()');
+  const render = source.slice(renderStart);
+  assert.match(render, /guardianRowItems\.map\(function \(item, index\)/);
+  assert.match(render, /row\.hidden = !visible/);
+  assert.doesNotMatch(render, /\$\("guardianRows"\)\.innerHTML\s*=/);
+  assert.match(render, /guardianNoResults/);
+});
