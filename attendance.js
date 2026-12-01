@@ -797,12 +797,17 @@ async function saveAttendanceSessionRecords() {
 }
 
 
+function confirmAttendanceSessionClear(sessionLabel) {
+  if (!confirmAttendanceDraftDiscard("清除整堂紀錄")) return false;
+  return confirm("確定清除「" + sessionLabel + "」整堂出缺席紀錄嗎？\n本堂所有學生紀錄都會刪除，但不影響學生資料及其他課堂紀錄。此操作無法復原。");
+}
+
 async function clearAttendanceSessionRecords() {
   if (!attendanceSavedSessionId || attendanceSaveInProgress) return;
   const sessionId = attendanceSavedSessionId;
   const sessionLabel = attendanceSelectedDate + " " + attendanceSelectedSession.time +
     " " + attendanceSelectedSession.className + " " + attendanceSelectedSession.subject;
-  if (!confirm("確定清除「" + sessionLabel + "」整堂出缺席紀錄嗎？\n本堂所有學生紀錄都會刪除，但不影響學生資料及其他課堂紀錄。此操作無法復原。")) return;
+  if (!confirmAttendanceSessionClear(sessionLabel)) return;
 
   const button = $("attendanceClearSessionButton");
   const message = $("attendanceSaveMessage");
