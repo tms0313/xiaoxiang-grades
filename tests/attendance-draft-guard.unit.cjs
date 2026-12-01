@@ -58,3 +58,54 @@ test('detects removed or newly added student rows', () => {
   assert.equal(hasChanges(initial, []), true);
   assert.equal(hasChanges([], initial), true);
 });
+
+test('clearing a session asks about unsaved draft changes before deletion confirmation', () => {
+  const calls = [];
+  const sandbox = {
+    confirmAttendanceDraftDiscard(label) {
+      calls.push(['draft', label]);
+      return true;
+    },
+    confirm(message) {
+      calls.push(['delete', message]);
+      return true;
+    }
+  };
+  vm.runInNewContext(
+    source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
+    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    sandbox
+  );
+  assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), true);
+  assert.equal(calls[0][0], 'draft');
+  assert.equal(calls[0][1], '清除整堂紀錄');
+  assert.equal(calls[1][0], 'delete');
+});
+
+test('canceling the unsaved-draft warning prevents the deletion confirmation', () => {
+  let deletionPrompted = false;
+  const sandbox = {
+    confirmAttendanceDraftDiscard() { return false; },
+    confirm() { deletionPrompted = true; return true; }
+  };
+  vm.runInNewContext(
+    source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
+    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    sandbox
+  );
+  assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), false);
+  assert.equal(deletionPrompted, false);
+});
+
+test('canceling the deletion confirmation keeps the clear action canceled', () => {
+  const sandbox = {
+    confirmAttendanceDraftDiscard() { return true; },
+    confirm() { return false; }
+  };
+  vm.runInNewContext(
+    source.slice(source.indexOf('function confirmAttendanceSessionClear('), source.indexOf('async function clearAttendanceSessionRecords()')) +
+    '\\nglobalThis.confirmAttendanceSessionClear = confirmAttendanceSessionClear;',
+    sandbox
+  );
+  assert.equal(sandbox.confirmAttendanceSessionClear('2026-12-01 18:00 國一班 英文'), false);
+});
