@@ -64,8 +64,8 @@ test('composite keys do not collide when identifiers or scopes contain separator
 });
 
 test('empty input returns an empty list', () => {
-  assert.deepEqual(dedupeOverviewMissingReminderItems([]), []);
-  assert.deepEqual(dedupeOverviewMissingReminderItems(null), []);
+  assert.deepEqual(Array.from(dedupeOverviewMissingReminderItems([])), []);
+  assert.deepEqual(Array.from(dedupeOverviewMissingReminderItems(null)), []);
 });
 
 test('batch exclusion uses the tested deduplication helper before confirmation and writes', () => {
