@@ -469,6 +469,32 @@ function dedupeOverviewMissingReminderItems(items) {
   return Array.from(uniqueItems.values());
 }
 
+// 以資料庫唯一複合鍵同步排除快取；同 ID 或同提醒鍵只保留最新確認的資料列。
+function upsertOverviewMissingExclusion(cache, exclusionRow) {
+  const rowKey = getOverviewMissingSelectionKey(
+    exclusionRow.exam_id,
+    exclusionRow.student_id,
+    exclusionRow.subject,
+    exclusionRow.scope || ""
+  );
+  const nextCache = (Array.isArray(cache) ? cache : []).filter(function (row) {
+    if (!row) return true;
+    const sameId = String(row.id) === String(exclusionRow.id);
+    const sameReminder = getOverviewMissingSelectionKey(
+      row.exam_id, row.student_id, row.subject, row.scope || ""
+    ) === rowKey;
+    return !sameId && !sameReminder;
+  });
+  nextCache.push(exclusionRow);
+  return nextCache;
+}
+
+function removeOverviewMissingExclusion(cache, exclusionId) {
+  return (Array.isArray(cache) ? cache : []).filter(function (row) {
+    return !row || String(row.id) !== String(exclusionId);
+  });
+}
+
 // ==================================================
 // 7. 成績總覽
 // ==================================================
@@ -1007,10 +1033,6 @@ async function excludeMissingRemindersBatch(items) {
   const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
   let successCount = 0;
   const failures = [];
-  const knownExclusionIds = new Set(
-    missingExclusionsCache.map(row => String(row.id))
-  );
-
   for (const item of uniqueItems) {
     try {
       const result = await db.from("score_missing_exclusions")
@@ -1040,11 +1062,9 @@ async function excludeMissingRemindersBatch(items) {
         }
       }
       if (!exclusionRow) throw new Error("無法確認排除紀錄");
-      const exclusionId = String(exclusionRow.id);
-      if (!knownExclusionIds.has(exclusionId)) {
-        missingExclusionsCache.push(exclusionRow);
-        knownExclusionIds.add(exclusionId);
-      }
+      missingExclusionsCache = upsertOverviewMissingExclusion(
+        missingExclusionsCache, exclusionRow
+      );
       successCount++;
     } catch (error) {
       const student = studentsByIdCache.get(String(item.studentId));
@@ -1128,15 +1148,9 @@ async function excludeMissingReminder(item) {
       throw new Error("無法確認未登錄提醒的排除紀錄，請重新整理後再試。");
     }
 
-    missingExclusionsCache = missingExclusionsCache.filter(function (row) {
-      return !(
-        String(row.exam_id) === String(item.examId) &&
-        String(row.student_id) === String(item.studentId) &&
-        row.subject === item.subject &&
-        String(row.scope || "") === String(item.scope || "")
-      );
-    });
-    missingExclusionsCache.push(exclusionRow);
+    missingExclusionsCache = upsertOverviewMissingExclusion(
+      missingExclusionsCache, exclusionRow
+    );
     renderOverview(overviewFilters, true);
     const systemMessage = $("systemMessage");
     if (systemMessage) systemMessage.style.display = "none";
@@ -1190,8 +1204,8 @@ async function restoreMissingReminder(exclusionId) {
       .eq("id", exclusionId);
     if (result.error) throw result.error;
 
-    missingExclusionsCache = missingExclusionsCache.filter(
-      item => String(item.id) !== String(exclusionId)
+    missingExclusionsCache = removeOverviewMissingExclusion(
+      missingExclusionsCache, exclusionId
     );
     renderOverview(overviewFilters);
     const systemMessage = $("systemMessage");
