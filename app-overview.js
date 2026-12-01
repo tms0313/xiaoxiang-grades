@@ -640,6 +640,15 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     }).filter(Boolean).join("");
   }
 
+  // 已排除提醒面板預設隱藏；首次展開時才建立資料列，之後沿用目前 DOM。
+  function renderExcludedReminderRows() {
+    const tbody = $("excludedReminderRows");
+    if (!tbody || tbody.dataset.loaded === "true") return;
+    const rows = buildExcludedReminderRows();
+    tbody.innerHTML = rows || "<tr><td colspan='7' class='empty'>目前沒有已排除的提醒</td></tr>";
+    tbody.dataset.loaded = "true";
+  }
+
   const examOptions = examsByDateDescCache.map(function (exam) {
     return "<option value='" + escapeHtml(exam.id) + "'>" +
       escapeHtml(formatDateRange(exam)) + "</option>";
@@ -678,7 +687,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
       "<h3>已排除的未登錄提醒</h3>" +
       "<p class='muted'>這裡只管理已排除的提醒；按下「恢復提醒」後，該筆資料會重新列入未登錄清單。</p>" +
       "<div class='table-wrap'><table class='excluded-reminders-table'><thead><tr><th>考試區間</th><th>班級</th><th>編號</th><th>姓名</th><th>科目</th><th>考試範圍</th><th>操作</th></tr></thead>" +
-      "<tbody id='excludedReminderRows'>" + (buildExcludedReminderRows() || "<tr><td colspan='7' class='empty'>目前沒有已排除的提醒</td></tr>") + "</tbody></table></div>" +
+      "<tbody id='excludedReminderRows' data-loaded='false'><tr><td colspan='7' class='empty'>開啟面板後載入</td></tr></tbody></table></div>" +
     "</div>" +
     "<div class='table-wrap'><table class='overview-table'>" +
       "<thead><tr><th>考試區間</th><th>班級</th><th>編號</th><th>姓名</th><th>科目</th><th>考試範圍</th><th>成績／狀態</th><th>操作</th></tr></thead>" +
@@ -970,6 +979,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     const opening = this.value === "open";
     panel.style.display = opening ? "block" : "none";
     this.value = opening ? "open" : "closed";
+    if (opening) renderExcludedReminderRows();
   });
 
   if (keepExcludedPanelOpen) {
@@ -977,6 +987,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     const toggleButton = $("toggleExcludedReminders");
     if (excludedPanel) excludedPanel.style.display = "block";
     if (toggleButton) toggleButton.value = "open";
+    renderExcludedReminderRows();
   }
 
   content.onclick = async function (event) {
