@@ -30,17 +30,22 @@ function renderTeacherManagement() {
     });
   };
 
-  const assignmentRows = sortTeacherAssignments(teacherAssignmentsCache
-    .filter(item => !selectedTeacherId || String(item.teacher_id) === String(selectedTeacherId)))
-    .map(function (item) {
-      const teacher = teacherById.get(String(item.teacher_id));
-      return "<tr data-teacher-assignment-row='" + escapeHtml(item.id) + "'>" +
-        "<td>" + escapeHtml(teacher ? teacher.email : "教師帳號") + "</td>" +
-        "<td>" + escapeHtml(item.class_name) + "</td>" +
-        "<td>" + escapeHtml(item.subject) + "</td>" +
-        "<td><button class='btn btn-danger btn-small' data-delete-teacher-assignment='" + escapeHtml(item.id) + "'>移除綁定</button></td>" +
-      "</tr>";
-    }).join("");
+  // 授課權限排序只需在本次畫面建立時執行一次；切換教師篩選時重用排序結果。
+  const sortedTeacherAssignments = sortTeacherAssignments(teacherAssignmentsCache);
+  const renderTeacherAssignmentRows = function (selectedId) {
+    return sortedTeacherAssignments
+      .filter(item => !selectedId || String(item.teacher_id) === String(selectedId))
+      .map(function (item) {
+        const teacher = teacherById.get(String(item.teacher_id));
+        return "<tr data-teacher-assignment-row='" + escapeHtml(item.id) + "'>" +
+          "<td>" + escapeHtml(teacher ? teacher.email : "教師帳號") + "</td>" +
+          "<td>" + escapeHtml(item.class_name) + "</td>" +
+          "<td>" + escapeHtml(item.subject) + "</td>" +
+          "<td><button class='btn btn-danger btn-small' data-delete-teacher-assignment='" + escapeHtml(item.id) + "'>移除綁定</button></td>" +
+        "</tr>";
+      }).join("");
+  };
+  const assignmentRows = renderTeacherAssignmentRows(selectedTeacherId);
 
   content.innerHTML =
     "<h2 class='section-title'>教師管理</h2>" +
@@ -91,15 +96,7 @@ function renderTeacherManagement() {
   $("teacherAssignmentFilter").addEventListener("change", refreshTeacherAssignmentRows);
 
   function refreshTeacherAssignmentRows() {
-    const selected = $("teacherAssignmentFilter").value;
-    const rows = sortTeacherAssignments(teacherAssignmentsCache
-      .filter(item => !selected || String(item.teacher_id) === String(selected)))
-      .map(function (item) {
-        const teacher = teacherById.get(String(item.teacher_id));
-        return "<tr data-teacher-assignment-row='" + escapeHtml(item.id) + "'><td>" + escapeHtml(teacher ? teacher.email : "教師帳號") + "</td>" +
-          "<td>" + escapeHtml(item.class_name) + "</td><td>" + escapeHtml(item.subject) + "</td>" +
-          "<td><button class='btn btn-danger btn-small' data-delete-teacher-assignment='" + escapeHtml(item.id) + "'>移除綁定</button></td></tr>";
-      }).join("");
+    const rows = renderTeacherAssignmentRows($("teacherAssignmentFilter").value);
     $("teacherAssignmentRows").innerHTML = rows || "<tr><td colspan='4' class='empty'>目前沒有授課權限設定</td></tr>";
   }
 
