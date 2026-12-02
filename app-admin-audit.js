@@ -239,9 +239,12 @@ async function renderStudentReviewRecords(selectedExamId) {
 
   let cachedReviewExamId = "";
   let cachedReviewMap = new Map();
+  let latestReviewLoadRequestId = 0;
 
   async function loadRecords(forceReload) {
+    const requestId = ++latestReviewLoadRequestId;
     const selectedExamId = examSelect.value;
+    const selectedClass = classSelect.value;
     recordContent.innerHTML = "<div class='empty'>正在讀取檢閱紀錄……</div>";
     refreshButton.disabled = true;
 
@@ -253,6 +256,8 @@ async function renderStudentReviewRecords(selectedExamId) {
           .eq("exam_id", selectedExamId);
 
         if (result.error) throw result.error;
+        // 快速切換考試週期／班級時，只允許最後一次查詢更新快取與畫面。
+        if (requestId !== latestReviewLoadRequestId) return;
 
         cachedReviewMap = new Map(
           (result.data || []).map(record => [String(record.student_id), record])
@@ -260,8 +265,8 @@ async function renderStudentReviewRecords(selectedExamId) {
         cachedReviewExamId = selectedExamId;
       }
 
+      if (requestId !== latestReviewLoadRequestId) return;
       const reviewMap = cachedReviewMap;
-      const selectedClass = classSelect.value;
       let visibleCount = 0;
       let eligibleCount = 0;
       let noScoreCount = 0;
@@ -326,6 +331,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         : 0;
       const rows = rowHtml.join("");
 
+      if (requestId !== latestReviewLoadRequestId) return;
       recordContent.innerHTML =
         "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>已檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
@@ -339,22 +345,25 @@ async function renderStudentReviewRecords(selectedExamId) {
           (rows || "<tr><td colspan='5' class='empty'>此班級目前沒有在學學生。</td></tr>") +
         "</tbody></table></div>";
     } catch (error) {
+      if (requestId !== latestReviewLoadRequestId) return;
       recordContent.innerHTML =
         "<div class='system-message error' style='display:block'>讀取檢閱紀錄失敗：" +
         escapeHtml(error.message) + "</div>";
     } finally {
-      refreshButton.disabled = false;
+      if (requestId === latestReviewLoadRequestId) {
+        refreshButton.disabled = false;
+      }
     }
   }
 
   examSelect.addEventListener("change", function () {
-    loadRecords();
+    return loadRecords();
   });
   classSelect.addEventListener("change", function () {
-    loadRecords();
+    return loadRecords();
   });
   refreshButton.addEventListener("click", function () {
-    loadRecords(true);
+    return loadRecords(true);
   });
   await loadRecords();
 }
