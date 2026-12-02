@@ -26,6 +26,7 @@ jobs:
           node --check app.js
           node --check app-overview.js
           node --check app-score-entry.js
+          node --check tests/score-entry-student-options-cache.unit.cjs
           node --check app-score-entry-bulk.js
           node --check app-parent.js
           node --check app-teacher-dashboard.js
@@ -107,6 +108,8 @@ jobs:
         run: npm run test:login-log-order
       - name: Run weekly score entry sorting tests
         run: npm run test:weekly-score-entry-sort
+      - name: Run weekly score entry student option cache tests
+        run: npm run test:score-entry-student-options-cache
       - name: Run weekly overview default exam period tests
         run: npm run test:overview-default-exam
       - name: Run weekly overview filter and index regression tests
