@@ -155,6 +155,8 @@ jobs:
         run: npm run test:teacher-score-pagination
       - name: Run guardian list DOM filtering regression tests
         run: npm run test:guardian-filter-render
+      - name: Run guardian active student sort cache regression tests
+        run: npm run test:guardian-active-student-sort-cache
       - name: Run term exam record filter regression tests
         run: npm run test:term-exam-record-filter
       - name: Run term exam save concurrency guard tests
