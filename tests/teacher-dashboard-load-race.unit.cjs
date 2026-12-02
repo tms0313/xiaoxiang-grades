@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(
+  path.join(__dirname, '..', 'app-teacher-dashboard.js'),
+  'utf8'
+);
+
+test('teacher dashboard abandons stale score batches before appending results', () => {
+  const loopStart = source.indexOf('for (let i = 0; i < teacherScoreQueries.length; i += teacherScoreConcurrency)');
+  const awaitStart = source.indexOf('const batchResults = await Promise.all(', loopStart);
+  const pushResults = source.indexOf('teacherScoreResults.push(...batchResults);', awaitStart);
+  const loopEnd = source.indexOf('\n  }', pushResults);
+
+  assert.ok(loopStart >= 0, 'teacher score batch loop must exist');
+  assert.ok(awaitStart > loopStart, 'score batch must await its queries');
+  assert.ok(pushResults > awaitStart, 'batch results must be collected');
+  assert.ok(loopEnd > pushResults, 'score batch loop must close');
+
+  const batchBlock = source.slice(awaitStart, pushResults);
+  assert.match(
+    batchBlock,
+    /if \(requestId !== teacherDashboardRequestId\) return;/,
+    'a stale request must return immediately after its current batch settles'
+  );
+});
+
+test('teacher dashboard stale batch guard runs before error handling and cache writes', () => {
+  const guardIndex = source.indexOf(
+    'if (requestId !== teacherDashboardRequestId) return;',
+    source.indexOf('const batchResults = await Promise.all(')
+  );
+  const errorHandlingIndex = source.indexOf(
+    'for (const result of teacherScoreResults)',
+    guardIndex
+  );
+  const cacheWriteIndex = source.indexOf(
+    'teacherScoresCache = teacherScoreResults.flatMap',
+    errorHandlingIndex
+  );
+
+  assert.ok(guardIndex >= 0, 'stale request guard must exist after score batch await');
+  assert.ok(errorHandlingIndex > guardIndex, 'stale batch guard must precede query error handling');
+  assert.ok(cacheWriteIndex > errorHandlingIndex, 'stale batch guard must precede shared score cache writes');
+});
