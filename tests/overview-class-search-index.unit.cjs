@@ -10,7 +10,7 @@ function loadFunction(name, globals = {}) {
   const start = source.indexOf('function ' + name + '(');
   const end = source.indexOf('\n}', start) + 2;
   assert.ok(start >= 0 && end > start, name + ' helper must exist');
-  const sandbox = { ...globals };
+  const sandbox = globals;
   vm.runInNewContext(
     source.slice(start, end) + '\nglobalThis.loaded = ' + name + ';',
     sandbox
