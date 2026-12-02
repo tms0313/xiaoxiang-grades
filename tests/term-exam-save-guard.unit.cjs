@@ -169,7 +169,7 @@ test('clearing term exam drafts affects only the currently selected class and re
   assert.match(handler, /write\(draftKey,all\)/);
   assert.match(handler, /write\(prefKey,current\)/);
   assert.ok(handler.indexOf('write(prefKey,current)') < handler.indexOf('renderRoster()'));
-  assert.match(source, /cid=c=>\[c\.year,c\.semester,c\.exam,c\.className\]\.join\("\\|"\)/);
+  assert.ok(source.includes('cid=c=>[c.year,c.semester,c.exam,c.className].join("|")'));
 });
 
 test('successful term exam batch save clears only the saved criteria draft after database confirmation', () => {
