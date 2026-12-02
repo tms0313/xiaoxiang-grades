@@ -68,6 +68,7 @@ jobs:
           node --check tests/score-single-write-cache-revision.unit.cjs
           node --check app-alumni-mock.js
           node --check app-admin-audit.js
+          node --check tests/login-log-order.unit.cjs
           node --check app-guardians.js
           node --check app-teachers.js
           node --check attendance.js
@@ -92,6 +93,8 @@ jobs:
         run: npm run test:session-cache-reset
       - name: Run successful login event regression tests
         run: npm run test:login-events
+      - name: Run login log ordering regression tests
+        run: npm run test:login-log-order
       - name: Run weekly score entry sorting tests
         run: npm run test:weekly-score-entry-sort
       - name: Run weekly overview default exam period tests
