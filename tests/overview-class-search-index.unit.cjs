@@ -19,7 +19,14 @@ function loadFunction(name, globals = {}) {
 }
 
 const getMatchedStudentIds = loadFunction('getOverviewMatchedStudentIds');
-const buildIndexes = loadFunction('buildOverviewIndexes');
+const overviewGlobals = {
+  studentsCache: [],
+  studentsByIdCache: new Map(),
+  scoresCache: [],
+  missingExclusionsCache: [],
+  studentSubjectsCache: []
+};
+const buildIndexes = loadFunction('buildOverviewIndexes', overviewGlobals);
 
 test('overview class index groups all students by their exact class name', () => {
   const students = [
@@ -28,13 +35,12 @@ test('overview class index groups all students by their exact class name', () =>
     { id: 's3', full_name: '陳小美', student_code: '003', class_name: '國一班', is_active: true },
     { id: 's4', full_name: '無班級', student_code: '004', class_name: '', is_active: true }
   ];
-  const indexes = buildIndexes({
-    studentsCache: students,
-    studentsByIdCache: new Map(students.map(student => [String(student.id), student])),
-    scoresCache: [],
-    missingExclusionsCache: [],
-    studentSubjectsCache: []
-  });
+  overviewGlobals.studentsCache = students;
+  overviewGlobals.studentsByIdCache = new Map(students.map(student => [String(student.id), student]));
+  overviewGlobals.scoresCache = [];
+  overviewGlobals.missingExclusionsCache = [];
+  overviewGlobals.studentSubjectsCache = [];
+  const indexes = buildIndexes();
 
   assert.deepEqual(Array.from(indexes.studentsByClass.get('國一班'), student => student.id), ['s1', 's3']);
   assert.deepEqual(Array.from(indexes.studentsByClass.get('國二班'), student => student.id), ['s2']);
