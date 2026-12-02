@@ -79,6 +79,7 @@ let studentsByIdCache = new Map();
 let activeStudentsCache = [];
 let explicitlyActiveStudentsCache = [];
 let activeStudentsByClassCache = new Map();
+let studentClassNamesCache = new Set();
 let parentProfilesByIdCache = new Map();
 
 function rebuildAdminEntityIndexes() {
@@ -86,12 +87,14 @@ function rebuildAdminEntityIndexes() {
   activeStudentsCache = [];
   explicitlyActiveStudentsCache = [];
   activeStudentsByClassCache = new Map();
+  studentClassNamesCache = new Set();
   studentsCache.forEach(function (student) {
     studentsByIdCache.set(String(student.id), student);
     if (student.is_active === true) explicitlyActiveStudentsCache.push(student);
+    const className = String(student.class_name || "");
+    if (className) studentClassNamesCache.add(className);
     if (student.is_active === false) return;
     activeStudentsCache.push(student);
-    const className = String(student.class_name || "");
     if (!activeStudentsByClassCache.has(className)) {
       activeStudentsByClassCache.set(className, []);
     }
