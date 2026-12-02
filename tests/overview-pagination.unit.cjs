@@ -90,11 +90,11 @@ test('background data refresh preserves the currently viewed page', () => {
 
 test('overview base rows are reused when only the status filter changes', () => {
   const start = source.indexOf('function shouldRebuildOverviewBaseRows(');
-  const end = source.indexOf('\\n}', start) + 2;
+  const end = source.indexOf('\n}', start) + 2;
   assert.ok(start >= 0 && end > start, 'base-row cache decision helper must exist');
   const sandbox = {};
   vm.runInNewContext(
-    source.slice(start, end) + '\\nglobalThis.shouldRebuildOverviewBaseRows = shouldRebuildOverviewBaseRows;',
+    source.slice(start, end) + '\nglobalThis.shouldRebuildOverviewBaseRows = shouldRebuildOverviewBaseRows;',
     sandbox
   );
   const shouldRebuild = sandbox.shouldRebuildOverviewBaseRows;
@@ -105,7 +105,7 @@ test('overview base rows are reused when only the status filter changes', () => 
   assert.equal(shouldRebuild(sameBaseFilters, changedExam), true);
 
   const renderStart = source.indexOf('function filterRows()');
-  const renderEnd = source.indexOf('\\n  }', renderStart) + 4;
+  const renderEnd = source.indexOf('\n  }', renderStart) + 4;
   const filterHandler = source.slice(renderStart, renderEnd);
   assert.ok(filterHandler.includes('baseRowsCache = nextBaseRows'));
   assert.ok(filterHandler.includes('const rows = baseRowsCache;'));
