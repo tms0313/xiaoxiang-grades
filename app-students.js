@@ -2,6 +2,14 @@
 // 9. 學生管理
 // ==================================================
 
+// 科目簡稱對照表於模組載入時建立一次，供所有學生列重用。
+const STUDENT_SUBJECT_LABELS = Object.freeze({
+  "國文": "國",
+  "英文": "英",
+  "數學": "數",
+  "自然": "自"
+});
+
 function renderStudents() {
   const content = $("adminContent");
   const filter = $("studentStatusFilter") ? $("studentStatusFilter").value : "active";
@@ -45,7 +53,7 @@ function renderStudents() {
       "<td>" + escapeHtml(student.student_code) + "</td>" +
       "<td>" + escapeHtml(student.full_name) + "</td>" +
       "<td>" + escapeHtml(student.class_name) + "</td>" +
-      "<td class='student-subject-cell'>" + (entry.subjects.map(item => escapeHtml(({ "國文":"國", "英文":"英", "數學":"數", "自然":"自" })[item.subject] || item.subject)).join("、") || "<span class='muted'>未設定</span>") + "</td>" +
+      "<td class='student-subject-cell'>" + (entry.subjects.map(item => escapeHtml(STUDENT_SUBJECT_LABELS[item.subject] || item.subject)).join("、") || "<span class='muted'>未設定</span>") + "</td>" +
       "<td>" + (active
         ? "<span class='student-status-active'>在學</span>"
         : "<span class='student-status-inactive'>離班</span>") + "</td>" +
