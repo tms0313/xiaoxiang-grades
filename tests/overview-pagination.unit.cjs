@@ -87,3 +87,27 @@ test('background data refresh preserves the currently viewed page', () => {
   assert.ok(renderHandler.includes('overviewCurrentPage = initialPageToRestore === null ? 0 : initialPageToRestore;'));
   assert.ok(renderHandler.includes('initialPageToRestore = null;'));
 });
+
+test('overview base rows are reused when only the status filter changes', () => {
+  const start = source.indexOf('function shouldRebuildOverviewBaseRows(');
+  const end = source.indexOf('\\n}', start) + 2;
+  assert.ok(start >= 0 && end > start, 'base-row cache decision helper must exist');
+  const sandbox = {};
+  vm.runInNewContext(
+    source.slice(start, end) + '\\nglobalThis.shouldRebuildOverviewBaseRows = shouldRebuildOverviewBaseRows;',
+    sandbox
+  );
+  const shouldRebuild = sandbox.shouldRebuildOverviewBaseRows;
+  const sameBaseFilters = JSON.stringify(['王小明', 'exam-1', '國一班', '英文']);
+  const changedStatusOnly = JSON.stringify(['王小明', 'exam-1', '國一班', '英文']);
+  const changedExam = JSON.stringify(['王小明', 'exam-2', '國一班', '英文']);
+  assert.equal(shouldRebuild(sameBaseFilters, changedStatusOnly), false);
+  assert.equal(shouldRebuild(sameBaseFilters, changedExam), true);
+
+  const renderStart = source.indexOf('function filterRows()');
+  const renderEnd = source.indexOf('\\n  }', renderStart) + 4;
+  const filterHandler = source.slice(renderStart, renderEnd);
+  assert.ok(filterHandler.includes('baseRowsCache = nextBaseRows'));
+  assert.ok(filterHandler.includes('const rows = baseRowsCache;'));
+  assert.ok(filterHandler.includes('buildOverviewStatusRows(rows, status, scoreClass)'));
+});
