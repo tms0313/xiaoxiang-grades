@@ -15,6 +15,24 @@ function getGuardianRowVisibility(items, selectedClass, keyword) {
   });
 }
 
+// 家長綁定學生下拉選單依班級排序；同一份學生快取重繪時沿用排序結果。
+let guardianSortedStudentsSource = null;
+let guardianSortedStudentsCache = [];
+
+function getSortedGuardianActiveStudents(students) {
+  if (guardianSortedStudentsSource !== students) {
+    guardianSortedStudentsSource = students;
+    guardianSortedStudentsCache = (Array.isArray(students) ? students : []).slice().sort(function (a, b) {
+      const aRank = classOrder.indexOf(a.class_name);
+      const bRank = classOrder.indexOf(b.class_name);
+      const normalizedARank = aRank < 0 ? classOrder.length : aRank;
+      const normalizedBRank = bRank < 0 ? classOrder.length : bRank;
+      return normalizedARank - normalizedBRank;
+    });
+  }
+  return guardianSortedStudentsCache;
+}
+
 // ==================================================
 // 11. 家長帳號建立、家長及學生綁定
 // ==================================================
@@ -48,14 +66,8 @@ function renderGuardians() {
       "</option>";
   }).join("");
 
-  // 家長綁定的學生下拉選單固定依國一、國二、國三排序；同班學生維持原有資料順序。
-  const activeStudents = activeStudentsCache.slice().sort(function (a, b) {
-    const aRank = classOrder.indexOf(a.class_name);
-    const bRank = classOrder.indexOf(b.class_name);
-    const normalizedARank = aRank < 0 ? classOrder.length : aRank;
-    const normalizedBRank = bRank < 0 ? classOrder.length : bRank;
-    return normalizedARank - normalizedBRank;
-  });
+  // 學生快取未變更時，重用已排序清單，避免每次開啟家長綁定頁都重新排序。
+  const activeStudents = getSortedGuardianActiveStudents(activeStudentsCache);
   const studentOptions = activeStudents.map(function (student) {
     return "<option value='" + escapeHtml(student.id) + "'>" +
       escapeHtml(student.class_name + "｜" + student.student_code + "｜" + student.full_name) +
