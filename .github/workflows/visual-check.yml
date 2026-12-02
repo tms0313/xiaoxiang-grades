@@ -51,6 +51,7 @@ jobs:
           node --check tests/overview-refresh-score-race.unit.cjs
           node --check tests/admin-bulk-score-cache-race.unit.cjs
           node --check tests/student-review-default-previous-week.unit.cjs
+          node --check tests/student-review-load-race.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
@@ -121,6 +122,8 @@ jobs:
         run: npm run test:score-single-write-cache-revision
       - name: Run student review previous-week default tests
         run: npm run test:student-review-default-previous-week
+      - name: Run student review stale-query race regression tests
+        run: npm run test:student-review-load-race
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
