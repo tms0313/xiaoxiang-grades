@@ -156,3 +156,36 @@ test('editing a historical term exam record temporarily includes an inactive stu
   assert.match(edit, /找不到這筆段考成績所屬的學生資料，無法載入修改畫面/);
   assert.match(source, /if \(student\.is_active === false\) return;/);
 });
+
+
+test('clearing term exam drafts affects only the currently selected class and resets stale field focus', () => {
+  const start = source.indexOf('$("termClearDraftButton").addEventListener("click"');
+  const end = source.indexOf(');', start) + 2;
+  assert.ok(start >= 0 && end > start, 'draft clear handler must exist');
+  const handler = source.slice(start, end);
+  assert.match(handler, /if\(!confirm\(/);
+  assert.match(handler, /const current=criteria\(\),all=drafts\(\)/);
+  assert.match(handler, /delete all\[cid\(current\)\]/);
+  assert.match(handler, /write\(draftKey,all\)/);
+  assert.match(handler, /write\(prefKey,current\)/);
+  assert.ok(handler.indexOf('write(prefKey,current)') < handler.indexOf('renderRoster()'));
+  assert.match(source, /cid=c=>\[c\.year,c\.semester,c\.exam,c\.className\]\.join\("\\|"\)/);
+});
+
+test('successful term exam batch save clears only the saved criteria draft after database confirmation', () => {
+  const handler = getSaveClassSource();
+  const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
+  const clear = handler.indexOf('const all=drafts();delete all[cid(c)];write(draftKey,all);');
+  assert.ok(upsert >= 0 && clear > upsert);
+  assert.match(handler, /if\(result\.error\)throw result\.error;\s*const all=drafts\(\);delete all\[cid\(c\)\]/);
+});
+
+test('failed term exam batch save preserves the local draft', () => {
+  const handler = getSaveClassSource();
+  const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
+  const clear = handler.indexOf('delete all[cid(c)];');
+  const catchBlock = handler.indexOf('}catch(error){', upsert);
+  assert.ok(upsert >= 0 && catchBlock > upsert);
+  assert.ok(clear > upsert && clear < catchBlock);
+  assert.match(handler.slice(catchBlock), /輸入暫存仍保留，可修正後再試/);
+});
