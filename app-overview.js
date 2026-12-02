@@ -198,10 +198,16 @@ function getOverviewInitialExamId(preservedFilters, sortedExams) {
   return latestExam && latestExam.id != null ? String(latestExam.id) : "";
 }
 
-function getOverviewMatchedStudentIds(search, className, students, searchIndex) {
+function getOverviewMatchedStudentIds(search, className, students, searchIndex, studentsByClass) {
   const matchedIds = new Set();
-  (students || []).forEach(function (student) {
-    if (!student || (className && student.class_name !== className)) return;
+  // 有指定班級時只掃描該班學生；未指定班級時維持全體學生搜尋。
+  const candidates = className && studentsByClass
+    ? studentsByClass.get(className) || []
+    : (students || []);
+  candidates.forEach(function (student) {
+    if (!student) return;
+    // 未提供班級索引的既有呼叫端仍保留原本班級篩選行為。
+    if (className && !studentsByClass && student.class_name !== className) return;
     if (search && !(searchIndex.get(String(student.id)) || "").includes(search)) return;
     matchedIds.add(String(student.id));
   });
@@ -335,12 +341,17 @@ function buildOverviewIndexes() {
   const scoresByClass = new Map();
   const scoresBySubject = new Map();
   const studentSearchIndex = new Map();
+  const studentsByClass = new Map();
 
   studentsCache.forEach(function (student) {
     studentSearchIndex.set(String(student.id), (
       String(student.full_name || "") + "\u001f" +
       String(student.student_code || "")
     ).toLowerCase());
+    const className = String(student.class_name || "");
+    if (!className) return;
+    if (!studentsByClass.has(className)) studentsByClass.set(className, []);
+    studentsByClass.get(className).push(student);
   });
 
   function addToIndex(index, key, value) {
@@ -406,6 +417,7 @@ function buildOverviewIndexes() {
     scoresByClass,
     scoresBySubject,
     studentSearchIndex,
+    studentsByClass,
     exclusionKeys,
     enrolledStudentsByClassSubject
   };
@@ -717,6 +729,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     scoresByClass,
     scoresBySubject,
     studentSearchIndex,
+    studentsByClass,
     exclusionKeys,
     enrolledStudentsByClassSubject
   } = buildOverviewIndexes();
@@ -830,7 +843,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       const matchedStudentCacheKey = JSON.stringify([search, className]);
       if (matchedStudentCacheKey !== matchedStudentCacheSignature) {
         matchedStudentIdsCache = getOverviewMatchedStudentIds(
-          search, className, studentsCache, studentSearchIndex
+          search, className, studentsCache, studentSearchIndex, studentsByClass
         );
         matchedStudentCacheSignature = matchedStudentCacheKey;
       }
