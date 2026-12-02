@@ -50,8 +50,8 @@ function renderAdminDashboard() {
         "<a class='tab-btn' href='#admin/overview' data-tab='overview'>週成績總覽</a>" +
         "<a class='tab-btn' href='#admin/scores' data-tab='scores'>週成績登錄</a><a class='tab-btn' href='#admin/termScores' data-tab='termScores'>段考成績登錄</a>" +
         "<a class='tab-btn' href='#admin/reviews' data-tab='reviews'>週考檢閱紀錄</a>" +
-        "<a class='tab-btn' href='#admin/students' data-tab='students'>學生管理</a>" +
         "<a class='tab-btn' href='#admin/attendance' data-tab='attendance'>出缺席管理</a>" +
+        "<a class='tab-btn' href='#admin/students' data-tab='students'>學生管理</a>" +
         
         "<a class='tab-btn' href='#admin/guardians' data-tab='guardians'>家長帳號管理</a>" +
         "<a class='tab-btn' href='#admin/teachers' data-tab='teachers'>教師管理</a>" +
