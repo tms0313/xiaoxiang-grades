@@ -31,6 +31,7 @@ jobs:
           node --check app-parent.js
           node --check app-teacher-dashboard.js
           node --check app-admin-dashboard.js
+          node --check tests/admin-weekly-review-tab-order.unit.cjs
           node --check app-auth.js
           node --check app-admin-data.js
           node --check app-utils.js
@@ -110,6 +111,8 @@ jobs:
         run: npm run test:weekly-score-entry-sort
       - name: Run weekly score entry student option cache tests
         run: npm run test:score-entry-student-options-cache
+      - name: Run admin weekly review tab order regression test
+        run: npm run test:admin-weekly-review-tab-order
       - name: Run weekly overview default exam period tests
         run: npm run test:overview-default-exam
       - name: Run weekly overview filter and index regression tests
