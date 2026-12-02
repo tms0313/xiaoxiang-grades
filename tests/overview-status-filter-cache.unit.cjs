@@ -8,10 +8,10 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'u
 
 function loadFunction(name, globals = {}) {
   const start = source.indexOf('function ' + name + '(');
-  const end = source.indexOf('\\n}', start) + 2;
+  const end = source.indexOf('\n}', start) + 2;
   assert.ok(start >= 0 && end > start, name + ' helper must exist');
   vm.runInNewContext(
-    source.slice(start, end) + '\\nglobalThis.loaded = ' + name + ';',
+    source.slice(start, end) + '\nglobalThis.loaded = ' + name + ';',
     globals
   );
   return globals.loaded;
@@ -25,11 +25,11 @@ const getCachedStatusRows = loadFunction('getOverviewCachedStatusRows', {
 
 function makeRows() {
   return [
-    { item: { id: 'normal', score: { score: 85, grade_level: 'A' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } } },
-    { item: { id: 'low', score: { score: 55, grade_level: 'C' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } } },
-    { item: { id: 'leave', score: { score: null, grade_level: '請假' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } } },
-    { item: { id: 'absent', score: { score: 0, grade_level: '缺考' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } } },
-    { item: { id: 'missing', missing: true, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } }
+    { id: 'normal', score: { score: 85, grade_level: 'A' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } },
+    { id: 'low', score: { score: 55, grade_level: 'C' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } },
+    { id: 'leave', score: { score: null, grade_level: '請假' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } },
+    { id: 'absent', score: { score: 0, grade_level: '缺考' }, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } },
+    { id: 'missing', missing: true, student: { class_name: '國一班' }, exam: { id: 'e1', end_date: '2026-12-01' } }
   ];
 }
 
@@ -49,14 +49,14 @@ test('repeated status selection reuses the cached sorted result', () => {
   const first = getCachedStatusRows(rows, 'low', scoreClass, cache, compareRows);
   assert.equal(first.cacheHit, false);
   assert.deepEqual(Array.from(first.sortedRows, row => row.id), ['low']);
-  assert.equal(scoreClassCalls, 3);
+  assert.equal(scoreClassCalls, 2);
 
   const second = getCachedStatusRows(rows, 'low', scoreClass, cache, compareRows);
   assert.equal(second.cacheHit, true);
   assert.strictEqual(second.sortedRows, first.sortedRows);
   assert.equal(second.statusFilterMs, 0);
   assert.equal(second.sortMs, 0);
-  assert.equal(scoreClassCalls, 3);
+  assert.equal(scoreClassCalls, 2);
 });
 
 test('different statuses keep independent results and preserve missing count', () => {
@@ -84,7 +84,7 @@ test('clearing the cache recalculates results after base rows change', () => {
   const first = getCachedStatusRows(firstRows, 'all', scoreClass, cache, compareRows);
   cache.clear();
 
-  const nextRows = firstRows.filter(row => row.item.id !== 'normal');
+  const nextRows = firstRows.filter(row => row.id !== 'normal');
   const next = getCachedStatusRows(nextRows, 'all', scoreClass, cache, compareRows);
   assert.equal(next.cacheHit, false);
   assert.equal(next.sortedRows.length, 4);
@@ -92,8 +92,8 @@ test('clearing the cache recalculates results after base rows change', () => {
 
 test('overview filter clears status cache when base filters are rebuilt', () => {
   const start = source.indexOf('function renderOverview(');
-  const end = source.indexOf('\\n}', start) + 2;
+  const end = source.indexOf('\n}', start) + 2;
   const renderer = source.slice(start, end);
-  assert.match(renderer, /statusRowsCache\\.clear\\(\\)/);
-  assert.match(renderer, /getOverviewCachedStatusRows\\(/);
+  assert.match(renderer, /statusRowsCache\.clear\(\)/);
+  assert.match(renderer, /getOverviewCachedStatusRows\(/);
 });
