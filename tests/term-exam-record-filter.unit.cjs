@@ -20,7 +20,7 @@ const sortSandbox = {};
 const sortStart = source.indexOf('function matchesTermExamRecordFilters(');
 const sortEnd = source.indexOf('async function renderTermExamEntry()', sortStart);
 vm.runInNewContext(
-  source.slice(sortStart, sortEnd) + '\\nglobalThis.getSortedTermExamRecords = getSortedTermExamRecords;',
+  source.slice(sortStart, sortEnd) + '\nglobalThis.getSortedTermExamRecords = getSortedTermExamRecords;',
   sortSandbox
 );
 const getSorted = sortSandbox.getSortedTermExamRecords;
