@@ -228,6 +228,11 @@ function matchesOverviewScoreFilters(score, examId, subject, matchedStudentIds) 
   return matchedStudentIds.has(String(score.student_id));
 }
 
+// 狀態篩選不改變基礎資料集合；只有搜尋、考試、班級或科目改變才重建。
+function shouldRebuildOverviewBaseRows(previousSignature, nextSignature) {
+  return previousSignature !== nextSignature;
+}
+
 function buildOverviewStatusRows(rows, status, scoreClassFn) {
   let missingCount = 0;
   const sortableRows = [];
@@ -799,6 +804,9 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
   // 搜尋學生集合只依搜尋文字與班級變化；切換考試、科目或狀態時沿用快取。
   let matchedStudentCacheSignature = null;
   let matchedStudentIdsCache = new Set();
+  let baseRowsCacheSignature = null;
+  let baseRowsCache = [];
+  let baseRowsCacheMetrics = null;
 
   function filterRows() {
     const filterStartedAt = performance.now();
@@ -815,51 +823,70 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     // 只有篩選條件真的改變才清除舊條件的勾選。
     selectedMissingItems.clear();
 
-    // 只有搜尋文字或班級改變時才重建符合學生集合；考試、科目、狀態篩選共用此集合。
-    const matchedStudentCacheKey = JSON.stringify([search, className]);
-    if (matchedStudentCacheKey !== matchedStudentCacheSignature) {
-      matchedStudentIdsCache = getOverviewMatchedStudentIds(
-        search, className, studentsCache, studentSearchIndex
-      );
-      matchedStudentCacheSignature = matchedStudentCacheKey;
+    // 狀態條件只影響後續分類；基礎條件未變時，沿用成績與未登錄比對結果。
+    const baseFilterSignature = JSON.stringify([search, examId, className, subject]);
+    if (shouldRebuildOverviewBaseRows(baseRowsCacheSignature, baseFilterSignature)) {
+      // 只有搜尋文字或班級改變時才重建符合學生集合。
+      const matchedStudentCacheKey = JSON.stringify([search, className]);
+      if (matchedStudentCacheKey !== matchedStudentCacheSignature) {
+        matchedStudentIdsCache = getOverviewMatchedStudentIds(
+          search, className, studentsCache, studentSearchIndex
+        );
+        matchedStudentCacheSignature = matchedStudentCacheKey;
+      }
+      const matchedStudentIds = matchedStudentIdsCache;
+
+      // 依目前篩選條件選擇資料量最小的索引作為候選集。
+      const scoreCandidates = getOverviewScoreCandidates(examId, className, subject, scoresCache, {
+        scoresByExam, scoresByClass, scoresBySubject
+      });
+      const scoreScanStartedAt = performance.now();
+      const nextBaseRows = [];
+      scoreCandidates.forEach(function (score) {
+        if (!matchesOverviewScoreFilters(score, examId, subject, matchedStudentIds)) return;
+        const student = studentById.get(String(score.student_id));
+        if (!student) return;
+        const exam = getExam(score.exam_id);
+        if (exam) nextBaseRows.push({ score: score, student: student, exam: exam });
+      });
+      const scoreScanMs = performance.now() - scoreScanStartedAt;
+
+      // 僅比對實際登錄群組，並排除已有成績或已手動排除的項目。
+      const missingCompareStartedAt = performance.now();
+      const examsToCheck = examId
+        ? [getExam(examId)].filter(Boolean)
+        : overviewExamsByDateDesc;
+      const missingResult = buildOverviewMissingRows(examsToCheck, className, subject, matchedStudentIds, {
+        keyOf,
+        registeredGroupsByExam,
+        enrolledStudentsByClassSubject,
+        scoreKeys,
+        exclusionKeys
+      });
+      nextBaseRows.push(...missingResult.rows);
+      const missingCompareMs = performance.now() - missingCompareStartedAt;
+
+      baseRowsCache = nextBaseRows;
+      baseRowsCacheSignature = baseFilterSignature;
+      baseRowsCacheMetrics = {
+        scoreCandidates: scoreCandidates.length,
+        scoreScanMs,
+        missingCompareMs,
+        examsChecked: examsToCheck.length,
+        registeredGroupsChecked: missingResult.registeredGroupsCheckedCount,
+        matchedEnrolledGroups: missingResult.matchedEnrolledGroupCount
+      };
     }
-    const matchedStudentIds = matchedStudentIdsCache;
 
-    // 依目前篩選條件選擇資料量最小的索引作為候選集，避免每次輸入都掃描全部成績。
-    const scoreCandidates = getOverviewScoreCandidates(examId, className, subject, scoresCache, {
-      scoresByExam, scoresByClass, scoresBySubject
-    });
-
-    const scoreScanStartedAt = performance.now();
-    let rows = [];
-    scoreCandidates.forEach(function (score) {
-      if (!matchesOverviewScoreFilters(score, examId, subject, matchedStudentIds)) return;
-      const studentId = String(score.student_id);
-      const student = studentById.get(studentId);
-      if (!student) return;
-      const exam = getExam(score.exam_id);
-      if (exam) rows.push({ score: score, student: student, exam: exam });
-    });
-
-    const scoreScanMs = performance.now() - scoreScanStartedAt;
-    // 只走該考試實際有登錄過的班級／科目組合，不再掃描所有班級與科目的笛卡兒組合。
-    const missingCompareStartedAt = performance.now();
-    const examsToCheck = examId
-      ? [getExam(examId)].filter(Boolean)
-      : overviewExamsByDateDesc;
-    // 僅比對實際登錄群組，並排除已有成績或已手動排除的項目。
-    const missingResult = buildOverviewMissingRows(examsToCheck, className, subject, matchedStudentIds, {
-      keyOf,
-      registeredGroupsByExam,
-      enrolledStudentsByClassSubject,
-      scoreKeys,
-      exclusionKeys
-    });
-    rows.push(...missingResult.rows);
-    const registeredGroupsCheckedCount = missingResult.registeredGroupsCheckedCount;
-    const matchedEnrolledGroupCount = missingResult.matchedEnrolledGroupCount;
-
-        const missingCompareMs = performance.now() - missingCompareStartedAt;
+    const rows = baseRowsCache;
+    const {
+      scoreCandidates,
+      scoreScanMs,
+      missingCompareMs,
+      examsChecked,
+      registeredGroupsChecked,
+      matchedEnrolledGroups
+    } = baseRowsCacheMetrics;
     const rowsBeforeStatus = rows.length;
     const statusFilterStartedAt = performance.now();
     const statusResult = buildOverviewStatusRows(rows, status, scoreClass);
@@ -887,12 +914,12 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
     overviewFilteredRows = sortedRows;
     overviewPerf.latestFilter = {
-      scoreCandidates: scoreCandidates.length,
+      scoreCandidates: scoreCandidates,
       scoreScanMs: scoreScanMs,
       missingCompareMs: missingCompareMs,
-      examsChecked: examsToCheck.length,
-      registeredGroupsChecked: registeredGroupsCheckedCount,
-      matchedEnrolledGroups: matchedEnrolledGroupCount,
+      examsChecked: examsChecked,
+      registeredGroupsChecked: registeredGroupsChecked,
+      matchedEnrolledGroups: matchedEnrolledGroups,
       statusFilterMs: statusFilterMs,
       sortMs: sortMs,
       totalMs: performance.now() - filterStartedAt,
