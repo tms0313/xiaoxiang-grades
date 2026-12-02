@@ -135,8 +135,8 @@ test('stale review query cannot overwrite the latest selected exam or unlock its
   await latestLoad;
 
   assert.equal(harness.refreshButton.disabled, false);
-  assert.match(harness.recordContent.innerHTML, /未檢閱/);
-  assert.doesNotMatch(harness.recordContent.innerHTML, /已檢閱/);
+  assert.match(harness.recordContent.innerHTML, /review-status-badge[^>]*>未檢閱/);
+  assert.doesNotMatch(harness.recordContent.innerHTML, /review-status-badge[^>]*>已檢閱/);
 });
 
 test('a stale review query error does not replace the latest exam result', async () => {
@@ -154,7 +154,7 @@ test('a stale review query error does not replace the latest exam result', async
   firstRequest.resolve({ data: null, error: { message: 'stale request failed' } });
   await initialRender;
 
-  assert.match(harness.recordContent.innerHTML, /未檢閱/);
+  assert.match(harness.recordContent.innerHTML, /review-status-badge[^>]*>未檢閱/);
   assert.doesNotMatch(harness.recordContent.innerHTML, /stale request failed/);
   assert.equal(harness.refreshButton.disabled, false);
 });
