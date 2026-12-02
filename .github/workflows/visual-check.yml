@@ -57,6 +57,7 @@ jobs:
           node --check tests/asset-cache-version.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
+          node --check tests/attendance-schedule-toggle.unit.cjs
           node --check tests/parent-monthly-attendance.unit.cjs
           node --check tests/parent-attendance-pagination.unit.cjs
           node --check tests/parent-latest-exams-order.unit.cjs
@@ -136,6 +137,8 @@ jobs:
         run: npm run test:low-score-role-styles
       - name: Run attendance record validation regression tests
         run: npm run test:attendance-record-validation
+      - name: Run attendance schedule toggle regression tests
+        run: npm run test:attendance-schedule-toggle
       - name: Run parent monthly attendance regression tests
         run: npm run test:parent-monthly-attendance
       - name: Run parent attendance pagination regression tests

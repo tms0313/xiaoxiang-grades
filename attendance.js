@@ -9,9 +9,10 @@ const ATTENDANCE_WEEKLY_SCHEDULE = [
   { day: 1, time: "19:00", className: "國一班", subject: "數學" },
   { day: 2, time: "19:00", className: "國一班", subject: "英文" },
   { day: 3, time: "19:00", className: "國一班", subject: "數學" },
-  { day: 4, time: "17:30", className: "國二班", subject: "國文" },
-  { day: 4, time: "19:00", className: "國一班", subject: "國文" },
-  { day: 4, time: "19:00", className: "國三班", subject: "國文" },
+  // 暫停週四國文課；保留原始課表設定，日後只需將 enabled 改回 true 或移除此欄位。
+  { day: 4, time: "17:30", className: "國二班", subject: "國文", enabled: false },
+  { day: 4, time: "19:00", className: "國一班", subject: "國文", enabled: false },
+  { day: 4, time: "19:00", className: "國三班", subject: "國文", enabled: false },
   { day: 5, time: "17:00", className: "國二班", subject: "數學" },
   { day: 5, time: "19:00", className: "國三班", subject: "英文" },
   { day: 6, time: "09:00", className: "國一班", subject: "自然" },
@@ -19,6 +20,14 @@ const ATTENDANCE_WEEKLY_SCHEDULE = [
   { day: 6, time: "10:30", className: "國二班", subject: "自然" },
   { day: 6, time: "13:30", className: "國三班", subject: "自然" }
 ];
+
+// 僅顯示啟用中的課程；停用課程仍保留在固定課表中，供日後快速恢復。
+function getAttendanceScheduledSessions(day) {
+  return ATTENDANCE_WEEKLY_SCHEDULE
+    .filter(item => item.day === day && item.enabled !== false)
+    .slice()
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
 
 let attendanceSelectedDate = "";
 let attendanceSelectedSession = null;
@@ -421,10 +430,7 @@ function renderAttendanceManagement() {
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
   const dayLabels = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-  const sessions = ATTENDANCE_WEEKLY_SCHEDULE
-    .filter(item => item.day === day)
-    .slice()
-    .sort((a, b) => a.time.localeCompare(b.time));
+  const sessions = getAttendanceScheduledSessions(day);
 
   content.innerHTML =
     "<h2 class='section-title'>出缺席管理</h2>" +
