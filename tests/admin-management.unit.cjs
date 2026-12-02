@@ -155,6 +155,6 @@ test("student row write failure does not trigger recovery reload", async () => {
 });
 
 test("離班學生重新啟用按鈕只顯示啟用文字，不顯示前置符號", () => {
-  assert.match(source, /: "<span>啟用<\\/span>"/);
+  assert.ok(source.includes(': "<span>啟用</span>"'));
   assert.doesNotMatch(source, /student-status-enable-icon|↻/);
 });
