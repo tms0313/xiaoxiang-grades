@@ -169,4 +169,7 @@ test("學生清單每位學生只讀取一次修課科目並重用於篩選與�
   assert.match(renderSource, /entry\.subjects\.map\(/);
   assert.doesNotMatch(renderSource, /getActiveSubjects\(student\.id\)\.map/);
   assert.match(renderSource, /visibleStudentRows\.length/);
+  assert.match(source, /const STUDENT_SUBJECT_LABELS = Object\.freeze\(/);
+  assert.match(renderSource, /STUDENT_SUBJECT_LABELS\[item\.subject\]/);
+  assert.doesNotMatch(renderSource, /\{\s*"國文"\s*:\s*"國"/);
 });
