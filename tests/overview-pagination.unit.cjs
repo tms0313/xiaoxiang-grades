@@ -109,5 +109,6 @@ test('overview base rows are reused when only the status filter changes', () => 
   const filterHandler = source.slice(renderStart, renderEnd);
   assert.ok(filterHandler.includes('baseRowsCache = nextBaseRows'));
   assert.ok(filterHandler.includes('const rows = baseRowsCache;'));
-  assert.ok(filterHandler.includes('buildOverviewStatusRows(rows, status, scoreClass)'));
+  assert.ok(filterHandler.includes('getOverviewCachedStatusRows('));
+  assert.ok(filterHandler.includes('statusRowsCache'));
 });
