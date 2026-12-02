@@ -357,13 +357,13 @@ async function renderStudentReviewRecords(selectedExamId) {
   }
 
   examSelect.addEventListener("change", function () {
-    loadRecords();
+    return loadRecords();
   });
   classSelect.addEventListener("change", function () {
-    loadRecords();
+    return loadRecords();
   });
   refreshButton.addEventListener("click", function () {
-    loadRecords(true);
+    return loadRecords(true);
   });
   await loadRecords();
 }
