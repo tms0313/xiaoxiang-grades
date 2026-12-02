@@ -77,6 +77,32 @@ test('different statuses keep independent results and preserve missing count', (
   assert.equal(missing.missingCount, 1);
 });
 
+test('status changes reuse the missing-count total from the first status scan', () => {
+  const cache = new Map();
+  let missingReads = 0;
+  const row = {
+    score: { score: 85, grade_level: 'A' },
+    student: { class_name: '國一班' },
+    exam: { id: 'e1', end_date: '2026-12-01' }
+  };
+  Object.defineProperty(row, 'missing', {
+    get() {
+      missingReads += 1;
+      return false;
+    }
+  });
+
+  const first = getCachedStatusRows([row], 'all', () => 'normal-score', cache, compareRows);
+  assert.equal(first.missingCount, 0);
+  assert.equal(missingReads, 2);
+
+  missingReads = 0;
+  const second = getCachedStatusRows([row], 'low', () => 'normal-score', cache, compareRows);
+  assert.equal(second.missingCount, 0);
+  // low 狀態仍需判斷列是否未登錄及建立排序欄位，但不再額外計算總數。
+  assert.equal(missingReads, 2);
+});
+
 test('clearing the cache recalculates results after base rows change', () => {
   const cache = new Map();
   const scoreClass = value => value < 60 ? 'low-score' : 'normal-score';
