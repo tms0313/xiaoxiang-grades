@@ -40,9 +40,9 @@ function compareRows(a, b) {
 test('repeated status selection reuses the cached sorted result', () => {
   const cache = new Map();
   let scoreClassCalls = 0;
-  const scoreClass = () => {
+  const scoreClass = value => {
     scoreClassCalls += 1;
-    return 'low-score';
+    return value < 60 ? 'low-score' : 'normal-score';
   };
   const rows = makeRows();
 
