@@ -141,3 +141,18 @@ test('successful database save is not reported as failed when overview refresh r
   assert.ok(outerFailure > savedNotice);
   assert.ok(handler.includes('輸入暫存仍保留，可修正後再試。'));
 });
+
+test('editing a historical term exam record temporarily includes an inactive student in the roster', () => {
+  const renderStart = source.indexOf('function renderRoster(');
+  const renderEnd = source.indexOf('async function saveClass()', renderStart);
+  const render = source.slice(renderStart, renderEnd);
+  const editStart = source.indexOf('const edit = e.target.closest("[data-term-edit]");');
+  const editEnd = source.indexOf('const del = e.target.closest("[data-term-delete]");', editStart);
+  const edit = source.slice(editStart, editEnd);
+  assert.match(render, /function renderRoster\(extraStudentId\)/);
+  assert.match(render, /const students=\[\.\.\.\(termStudentsByClass\.get\(rosterClass\(c\.year,c\.className\)\) \|\| \[\]\)\]/);
+  assert.match(render, /studentsCache\.find\(student=>String\(student\.id\)===String\(extraStudentId\)\)/);
+  assert.match(edit, /renderRoster\(rec\.student_id\)/);
+  assert.match(edit, /找不到這筆段考成績所屬的學生資料，無法載入修改畫面/);
+  assert.match(source, /if \(student\.is_active === false\) return;/);
+});
