@@ -1205,6 +1205,8 @@ async function restoreMissingReminder(exclusionId) {
     subject: $("overviewSubject") ? $("overviewSubject").value : "",
     status: $("overviewStatus") ? $("overviewStatus").value : "all"
   };
+  const excludedPanel = $("excludedRemindersPanel");
+  const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
   const exclusion = missingExclusionsCache.find(item => String(item.id) === String(exclusionId));
   if (!exclusion) {
     showMessage("找不到這筆已排除提醒，請重新整理。", "error", true);
@@ -1237,7 +1239,7 @@ async function restoreMissingReminder(exclusionId) {
     missingExclusionsCache = removeOverviewMissingExclusion(
       missingExclusionsCache, exclusionId
     );
-    renderOverview(overviewFilters);
+    renderOverview(overviewFilters, keepPanelOpen);
     const systemMessage = $("systemMessage");
     if (systemMessage) systemMessage.style.display = "none";
     window.scrollTo({ top: overviewScrollY, behavior: "auto" });
