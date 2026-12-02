@@ -10,6 +10,12 @@ const STUDENT_SUBJECT_LABELS = Object.freeze({
   "自然": "自"
 });
 
+// 自然排序比較器於模組載入時建立一次，供學生清單每次重繪重用。
+const STUDENT_CODE_COLLATOR = new Intl.Collator("en", {
+  numeric: true,
+  sensitivity: "base"
+});
+
 function renderStudents() {
   const content = $("adminContent");
   const filter = $("studentStatusFilter") ? $("studentStatusFilter").value : "active";
@@ -35,12 +41,8 @@ function renderStudents() {
   });
 
   // 學生管理清單依學生編號自然排序，確保 G101、G102、G103……按數字由小到大排列。
-  const studentCodeCollator = new Intl.Collator("en", {
-    numeric: true,
-    sensitivity: "base"
-  });
   visibleStudentRows.sort(function (a, b) {
-    return studentCodeCollator.compare(
+    return STUDENT_CODE_COLLATOR.compare(
       String(a.student.student_code || "").trim(),
       String(b.student.student_code || "").trim()
     ) || String(a.student.full_name || "").localeCompare(String(b.student.full_name || ""), "zh-Hant");
