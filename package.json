@@ -34,6 +34,7 @@
     "test:admin-bulk-score-cache-race": "node --test tests/admin-bulk-score-cache-race.unit.cjs",
     "test:score-single-write-cache-revision": "node --test tests/score-single-write-cache-revision.unit.cjs",
     "test:student-review-default-previous-week": "node --test tests/student-review-default-previous-week.unit.cjs",
+    "test:student-review-load-race": "node --test tests/student-review-load-race.unit.cjs",
     "test:guardian-filter-render": "node --test tests/guardian-filter-render.unit.cjs",
     "test:term-exam-record-filter": "node --test tests/term-exam-record-filter.unit.cjs",
     "test:term-exam-save-guard": "node --test tests/term-exam-save-guard.unit.cjs",
