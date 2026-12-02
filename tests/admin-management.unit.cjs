@@ -158,3 +158,15 @@ test("離班學生重新啟用按鈕只顯示啟用文字，不顯示前置符�
   assert.ok(source.includes(': "<span>啟用</span>"'));
   assert.doesNotMatch(source, /student-status-enable-icon|↻/);
 });
+
+test("學生清單每位學生只讀取一次修課科目並重用於篩選與列顯示", () => {
+  const renderSource = source.slice(
+    source.indexOf("function renderStudents()"),
+    source.indexOf("\nfunction getNextStudentCode")
+  );
+  assert.match(renderSource, /const subjects = getActiveSubjects\(student\.id\);/);
+  assert.match(renderSource, /subjects\.some\(function \(item\)/);
+  assert.match(renderSource, /entry\.subjects\.map\(/);
+  assert.doesNotMatch(renderSource, /getActiveSubjects\(student\.id\)\.map/);
+  assert.match(renderSource, /visibleStudentRows\.length/);
+});
