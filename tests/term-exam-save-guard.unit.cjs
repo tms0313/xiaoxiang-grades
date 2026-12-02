@@ -160,7 +160,7 @@ test('editing a historical term exam record temporarily includes an inactive stu
 
 test('clearing term exam drafts affects only the currently selected class and resets stale field focus', () => {
   const start = source.indexOf('$("termClearDraftButton").addEventListener("click"');
-  const end = source.indexOf(');', start) + 2;
+  const end = source.indexOf('});', start) + 3;
   assert.ok(start >= 0 && end > start, 'draft clear handler must exist');
   const handler = source.slice(start, end);
   assert.match(handler, /if\(!confirm\(/);
