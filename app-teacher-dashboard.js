@@ -120,6 +120,8 @@ async function renderTeacherDashboard() {
     const batchResults = await Promise.all(
       teacherScoreQueries.slice(i, i + teacherScoreConcurrency).map(query => query())
     );
+    // 切換角色或重新載入後，立即停止舊請求，不再追加結果或啟動下一批查詢。
+    if (requestId !== teacherDashboardRequestId) return;
     teacherScoreResults.push(...batchResults);
   }
 
