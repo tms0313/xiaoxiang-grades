@@ -97,10 +97,15 @@ async function renderTermExamEntry() {
     const n=v.every(x=>x!=="")?v.reduce((a,x)=>a+Number(x),0):null;
     row.querySelector("[data-term-total]").textContent=n===null?"—":n.toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1");
   }
-  function renderRoster(){
+  function renderRoster(extraStudentId){
     const c=criteria(),root=$("termExamRoster");
     if(!ready(c)){root.innerHTML="<div class='empty'>請先選擇學年度、學期、段考及班級，系統就會帶入整班學生。</div>";return;}
-    const students=termStudentsByClass.get(rosterClass(c.year,c.className)) || [];
+    const students=[...(termStudentsByClass.get(rosterClass(c.year,c.className)) || [])];
+    // 從歷史總覽編輯已停用學生時，暫時將該學生加入本次名單，不改變一般整班名單。
+    if(extraStudentId!=null&&!students.some(student=>String(student.id)===String(extraStudentId))){
+      const historicalStudent=studentsCache.find(student=>String(student.id)===String(extraStudentId));
+      if(historicalStudent)students.push(historicalStudent);
+    }
     if(!students.length){root.innerHTML="<div class='empty'>目前班級沒有在學學生。</div>";return;}
     const classDraft=(drafts()[cid(c)]||{});
     const rows=students.map(st=>{
@@ -233,9 +238,13 @@ async function renderTermExamEntry() {
         $("termExamNumber").value = String(rec.exam_number || "");
         $("termClass").value = rec.class_name || "";
         write(prefKey, criteria());
-        renderRoster();
+        renderRoster(rec.student_id);
         const row = Array.from($("termExamRoster").querySelectorAll("tr[data-term-student]"))
           .find(x => x.dataset.termStudent === String(rec.student_id));
+        if (!row) {
+          alert("找不到這筆段考成績所屬的學生資料，無法載入修改畫面。");
+          return;
+        }
         if (row) {
           keys.forEach((key, index) => {
             row.querySelector('[data-term-score="' + index + '"]').value =
