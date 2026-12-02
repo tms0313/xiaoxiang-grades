@@ -13,17 +13,17 @@ function renderStudents() {
   const getActiveSubjects = studentId =>
     activeSubjectsByStudentCache.get(String(studentId)) || [];
 
-  // 將狀態、班級與修課科目條件合併為單次學生快取遍歷，
-  // 避免先建立 matchingStudents 再建立 enrolledStudents 兩份中間陣列。
-  const visibleStudents = [];
+  // 每位學生只讀取一次修課科目清單，篩選與產生列資料共用同一份結果。
+  const visibleStudentRows = [];
   studentsCache.forEach(function (student) {
     const active = student.is_active !== false;
     if ((filter === "active" ? !active : active)) return;
     if (classFilter !== "all" && student.class_name !== classFilter) return;
-    if (subjectFilter !== "all" && !getActiveSubjects(student.id).some(function (item) {
+    const subjects = getActiveSubjects(student.id);
+    if (subjectFilter !== "all" && !subjects.some(function (item) {
       return item.subject === subjectFilter;
     })) return;
-    visibleStudents.push(student);
+    visibleStudentRows.push({ student, active, subjects });
   });
 
   // 學生管理清單依學生編號自然排序，確保 G101、G102、G103……按數字由小到大排列。
@@ -31,20 +31,21 @@ function renderStudents() {
     numeric: true,
     sensitivity: "base"
   });
-  visibleStudents.sort(function (a, b) {
+  visibleStudentRows.sort(function (a, b) {
     return studentCodeCollator.compare(
-      String(a.student_code || "").trim(),
-      String(b.student_code || "").trim()
-    ) || String(a.full_name || "").localeCompare(String(b.full_name || ""), "zh-Hant");
+      String(a.student.student_code || "").trim(),
+      String(b.student.student_code || "").trim()
+    ) || String(a.student.full_name || "").localeCompare(String(b.student.full_name || ""), "zh-Hant");
   });
 
-  const rows = visibleStudents.map(function (student) {
-    const active = student.is_active !== false;
+  const rows = visibleStudentRows.map(function (entry) {
+    const student = entry.student;
+    const active = entry.active;
     return "<tr data-student-search='" + escapeHtml((String(student.student_code || "") + " " + String(student.full_name || "")).toLocaleLowerCase()) + "'>" +
       "<td>" + escapeHtml(student.student_code) + "</td>" +
       "<td>" + escapeHtml(student.full_name) + "</td>" +
       "<td>" + escapeHtml(student.class_name) + "</td>" +
-      "<td class='student-subject-cell'>" + (getActiveSubjects(student.id).map(item => escapeHtml(({ "國文":"國", "英文":"英", "數學":"數", "自然":"自" })[item.subject] || item.subject)).join("、") || "<span class='muted'>未設定</span>") + "</td>" +
+      "<td class='student-subject-cell'>" + (entry.subjects.map(item => escapeHtml(({ "國文":"國", "英文":"英", "數學":"數", "自然":"自" })[item.subject] || item.subject)).join("、") || "<span class='muted'>未設定</span>") + "</td>" +
       "<td>" + (active
         ? "<span class='student-status-active'>在學</span>"
         : "<span class='student-status-inactive'>離班</span>") + "</td>" +
@@ -83,7 +84,7 @@ function renderStudents() {
         "<label for='studentKeywordFilter'><strong>搜尋：</strong></label>" +
         "<input id='studentKeywordFilter' class='student-search-input' type='search' placeholder='輸入姓名或學生編號' aria-label='搜尋學生姓名或學生編號'>" +
         "<button class='btn btn-small btn-secondary' type='button' id='studentClearFilters'>清除篩選</button>" +
-        "<span id='studentSubjectCount' class='student-filter-count'>符合條件 " + visibleStudents.length + " 人</span>" +
+        "<span id='studentSubjectCount' class='student-filter-count'>符合條件 " + visibleStudentRows.length + " 人</span>" +
       "</div>" +
       "<div class='table-wrap'><table class='student-management-table'>" +
         "<thead><tr><th>學生編號</th><th>姓名</th><th>班級</th><th>修課科目</th><th>狀態</th><th>操作</th></tr></thead>" +
