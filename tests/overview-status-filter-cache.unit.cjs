@@ -99,8 +99,8 @@ test('status changes reuse the missing-count total from the first status scan', 
   missingReads = 0;
   const second = getCachedStatusRows([row], 'low', () => 'normal-score', cache, compareRows);
   assert.equal(second.missingCount, 0);
-  // low 狀態仍需判斷列是否未登錄及建立排序欄位，但不再額外計算總數。
-  assert.equal(missingReads, 2);
+  // low 狀態只需判斷是否未登錄；不再額外讀取欄位計算總數。
+  assert.equal(missingReads, 1);
 });
 
 test('clearing the cache recalculates results after base rows change', () => {
