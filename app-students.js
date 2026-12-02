@@ -50,7 +50,7 @@ function renderStudents() {
         : "<span class='student-status-inactive'>離班</span>") + "</td>" +
       "<td class='student-action-cell action-cell'><div class='action-buttons'>" +
         "<button class='btn btn-small' data-edit-student='" + escapeHtml(student.id) + "'>修改</button>" +
-        "<button class='btn " + (active ? "btn-danger" : "btn-success") + " btn-small student-status-action' data-toggle-student='" + escapeHtml(student.id) + "' title='" + (active ? "離班" : "重新啟用") + "' aria-label='" + (active ? "離班" : "重新啟用") + "'>" + (active ? "離班" : "<span class='student-status-enable-icon' aria-hidden='true'>↻</span><span>啟用</span>") + "</button>" +
+        "<button class='btn " + (active ? "btn-danger" : "btn-success") + " btn-small student-status-action' data-toggle-student='" + escapeHtml(student.id) + "' title='" + (active ? "離班" : "重新啟用") + "' aria-label='" + (active ? "離班" : "重新啟用") + "'>" + (active ? "離班" : "<span>啟用</span>") + "</button>" +
       "</div></td></tr>";
   }).join("");
 
