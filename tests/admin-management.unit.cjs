@@ -153,3 +153,8 @@ test("student row write failure does not trigger recovery reload", async () => {
   assert.equal(harness.messages[0].type, "error");
   assert.equal(harness.submitButton.disabled, false);
 });
+
+test("離班學生重新啟用按鈕只顯示啟用文字，不顯示前置符號", () => {
+  assert.match(source, /: "<span>啟用<\\/span>"/);
+  assert.doesNotMatch(source, /student-status-enable-icon|↻/);
+});
