@@ -206,6 +206,8 @@ function getOverviewMatchedStudentIds(search, className, students, searchIndex, 
     : (students || []);
   candidates.forEach(function (student) {
     if (!student) return;
+    // 未提供班級索引的既有呼叫端仍保留原本班級篩選行為。
+    if (className && !studentsByClass && student.class_name !== className) return;
     if (search && !(searchIndex.get(String(student.id)) || "").includes(search)) return;
     matchedIds.add(String(student.id));
   });
