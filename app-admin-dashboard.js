@@ -4,6 +4,8 @@
 // 依賴 app.js 提供的全域狀態、快取與共用工具；在 app.js 前載入。
 // ==================================================
 
+const ADMIN_PREVIEW_KNOWN_CLASS_NAMES = new Set(["國一班", "國二班", "國三班"]);
+
 const ADMIN_TAB_KEYS = new Set([
   "overview", "reviews", "scores", "termScores",
   "students", "attendance", "guardians", "teachers",
@@ -246,10 +248,9 @@ function renderAdminClassHighestPreview() {
   }
   const rows = cachedPreview.rows;
 
-  const availableClassNames = new Set(
-    studentsCache.map(student => student.class_name).filter(Boolean)
-  );
-  const knownClassNames = new Set(classOrder);
+  // 學生班級名稱已在管理資料索引重建時建立；切換篩選時直接重用，避免反覆掃描全體學生。
+  const availableClassNames = studentClassNamesCache;
+  const knownClassNames = ADMIN_PREVIEW_KNOWN_CLASS_NAMES;
   const classOptions = classOrder.filter(className => availableClassNames.has(className));
   const otherClassOptions = Array.from(availableClassNames)
     .filter(className => !knownClassNames.has(className))
