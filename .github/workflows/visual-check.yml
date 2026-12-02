@@ -46,6 +46,7 @@ jobs:
           node --check tests/overview-default-exam.unit.cjs
           node --check tests/overview-pagination.unit.cjs
           node --check tests/overview-class-search-index.unit.cjs
+          node --check tests/overview-status-filter-cache.unit.cjs
           node --check tests/overview-missing-selection.unit.cjs
           node --check tests/overview-batch-exclusion-dedupe.unit.cjs
           node --check tests/overview-exclusion-cache.unit.cjs
@@ -114,6 +115,8 @@ jobs:
         run: npm run test:overview-pagination
       - name: Run weekly overview class search index tests
         run: npm run test:overview-class-search-index
+      - name: Run weekly overview status filter cache tests
+        run: npm run test:overview-status-filter-cache
       - name: Run weekly overview missing reminder selection tests
         run: npm run test:overview-missing-selection
       - name: Run weekly overview batch exclusion deduplication tests
