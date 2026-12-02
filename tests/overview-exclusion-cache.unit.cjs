@@ -134,10 +134,14 @@ test('excluded reminder rows are rendered only when the hidden panel is first op
 
 test('restoring an excluded reminder preserves the panel open state', () => {
   const start = source.indexOf('async function restoreMissingReminder(');
-  const end = source.indexOf('\\n}', start) + 2;
+  const end = source.indexOf('\n}', start) + 2;
   const handler = source.slice(start, end);
 
-  assert.match(handler, /const excludedPanel = \\$(?:\\("excludedRemindersPanel"\\))/);
-  assert.match(handler, /const keepPanelOpen = !!\\(excludedPanel && excludedPanel\\.style\\.display !== "none"\\)/);
-  assert.match(handler, /renderOverview\\(overviewFilters, keepPanelOpen\\)/);
+  const panelCapture = handler.indexOf('const excludedPanel = $("excludedRemindersPanel")');
+  const openState = handler.indexOf('const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none")');
+  const rerender = handler.indexOf('renderOverview(overviewFilters, keepPanelOpen)');
+
+  assert.ok(panelCapture >= 0, 'restore handler must capture the excluded panel');
+  assert.ok(openState > panelCapture, 'restore handler must capture whether the panel is open');
+  assert.ok(rerender > openState, 'restore rerender must preserve the captured panel state');
 });
