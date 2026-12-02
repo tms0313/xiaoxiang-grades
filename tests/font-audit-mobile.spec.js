@@ -199,11 +199,39 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     await page.waitForTimeout(1400);
     if (tab === 'scores') {
       await page.locator('#scoreExam').selectOption({ index: 1 });
-      await page.locator('#scoreClass').selectOption('國一班');
-      await page.locator('#scoreSubject').selectOption({ label: '國文' });
       await page.locator('#scoreScope').fill('測試範圍');
       await page.locator('#scoreScope').dispatchEvent('change');
-      await expect(page.locator('.bulk-score-entry-table tbody tr[data-bulk-student]').first()).toBeVisible({ timeout: 30000 });
+
+      // 測試帳號的修課資料會調整；不要假設國一班一定有國文修課學生。
+      // 從頁面實際提供的班級／科目組合中尋找有名冊的組合，仍以真實渲染列執行尺寸稽核。
+      const classOptions = await page.locator('#scoreClass option').evaluateAll(options =>
+        options.filter(option => option.value).map(option => ({
+          value: option.value,
+          label: option.textContent.trim()
+        }))
+      );
+      const subjectOptions = await page.locator('#scoreSubject option').evaluateAll(options =>
+        options.filter(option => option.value).map(option => ({
+          value: option.value,
+          label: option.textContent.trim()
+        }))
+      );
+      const studentRows = page.locator('.bulk-score-entry-table tbody tr[data-bulk-student]');
+      let populatedSelection = null;
+      for (const classOption of classOptions) {
+        await page.locator('#scoreClass').selectOption(classOption.value);
+        for (const subjectOption of subjectOptions) {
+          await page.locator('#scoreSubject').selectOption(subjectOption.value);
+          if (await studentRows.count()) {
+            populatedSelection = { className: classOption.label, subject: subjectOption.label };
+            break;
+          }
+        }
+        if (populatedSelection) break;
+      }
+      expect(populatedSelection, 'Font audit requires at least one real active class/subject roster').not.toBeNull();
+      console.log('FONT AUDIT WEEKLY SCORE ROSTER', JSON.stringify(populatedSelection));
+      await expect(studentRows.first()).toBeVisible({ timeout: 30000 });
       const alignment = await page.evaluate(() => {
         const rect = selector => {
           const el = document.querySelector(selector);

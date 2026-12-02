@@ -131,7 +131,7 @@ async function renderTermExamEntry() {
       updateCompletionMark(row);
     });
     $("termSaveClassButton").addEventListener("click",saveClass);
-    $("termClearDraftButton").addEventListener("click",()=>{if(!confirm("確定清除目前班級尚未儲存的暫存資料？已存入資料庫的成績不會受到影響。"))return;const all=drafts();delete all[cid(c)];write(draftKey,all);renderRoster();});
+    $("termClearDraftButton").addEventListener("click",()=>{if(!confirm("確定清除目前班級尚未儲存的暫存資料？已存入資料庫的成績不會受到影響。"))return;const current=criteria(),all=drafts();delete all[cid(current)];write(draftKey,all);write(prefKey,current);renderRoster();});
     setTermExamSaveUiLocked(termExamSaveInProgress||termExamDeleteInProgress,termExamDeleteInProgress?"段考刪除處理中……":undefined);
     const p=read(prefKey,{});if(p&&cid(p)===cid(c)&&p.studentId){
       const row=Array.from(root.querySelectorAll("tr[data-term-student]")).find(x=>x.dataset.termStudent===String(p.studentId));
