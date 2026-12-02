@@ -223,15 +223,27 @@ function getScoreEntryStudents() {
   return activeStudentsCache;
 }
 
+// 以學生名單陣列參照快取下拉選項；重建學生索引時陣列會換新，舊快取可由 GC 回收。
+const SCORE_ENTRY_STUDENT_OPTIONS_CACHE = new WeakMap();
+
+function getScoreEntryStudentOptionsHtml(students) {
+  if (!Array.isArray(students)) return "<option value=''>請選擇學生</option>";
+  const cachedHtml = SCORE_ENTRY_STUDENT_OPTIONS_CACHE.get(students);
+  if (cachedHtml !== undefined) return cachedHtml;
+  const html = "<option value=''>請選擇學生</option>" + students.map(function (student) {
+    return "<option value='" + escapeHtml(student.id) + "'>" +
+      escapeHtml(student.student_code + "｜" + student.full_name) + "</option>";
+  }).join("");
+  SCORE_ENTRY_STUDENT_OPTIONS_CACHE.set(students, html);
+  return html;
+}
+
 function updateScoreStudentOptions(keepSelection) {
   const select = $("scoreStudent");
   if (!select) return;
   const previousId = keepSelection ? select.value : "";
   const students = getScoreEntryStudents();
-  select.innerHTML = "<option value=''>請選擇學生</option>" + students.map(function (student) {
-    return "<option value='" + escapeHtml(student.id) + "'>" +
-      escapeHtml(student.student_code + "｜" + student.full_name) + "</option>";
-  }).join("");
+  select.innerHTML = getScoreEntryStudentOptionsHtml(students);
   let selectedIndex = -1;
   if (previousId) {
     for (let i = 0; i < students.length; i++) {
