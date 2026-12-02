@@ -39,6 +39,41 @@ function matchesTermExamRecordFilters(record, studentName, filters) {
     (!query || name.includes(query));
 }
 
+
+function getSortedTermExamRecords(records, studentsById, filters, sortKey, cache) {
+  const cacheKey = JSON.stringify([
+    filters.year || "",
+    filters.semester || "",
+    filters.exam || "",
+    filters.className || "",
+    sortKey
+  ]);
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
+
+  const sorted = records.filter(record => matchesTermExamRecordFilters({
+    year: record.academic_year,
+    semester: record.semester,
+    exam: record.exam_number,
+    className: record.class_name
+  }, "", { ...filters, name: "" })).slice().sort((a, b) => {
+    const av = a[sortKey], bv = b[sortKey];
+    const an = av == null || av === "" ? null : Number(av);
+    const bn = bv == null || bv === "" ? null : Number(bv);
+    if (an === null && bn !== null) return 1;
+    if (bn === null && an !== null) return -1;
+    if (an !== null && bn !== null && an !== bn) {
+      return sortKey === "class_rank" || sortKey === "school_rank" ? an - bn : bn - an;
+    }
+    return String(studentsById.get(String(a.student_id))?.full_name || "")
+      .localeCompare(String(studentsById.get(String(b.student_id))?.full_name || ""), "zh-Hant");
+  });
+
+  // 僅保留最近使用的 8 組條件，避免篩選快取持續增長。
+  if (cache.size >= 8) cache.delete(cache.keys().next().value);
+  cache.set(cacheKey, sorted);
+  return sorted;
+}
+
 async function renderTermExamEntry() {
   const content=$("adminContent"), subjects=["國文","英文","數學","歷史","地理","公民","自然"];
   const keys=["subject_chinese","subject_english","subject_math","subject_history","subject_geography","subject_civics","subject_natural"];
@@ -47,6 +82,7 @@ async function renderTermExamEntry() {
   let recordsById=new Map();
   let recordsByStudentKey=new Map();
   let overviewStaticCache=null;
+  const overviewSortedCache=new Map();
   const termStudentsByClass = new Map();
   studentsCache.forEach(function(student) {
     if (student.is_active === false) return;
@@ -200,10 +236,8 @@ async function renderTermExamEntry() {
     }
     const years=overviewStaticCache.years,options=overviewStaticCache.options,studentsById=overviewStaticCache.studentsById;
     const chosen=options.find(x=>x.key===p.subject)||options[0];
-    const filtered=records.filter(r=>matchesTermExamRecordFilters({
-      year:r.academic_year,semester:r.semester,exam:r.exam_number,className:r.class_name
-    },"",{...p,name:""}));
-    const sorted=filtered.slice().sort((a,b)=>{const av=a[chosen.key],bv=b[chosen.key];const an=av==null||av===""?null:Number(av),bn=bv==null||bv===""?null:Number(bv);if(an===null&&bn!==null)return 1;if(bn===null&&an!==null)return -1;if(an!==null&&bn!==null&&an!==bn)return (chosen.key==="class_rank"||chosen.key==="school_rank")?an-bn:bn-an;return String(studentsById.get(String(a.student_id))?.full_name||"").localeCompare(String(studentsById.get(String(b.student_id))?.full_name||""),"zh-Hant");});
+    const sorted=getSortedTermExamRecords(records,studentsById,p,chosen.key,overviewSortedCache);
+    const filtered=sorted;
     const rows=sorted.map(r=>{const st=studentsById.get(String(r.student_id)),v=r[chosen.key],score=chosen.key!=="class_rank"&&chosen.key!=="school_rank",locked=termExamSaveInProgress||termExamDeleteInProgress;return "<tr data-term-record data-term-year='"+escapeHtml(r.academic_year)+"' data-term-semester='"+escapeHtml(r.semester)+"' data-term-exam='"+escapeHtml(r.exam_number)+"' data-term-class='"+escapeHtml(r.class_name)+"' data-term-student-name='"+escapeHtml(st?.full_name||"")+"'><td>"+escapeHtml(r.academic_year+" ("+(r.semester==="上學期"?"上":"下")+") "+(["","第一次","第二次","第三次"][Number(r.exam_number)]||""))+"</td><td>"+escapeHtml(r.class_name)+"</td><td>"+escapeHtml(st?.full_name||"學生資料不存在")+"</td><td>"+(v==null?"—":score&&Number(v)<60?"<span class='low-score'>"+escapeHtml(v)+"</span>":escapeHtml(v))+"</td><td class='action-cell'><div class='action-buttons'><button class='btn btn-small' data-term-edit='"+escapeHtml(r.id)+"'"+(locked?" disabled":"")+">修改</button><button class='btn btn-danger btn-small' data-term-delete='"+escapeHtml(r.id)+"'"+(locked?" disabled":"")+">刪除</button></div></td></tr>";}).join("");
     root.innerHTML="<div class='form-grid term-exam-overview-filters' style='row-gap:8px;column-gap:12px;margin-bottom:14px'><div class='field'><label>學年度</label><select id='termFilterYear'><option value=''>全部學年度</option>"+years.map(y=>"<option>"+escapeHtml(y)+"</option>").join("")+"</select></div><div class='field'><label>上下學期</label><select id='termFilterSemester'><option value=''>全部學期</option><option>上學期</option><option>下學期</option></select></div><div class='field'><label>段考</label><select id='termFilterExam'><option value=''>全部段考</option><option value='1'>第一次</option><option value='2'>第二次</option><option value='3'>第三次</option></select></div><div class='field'><label>班級</label><select id='termFilterClass'><option value=''>全部班級</option>"+classes.map(x=>"<option>"+x+"</option>").join("")+"</select></div><div class='field'><label>科目</label><select id='termFilterSubject'>"+options.map(x=>"<option value='"+x.key+"'>"+x.name+"</option>").join("")+"</select></div><div class='field'><label>學生姓名</label><input id='termFilterStudentName' placeholder='輸入學生姓名搜尋'></div></div>"+
       (filtered.length?"<div class='table-wrap'><table class='term-exam-overview-table'><thead><tr><th>考試</th><th>班級</th><th>學生</th><th>"+chosen.name+"</th><th>操作</th></tr></thead><tbody>"+rows+"</tbody></table></div><div id='termFilterNoMatches' class='empty' hidden>目前搜尋條件沒有符合的段考成績。</div>":"<div class='empty'>"+(records.length?"目前篩選條件沒有符合的段考成績。":"目前尚無段考成績。")+"</div>");
@@ -214,7 +248,7 @@ async function renderTermExamEntry() {
     nameInput.addEventListener("input",filterNameRows);
     filterNameRows();
   }
-  async function loadRecords(expectedRoot){const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");if(res.error)throw res.error;if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;records=res.data||[];recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
+  async function loadRecords(expectedRoot){const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");if(res.error)throw res.error;if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;records=res.data||[];overviewSortedCache.clear();recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
   const saved=read(prefKey,{});
   content.innerHTML="<h2 class='section-title'>段考成績登錄</h2><div class='panel term-exam-form'><div class='form-grid'>"+
     "<div class='field'><label for='termAcademicYear'>學年度（手動輸入）</label><input id='termAcademicYear' maxlength='20' placeholder='例如：115' value='"+escapeHtml(saved.year||"")+"'></div>"+
