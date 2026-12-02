@@ -27,6 +27,7 @@
     "test:overview": "node --test tests/overview-default-exam.unit.cjs",
     "test:overview-pagination": "node --test tests/overview-pagination.unit.cjs",
     "test:overview-class-search-index": "node --test tests/overview-class-search-index.unit.cjs",
+    "test:overview-status-filter-cache": "node --test tests/overview-status-filter-cache.unit.cjs",
     "test:teacher-score-pagination": "node --test tests/teacher-score-pagination.unit.cjs",
     "test:overview-missing-selection": "node --test tests/overview-missing-selection.unit.cjs",
     "test:overview-batch-exclusion-dedupe": "node --test tests/overview-batch-exclusion-dedupe.unit.cjs",

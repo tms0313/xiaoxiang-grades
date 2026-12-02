@@ -269,6 +269,43 @@ function buildOverviewStatusRows(rows, status, scoreClassFn) {
   return { sortableRows, missingCount };
 }
 
+// 同一組基礎資料下，狀態篩選結果可重複使用；基礎條件變更時由呼叫端清空快取。
+function getOverviewCachedStatusRows(rows, status, scoreClassFn, cache, compareRows) {
+  const cacheKey = String(status || "all");
+  if (cache.has(cacheKey)) {
+    const cached = cache.get(cacheKey);
+    return {
+      sortedRows: cached.sortedRows,
+      missingCount: cached.missingCount,
+      statusFilterMs: 0,
+      sortMs: 0,
+      cacheHit: true
+    };
+  }
+
+  const statusFilterStartedAt = performance.now();
+  const statusResult = buildOverviewStatusRows(rows, cacheKey, scoreClassFn);
+  const statusFilterMs = performance.now() - statusFilterStartedAt;
+
+  const sortStartedAt = performance.now();
+  statusResult.sortableRows.sort(compareRows);
+  const sortedRows = statusResult.sortableRows.map(entry => entry.item);
+  const sortMs = performance.now() - sortStartedAt;
+
+  const cached = {
+    sortedRows,
+    missingCount: statusResult.missingCount
+  };
+  cache.set(cacheKey, cached);
+  return {
+    sortedRows,
+    missingCount: statusResult.missingCount,
+    statusFilterMs,
+    sortMs,
+    cacheHit: false
+  };
+}
+
 function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
   if (a.date !== b.date) return b.date.localeCompare(a.date);
   const examCompare = a.examId.localeCompare(b.examId);
@@ -820,6 +857,8 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
   let baseRowsCacheSignature = null;
   let baseRowsCache = [];
   let baseRowsCacheMetrics = null;
+  // 每個基礎篩選條件最多保留各狀態一份排序結果，切換狀態時不重複掃描與排序。
+  const statusRowsCache = new Map();
 
   function filterRows() {
     const filterStartedAt = performance.now();
@@ -881,6 +920,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
       baseRowsCache = nextBaseRows;
       baseRowsCacheSignature = baseFilterSignature;
+      statusRowsCache.clear();
       baseRowsCacheMetrics = {
         scoreCandidates: scoreCandidates.length,
         scoreScanMs,
@@ -901,19 +941,20 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       matchedEnrolledGroups
     } = baseRowsCacheMetrics;
     const rowsBeforeStatus = rows.length;
-    const statusFilterStartedAt = performance.now();
-    const statusResult = buildOverviewStatusRows(rows, status, scoreClass);
-    const sortableRows = statusResult.sortableRows;
+    // 相同基礎資料下，切換回已看過的狀態直接取用排序結果。
+    const statusResult = getOverviewCachedStatusRows(
+      rows,
+      status,
+      scoreClass,
+      statusRowsCache,
+      function (a, b) {
+        return compareOverviewSortableRows(a, b, overviewClassCollator, overviewCodeCollator);
+      }
+    );
+    const sortedRows = statusResult.sortedRows;
     const missingCount = statusResult.missingCount;
-    const statusFilterMs = performance.now() - statusFilterStartedAt;
-
-    // 排序欄位已在前一輪遍歷建立，排序比較器不再反覆讀取物件或轉換字串。
-    const sortStartedAt = performance.now();
-    sortableRows.sort(function (a, b) {
-      return compareOverviewSortableRows(a, b, overviewClassCollator, overviewCodeCollator);
-    });
-    const sortedRows = sortableRows.map(entry => entry.item);
-    const sortMs = performance.now() - sortStartedAt;
+    const statusFilterMs = statusResult.statusFilterMs;
+    const sortMs = statusResult.sortMs;
 
     const hint = $("overviewFilterHint");
     if (hint) {
