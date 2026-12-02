@@ -239,11 +239,12 @@ function shouldRebuildOverviewBaseRows(previousSignature, nextSignature) {
   return previousSignature !== nextSignature;
 }
 
-function buildOverviewStatusRows(rows, status, scoreClassFn) {
-  let missingCount = 0;
+function buildOverviewStatusRows(rows, status, scoreClassFn, knownMissingCount) {
+  let missingCount = knownMissingCount === undefined ? 0 : knownMissingCount;
   const sortableRows = [];
   (rows || []).forEach(function (item) {
-    if (item.missing) missingCount += 1;
+    // 同一組基礎資料切換狀態時，未登錄總數沿用第一次掃描結果。
+    if (knownMissingCount === undefined && item.missing) missingCount += 1;
     let include = true;
     if (status === "missing") include = !!item.missing;
     else if (status !== "all") {
@@ -283,8 +284,11 @@ function getOverviewCachedStatusRows(rows, status, scoreClassFn, cache, compareR
     };
   }
 
+  // 其他狀態已計算過的未登錄總數在同一組基礎資料下不會改變。
+  const existingStatus = cache.values().next().value;
+  const knownMissingCount = existingStatus ? existingStatus.missingCount : undefined;
   const statusFilterStartedAt = performance.now();
-  const statusResult = buildOverviewStatusRows(rows, cacheKey, scoreClassFn);
+  const statusResult = buildOverviewStatusRows(rows, cacheKey, scoreClassFn, knownMissingCount);
   const statusFilterMs = performance.now() - statusFilterStartedAt;
 
   const sortStartedAt = performance.now();
