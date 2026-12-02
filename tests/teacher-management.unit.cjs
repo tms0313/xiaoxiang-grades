@@ -96,10 +96,10 @@ test("legacy parent-and-teacher accounts can still have the teacher role removed
 test("teacher assignment list sorts once and reuses sorted rows for filter changes", () => {
   const renderSource = source.slice(
     source.indexOf("function renderTeacherManagement()"),
-    source.indexOf("\\nasync function removeAdditionalTeacherRole")
+    source.indexOf("\nasync function removeAdditionalTeacherRole")
   );
-  assert.match(renderSource, /const sortedTeacherAssignments = sortTeacherAssignments\\(teacherAssignmentsCache\\);/);
-  assert.match(renderSource, /const renderTeacherAssignmentRows = function \\(selectedId\\)/);
-  assert.match(renderSource, /renderTeacherAssignmentRows\\(\\$\\("teacherAssignmentFilter"\\)\\.value\\)/);
-  assert.doesNotMatch(renderSource, /sortTeacherAssignments\\(teacherAssignmentsCache\\s*\\.filter/);
+  assert.match(renderSource, /const sortedTeacherAssignments = sortTeacherAssignments\(teacherAssignmentsCache\);/);
+  assert.match(renderSource, /const renderTeacherAssignmentRows = function \(selectedId\)/);
+  assert.match(renderSource, /renderTeacherAssignmentRows\(\$\("teacherAssignmentFilter"\)\.value\)/);
+  assert.doesNotMatch(renderSource, /sortTeacherAssignments\(teacherAssignmentsCache\s*\.filter/);
 });
