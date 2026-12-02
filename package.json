@@ -40,6 +40,7 @@
     "test:student-review-load-race": "node --test tests/student-review-load-race.unit.cjs",
     "test:teacher-dashboard-load-race": "node --test tests/teacher-dashboard-load-race.unit.cjs",
     "test:guardian-filter-render": "node --test tests/guardian-filter-render.unit.cjs",
+    "test:guardian-active-student-sort-cache": "node --test tests/guardian-filter-render.unit.cjs",
     "test:term-exam-record-filter": "node --test tests/term-exam-record-filter.unit.cjs",
     "test:term-exam-save-guard": "node --test tests/term-exam-save-guard.unit.cjs",
     "test:weekly-score-refresh-targets": "node --test tests/weekly-score-refresh-targets.unit.cjs",

@@ -62,3 +62,38 @@ test('guardian filtering updates existing row visibility instead of replacing ta
   assert.doesNotMatch(render, /\$\("guardianRows"\)\.innerHTML\s*=/);
   assert.match(render, /guardianNoResults/);
 });
+
+test('active student options reuse sorted order until the source cache changes', () => {
+  const helperStart = source.indexOf('let guardianSortedStudentsSource = null;');
+  const helperFunctionStart = source.indexOf('function getSortedGuardianActiveStudents(');
+  const helperEnd = source.indexOf('\n}', helperFunctionStart) + 2;
+  assert.ok(helperStart >= 0 && helperEnd > helperFunctionStart, 'sorted student cache helper must exist');
+
+  const sandbox = { classOrder: ['國一班', '國二班', '國三班'] };
+  vm.runInNewContext(
+    source.slice(helperStart, helperEnd) + '\nglobalThis.getSorted = getSortedGuardianActiveStudents;',
+    sandbox
+  );
+
+  const firstSource = [
+    { id: 's3', class_name: '國三班', student_code: 'G301' },
+    { id: 's1', class_name: '國一班', student_code: 'G101' },
+    { id: 's2', class_name: '國二班', student_code: 'G201' },
+    { id: 's4', class_name: '其他班', student_code: 'X001' }
+  ];
+  const firstResult = sandbox.getSorted(firstSource);
+  assert.deepEqual(Array.from(firstResult, student => student.id), ['s1', 's2', 's3', 's4']);
+  assert.equal(sandbox.getSorted(firstSource), firstResult, 'same source array should reuse the sorted result');
+
+  const updatedSource = firstSource.slice();
+  const updatedResult = sandbox.getSorted(updatedSource);
+  assert.notEqual(updatedResult, firstResult, 'new source array should rebuild the sorted result');
+  assert.deepEqual(Array.from(updatedResult, student => student.id), ['s1', 's2', 's3', 's4']);
+});
+
+test('guardian renderer uses the cached active-student ordering helper', () => {
+  const renderStart = source.indexOf('function renderGuardians()');
+  const render = source.slice(renderStart);
+  assert.match(render, /getSortedGuardianActiveStudents\(activeStudentsCache\)/);
+  assert.doesNotMatch(render, /activeStudentsCache\.slice\(\)\.sort/);
+});
