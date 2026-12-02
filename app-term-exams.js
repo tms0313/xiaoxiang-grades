@@ -164,10 +164,15 @@ async function renderTermExamEntry() {
       const all=drafts();delete all[cid(c)];write(draftKey,all);
       // 只刷新發起儲存的頁面，避免切頁後更新另一個段考頁面。
       if(rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot){
-        const refreshed=await loadRecords(recordsRoot);
-        if(refreshed&&rosterRoot.isConnected&&$("termExamRoster")===rosterRoot){
-          renderRoster();
-          showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
+        try{
+          const refreshed=await loadRecords(recordsRoot);
+          if(refreshed&&rosterRoot.isConnected&&$("termExamRoster")===rosterRoot){
+            renderRoster();
+            showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
+          }
+        }catch(refreshError){
+          console.error("段考成績已儲存，但總覽重新載入失敗：",refreshError);
+          showMessage("整班成績已成功儲存，但段考總覽更新失敗，請重新整理頁面確認。","success",true);
         }
       }
     }catch(error){alert("整班儲存失敗："+error.message+"。輸入暫存仍保留，可修正後再試。");}
