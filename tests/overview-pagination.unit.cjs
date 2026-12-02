@@ -70,3 +70,20 @@ test('invalid page sizes are normalized to at least one row', () => {
     startIndex: 0, endIndex: 1, hasPreviousPage: false, hasNextPage: true
   });
 });
+
+
+test('background data refresh preserves the currently viewed page', () => {
+  const refreshStart = source.indexOf('function startOverviewAutoRefresh()');
+  const refreshEnd = source.indexOf('\n}', refreshStart) + 2;
+  const refreshHandler = source.slice(refreshStart, refreshEnd);
+
+  const renderStart = source.indexOf('function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage)');
+  const renderEnd = source.indexOf('\n}', renderStart) + 2;
+  const renderHandler = source.slice(renderStart, renderEnd);
+
+  assert.ok(source.includes('let overviewCurrentPage = 0;'));
+  assert.ok(refreshHandler.includes('renderOverview(currentFilters, keepPanelOpen, overviewCurrentPage)'));
+  assert.ok(renderHandler.includes('let initialPageToRestore = Number.isInteger(preservedPage)'));
+  assert.ok(renderHandler.includes('overviewCurrentPage = initialPageToRestore === null ? 0 : initialPageToRestore;'));
+  assert.ok(renderHandler.includes('initialPageToRestore = null;'));
+});

@@ -6,6 +6,7 @@
 let overviewAutoRefreshTimer = null;
 let overviewAutoRefreshBusy = false;
 let overviewAutoRefreshGeneration = 0;
+let overviewCurrentPage = 0;
 let overviewSearchTimer = null;
 let overviewSearchGeneration = 0;
 
@@ -71,7 +72,7 @@ function startOverviewAutoRefresh() {
         currentFilters.status === ($("overviewStatus") ? $("overviewStatus").value : "all");
 
       if (dataChanged && activeTab === "overview" && $("overviewRows") && filtersStillMatch) {
-        renderOverview(currentFilters, keepPanelOpen);
+        renderOverview(currentFilters, keepPanelOpen, overviewCurrentPage);
         window.scrollTo({ top: currentScrollY, behavior: "auto" });
       }
     } catch (error) {
@@ -518,7 +519,7 @@ function removeOverviewMissingExclusion(cache, exclusionId) {
 // 7. 成績總覽
 // ==================================================
 
-function renderOverview(preservedFilters, keepExcludedPanelOpen) {
+function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) {
   // 重建總覽畫面前，先使上一輪尚未執行的搜尋回呼失效。
   clearOverviewSearchDebounce();
   const content = $("adminContent");
@@ -591,9 +592,11 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
   const overviewPageSize = 100;
   const overviewClassCollator = new Intl.Collator("zh-Hant");
   const overviewCodeCollator = new Intl.Collator(undefined, { numeric: true });
-  let overviewCurrentPage = 0;
   let overviewFilteredRows = [];
   let lastOverviewFilterSignature = null;
+  let initialPageToRestore = Number.isInteger(preservedPage) && preservedPage >= 0
+    ? preservedPage
+    : null;
 
   function buildMissingOverviewRow(student, exam, subject, scope, showExamRange) {
     const selectionKey = getOverviewMissingSelectionKey(exam.id, student.id, subject, scope);
@@ -807,7 +810,8 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen) {
     const filterSignature = JSON.stringify([search, examId, className, subject, status]);
     if (filterSignature === lastOverviewFilterSignature) return;
     lastOverviewFilterSignature = filterSignature;
-    overviewCurrentPage = 0;
+    overviewCurrentPage = initialPageToRestore === null ? 0 : initialPageToRestore;
+    initialPageToRestore = null;
     // 只有篩選條件真的改變才清除舊條件的勾選。
     selectedMissingItems.clear();
 
