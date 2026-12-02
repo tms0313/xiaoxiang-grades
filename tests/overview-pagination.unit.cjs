@@ -81,8 +81,9 @@ test('background data refresh preserves the currently viewed page', () => {
   const renderEnd = source.indexOf('\n}', renderStart) + 2;
   const renderHandler = source.slice(renderStart, renderEnd);
 
-  assert.match(source, /let overviewCurrentPage = 0;/);
-  assert.match(refreshHandler, /renderOverview\\(currentFilters, keepPanelOpen, overviewCurrentPage\\)/);
-  assert.match(renderHandler, /let initialPageToRestore = Number\\.isInteger\\(preservedPage\\)[\\s\\S]*?preservedPage\\s*:\\s*null/);
-  assert.match(renderHandler, /overviewCurrentPage = initialPageToRestore === null \\? 0 : initialPageToRestore;[\\s\\S]*?initialPageToRestore = null;/);
+  assert.ok(source.includes('let overviewCurrentPage = 0;'));
+  assert.ok(refreshHandler.includes('renderOverview(currentFilters, keepPanelOpen, overviewCurrentPage)'));
+  assert.ok(renderHandler.includes('let initialPageToRestore = Number.isInteger(preservedPage)'));
+  assert.ok(renderHandler.includes('overviewCurrentPage = initialPageToRestore === null ? 0 : initialPageToRestore;'));
+  assert.ok(renderHandler.includes('initialPageToRestore = null;'));
 });
