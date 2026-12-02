@@ -12,8 +12,9 @@ async function renderLoginLogs() {
   try {
     // 先取得最近 200 筆登入紀錄，再只查這批紀錄涉及的帳號，避免傳輸整張 profiles。
     const logsResult = await db.from("login_events")
-      .select("user_id, created_at")
+      .select("id, user_id, created_at")
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(200);
     if (logsResult.error) throw logsResult.error;
 
