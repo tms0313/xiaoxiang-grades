@@ -125,3 +125,18 @@ test('term exam delete refreshes only the same connected page that initiated it'
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
   assert.match(handler, /rosterRoot\.isConnected && \$\("termExamRoster"\) === rosterRoot/);
 });
+
+test('successful database save is not reported as failed when overview refresh rejects', () => {
+  const handler = getSaveClassSource();
+  const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
+  const draftCleanup = handler.indexOf('delete all[cid(c)];');
+  const refreshTry = handler.indexOf('try{\\n          const refreshed=await loadRecords(recordsRoot);');
+  const refreshCatch = handler.indexOf('}catch(refreshError){', refreshTry);
+  const savedNotice = handler.indexOf('整班成績已成功儲存，但段考總覽更新失敗', refreshCatch);
+  const outerFailure = handler.indexOf('整班儲存失敗：', refreshCatch);
+  assert.ok(upsert >= 0 && draftCleanup > upsert);
+  assert.ok(refreshTry > draftCleanup && refreshCatch > refreshTry);
+  assert.ok(savedNotice > refreshCatch);
+  assert.ok(outerFailure > savedNotice);
+  assert.ok(handler.includes('輸入暫存仍保留，可修正後再試。'));
+});
