@@ -95,9 +95,9 @@ test('keeps the sorted-result cache bounded', () => {
 
 
 test('reuses module-level collators for student names, student codes and academic years', () => {
-  assert.match(source, /const TERM_EXAM_TEXT_COLLATOR = new Intl\\.Collator\\("zh-Hant"\\);/);
-  assert.match(source, /const TERM_EXAM_NATURAL_COLLATOR = new Intl\\.Collator\\("zh-Hant", \\{ numeric: true \\}\\);/);
-  assert.match(source, /TERM_EXAM_TEXT_COLLATOR\\.compare\\(/);
-  assert.match(source, /TERM_EXAM_NATURAL_COLLATOR\\.compare\\(b, a\\)/);
-  assert.doesNotMatch(source, /\\.localeCompare\\([^\\n]*"zh-Hant"/);
+  assert.ok(source.includes('const TERM_EXAM_TEXT_COLLATOR = new Intl.Collator("zh-Hant");'));
+  assert.ok(source.includes('const TERM_EXAM_NATURAL_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });'));
+  assert.ok(source.includes("TERM_EXAM_TEXT_COLLATOR.compare("));
+  assert.ok(source.includes("TERM_EXAM_NATURAL_COLLATOR.compare(b, a)"));
+  assert.ok(!source.includes('.localeCompare('));
 });
