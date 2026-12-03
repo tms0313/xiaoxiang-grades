@@ -125,15 +125,16 @@ test('overview filter clears status cache when base filters are rebuilt', () => 
 });
 
 
+
 test('overview sort collators are created once at module scope and reused across renders', () => {
-  const classCollatorDeclarations = source.match(/new Intl\\.Collator\\("zh-Hant"\\)/g) || [];
-  const codeCollatorDeclarations = source.match(/new Intl\\.Collator\\(undefined, \\{ numeric: true \\}\\)/g) || [];
+  const classCollatorDeclarations = source.match(/new Intl\.Collator\("zh-Hant"\)/g) || [];
+  const codeCollatorDeclarations = source.match(/new Intl\.Collator\(undefined, \{ numeric: true \}\)/g) || [];
   assert.equal(classCollatorDeclarations.length, 1);
   assert.equal(codeCollatorDeclarations.length, 1);
 
   const renderStart = source.indexOf('function renderOverview(');
-  const renderEnd = source.indexOf('\\n}', renderStart) + 2;
+  const renderEnd = source.indexOf('\n}', renderStart) + 2;
   const renderer = source.slice(renderStart, renderEnd);
-  assert.doesNotMatch(renderer, /new Intl\\.Collator/);
-  assert.match(renderer, /compareOverviewSortableRows\\(a, b, OVERVIEW_CLASS_COLLATOR, OVERVIEW_CODE_COLLATOR\\)/);
+  assert.doesNotMatch(renderer, /new Intl\.Collator/);
+  assert.match(renderer, /compareOverviewSortableRows\(a, b, OVERVIEW_CLASS_COLLATOR, OVERVIEW_CODE_COLLATOR\)/);
 });
