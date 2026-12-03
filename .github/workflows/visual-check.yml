@@ -70,6 +70,7 @@ jobs:
           node --check tests/guardian-filter-render.unit.cjs
           node --check app-export.js
           node --check app-students.js
+          node --check tests/student-management-sort.unit.cjs
           node --check app-term-exams.js
           node --check tests/term-exam-record-filter.unit.cjs
           node --check tests/term-exam-save-guard.unit.cjs
@@ -113,6 +114,8 @@ jobs:
         run: npm run test:login-log-order
       - name: Run weekly score entry sorting tests
         run: npm run test:weekly-score-entry-sort
+      - name: Run student management sorting tests
+        run: npm run test:student-management-sort
       - name: Run weekly score entry student option cache tests
         run: npm run test:score-entry-student-options-cache
       - name: Run admin weekly review tab order regression test
