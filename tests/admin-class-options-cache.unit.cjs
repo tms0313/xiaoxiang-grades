@@ -96,10 +96,9 @@ test("admin preview keeps class ordering available when cached rows are reused",
   assert.ok(classOptionsUse > cacheBranch);
 });
 
-
 test("admin highest-score preview reuses one Traditional Chinese collator for text sorting", () => {
   assert.equal(
-    (dashboardSource.match(/new Intl\.Collator\\("zh-Hant"\\)/g) || []).length,
+    (dashboardSource.match(/new Intl\.Collator\("zh-Hant"\)/g) || []).length,
     1
   );
 
