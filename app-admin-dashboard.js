@@ -5,6 +5,7 @@
 // ==================================================
 
 const ADMIN_PREVIEW_KNOWN_CLASS_NAMES = new Set(["國一班", "國二班", "國三班"]);
+const ADMIN_PREVIEW_TEXT_COLLATOR = new Intl.Collator("zh-Hant");
 
 const ADMIN_TAB_KEYS = new Set([
   "overview", "reviews", "scores", "termScores",
@@ -235,13 +236,13 @@ function renderAdminClassHighestPreview() {
       }
       if (classOrder.includes(a.className)) return -1;
       if (classOrder.includes(b.className)) return 1;
-      return a.className.localeCompare(b.className, "zh-Hant");
+      return ADMIN_PREVIEW_TEXT_COLLATOR.compare(a.className, b.className);
     }
 
     const subjectDiff =
       SUBJECTS.indexOf(a.subject) - SUBJECTS.indexOf(b.subject);
     if (subjectDiff !== 0) return subjectDiff;
-    return a.scope.localeCompare(b.scope, "zh-Hant");
+    return ADMIN_PREVIEW_TEXT_COLLATOR.compare(a.scope, b.scope);
   });
     cachedPreview = { rows: rows };
     adminHighestPreviewCache.set(previewExamKey, cachedPreview);
@@ -254,7 +255,7 @@ function renderAdminClassHighestPreview() {
   const classOptions = classOrder.filter(className => availableClassNames.has(className));
   const otherClassOptions = Array.from(availableClassNames)
     .filter(className => !knownClassNames.has(className))
-    .sort((a, b) => a.localeCompare(b, "zh-Hant"));
+    .sort((a, b) => ADMIN_PREVIEW_TEXT_COLLATOR.compare(a, b));
   classOptions.push(...otherClassOptions);
 
   const filteredRows = rows.filter(function (item) {
