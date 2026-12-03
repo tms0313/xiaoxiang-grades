@@ -29,6 +29,7 @@ jobs:
           node --check tests/score-entry-student-options-cache.unit.cjs
           node --check app-score-entry-bulk.js
           node --check app-parent.js
+          node --check tests/parent-grade-tag-inline.unit.cjs
           node --check app-teacher-dashboard.js
           node --check app-admin-dashboard.js
           node --check tests/admin-weekly-review-tab-order.unit.cjs
@@ -94,6 +95,8 @@ jobs:
         run: npm run test:admin-management
       - name: Run admin student class options cache regression tests
         run: npm run test:admin-class-options-cache
+      - name: Run parent grade tag inline layout regression tests
+        run: npm run test:parent-grade-tag-inline
       - name: Run parent initial password format tests
         run: npm run test:parent-initial-password
       - name: Run teacher management regression tests
