@@ -197,7 +197,7 @@ test('weekly score entry sorts student codes numerically, then names, without mu
   const sandbox = {};
   vm.runInNewContext(
     bulkSource.slice(collatorStart, helperEnd) +
-      '\\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;',
+      '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;',
     sandbox
   );
 
