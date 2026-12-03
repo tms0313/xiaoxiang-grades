@@ -101,5 +101,5 @@ test('creates one reusable natural-sort collator at module initialization', () =
   assert.ok(loadRecordsStart >= 0 && loadRecordsEnd > loadRecordsStart);
   assert.equal(loadRecordsSource.includes('localeCompare('), false,
     'alumni mock sorting must reuse the module-level collator');
-  assert.equal((loadRecordsSource.match(/ALUMNI_MOCK_NATURAL_COLLATOR\\.compare/g) || []).length, 4);
+  assert.equal((loadRecordsSource.match(/ALUMNI_MOCK_NATURAL_COLLATOR\.compare/g) || []).length, 4);
 });
