@@ -10,6 +10,10 @@ let overviewCurrentPage = 0;
 let overviewSearchTimer = null;
 let overviewSearchGeneration = 0;
 
+// 週成績總覽多次重新渲染時共用排序比較器，避免重複建立 Intl.Collator。
+const OVERVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
+const OVERVIEW_CODE_COLLATOR = new Intl.Collator(undefined, { numeric: true });
+
 function clearOverviewSearchDebounce() {
   overviewSearchGeneration += 1;
   if (overviewSearchTimer) clearTimeout(overviewSearchTimer);
@@ -672,8 +676,6 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
   const selectedMissingItems = new Map();
   const overviewPageSize = 100;
-  const overviewClassCollator = new Intl.Collator("zh-Hant");
-  const overviewCodeCollator = new Intl.Collator(undefined, { numeric: true });
   let overviewFilteredRows = [];
   let lastOverviewFilterSignature = null;
   let initialPageToRestore = Number.isInteger(preservedPage) && preservedPage >= 0
@@ -978,7 +980,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       scoreClass,
       statusRowsCache,
       function (a, b) {
-        return compareOverviewSortableRows(a, b, overviewClassCollator, overviewCodeCollator);
+        return compareOverviewSortableRows(a, b, OVERVIEW_CLASS_COLLATOR, OVERVIEW_CODE_COLLATOR);
       }
     );
     const sortedRows = statusResult.sortedRows;
