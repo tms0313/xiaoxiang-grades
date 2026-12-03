@@ -111,5 +111,6 @@ test("admin highest-score preview reuses one Traditional Chinese collator for te
     (renderSource.match(/ADMIN_PREVIEW_TEXT_COLLATOR\.compare/g) || []).length,
     3
   );
-  assert.doesNotMatch(renderSource, /localeCompare/);
+  assert.equal((renderSource.match(/localeCompare/g) || []).length, 1);
+  assert.match(renderSource, /String\(score\.grade_level \|\| ""\)\.localeCompare\(/);
 });
