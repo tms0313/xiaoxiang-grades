@@ -190,13 +190,14 @@ test('deleting a student removes all of that student’s score index entries', (
 });
 
 test('weekly score entry sorts student codes numerically, then names, without mutating its cache', () => {
+  const collatorStart = bulkSource.indexOf('const weeklyScoreEntryCodeCollator =');
   const helperStart = bulkSource.indexOf('function sortWeeklyScoreEntryStudents(');
   const helperEnd = bulkSource.indexOf('function renderBulkScoreEntryRows()', helperStart);
-  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'weekly score sorting helper must exist');
+  assert.ok(collatorStart >= 0 && helperStart > collatorStart && helperEnd > helperStart, 'weekly score sorting dependencies must exist');
   const sandbox = {};
   vm.runInNewContext(
-    bulkSource.slice(helperStart, helperEnd) +
-      '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;',
+    bulkSource.slice(collatorStart, helperEnd) +
+      '\\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;',
     sandbox
   );
 
