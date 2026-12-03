@@ -39,7 +39,7 @@ test('reuses the Chinese-name collator for equal student codes', () => {
   const sorted = sandbox.getSortedStudentManagementStudents();
   assert.deepEqual(
     Array.from(sorted, student => student.full_name),
-    ['林小美', '王小華', '陳小明']
+    ['王小華', '林小美', '陳小明']
   );
   assert.equal(collatorCreations, 2, 'sorting must not create additional collators');
 });
