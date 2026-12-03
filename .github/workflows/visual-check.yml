@@ -77,6 +77,7 @@ jobs:
           node --check tests/attendance-draft-guard.unit.cjs
           node --check tests/score-single-write-cache-revision.unit.cjs
           node --check app-alumni-mock.js
+          node --check tests/alumni-mock-filter.unit.cjs
           node --check app-admin-audit.js
           node --check tests/login-log-order.unit.cjs
           node --check app-guardians.js
@@ -113,6 +114,8 @@ jobs:
         run: npm run test:score-entry-student-options-cache
       - name: Run admin weekly review tab order regression test
         run: npm run test:admin-weekly-review-tab-order
+      - name: Run alumni mock shared filter regression tests
+        run: npm run test:alumni-mock-filter
       - name: Run weekly overview default exam period tests
         run: npm run test:overview-default-exam
       - name: Run weekly overview filter and index regression tests
