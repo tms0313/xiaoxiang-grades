@@ -11,7 +11,7 @@ assert.ok(start >= 0 && end > start, 'weekly score sorting helper must exist');
 
 const sandbox = {};
 vm.runInNewContext(
-  source.slice(start, end) + '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;',
+  source.slice(start, end) + '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;\nglobalThis.getSortedWeeklyScoreEntryStudents = getSortedWeeklyScoreEntryStudents;',
   sandbox
 );
 const sortStudents = sandbox.sortWeeklyScoreEntryStudents;
@@ -59,4 +59,41 @@ test('handles missing codes and empty input without throwing', () => {
   ];
   assert.equal(sortStudents(input).length, 3);
   assert.equal(sortStudents(null).length, 0);
+});
+
+test('reuses the sorted list for the same source array reference', () => {
+  const input = [
+    { student_code: 'G10', full_name: '十號' },
+    { student_code: 'G2', full_name: '二號' }
+  ];
+  const first = sandbox.getSortedWeeklyScoreEntryStudents(input);
+  const second = sandbox.getSortedWeeklyScoreEntryStudents(input);
+  assert.strictEqual(second, first);
+  assert.deepEqual(Array.from(second, student => student.student_code), ['G2', 'G10']);
+});
+
+test('re-sorts when a rebuilt student list has a new array reference', () => {
+  const firstList = [
+    { student_code: 'G10', full_name: '十號' },
+    { student_code: 'G2', full_name: '二號' }
+  ];
+  const firstSorted = sandbox.getSortedWeeklyScoreEntryStudents(firstList);
+  const rebuiltList = [
+    { student_code: 'G3', full_name: '三號' },
+    { student_code: 'G1', full_name: '一號' }
+  ];
+  const rebuiltSorted = sandbox.getSortedWeeklyScoreEntryStudents(rebuiltList);
+  assert.notStrictEqual(rebuiltSorted, firstSorted);
+  assert.deepEqual(Array.from(rebuiltSorted, student => student.student_code), ['G1', 'G3']);
+});
+
+test('cached sorting preserves the original student list order', () => {
+  const input = [
+    { student_code: 'G10', full_name: '十號' },
+    { student_code: 'G2', full_name: '二號' }
+  ];
+  const before = input.map(student => student.student_code);
+  sandbox.getSortedWeeklyScoreEntryStudents(input);
+  sandbox.getSortedWeeklyScoreEntryStudents(input);
+  assert.deepEqual(input.map(student => student.student_code), before);
 });
