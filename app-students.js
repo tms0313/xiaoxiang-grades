@@ -16,6 +16,9 @@ const STUDENT_CODE_COLLATOR = new Intl.Collator("en", {
   sensitivity: "base"
 });
 
+// 學生姓名次要排序比較器於模組載入時建立一次，避免排序比較時重複建立語系比較器。
+const STUDENT_NAME_COLLATOR = new Intl.Collator("zh-Hant");
+
 // 學生管理清單的自然排序結果跨篩選重用；學生名冊身分或筆數改變時才重新排序。
 let studentManagementSortedSource = null;
 let studentManagementSortedLength = -1;
@@ -30,7 +33,7 @@ function getSortedStudentManagementStudents() {
       return STUDENT_CODE_COLLATOR.compare(
         String(a.student_code || "").trim(),
         String(b.student_code || "").trim()
-      ) || String(a.full_name || "").localeCompare(String(b.full_name || ""), "zh-Hant");
+      ) || STUDENT_NAME_COLLATOR.compare(String(a.full_name || ""), String(b.full_name || ""));
     });
   }
   return studentManagementSortedCache;
