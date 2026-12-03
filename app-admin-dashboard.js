@@ -162,6 +162,7 @@ function renderAdminClassHighestPreview() {
   }).join("");
 
   // 同一考試週期的最高分統計只計算一次；班級／科目篩選直接重用結果。
+  const classOrder = ["國一班", "國二班", "國三班"];
   const previewExamKey = String(selectedExam.id);
   let cachedPreview = adminHighestPreviewCache.get(previewExamKey);
   if (!cachedPreview) {
@@ -225,7 +226,6 @@ function renderAdminClassHighestPreview() {
     }
   });
 
-  const classOrder = ["國一班", "國二班", "國三班"];
   const rows = Array.from(groups.values()).sort(function (a, b) {
     const classDiff =
       classOrder.indexOf(a.className) - classOrder.indexOf(b.className);
