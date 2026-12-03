@@ -75,3 +75,31 @@ test('creates the mock exam category order once outside the sort comparator', ()
     'sort comparator must not allocate the category order object per comparison'
   );
 });
+
+
+test('creates one reusable natural-sort collator at module initialization', () => {
+  const declarationStart = source.indexOf('const ALUMNI_MOCK_NATURAL_COLLATOR = new Intl.Collator(');
+  const declarationEnd = source.indexOf(');', declarationStart) + 2;
+  assert.ok(declarationStart >= 0 && declarationEnd > declarationStart,
+    'shared alumni mock sorting collator must exist');
+
+  let constructionCount = 0;
+  class CountingCollator extends Intl.Collator {
+    constructor(...args) {
+      constructionCount += 1;
+      super(...args);
+    }
+  }
+  vm.runInNewContext(source.slice(declarationStart, declarationEnd), {
+    Intl: { Collator: CountingCollator }
+  });
+  assert.equal(constructionCount, 1);
+
+  const loadRecordsStart = source.indexOf('async function loadRecords()');
+  const loadRecordsEnd = source.indexOf('fields.forEach(function (item)', loadRecordsStart);
+  const loadRecordsSource = source.slice(loadRecordsStart, loadRecordsEnd);
+  assert.ok(loadRecordsStart >= 0 && loadRecordsEnd > loadRecordsStart);
+  assert.equal(loadRecordsSource.includes('localeCompare('), false,
+    'alumni mock sorting must reuse the module-level collator');
+  assert.equal((loadRecordsSource.match(/ALUMNI_MOCK_NATURAL_COLLATOR\\.compare/g) || []).length, 4);
+});
