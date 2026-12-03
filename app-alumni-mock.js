@@ -2,6 +2,9 @@
 // 歷屆畢業學生模考成績管理（獨立資料表）
 // ==================================================
 
+// 排序比較器於模組載入時建立，避免每次歷屆模考排序重複建立語系比較器。
+const ALUMNI_MOCK_NATURAL_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });
+
 // 歷屆模考清單與 CSV 匯出共用同一組篩選條件，避免兩處邏輯日後產生差異。
 function getFilteredAlumniMockRecords(records, filters) {
   const yearQuery = String(filters.yearQuery || "").trim().toLowerCase();
@@ -211,13 +214,14 @@ async function renderAlumniMockScores() {
       const leftIsRange = /[~～至-]/.test(left);
       const rightIsRange = /[~～至-]/.test(right);
       if (leftIsRange !== rightIsRange) return leftIsRange ? 1 : -1;
-      return left.localeCompare(right, "zh-Hant", { numeric: true });
+      return ALUMNI_MOCK_NATURAL_COLLATOR.compare(left, right);
     }
     const categoryOrder = { "班內模考": 0, "正式模考": 1, "會考": 2 };
     records.sort(function (a, b) {
       // 依學年度、模考類別、考試範圍排序；同一組內再依總級分由高到低排列。
-      const yearOrder = String(b.academic_year || "").localeCompare(
-        String(a.academic_year || ""), "zh-Hant", { numeric: true }
+      const yearOrder = ALUMNI_MOCK_NATURAL_COLLATOR.compare(
+        String(b.academic_year || ""),
+        String(a.academic_year || "")
       );
       if (yearOrder) return yearOrder;
       const aCategory = Object.prototype.hasOwnProperty.call(categoryOrder, a.exam_scope)
@@ -235,8 +239,9 @@ async function renderAlumniMockScores() {
       const scoreOrder = (Number.isFinite(scoreB) ? scoreB : -Infinity) -
         (Number.isFinite(scoreA) ? scoreA : -Infinity);
       if (scoreOrder) return scoreOrder;
-      return String(a.student_name || "").localeCompare(
-        String(b.student_name || ""), "zh-Hant", { numeric: true }
+      return ALUMNI_MOCK_NATURAL_COLLATOR.compare(
+        String(a.student_name || ""),
+        String(b.student_name || "")
       );
     });
     const yearSelect = $("alumniYearFilter");
@@ -244,7 +249,7 @@ async function renderAlumniMockScores() {
     const years = Array.from(new Set(records.map(function (record) {
       return String(record.academic_year || "").trim();
     }).filter(Boolean))).sort(function (a, b) {
-      return b.localeCompare(a, "zh-Hant", { numeric: true });
+      return ALUMNI_MOCK_NATURAL_COLLATOR.compare(b, a);
     });
     yearSelect.innerHTML = "<option value=''>全部學年度</option>" +
       years.map(function (year) {
