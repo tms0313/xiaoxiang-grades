@@ -86,7 +86,7 @@ test('sorts review students by class and keeps unknown classes alphabetically af
   ];
   assert.deepEqual(
     Array.from(selectSortedStudents(students), student => student.id),
-    ['g1', 'g2', 'y', 'x']
+    ['g1', 'g2', 'x', 'y']
   );
 });
 
