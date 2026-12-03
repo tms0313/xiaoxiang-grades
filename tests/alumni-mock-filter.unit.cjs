@@ -1,0 +1,63 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'app-alumni-mock.js'), 'utf8');
+const start = source.indexOf('function getFilteredAlumniMockRecords(');
+const end = source.indexOf('async function renderAlumniMockScores()', start);
+assert.ok(start >= 0 && end > start, 'shared alumni mock filter helper must exist');
+
+const sandbox = {};
+vm.runInNewContext(
+  source.slice(start, end) + '\nglobalThis.getFilteredAlumniMockRecords = getFilteredAlumniMockRecords;',
+  sandbox
+);
+const filterRecords = sandbox.getFilteredAlumniMockRecords;
+
+const records = [
+  { id: 'a', academic_year: '115學年度', student_name: '王小明', exam_scope: '班內模考', exam_range: '第一次模考' },
+  { id: 'b', academic_year: '115學年度', student_name: '陳小華', exam_scope: '正式模考', exam_range: '第二次模考' },
+  { id: 'c', academic_year: '114學年度', student_name: '王小美', exam_scope: '會考', exam_range: null },
+  { id: 'd', academic_year: '115學年度', student_name: '王小華', exam_scope: '會考', exam_range: null }
+];
+
+test('returns all records when filters are empty', () => {
+  assert.deepEqual(Array.from(filterRecords(records, {}), row => row.id), ['a', 'b', 'c', 'd']);
+});
+
+test('combines academic year and case-insensitive student name filters', () => {
+  assert.deepEqual(
+    Array.from(filterRecords(records, { yearQuery: '115', nameQuery: '  王小 ' }), row => row.id),
+    ['a', 'd']
+  );
+});
+
+test('applies exam type and range filters together', () => {
+  assert.deepEqual(
+    Array.from(filterRecords(records, { typeQuery: '正式模考', rangeQuery: '第二次模考' }), row => row.id),
+    ['b']
+  );
+});
+
+test('keeps the existing behavior that a selected range does not exclude CEES records', () => {
+  assert.deepEqual(
+    Array.from(filterRecords(records, { rangeQuery: '第一次模考' }), row => row.id),
+    ['a', 'c', 'd']
+  );
+});
+
+test('treats missing record fields as empty strings and does not mutate source records', () => {
+  const sourceRecords = [{ id: 'empty' }, ...records];
+  const before = sourceRecords.slice();
+  assert.deepEqual(
+    Array.from(filterRecords(sourceRecords, { yearQuery: '', nameQuery: '' }), row => row.id),
+    ['empty', 'a', 'b', 'c', 'd']
+  );
+  assert.deepEqual(sourceRecords, before);
+});
+
+test('both table rendering and CSV export use the shared filter helper', () => {
+  assert.equal((source.match(/getFilteredAlumniMockRecords\(records, \{/g) || []).length, 2);
+});

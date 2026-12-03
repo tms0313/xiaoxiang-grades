@@ -49,7 +49,8 @@
     "test:attendance-schedule-toggle": "node --test tests/attendance-schedule-toggle.unit.cjs",
     "test:term-exam-sort-cache": "node --test tests/term-exam-record-filter.unit.cjs",
     "test:score-entry-student-options-cache": "node --test tests/score-entry-student-options-cache.unit.cjs",
-    "test:admin-weekly-review-tab-order": "node --test tests/admin-weekly-review-tab-order.unit.cjs"
+    "test:admin-weekly-review-tab-order": "node --test tests/admin-weekly-review-tab-order.unit.cjs",
+    "test:alumni-mock-filter": "node --test tests/alumni-mock-filter.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
