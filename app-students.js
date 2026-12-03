@@ -16,6 +16,26 @@ const STUDENT_CODE_COLLATOR = new Intl.Collator("en", {
   sensitivity: "base"
 });
 
+// 學生管理清單的自然排序結果跨篩選重用；學生名冊身分或筆數改變時才重新排序。
+let studentManagementSortedSource = null;
+let studentManagementSortedLength = -1;
+let studentManagementSortedCache = [];
+
+function getSortedStudentManagementStudents() {
+  const source = Array.isArray(studentsCache) ? studentsCache : [];
+  if (studentManagementSortedSource !== source || studentManagementSortedLength !== source.length) {
+    studentManagementSortedSource = source;
+    studentManagementSortedLength = source.length;
+    studentManagementSortedCache = source.slice().sort(function (a, b) {
+      return STUDENT_CODE_COLLATOR.compare(
+        String(a.student_code || "").trim(),
+        String(b.student_code || "").trim()
+      ) || String(a.full_name || "").localeCompare(String(b.full_name || ""), "zh-Hant");
+    });
+  }
+  return studentManagementSortedCache;
+}
+
 function renderStudents() {
   const content = $("adminContent");
   const filter = $("studentStatusFilter") ? $("studentStatusFilter").value : "active";
@@ -29,7 +49,7 @@ function renderStudents() {
 
   // 每位學生只讀取一次修課科目清單，篩選與產生列資料共用同一份結果。
   const visibleStudentRows = [];
-  studentsCache.forEach(function (student) {
+  getSortedStudentManagementStudents().forEach(function (student) {
     const active = student.is_active !== false;
     if ((filter === "active" ? !active : active)) return;
     if (classFilter !== "all" && student.class_name !== classFilter) return;
@@ -40,13 +60,7 @@ function renderStudents() {
     visibleStudentRows.push({ student, active, subjects });
   });
 
-  // 學生管理清單依學生編號自然排序，確保 G101、G102、G103……按數字由小到大排列。
-  visibleStudentRows.sort(function (a, b) {
-    return STUDENT_CODE_COLLATOR.compare(
-      String(a.student.student_code || "").trim(),
-      String(b.student.student_code || "").trim()
-    ) || String(a.student.full_name || "").localeCompare(String(b.student.full_name || ""), "zh-Hant");
-  });
+  // 來源已依學生編號自然排序，篩選後保留原排序，不再重複排序。
 
   const rows = visibleStudentRows.map(function (entry) {
     const student = entry.student;
