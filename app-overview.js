@@ -214,7 +214,7 @@ function getOverviewMatchedStudentIds(search, className, students, searchIndex, 
   return matchedIds;
 }
 
-function getOverviewScoreCandidates(examId, className, subject, scores, indexes) {
+function getOverviewScoreCandidates(examId, className, subject, search, matchedStudentIds, scores, indexes) {
   let candidates = scores;
   if (examId) candidates = indexes.scoresByExam.get(String(examId)) || [];
   if (className) {
@@ -224,6 +224,27 @@ function getOverviewScoreCandidates(examId, className, subject, scores, indexes)
   if (subject) {
     const subjectCandidates = indexes.scoresBySubject.get(subject) || [];
     if (subjectCandidates.length < candidates.length) candidates = subjectCandidates;
+  }
+
+  // 搜尋文字命中少數學生時，改從這些學生的成績索引組成候選集。
+  // 若既有考試／班級／科目索引更小，則保留原候選集，避免建立更大的暫存陣列。
+  if (search && matchedStudentIds && matchedStudentIds.size) {
+    let matchingScoreCount = 0;
+    const studentScoreLists = [];
+    for (const studentId of matchedStudentIds) {
+      const studentScores = indexes.scoresByStudent.get(String(studentId)) || [];
+      matchingScoreCount += studentScores.length;
+      if (matchingScoreCount >= candidates.length) {
+        studentScoreLists.length = 0;
+        break;
+      }
+      studentScoreLists.push(studentScores);
+    }
+    if (matchingScoreCount < candidates.length) {
+      const searchCandidates = [];
+      studentScoreLists.forEach(studentScores => searchCandidates.push(...studentScores));
+      candidates = searchCandidates;
+    }
   }
   return candidates;
 }
@@ -381,6 +402,7 @@ function buildOverviewIndexes() {
   const scoresByExam = new Map();
   const scoresByClass = new Map();
   const scoresBySubject = new Map();
+  const scoresByStudent = new Map();
   const studentSearchIndex = new Map();
   const studentsByClass = new Map();
 
@@ -407,6 +429,7 @@ function buildOverviewIndexes() {
     addToIndex(scoresByExam, score.exam_id, score);
     addToIndex(scoresByClass, student.class_name, score);
     addToIndex(scoresBySubject, score.subject, score);
+    addToIndex(scoresByStudent, score.student_id, score);
     const normalizedScope = String(score.scope || "").trim();
     scoreKeys.add(keyOf(score.exam_id, score.student_id, score.subject, normalizedScope));
     if (score.grade_level === "請假" || !normalizedScope) return;
@@ -457,6 +480,7 @@ function buildOverviewIndexes() {
     scoresByExam,
     scoresByClass,
     scoresBySubject,
+    scoresByStudent,
     studentSearchIndex,
     studentsByClass,
     exclusionKeys,
@@ -769,6 +793,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     scoresByExam,
     scoresByClass,
     scoresBySubject,
+    scoresByStudent,
     studentSearchIndex,
     studentsByClass,
     exclusionKeys,
@@ -893,9 +918,10 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       const matchedStudentIds = matchedStudentIdsCache;
 
       // 依目前篩選條件選擇資料量最小的索引作為候選集。
-      const scoreCandidates = getOverviewScoreCandidates(examId, className, subject, scoresCache, {
-        scoresByExam, scoresByClass, scoresBySubject
-      });
+      const scoreCandidates = getOverviewScoreCandidates(
+        examId, className, subject, search, matchedStudentIds, scoresCache,
+        { scoresByExam, scoresByClass, scoresBySubject, scoresByStudent }
+      );
       const scoreScanStartedAt = performance.now();
       const nextBaseRows = [];
       scoreCandidates.forEach(function (score) {

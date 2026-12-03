@@ -19,6 +19,7 @@ function loadFunction(name, globals = {}) {
 }
 
 const getMatchedStudentIds = loadFunction('getOverviewMatchedStudentIds');
+const getScoreCandidates = loadFunction('getOverviewScoreCandidates');
 const overviewGlobals = {
   studentsCache: [],
   studentsByIdCache: new Map(),
@@ -91,6 +92,75 @@ test('search without a class filter continues to scan all students', () => {
     new Map([['國一班', [students[0]]], ['國二班', [students[1]]]])
   );
   assert.deepEqual(Array.from(ids), ['s1']);
+});
+
+test('student score index groups records by student ID', () => {
+  const students = [
+    { id: 's1', class_name: '國一班' },
+    { id: 's2', class_name: '國二班' }
+  ];
+  overviewGlobals.studentsCache = students;
+  overviewGlobals.studentsByIdCache = new Map(students.map(student => [String(student.id), student]));
+  overviewGlobals.scoresCache = [
+    { id: 'score-1', student_id: 's1', exam_id: 'e1', subject: '數學' },
+    { id: 'score-2', student_id: 's1', exam_id: 'e2', subject: '英文' },
+    { id: 'score-3', student_id: 's2', exam_id: 'e1', subject: '數學' }
+  ];
+  overviewGlobals.missingExclusionsCache = [];
+  overviewGlobals.studentSubjectsCache = [];
+  const indexes = buildIndexes();
+
+  assert.deepEqual(
+    Array.from(indexes.scoresByStudent.get('s1'), score => score.id),
+    ['score-1', 'score-2']
+  );
+  assert.deepEqual(
+    Array.from(indexes.scoresByStudent.get('s2'), score => score.id),
+    ['score-3']
+  );
+});
+
+test('student search uses the smaller matched-student score candidate set', () => {
+  const studentScores = new Map([
+    ['s1', [{ id: 'score-1', student_id: 's1' }]],
+    ['s2', [{ id: 'score-2', student_id: 's2' }]]
+  ]);
+  const allScores = [
+    { id: 'score-1', student_id: 's1' },
+    { id: 'score-2', student_id: 's2' },
+    { id: 'score-3', student_id: 's3' },
+    { id: 'score-4', student_id: 's4' }
+  ];
+  const indexes = {
+    scoresByExam: new Map(),
+    scoresByClass: new Map(),
+    scoresBySubject: new Map(),
+    scoresByStudent: studentScores
+  };
+
+  const result = getScoreCandidates('', '', '', '王', new Set(['s1', 's2']), allScores, indexes);
+  assert.deepEqual(Array.from(result, score => score.id), ['score-1', 'score-2']);
+});
+
+test('student search keeps a smaller exam candidate set instead of building a larger student set', () => {
+  const examScores = [{ id: 'score-1', student_id: 's1' }];
+  const allScores = [
+    ...examScores,
+    { id: 'score-2', student_id: 's2' },
+    { id: 'score-3', student_id: 's3' }
+  ];
+  const indexes = {
+    scoresByExam: new Map([['e1', examScores]]),
+    scoresByClass: new Map(),
+    scoresBySubject: new Map(),
+    scoresByStudent: new Map([
+      ['s1', examScores],
+      ['s2', [{ id: 'score-2', student_id: 's2' }]]
+    ])
+  };
+
+  const result = getScoreCandidates('e1', '', '', '王', new Set(['s1', 's2']), allScores, indexes);
+  assert.strictEqual(result, examScores);
 });
 
 test('overview renderer passes the class index to matched-student lookup', () => {
