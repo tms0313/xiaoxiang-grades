@@ -213,13 +213,13 @@ async function renderAlumniMockScores() {
       if (leftIsRange !== rightIsRange) return leftIsRange ? 1 : -1;
       return left.localeCompare(right, "zh-Hant", { numeric: true });
     }
+    const categoryOrder = { "班內模考": 0, "正式模考": 1, "會考": 2 };
     records.sort(function (a, b) {
       // 依學年度、模考類別、考試範圍排序；同一組內再依總級分由高到低排列。
       const yearOrder = String(b.academic_year || "").localeCompare(
         String(a.academic_year || ""), "zh-Hant", { numeric: true }
       );
       if (yearOrder) return yearOrder;
-      const categoryOrder = { "班內模考": 0, "正式模考": 1, "會考": 2 };
       const aCategory = Object.prototype.hasOwnProperty.call(categoryOrder, a.exam_scope)
         ? categoryOrder[a.exam_scope] : 99;
       const bCategory = Object.prototype.hasOwnProperty.call(categoryOrder, b.exam_scope)
