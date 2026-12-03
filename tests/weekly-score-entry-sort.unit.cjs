@@ -5,16 +5,31 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-bulk.js'), 'utf8');
-const start = source.indexOf('function sortWeeklyScoreEntryStudents(');
+const start = source.indexOf('const weeklyScoreEntryCodeCollator = new Intl.Collator(');
 const end = source.indexOf('function renderBulkScoreEntryRows()', start);
-assert.ok(start >= 0 && end > start, 'weekly score sorting helper must exist');
+assert.ok(start >= 0 && end > start, 'weekly score sorting helpers and collators must exist');
 
-const sandbox = {};
+let collatorConstructionCount = 0;
+class CountingCollator extends Intl.Collator {
+  constructor(...args) {
+    collatorConstructionCount += 1;
+    super(...args);
+  }
+}
+
+const sandbox = { Intl: { Collator: CountingCollator } };
 vm.runInNewContext(
   source.slice(start, end) + '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;\nglobalThis.getSortedWeeklyScoreEntryStudents = getSortedWeeklyScoreEntryStudents;',
   sandbox
 );
 const sortStudents = sandbox.sortWeeklyScoreEntryStudents;
+
+test('creates each locale collator once when the module loads', () => {
+  assert.equal(collatorConstructionCount, 2);
+  sortStudents([{ student_code: 'G10' }, { student_code: 'G2' }]);
+  sortStudents([{ student_code: 'G3' }, { student_code: 'G1' }]);
+  assert.equal(collatorConstructionCount, 2);
+});
 
 test('sorts student codes numerically rather than lexicographically', () => {
   const input = [
