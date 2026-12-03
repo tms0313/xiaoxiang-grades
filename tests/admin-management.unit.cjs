@@ -176,3 +176,49 @@ test("學生清單每位學生只讀取一次修課科目並重用於篩選與�
   assert.ok(renderSource.includes("STUDENT_CODE_COLLATOR.compare("));
   assert.ok(!renderSource.includes("new Intl.Collator("));
 });
+
+test("學生管理清單跨篩選重用自然排序，名冊筆數或來源更新時才重新排序", () => {
+  const helperStart = source.indexOf("function getSortedStudentManagementStudents()");
+  const helperEnd = source.indexOf("\nfunction renderStudents()", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const helperSource = source.slice(
+    source.indexOf("let studentManagementSortedSource"),
+    helperEnd
+  );
+  const harness = {
+    studentsCache: [
+      { student_code: "G102", full_name: "乙" },
+      { student_code: "G101", full_name: "甲" }
+    ],
+    STUDENT_CODE_COLLATOR: new Intl.Collator("en", { numeric: true, sensitivity: "base" }),
+    Array,
+    String
+  };
+  vm.runInNewContext(
+    helperSource + "\nglobalThis.getSorted = getSortedStudentManagementStudents;",
+    harness
+  );
+
+  const first = harness.getSorted();
+  assert.deepEqual(Array.from(first, item => item.student_code), ["G101", "G102"]);
+  assert.equal(harness.getSorted(), first);
+
+  harness.studentsCache.push({ student_code: "G103", full_name: "丙" });
+  const afterAdd = harness.getSorted();
+  assert.notEqual(afterAdd, first);
+  assert.deepEqual(Array.from(afterAdd, item => item.student_code), ["G101", "G102", "G103"]);
+
+  harness.studentsCache = [
+    { student_code: "G104", full_name: "丁" },
+    { student_code: "G103", full_name: "丙" }
+  ];
+  const afterReplace = harness.getSorted();
+  assert.notEqual(afterReplace, afterAdd);
+  assert.deepEqual(Array.from(afterReplace, item => item.student_code), ["G103", "G104"]);
+
+  const renderStart = source.indexOf("function renderStudents()");
+  const renderEnd = source.indexOf("\nfunction getNextStudentCode", renderStart);
+  const renderSource = source.slice(renderStart, renderEnd);
+  assert.match(renderSource, /getSortedStudentManagementStudents\(\)\.forEach/);
+  assert.doesNotMatch(renderSource, /visibleStudentRows\.sort\(/);
+});
