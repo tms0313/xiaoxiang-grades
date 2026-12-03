@@ -531,7 +531,7 @@ async function renderParentDashboard() {
                   "<path d='m16 1.1.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2Z' fill='#FFF3B0'/>" +
                 "</svg>" +
               "</span>" +
-              resultText +
+              "<span class='parent-score-crowned-value'>" + resultText + "</span>" +
             "</span>";
         }
         const highestText = !isMakeupScore && classHighest && classHighest.highest_score != null
