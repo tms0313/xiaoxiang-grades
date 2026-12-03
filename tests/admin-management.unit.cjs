@@ -173,7 +173,8 @@ test("學生清單每位學生只讀取一次修課科目並重用於篩選與�
   assert.match(renderSource, /STUDENT_SUBJECT_LABELS\[item\.subject\]/);
   assert.doesNotMatch(renderSource, /\{\s*"國文"\s*:\s*"國"/);
   assert.ok(source.includes("const STUDENT_CODE_COLLATOR = new Intl.Collator("));
-  assert.ok(renderSource.includes("STUDENT_CODE_COLLATOR.compare("));
+  // Sorting now lives in the shared cache helper rather than renderStudents().
+  assert.ok(source.includes("STUDENT_CODE_COLLATOR.compare("));
   assert.ok(!renderSource.includes("new Intl.Collator("));
 });
 
