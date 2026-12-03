@@ -592,7 +592,7 @@ body.teacher-page .topbar { background:#23466b !important; }
 .parent-page .parent-subject-card .parent-subject-scope-text { display:inline-block !important; min-width:0; max-width:100%; padding:5px 11px !important; border:1px solid #c8ebd3 !important; border-radius:8px !important; background:#eaf8ef !important; color:#267447 !important; font-size: 14px !important; font-weight:700 !important; line-height:1.55; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .parent-subject-result { min-width:104px; max-width:48%; text-align:left; padding-left:17px; border-left:1px solid #e8edf3; color:#263445; }
 .parent-subject-result-label { color:#8491a0; font-size: 14px; font-weight:800; margin-bottom:5px; }
-.parent-subject-result-value { font-size: 24px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
+.parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size: 24px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
 .parent-subject-result-value .parent-score-number { font-size: 24px; font-weight:900; white-space:nowrap; }
 .parent-subject-result-value .grade-tag { display:inline-block; margin-top:3px; padding:4px 10px; font-size: 14px !important; line-height:1.4; vertical-align:middle; }
 .parent-subject-result-value .grade-absent { font-size: 16px; }
