@@ -21,6 +21,11 @@ test("non-crowned parent score and grade tag stay on one row on desktop", () => 
 });
 
 
+test("grade 3 math parent score uses the non-wrapping score-number class", () => {
+  const parent = fs.readFileSync("app-parent.js", "utf8");
+  assert.match(parent, /else if \(grade3Math\)[\s\S]{0,180}parent-score-number/);
+});
+
 test("mobile parent score number keeps its unit on the same line", () => {
   const styles = fs.readFileSync("app-styles.css", "utf8");
   assert.match(styles, /\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*white-space:\s*nowrap/);
