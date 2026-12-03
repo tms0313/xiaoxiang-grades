@@ -17,7 +17,7 @@ class CountingCollator extends Intl.Collator {
   }
 }
 
-const sandbox = {};
+const sandbox = { Intl: { Collator: CountingCollator } };
 vm.runInNewContext(
   source.slice(start, end) + '\nglobalThis.sortWeeklyScoreEntryStudents = sortWeeklyScoreEntryStudents;\nglobalThis.getSortedWeeklyScoreEntryStudents = getSortedWeeklyScoreEntryStudents;',
   sandbox
