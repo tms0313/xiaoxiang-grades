@@ -484,7 +484,7 @@ async function renderParentDashboard() {
           resultText = "<span class=\"parent-score-number\">" + (grade3 && !grade3Math ? "0 題" : "0 分") + "</span> " + gradeTag("缺考");
         } else if (grade3Math) {
           resultText = "<span class='parent-score-number " +
-            scoreClass(score.score, student.class_name, score.subject) + "'>"
+            scoreClass(score.score, student.class_name, score.subject) + "'>" +
             escapeHtml(score.score == null ? "—" : score.score) +
             " 分</span> " + gradeTag(score.grade_level);
         } else if (grade3) {
