@@ -191,6 +191,28 @@ function getDefaultStudentReviewExamId(examList) {
     : "";
 }
 
+// 同一份在學學生名冊在考試週期／班級篩選時重複使用排序結果。
+// 管理資料重建會替換 explicitlyActiveStudentsCache 陣列參照，WeakMap 可自然失效。
+const studentReviewSortedStudentsCache = new WeakMap();
+
+function getSortedStudentReviewStudents(students) {
+  if (!Array.isArray(students)) return [];
+  const cached = studentReviewSortedStudentsCache.get(students);
+  if (cached) return cached;
+  const reviewClassOrder = { "國一班": 1, "國二班": 2, "國三班": 3 };
+  const sorted = students.slice().sort(function(a, b) {
+    const classA = String(a.class_name || "");
+    const classB = String(b.class_name || "");
+    const orderA = reviewClassOrder[classA] || 99;
+    const orderB = reviewClassOrder[classB] || 99;
+    if (orderA !== orderB) return orderA - orderB;
+    if (orderA === 99 && classA !== classB) return classA.localeCompare(classB, "zh-Hant");
+    return 0;
+  });
+  studentReviewSortedStudentsCache.set(students, sorted);
+  return sorted;
+}
+
 async function renderStudentReviewRecords(selectedExamId) {
   const content = $("adminContent");
   // 考試日期索引已於管理資料載入時排序，匯出頁直接共用，避免每次進入頁面重複複製與排序。
@@ -272,16 +294,7 @@ async function renderStudentReviewRecords(selectedExamId) {
       let noScoreCount = 0;
       let reviewedCount = 0;
       const rowHtml = [];
-      const reviewClassOrder = { "國一班": 1, "國二班": 2, "國三班": 3 };
-      const sortedReviewStudents = activeStudents.slice().sort(function(a, b) {
-        const classA = String(a.class_name || "");
-        const classB = String(b.class_name || "");
-        const orderA = reviewClassOrder[classA] || 99;
-        const orderB = reviewClassOrder[classB] || 99;
-        if (orderA !== orderB) return orderA - orderB;
-        if (orderA === 99 && classA !== classB) return classA.localeCompare(classB, "zh-Hant");
-        return 0;
-      });
+      const sortedReviewStudents = getSortedStudentReviewStudents(activeStudents);
 
       sortedReviewStudents.forEach(function(student) {
         if (selectedClass && student.class_name !== selectedClass) return;

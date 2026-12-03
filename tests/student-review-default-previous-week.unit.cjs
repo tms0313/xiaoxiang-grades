@@ -61,3 +61,48 @@ test('review page uses the previous-week selector only as its default', () => {
   );
   assert.match(source, /function renderStudentReviewRecords\(selectedExamId\)/);
 });
+
+function loadSortedStudentSelector() {
+  const start = source.indexOf('const studentReviewSortedStudentsCache = new WeakMap();');
+  const end = source.indexOf('\n}\n', source.indexOf('function getSortedStudentReviewStudents(', start)) + 3;
+  assert.ok(start >= 0 && end > start, 'review student sort cache helper must exist');
+  const sandbox = {};
+  vm.runInNewContext(
+    source.slice(start, end) +
+    '\nglobalThis.selectSortedStudents = getSortedStudentReviewStudents;',
+    sandbox
+  );
+  return sandbox.selectSortedStudents;
+}
+
+const selectSortedStudents = loadSortedStudentSelector();
+
+test('sorts review students by class and keeps unknown classes alphabetically after known classes', () => {
+  const students = [
+    { id: 'x', class_name: '其他乙' },
+    { id: 'g2', class_name: '國二班' },
+    { id: 'g1', class_name: '國一班' },
+    { id: 'y', class_name: '其他甲' }
+  ];
+  assert.deepEqual(
+    Array.from(selectSortedStudents(students), student => student.id),
+    ['g1', 'g2', 'x', 'y']
+  );
+});
+
+test('reuses the sorted review roster while its source array identity is unchanged', () => {
+  const students = [{ id: 'b', class_name: '國二班' }, { id: 'a', class_name: '國一班' }];
+  const first = selectSortedStudents(students);
+  const second = selectSortedStudents(students);
+  assert.equal(first, second);
+  assert.deepEqual(Array.from(second, student => student.id), ['a', 'b']);
+});
+
+test('rebuilds the sorted review roster when the source array is replaced', () => {
+  const firstSource = [{ id: 'a', class_name: '國一班' }];
+  const secondSource = [{ id: 'b', class_name: '國三班' }];
+  const first = selectSortedStudents(firstSource);
+  const second = selectSortedStudents(secondSource);
+  assert.notEqual(first, second);
+  assert.equal(second[0].id, 'b');
+});
