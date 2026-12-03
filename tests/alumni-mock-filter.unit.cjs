@@ -61,3 +61,17 @@ test('treats missing record fields as empty strings and does not mutate source r
 test('both table rendering and CSV export use the shared filter helper', () => {
   assert.equal((source.match(/getFilteredAlumniMockRecords\(records, \{/g) || []).length, 2);
 });
+
+test('creates the mock exam category order once outside the sort comparator', () => {
+  const sortStart = source.indexOf('records.sort(function (a, b) {');
+  const orderDeclaration = source.indexOf('const categoryOrder = { "班內模考": 0, "正式模考": 1, "會考": 2 };');
+  assert.ok(orderDeclaration >= 0 && orderDeclaration < sortStart,
+    'category order must be initialized before sorting starts');
+  const comparatorEnd = source.indexOf('\n    });', sortStart);
+  assert.ok(comparatorEnd > sortStart);
+  assert.equal(
+    source.slice(sortStart, comparatorEnd).includes('const categoryOrder'),
+    false,
+    'sort comparator must not allocate the category order object per comparison'
+  );
+});
