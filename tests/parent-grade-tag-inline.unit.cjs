@@ -19,3 +19,10 @@ test("non-crowned parent score and grade tag stay on one row on desktop", () => 
   assert.match(styles, /\.parent-subject-result-value\s*\{[^}]*flex-wrap:\s*nowrap/);
   assert.match(styles, /\.parent-subject-result-value \.grade-tag\s*\{[^}]*margin-top:\s*0/);
 });
+
+
+test("mobile parent score number keeps its unit on the same line", () => {
+  const styles = fs.readFileSync("app-styles.css", "utf8");
+  assert.match(styles, /\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(styles, /\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*flex-shrink:\s*0/);
+});
