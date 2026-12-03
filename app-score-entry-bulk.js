@@ -152,6 +152,20 @@ function sortWeeklyScoreEntryStudents(students) {
   });
 }
 
+// 同一份班級／科目名單在範圍切換與表格重繪時重複使用排序結果。
+// 名單重建會產生新陣列參照，WeakMap 因此自然失效且不額外保留舊名單。
+const weeklyScoreEntrySortedStudentsCache = new WeakMap();
+
+function getSortedWeeklyScoreEntryStudents(students) {
+  if (!Array.isArray(students)) return [];
+  if (weeklyScoreEntrySortedStudentsCache.has(students)) {
+    return weeklyScoreEntrySortedStudentsCache.get(students);
+  }
+  const sorted = sortWeeklyScoreEntryStudents(students);
+  weeklyScoreEntrySortedStudentsCache.set(students, sorted);
+  return sorted;
+}
+
 function buildWeeklyScoreEntryExistingScoreIndex(students, examId, subject, scope, scoreIndex) {
   const result = new Map();
   (Array.isArray(students) ? students : []).forEach(function (student) {
@@ -176,7 +190,7 @@ function renderBulkScoreEntryRows() {
     return;
   }
   // 班級／科目學生名單已在頁面初始化時分組，切換條件不再重掃全部修課與學生資料。
-  const students = sortWeeklyScoreEntryStudents(
+  const students = getSortedWeeklyScoreEntryStudents(
     scoreEntryStudentsByClassSubject.get(JSON.stringify([className, subject])) || []
   );
   if (!students.length) {
