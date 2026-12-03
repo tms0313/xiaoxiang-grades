@@ -2,6 +2,20 @@
 // 歷屆畢業學生模考成績管理（獨立資料表）
 // ==================================================
 
+// 歷屆模考清單與 CSV 匯出共用同一組篩選條件，避免兩處邏輯日後產生差異。
+function getFilteredAlumniMockRecords(records, filters) {
+  const yearQuery = String(filters.yearQuery || "").trim().toLowerCase();
+  const nameQuery = String(filters.nameQuery || "").trim().toLowerCase();
+  const typeQuery = filters.typeQuery || "";
+  const rangeQuery = filters.rangeQuery || "";
+  return (Array.isArray(records) ? records : []).filter(function (record) {
+    return String(record.academic_year || "").toLowerCase().includes(yearQuery) &&
+      String(record.student_name || "").toLowerCase().includes(nameQuery) &&
+      (!typeQuery || String(record.exam_scope || "") === typeQuery) &&
+      (!rangeQuery || record.exam_scope === "會考" || String(record.exam_range || "") === rangeQuery);
+  });
+}
+
 async function renderAlumniMockScores() {
   const content = $("adminContent");
   content.innerHTML =
@@ -130,11 +144,8 @@ async function renderAlumniMockScores() {
     const typeQuery = $("alumniTypeFilter").value;
     const rangeQuery = $("alumniRangeFilter").value;
     const subjectQuery = $("alumniSubjectFilter").value;
-    const filtered = records.filter(function (record) {
-      return String(record.academic_year || "").toLowerCase().includes(yearQuery) &&
-        String(record.student_name || "").toLowerCase().includes(nameQuery) &&
-        (!typeQuery || String(record.exam_scope || "") === typeQuery) &&
-        (!rangeQuery || record.exam_scope === "會考" || String(record.exam_range || "") === rangeQuery);
+    const filtered = getFilteredAlumniMockRecords(records, {
+      yearQuery, nameQuery, typeQuery, rangeQuery
     });
     const isOnlyCeesExam = typeQuery === "會考";
     if (!filtered.length) {
@@ -270,11 +281,8 @@ async function renderAlumniMockScores() {
     const typeQuery = $("alumniTypeFilter").value;
     const rangeQuery = $("alumniRangeFilter").value;
     const subjectQuery = $("alumniSubjectFilter").value;
-    const filtered = records.filter(function (record) {
-      return String(record.academic_year || "").toLowerCase().includes(yearQuery) &&
-        String(record.student_name || "").toLowerCase().includes(nameQuery) &&
-        (!typeQuery || String(record.exam_scope || "") === typeQuery) &&
-        (!rangeQuery || record.exam_scope === "會考" || String(record.exam_range || "") === rangeQuery);
+    const filtered = getFilteredAlumniMockRecords(records, {
+      yearQuery, nameQuery, typeQuery, rangeQuery
     });
     if (!filtered.length) {
       alert("目前沒有符合篩選條件的成績可匯出。");
