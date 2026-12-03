@@ -11,6 +11,13 @@ let scoreEntryStudentsByClassSubject = new Map();
 let bulkEntryExistingScoresByStudent = new Map();
 let bulkEntryScoreContextKey = "";
 
+// 排序比較器於模組載入時建立，避免每次名冊排序都重複建立語系比較器。
+const weeklyScoreEntryCodeCollator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base"
+});
+const weeklyScoreEntryNameCollator = new Intl.Collator("zh-Hant");
+
 function rebuildScoreEntryStudentsByClassSubject() {
   scoreEntryStudentsByClassSubject = new Map();
   const activeSubjectStudentIds = new Set();
@@ -145,10 +152,11 @@ function saveBulkScoreDraft(immediate) {
 
 function sortWeeklyScoreEntryStudents(students) {
   return (Array.isArray(students) ? students : []).slice().sort(function (a, b) {
-    const codeCompare = String(a.student_code || "").localeCompare(
-      String(b.student_code || ""), "zh-Hant", { numeric: true, sensitivity: "base" }
+    const codeCompare = weeklyScoreEntryCodeCollator.compare(
+      String(a.student_code || ""),
+      String(b.student_code || "")
     );
-    return codeCompare || String(a.full_name || "").localeCompare(String(b.full_name || ""), "zh-Hant");
+    return codeCompare || weeklyScoreEntryNameCollator.compare(String(a.full_name || ""), String(b.full_name || ""));
   });
 }
 
