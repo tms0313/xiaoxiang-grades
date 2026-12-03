@@ -165,11 +165,17 @@ test('exam, class, and subject filters choose the smallest indexed candidate set
   const byExam = new Map([['e1', e1]]);
   const byClass = new Map([['國一班', [e1[0], e1[1]]]]);
   const bySubject = new Map([['數學', [e1[0], e1[2]]]]);
-  const indexes = { scoresByExam: byExam, scoresByClass: byClass, scoresBySubject: bySubject };
+  const byStudent = new Map([['s1', [e1[0], e1[2]]], ['s2', [e1[1]]]]);
+  const indexes = {
+    scoresByExam: byExam,
+    scoresByClass: byClass,
+    scoresBySubject: bySubject,
+    scoresByStudent: byStudent
+  };
 
-  const candidates = getScoreCandidates('e1', '國一班', '數學', e1, indexes);
-  assert.equal(candidates.length, 2);
   const matchedIds = new Set(['s1', 's2']);
+  const candidates = getScoreCandidates('e1', '國一班', '數學', '王', matchedIds, e1, indexes);
+  assert.equal(candidates.length, 2);
   assert.equal(matchesScoreFilters(candidates[0], 'e1', '數學', matchedIds), true);
   assert.equal(matchesScoreFilters(candidates[1], 'e1', '數學', matchedIds), false);
   assert.equal(matchesScoreFilters(e1[1], 'e1', '數學', matchedIds), false);
