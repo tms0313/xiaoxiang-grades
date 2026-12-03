@@ -83,3 +83,15 @@ test("admin highest-score preview reuses indexed class names instead of rescanni
   assert.match(renderSource, /const knownClassNames = ADMIN_PREVIEW_KNOWN_CLASS_NAMES;/);
   assert.doesNotMatch(renderSource, /studentsCache\.map\(student => student\.class_name\)/);
 });
+
+test("admin preview keeps class ordering available when cached rows are reused", () => {
+  const renderStart = dashboardSource.indexOf("function renderAdminClassHighestPreview()");
+  const renderEnd = dashboardSource.indexOf("\nfunction resetAdminDashboardStateAfterLogout()", renderStart);
+  const renderSource = dashboardSource.slice(renderStart, renderEnd);
+  const cacheBranch = renderSource.indexOf("if (!cachedPreview)");
+  const classOrderDeclaration = renderSource.indexOf('const classOrder = ["國一班", "國二班", "國三班"];');
+  const classOptionsUse = renderSource.indexOf("const classOptions = classOrder.filter");
+  assert.ok(classOrderDeclaration >= 0);
+  assert.ok(classOrderDeclaration < cacheBranch);
+  assert.ok(classOptionsUse > cacheBranch);
+});
