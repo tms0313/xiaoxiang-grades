@@ -59,5 +59,5 @@ test('treats missing record fields as empty strings and does not mutate source r
 });
 
 test('both table rendering and CSV export use the shared filter helper', () => {
-  assert.equal((source.match(/getFilteredAlumniMockRecords\\(records, \\{/g) || []).length, 2);
+  assert.equal((source.match(/getFilteredAlumniMockRecords\(records, \{/g) || []).length, 2);
 });
