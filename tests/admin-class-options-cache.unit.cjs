@@ -95,3 +95,22 @@ test("admin preview keeps class ordering available when cached rows are reused",
   assert.ok(classOrderDeclaration < cacheBranch);
   assert.ok(classOptionsUse > cacheBranch);
 });
+
+
+test("admin highest-score preview reuses one Traditional Chinese collator for text sorting", () => {
+  assert.equal(
+    (dashboardSource.match(/new Intl\\.Collator\\("zh-Hant"\\)/g) || []).length,
+    1
+  );
+
+  const renderStart = dashboardSource.indexOf("function renderAdminClassHighestPreview()");
+  const renderEnd = dashboardSource.indexOf("\\nfunction resetAdminDashboardStateAfterLogout()", renderStart);
+  assert.ok(renderStart >= 0 && renderEnd > renderStart);
+  const renderSource = dashboardSource.slice(renderStart, renderEnd);
+
+  assert.equal(
+    (renderSource.match(/ADMIN_PREVIEW_TEXT_COLLATOR\\.compare/g) || []).length,
+    3
+  );
+  assert.doesNotMatch(renderSource, /localeCompare/);
+});
