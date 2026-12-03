@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app-term-exams.js'), 'utf8');
-const start = source.indexOf('function matchesTermExamRecordFilters(');
+const start = source.indexOf('const TERM_EXAM_TEXT_COLLATOR =');
 const end = source.indexOf('async function renderTermExamEntry()', start);
 assert.ok(start >= 0 && end > start, 'term exam record filter helper must exist');
 
@@ -17,7 +17,7 @@ vm.runInNewContext(
 const matches = sandbox.matchesTermExamRecordFilters;
 
 const sortSandbox = {};
-const sortStart = source.indexOf('function matchesTermExamRecordFilters(');
+const sortStart = source.indexOf('const TERM_EXAM_TEXT_COLLATOR =');
 const sortEnd = source.indexOf('async function renderTermExamEntry()', sortStart);
 vm.runInNewContext(
   source.slice(sortStart, sortEnd) + '\nglobalThis.getSortedTermExamRecords = getSortedTermExamRecords;',
@@ -91,4 +91,13 @@ test('keeps the sorted-result cache bounded', () => {
   }
   assert.equal(cache.size, 8);
   assert.equal(cache.has(JSON.stringify(['100', '', '', '', 'total_score'])), false);
+});
+
+
+test('reuses module-level collators for student names, student codes and academic years', () => {
+  assert.ok(source.includes('const TERM_EXAM_TEXT_COLLATOR = new Intl.Collator("zh-Hant");'));
+  assert.ok(source.includes('const TERM_EXAM_NATURAL_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });'));
+  assert.ok(source.includes("TERM_EXAM_TEXT_COLLATOR.compare("));
+  assert.ok(source.includes("TERM_EXAM_NATURAL_COLLATOR.compare(b, a)"));
+  assert.ok(!source.includes('.localeCompare('));
 });

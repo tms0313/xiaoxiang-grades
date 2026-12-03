@@ -3,6 +3,10 @@
 // 段考成績登錄（獨立資料表，不影響週成績）
 // ==================================================
 
+// 段考清單與學生名冊排序共用比較器，避免每次比較都重新建立 Intl.Collator。
+const TERM_EXAM_TEXT_COLLATOR = new Intl.Collator("zh-Hant");
+const TERM_EXAM_NATURAL_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });
+
 let termExamSaveInProgress = false;
 let termExamDeleteInProgress = false;
 
@@ -64,8 +68,10 @@ function getSortedTermExamRecords(records, studentsById, filters, sortKey, cache
     if (an !== null && bn !== null && an !== bn) {
       return sortKey === "class_rank" || sortKey === "school_rank" ? an - bn : bn - an;
     }
-    return String(studentsById.get(String(a.student_id))?.full_name || "")
-      .localeCompare(String(studentsById.get(String(b.student_id))?.full_name || ""), "zh-Hant");
+    return TERM_EXAM_TEXT_COLLATOR.compare(
+      String(studentsById.get(String(a.student_id))?.full_name || ""),
+      String(studentsById.get(String(b.student_id))?.full_name || "")
+    );
   });
 
   // 僅保留最近使用的 8 組條件，避免篩選快取持續增長。
@@ -93,10 +99,9 @@ async function renderTermExamEntry() {
   });
   termStudentsByClass.forEach(function(students) {
     students.sort((a, b) =>
-      String(a.student_code || "").localeCompare(
-        String(b.student_code || ""),
-        "zh-Hant",
-        { numeric: true }
+      TERM_EXAM_NATURAL_COLLATOR.compare(
+        String(a.student_code || ""),
+        String(b.student_code || "")
       )
     );
   });
@@ -229,7 +234,7 @@ async function renderTermExamEntry() {
     const root=$("termExamRecords"),p={year:root.querySelector("#termFilterYear")?.value||"",semester:root.querySelector("#termFilterSemester")?.value||"",exam:root.querySelector("#termFilterExam")?.value||"",className:root.querySelector("#termFilterClass")?.value||"",subject:root.querySelector("#termFilterSubject")?.value||"total_score",name:root.querySelector("#termFilterStudentName")?.value||""};
     if(!overviewStaticCache){
       overviewStaticCache={
-        years:[...new Set(records.map(x=>String(x.academic_year||"")))].filter(Boolean).sort((a,b)=>b.localeCompare(a,"zh-Hant",{numeric:true})),
+        years:[...new Set(records.map(x=>String(x.academic_year||"")))].filter(Boolean).sort((a,b)=>TERM_EXAM_NATURAL_COLLATOR.compare(b, a)),
         options:subjects.map((name,i)=>({key:keys[i],name})).concat([{key:"total_score",name:"總分"},{key:"class_rank",name:"班排名"},{key:"school_rank",name:"校排名"}]),
         studentsById:studentsByIdCache
       };
