@@ -13,6 +13,7 @@ const sandbox = {};
 vm.runInNewContext(
   source.slice(start, end) +
   '\nglobalThis.getParentAttendanceMonthlyPeriod = getParentAttendanceMonthlyPeriod;' +
+  '\nglobalThis.getParentAttendanceWeekPeriod = getParentAttendanceWeekPeriod;' +
   '\nglobalThis.summarizeParentAttendanceRecords = summarizeParentAttendanceRecords;',
   sandbox
 );
@@ -87,4 +88,32 @@ test('monthly attendance totals default to zero for no records', () => {
     JSON.parse(JSON.stringify(sandbox.summarizeParentAttendanceRecords([]))),
     { lateMinutes: 0, uncheckedCount: 0 }
   );
+});
+
+
+test('weekly attendance period ends on Saturday and excludes Sunday records', () => {
+  const sunday = sandbox.getParentAttendanceWeekPeriod({
+    year: '2026', month: '11', day: '29', hour: '12'
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(sunday)), {
+    start: '2026-11-23',
+    end: '2026-11-28'
+  });
+});
+
+test('weekly attendance period remains tied to the latest released Saturday at 18:00', () => {
+  const beforeRelease = sandbox.getParentAttendanceWeekPeriod({
+    year: '2026', month: '12', day: '05', hour: '17'
+  });
+  const afterRelease = sandbox.getParentAttendanceWeekPeriod({
+    year: '2026', month: '12', day: '05', hour: '18'
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(beforeRelease)), {
+    start: '2026-11-23',
+    end: '2026-11-28'
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(afterRelease)), {
+    start: '2026-11-30',
+    end: '2026-12-05'
+  });
 });
