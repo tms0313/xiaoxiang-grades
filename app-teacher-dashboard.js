@@ -390,12 +390,6 @@ function renderTeacherResults() {
     escapeHtml(termClassName) + "｜" + escapeHtml(termTitle) + "</h3>" +
     (termSubjectSections || "<div class='empty'>目前沒有授權科目。</div>") + "</section>";
 
-  const classOptions =
-    "<option value=''>全部</option>" +
-    classOrder.map(className =>
-      "<option value='" + escapeHtml(className) + "'>" + escapeHtml(className) + "</option>"
-    ).join("");
-
   appRoot.innerHTML =
     "<div class='topbar'><div><h1>小象文教機構｜教師專區 僅供查詢</h1></div></div>" +
     "<main class='dashboard teacher-dashboard'><div class='tabs teacher-result-tabs'>" +
