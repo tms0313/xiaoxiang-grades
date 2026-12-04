@@ -209,13 +209,18 @@
           cachedMonth = selectedMonth;
         }
         if (requestId !== latestRequestId) return;
-        const activeStudents = getSortedStudentReviewStudents(explicitlyActiveStudentsCache);
+        // 每月出席檢閱名單以所有明確啟用的學生為準，
+        // 不依家長是否綁定，也不依學生是否有啟用修課科目篩選。
+        // 未綁定家長或尚無檢閱紀錄的學生仍列入名單，狀態顯示「未檢閱」。
+        const activeStudents = getSortedStudentReviewStudents(
+          (Array.isArray(studentsCache) ? studentsCache : [])
+            .filter(student => student.is_active === true)
+        );
         let visibleCount = 0;
         let reviewedCount = 0;
         const rows = [];
         activeStudents.forEach(student => {
           if (selectedClass && student.class_name !== selectedClass) return;
-          if (!getStudentActiveReviewSubjects(student.id).length) return;
           visibleCount++;
           const record = cachedReviewMap.get(String(student.id));
           if (record) reviewedCount++;
