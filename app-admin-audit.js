@@ -330,20 +330,19 @@ async function renderStudentReviewRecords(selectedExamId) {
         if (selectedClass && student.class_name !== selectedClass) return;
 
         const hasWeeklyScore = hasStudentWeeklyScore(student.id, selectedExamId, scoresCache);
-        // 檢閱名單只列出該週至少有一筆成績的學生；未參加考試者不顯示。
-        if (!hasWeeklyScore) return;
-
+        // 全體在學學生都列入名單；沒有實際成績者標示「無成績」，並自動計入已檢閱。
         visibleCount++;
         eligibleCount++;
         const record = reviewMap.get(String(student.id));
-        if (record) reviewedCount++;
+        const isNoScore = !hasWeeklyScore;
+        if (isNoScore || record) reviewedCount++;
 
-        const status = !hasWeeklyScore
-          ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;color:#000000;font-size: 18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
+        const status = isNoScore
+          ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e6f4ff;color:#315d86;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
           : record
-            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size: 18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
-            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size: 18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
-        const reviewedAt = hasWeeklyScore && record && record.reviewed_at
+            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
+            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
+        const reviewedAt = !isNoScore && record && record.reviewed_at
           ? new Date(record.reviewed_at).toLocaleString("zh-TW", {
               timeZone: "Asia/Taipei",
               year: "numeric",
@@ -377,11 +376,11 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>本週有週考成績的學生共 " + visibleCount + " 人；僅列入有成績學生的檢閱統計。</p>" +
+        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；無成績學生自動計入已檢閱人數。</p>" +
         "<div class='table-wrap'><table class='student-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
-          (rows || "<tr><td colspan='5' class='empty'>此班級本週沒有週考成績學生。</td></tr>") +
+          (rows || "<tr><td colspan='5' class='empty'>目前沒有在學學生資料。</td></tr>") +
         "</tbody></table></div>";
     } catch (error) {
       if (requestId !== latestReviewLoadRequestId) return;
