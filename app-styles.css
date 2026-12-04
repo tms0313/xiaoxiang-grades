@@ -348,6 +348,7 @@ tr:hover td { background:#fafbfd; }
   vertical-align:middle;
 }
 .overview-table .overview-status-leave { background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
+.review-status-leave { background:#e8f1fb; color:#1d4e89; border:1px solid #b8d1ed; }
 .overview-table .overview-status-missing { background:#fde8e8 !important; color:#b42318 !important; border:1px solid #f4b8b8; }
 .overview-table .overview-missing-select {
   display:inline-flex;
