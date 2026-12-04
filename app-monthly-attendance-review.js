@@ -250,7 +250,7 @@
             "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
           "</div>" +
           "<p class='muted'>符合條件的在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
-          "<div class='table-wrap'><table class='student-record-table' style='min-width:620px'><thead><tr>" +
+          "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
             "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
           "</tr></thead><tbody>" +
             (rows.join("") || "<tr><td colspan='5' class='empty'>目前沒有符合條件的在學學生。</td></tr>") +
