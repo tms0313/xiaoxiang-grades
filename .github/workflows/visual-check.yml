@@ -36,6 +36,7 @@ jobs:
           node --check app-auth.js
           node --check app-admin-data.js
           node --check app-utils.js
+          node --check tests/fetch-all-rows-errors.unit.cjs
           node --check tests/release-time.unit.cjs
           node --check tests/admin-management.unit.cjs
           node --check tests/admin-class-options-cache.unit.cjs
@@ -92,6 +93,8 @@ jobs:
           node --check tests/script-loading.spec.js
           node --check tests/font-audit.spec.js
           node --check tests/font-audit-mobile.spec.js
+      - name: Run shared paginated fetch error recovery tests
+        run: npm run test:fetch-all-rows-errors
       - name: Run release-time boundary tests
         run: node --test tests/release-time.unit.cjs
       - name: Run admin student save recovery tests
