@@ -1,5 +1,7 @@
 // 教師可檢視的段考成績（由受權限控管的 RPC 回傳單一科目分數）。
 var teacherTermExamScoresCache = [];
+// 教師目前選取的段考學年度／學期／次數。
+var teacherSelectedTermExamKey = "";
 
 async function renderTeacherDashboard() {
   // 教師模式啟動時，使尚未完成的家長頁面請求失效。
@@ -215,6 +217,27 @@ async function renderTeacherDashboard() {
 
 function renderTeacherResults() {
   const examOptions = teacherExamOptionsCache;
+  const teacherTermExamOptions = Array.from(new Map(
+    teacherTermExamScoresCache.map(item => {
+      const year = String(item.academic_year || "");
+      const semester = String(item.semester || "");
+      const examNumber = Number(item.exam_number);
+      const key = JSON.stringify([year, semester, examNumber]);
+      return [key, { key, year, semester, examNumber }];
+    })
+  ).values()).sort((a, b) =>
+    a.year.localeCompare(b.year, "zh-Hant", { numeric: true }) ||
+    (a.semester === "上學期" ? 1 : 2) - (b.semester === "上學期" ? 1 : 2) ||
+    a.examNumber - b.examNumber
+  );
+  if (!teacherSelectedTermExamKey || !teacherTermExamOptions.some(item => item.key === teacherSelectedTermExamKey)) {
+    teacherSelectedTermExamKey = teacherTermExamOptions.length ? teacherTermExamOptions[teacherTermExamOptions.length - 1].key : "";
+  }
+  const teacherTermExamSelectOptions = teacherTermExamOptions.map(item => {
+    const semesterLabel = item.semester === "上學期" ? "上" : "下";
+    const examLabel = ["", "第一次段考", "第二次段考", "第三次段考"][item.examNumber] || ("第" + item.examNumber + "次段考");
+    return "<option value='" + escapeHtml(item.key) + "'>" + escapeHtml(item.year + "（" + semesterLabel + "）" + examLabel) + "</option>";
+  }).join("");
 
   const selectedExam = teacherExamsByIdCache.get(String(teacherSelectedExamId)) || null;
 
@@ -282,29 +305,18 @@ function renderTeacherResults() {
       });
 
       const subjectTermScores = teacherTermExamScoresCache.filter(item => item.subject === subject);
-      const latestTerm = subjectTermScores.reduce(function (latest, item) {
-        const year = String(item.academic_year || "");
-        const semesterOrder = item.semester === "下學期" ? 2 : 1;
-        if (!latest || year.localeCompare(latest.year, "zh-Hant", { numeric: true }) > 0 ||
-          (year === latest.year && semesterOrder > latest.semesterOrder)) {
-          return { year: year, semester: item.semester, semesterOrder: semesterOrder };
-        }
-        return latest;
-      }, null);
-      const termExamNames = ["", "第一次段考", "第二次段考", "第三次段考"];
+      const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
       const renderStudentTermScores = function (student) {
-        if (!latestTerm) return "<div class='teacher-term-empty'>尚無段考成績</div>";
-        const records = subjectTermScores.filter(item =>
+        if (!selectedTermExam) return "<div class='teacher-term-empty'>請選擇段考</div>";
+        const record = subjectTermScores.find(item =>
           String(item.student_id) === String(student.id) &&
-          String(item.academic_year) === latestTerm.year &&
-          item.semester === latestTerm.semester
-        ).sort((a, b) => Number(a.exam_number) - Number(b.exam_number));
-        if (!records.length) return "<div class='teacher-term-empty'>尚無段考成績</div>";
-        return "<div class='teacher-term-scores'>" + records.map(item =>
-          "<span class='teacher-term-score-item'><small>" +
-          escapeHtml(termExamNames[Number(item.exam_number)] || "段考") +
-          "</small><strong>" + escapeHtml(item.score == null ? "—" : item.score) + " 分</strong></span>"
-        ).join("") + "</div>";
+          String(item.academic_year) === selectedTermExam.year &&
+          item.semester === selectedTermExam.semester &&
+          Number(item.exam_number) === selectedTermExam.examNumber
+        );
+        if (!record) return "<div class='teacher-term-empty'>尚無段考成績</div>";
+        return "<div class='teacher-term-scores'><span class='teacher-term-score-item'><strong>" +
+          escapeHtml(record.score == null ? "—" : record.score) + " 分</strong></span></div>";
       };
 
       const scopeGroups = Array.from(groups.entries()).map(function (entry) {
@@ -350,6 +362,8 @@ function renderTeacherResults() {
   appRoot.innerHTML =
     "<div class='topbar'><div><h1>小象文教機構｜教師專區 僅供查詢</h1></div></div>" +
     "<main class='dashboard teacher-dashboard'><div class='toolbar teacher-toolbar'>" +
+      "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label>" +
+      "<select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>" +
       "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label>" +
       "<select id='teacherExamSelect'>" + (examOptions || "<option value=''>目前沒有考試週期</option>") + "</select></div>" +
       "<div class='teacher-filter-group'><label for='teacherClassSelect'><strong>班級</strong></label>" +
@@ -362,6 +376,13 @@ function renderTeacherResults() {
     buildParentBottomNav();
 
   bindParentActionButtons();
+  if ($("teacherTermExamSelect")) {
+    $("teacherTermExamSelect").value = teacherSelectedTermExamKey;
+    $("teacherTermExamSelect").addEventListener("change", function () {
+      teacherSelectedTermExamKey = this.value;
+      renderTeacherResults();
+    });
+  }
   if ($("teacherExamSelect")) {
     $("teacherExamSelect").value = teacherSelectedExamId;
     $("teacherExamSelect").addEventListener("change", function () {
@@ -395,5 +416,6 @@ function resetTeacherDashboardStateAfterLogout() {
   teacherStudentsByClassSubject = new Map();
   teacherScoresByStudentExamSubject = new Map();
   teacherSelectedExamId = "";
+  teacherSelectedTermExamKey = "";
   teacherSelectedClassName = "";
 }
