@@ -167,7 +167,7 @@ async function renderTermExamEntry() {
     const classDraft=(drafts()[cid(c)]||{});
     const rows=students.map(st=>{
       const old=recordsByStudentKey.get(termRecordKey(c.year,c.semester,c.exam,st.id));
-      const d=classDraft[String(st.id)]||{},v=k=>d[k]!==undefined?d[k]:(old&&old[k]!=null?old[k]:"");
+      const d=classDraft[String(st.id)]||{},v=k=>d[k]!==undefined&&d[k]!==""?d[k]:(old&&old[k]!=null?old[k]:"");
       const cells=keys.map((k,i)=>"<td><input data-term-score='"+i+"' type='number' min='0' max='100' step='0.01' inputmode='decimal' aria-label='"+subjects[i]+"成績' value='"+escapeHtml(v(k))+"'></td>").join("");
       const sum=keys.every(k=>v(k)!=="")?keys.reduce((n,k)=>n+Number(v(k)),0).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1"):"—";
       return "<tr data-term-student='"+escapeHtml(st.id)+"'><td class='term-student-name'><span class='term-student-name-text'>"+escapeHtml(st.full_name)+"</span><small>"+escapeHtml(st.student_code||"")+"</small>"+"<span class='term-completion-mark "+(keys.every(k=>v(k)!=="")?"is-complete' role='img' aria-label='七科成績完整' title='七科成績完整'>✓":"is-incomplete' role='img' aria-label='尚有科目未輸入' title='尚有科目未輸入'>●")+"</span>"+"</td>"+cells+
@@ -210,11 +210,14 @@ async function renderTermExamEntry() {
       for(const [x,label] of [[cr,"班排"],[sr,"校排"]])if(x!==""&&(!Number.isInteger(Number(x))||Number(x)<1)){alert(label+"請輸入大於 0 的整數，或保持空白。");return;}
       const studentId=row.dataset.termStudent,old=recordsByStudentKey.get(termRecordKey(c.year,c.semester,c.exam,studentId));
       if(old)oldCount++;
+      const mergedScores=keys.map((key,index)=>vals[index]===""?(old&&old[key]!=null?Number(old[key]):null):Number(vals[index]));
+      const mergedTotal=mergedScores.every(value=>value!==null)?mergedScores.reduce((sum,value)=>sum+value,0):(old&&old.total_score!=null?Number(old.total_score):null);
       payloads.push({academic_year:c.year,semester:c.semester,exam_number:Number(c.exam),class_name:c.className,student_id:studentId,
-        subject_chinese:vals[0]===""?null:Number(vals[0]),subject_english:vals[1]===""?null:Number(vals[1]),subject_math:vals[2]===""?null:Number(vals[2]),
-        subject_history:vals[3]===""?null:Number(vals[3]),subject_geography:vals[4]===""?null:Number(vals[4]),subject_civics:vals[5]===""?null:Number(vals[5]),
-        subject_natural:vals[6]===""?null:Number(vals[6]),total_score:has?vals.reduce((a,x)=>a+Number(x),0):(old?old.total_score:null),
-        class_rank:cr===""?null:Number(cr),school_rank:sr===""?null:Number(sr),updated_at:new Date().toISOString()});
+        subject_chinese:mergedScores[0],subject_english:mergedScores[1],subject_math:mergedScores[2],
+        subject_history:mergedScores[3],subject_geography:mergedScores[4],subject_civics:mergedScores[5],
+        subject_natural:mergedScores[6],total_score:mergedTotal,
+        class_rank:cr===""?(old&&old.class_rank!=null?old.class_rank:null):Number(cr),
+        school_rank:sr===""?(old&&old.school_rank!=null?old.school_rank:null):Number(sr),updated_at:new Date().toISOString()});
     }
     if(!payloads.length){alert("目前沒有可儲存的成績或排名。");return;}
     if(oldCount&&!confirm("本次將儲存 "+payloads.length+" 位學生，其中 "+oldCount+" 位已有段考資料，是否確認更新？"))return;
