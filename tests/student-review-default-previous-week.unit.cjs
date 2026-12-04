@@ -108,10 +108,10 @@ test('rebuilds the sorted review roster when the source array is replaced', () =
 });
 
 test('reuses one module-level Traditional Chinese collator for unknown review classes', () => {
-  assert.equal((source.match(/new Intl\\.Collator\\("zh-Hant"\\)/g) || []).length, 1);
+  assert.equal(source.split('new Intl.Collator("zh-Hant")').length - 1, 1);
   const helperStart = source.indexOf('function getSortedStudentReviewStudents(');
-  const helperEnd = source.indexOf('\\n}', helperStart);
+  const helperEnd = source.indexOf("\\n}", helperStart);
   const helper = source.slice(helperStart, helperEnd);
-  assert.match(helper, /STUDENT_REVIEW_CLASS_COLLATOR\\.compare\\(classA, classB\\)/);
-  assert.doesNotMatch(helper, /localeCompare\\(/);
+  assert.ok(helper.includes('STUDENT_REVIEW_CLASS_COLLATOR.compare(classA, classB)'));
+  assert.ok(!helper.includes('localeCompare('));
 });
