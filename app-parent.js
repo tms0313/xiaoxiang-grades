@@ -75,33 +75,6 @@ function hasParentExamEffectiveScore(scores) {
   });
 }
 
-function isParentStudentAllExamCoursesOnLeave(student, exam, sessions, records) {
-  if (!student || !exam || !exam.start_date || !exam.end_date) return false;
-  const startDate = String(exam.start_date).slice(0, 10);
-  const endDate = String(exam.end_date).slice(0, 10);
-  const classSessions = (Array.isArray(sessions) ? sessions : []).filter(function (session) {
-    const sessionDate = String(session.session_date || "").slice(0, 10);
-    return String(session.class_name || "") === String(student.class_name || "") &&
-      sessionDate >= startDate && sessionDate <= endDate;
-  });
-  if (!classSessions.length) return false;
-
-  const studentRecordsBySession = new Map(
-    (Array.isArray(records) ? records : [])
-      .filter(function (record) {
-        return String(record.student_id) === String(student.id);
-      })
-      .map(function (record) {
-        return [String(record.session_id), record];
-      })
-  );
-
-  return classSessions.every(function (session) {
-    const record = studentRecordsBySession.get(String(session.id));
-    return Boolean(record && record.attendance_status === "leave");
-  });
-}
-
 function summarizeParentAttendanceRecords(records) {
   return (records || []).reduce(function (summary, record) {
     if (record.attendance_status === "normal") {
@@ -273,7 +246,7 @@ async function renderParentDashboard() {
   let parentMonthlyAttendanceRecords = [];
   let parentMonthlyAttendanceLoadError = null;
   // 週統計與月統計分別查詢，月統計依每月第一個週六 18:00 的發布週期計算。
-  const [parentDataRequests, attendanceSessionsResult, monthlyAttendanceSessionsResult, examAttendanceSessionsResult] = await Promise.all([
+  const [parentDataRequests, attendanceSessionsResult, monthlyAttendanceSessionsResult] = await Promise.all([
     parentDataRequestsPromise,
     db.from("attendance_sessions")
       .select("id")
@@ -285,12 +258,6 @@ async function renderParentDashboard() {
           .gte("session_date", monthlyAttendancePeriod.start)
           .lte("session_date", monthlyAttendancePeriod.end)
       : Promise.resolve({ data: [], error: null }),
-    latestThreeExams.some(exam => exam.start_date && exam.end_date)
-      ? db.from("attendance_sessions")
-          .select("id,session_date,class_name,subject")
-          .gte("session_date", latestThreeExams.filter(exam => exam.start_date).reduce((min, exam) => String(exam.start_date).slice(0, 10) < min ? String(exam.start_date).slice(0, 10) : min, "9999-12-31"))
-          .lte("session_date", latestThreeExams.filter(exam => exam.end_date).reduce((max, exam) => String(exam.end_date).slice(0, 10) > max ? String(exam.end_date).slice(0, 10) : max, "0000-01-01"))
-      : Promise.resolve({ data: [], error: null })
   ]);
 
   if (requestId !== parentDashboardRequestId) return;
@@ -308,22 +275,6 @@ async function renderParentDashboard() {
     ? []
     : (monthlyAttendanceSessionsResult.data || []).map(item => item.id);
 
-  const examAttendanceSessions = examAttendanceSessionsResult.error
-    ? []
-    : (examAttendanceSessionsResult.data || []);
-  let parentExamAttendanceRecords = [];
-  const examAttendanceSessionIds = examAttendanceSessions.map(session => session.id);
-  if (examAttendanceSessionIds.length) {
-    const examAttendanceResult = await fetchAllRows(() => db.from("attendance_records")
-      .select("session_id,student_id,attendance_status")
-      .in("session_id", examAttendanceSessionIds)
-      .in("student_id", studentIds)
-      .order("id", { ascending: true }));
-    if (requestId !== parentDashboardRequestId) return;
-    if (!examAttendanceResult.error) {
-      parentExamAttendanceRecords = examAttendanceResult.data || [];
-    }
-  }
 
   const attendanceRecordRequests = await Promise.all([
     weeklySessionIds.length
@@ -627,9 +578,7 @@ async function renderParentDashboard() {
       const studentExamScores = getStudentScores(student, exam);
       const reviewRecord = findReviewRecord(student, exam);
       const hasEffectiveScore = hasParentExamEffectiveScore(studentExamScores);
-      const isAllCoursesOnLeave = !hasEffectiveScore &&
-        isParentStudentAllExamCoursesOnLeave(student, exam, examAttendanceSessions, parentExamAttendanceRecords);
-      const canReview = released && hasEffectiveScore && !isAllCoursesOnLeave;
+      const canReview = released && hasEffectiveScore;
       const reviewButton = canReview
         ? (
             "<div class='parent-review-action'>" +
