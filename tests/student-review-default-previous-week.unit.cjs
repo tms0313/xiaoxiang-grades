@@ -152,8 +152,11 @@ test('includes only actual score records and keeps a score of zero eligible', ()
   assert.equal(hasWeeklyScore('student-x', 'week-1', scores), false);
 });
 
-test('review page filters out students without a score before counting or rendering', () => {
-  assert.match(source, /if \(!hasWeeklyScore\) return;[\s\S]*?visibleCount\+\+;[\s\S]*?eligibleCount\+\+;/);
-  assert.match(source, /本週有週考成績的學生共/);
-  assert.doesNotMatch(source, /無成績不列入檢閱人數/);
+test('review page includes students without scores and counts them as reviewed', () => {
+  assert.doesNotMatch(source, /if \(!hasWeeklyScore\) return;/);
+  assert.match(source, /visibleCount\+\+;[\s\S]*?eligibleCount\+\+;/);
+  assert.match(source, /const isNoScore = !hasWeeklyScore;/);
+  assert.match(source, /if \(isNoScore \|\| record\) reviewedCount\+\+;/);
+  assert.match(source, /本班在學學生共/);
+  assert.match(source, /無成績/);
 });
