@@ -124,9 +124,9 @@ async function renderParentDashboard() {
     attendanceStyle.textContent =
       ".parent-attendance-summary{margin:0 0 18px;padding:0}" +
       ".parent-attendance-summary-title{margin:0 0 10px;color:#526477;font-size:20px;font-weight:800;line-height:1.4}" +
-      ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #d5e3f2;border-radius:14px;background:#edf4fc}" +
-      ".parent-monthly-attendance .parent-attendance-summary-title{color:#315779}" +
-      ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#d5e3f2}" +
+      ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #f1d8c2;border-radius:14px;background:#fff3e8}" +
+      ".parent-monthly-attendance .parent-attendance-summary-title{color:#89532f}" +
+      ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#f1d8c2}" +
       ".parent-weekly-attendance .parent-attendance-summary-title{margin-top:0}"+
       ".parent-attendance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
       ".parent-attendance-stat{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:12px 14px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb}" +
