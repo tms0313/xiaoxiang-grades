@@ -26,15 +26,16 @@ const EXPECTED_LOCAL_SCRIPTS = [
   'app-auth.js',
   'app-admin-data.js',
   'app-state.js',
+  'app-monthly-attendance-review.js',
   'app.js'
 ];
 
 test('all local application scripts are versioned, present and loaded in dependency order', async ({ page }) => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/gi)]
+  const scriptTags = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*><\\/script>/gi)]
     .map(match => match[1]);
   const localScripts = scriptTags
-    .filter(src => !/^https?:\/\//i.test(src))
+    .filter(src => !/^https?:\\/\\//i.test(src))
     .map(src => ({ src, file: path.basename(new URL(src, 'https://local.test/').pathname) }));
 
   expect(localScripts.map(item => item.file)).toEqual(EXPECTED_LOCAL_SCRIPTS);
@@ -134,9 +135,9 @@ test('all local application scripts are versioned, present and loaded in depende
   }));
 
   expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
-  expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
-  expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);
-  expect(bulkScoreEntrySource).toMatch(/function rebuildScoreEntryStudentsByClassSubject\(\)/);
+  expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\\(\\)|renderBulkScoreEntryRows\\(\\)|\\bsaveBulkScores\\b/);
+  expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\\(\\)/);
+  expect(bulkScoreEntrySource).toMatch(/function rebuildScoreEntryStudentsByClassSubject\\(\\)/);
 
   expect(moduleEntrypoints).toEqual({
     attendance: true,
