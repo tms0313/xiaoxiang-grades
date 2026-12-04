@@ -207,17 +207,23 @@ async function fetchAllRows(queryFactory, pageSize) {
   const rows = [];
   let offset = 0;
 
-  while (true) {
-    const result = await queryFactory().range(offset, offset + size - 1);
-    if (result.error) return { data: null, error: result.error };
+  try {
+    while (true) {
+      const result = await queryFactory().range(offset, offset + size - 1);
+      if (result.error) return { data: null, error: result.error };
 
-    const page = result.data || [];
-    rows.push(...page);
-    if (page.length < size) break;
-    offset += size;
+      const page = result.data || [];
+      rows.push(...page);
+      if (page.length < size) break;
+      offset += size;
+    }
+
+    return { data: rows, error: null };
+  } catch (error) {
+    // 將網路層或查詢建構過程的例外轉成與 Supabase 回傳錯誤相同的格式。
+    // 不回傳部分資料，避免呼叫端誤將不完整名單當成完整結果。
+    return { data: null, error };
   }
-
-  return { data: rows, error: null };
 }
 
 function downloadText(filename, content, mimeType) {
