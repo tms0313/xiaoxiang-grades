@@ -127,16 +127,24 @@ function loadWeeklyScoreSelector() {
 
 const hasWeeklyScore = loadWeeklyScoreSelector();
 
-test('includes a student in review only when the selected week has at least one score', () => {
+test('includes only actual score records and keeps a score of zero eligible', () => {
   const scores = [
     { student_id: 'student-a', exam_id: 'week-1', score: 85 },
     { student_id: 'student-a', exam_id: 'week-2', score: 90 },
-    { student_id: 'student-b', exam_id: 'week-1', score: 0 }
+    { student_id: 'student-b', exam_id: 'week-1', score: 0 },
+    { student_id: 'student-c', exam_id: 'week-1', score: null, correct_count: 8, grade_level: 'B+' },
+    { student_id: 'student-d', exam_id: 'week-1', score: null, correct_count: null, grade_level: '請假' },
+    { student_id: 'student-e', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺席' },
+    { student_id: 'student-f', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺考' }
   ];
   assert.equal(hasWeeklyScore('student-a', 'week-1', scores), true);
   assert.equal(hasWeeklyScore('student-b', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-d', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-e', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-f', 'week-1', scores), false);
   assert.equal(hasWeeklyScore('student-a', 'week-3', scores), false);
-  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-x', 'week-1', scores), false);
 });
 
 test('review page filters out students without a score before counting or rendering', () => {
