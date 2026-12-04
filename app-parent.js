@@ -415,7 +415,7 @@ async function renderParentDashboard() {
     const monthlySection = !shouldShowMonthlySummary ? "" :
       "<div class='parent-monthly-attendance'>" +
         "<h3 class='parent-attendance-summary-title parent-attendance-month-title'>" +
-          monthlyAttendancePeriod.month + "整月統計</h3>" +
+          monthlyAttendancePeriod.month + "統計</h3>" +
         (parentMonthlyAttendanceLoadError
           ? "<div class='parent-attendance-error' role='alert'>整月出缺席資料暫時無法讀取，請稍後再試。</div>"
           : "<div class='parent-attendance-summary-grid'>" +
