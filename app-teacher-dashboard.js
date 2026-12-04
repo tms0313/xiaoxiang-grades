@@ -363,13 +363,22 @@ function renderTeacherResults() {
 
   const termClassName = teacherSelectedTermClassName;
   const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
+  // 班級選項與學生名冊沿用管理員「段考成績登錄」頁的學年度對應規則。
+  const historicalTermClasses = selectedTermExam
+    ? getTermExamAvailableClasses(selectedTermExam.year)
+    : [];
+  const visibleTermClasses = historicalTermClasses.filter(function (historicalClassName) {
+    const currentRosterClass = getTermExamCurrentRosterClass(selectedTermExam.year, historicalClassName);
+    return currentRosterClass && permittedClasses.includes(currentRosterClass);
+  });
   const termClassesToRender = termClassName === "all"
-    ? classOrder.filter(name => permittedClasses.includes(name))
-    : (permittedClasses.includes(termClassName) ? [termClassName] : []);
+    ? visibleTermClasses
+    : (visibleTermClasses.includes(termClassName) ? [termClassName] : []);
   const termClassSections = termClassesToRender.map(className => {
-    const classSubjects = teacherPermittedSubjectsByClass.get(className) || new Set();
+    const currentRosterClass = getTermExamCurrentRosterClass(selectedTermExam.year, className);
+    const classSubjects = teacherPermittedSubjectsByClass.get(currentRosterClass) || new Set();
     const subjectSections = SUBJECTS.filter(subject => classSubjects.has(subject)).map(subject => {
-      const students = teacherStudentsByClassSubject.get(JSON.stringify([className, subject])) || [];
+      const students = teacherStudentsByClassSubject.get(JSON.stringify([currentRosterClass, subject])) || [];
       const rows = students.map(student => {
         const record = selectedTermExam && teacherTermExamScoresCache.find(item =>
           String(item.student_id) === String(student.id) && item.subject === subject &&
@@ -425,7 +434,7 @@ function renderTeacherResults() {
         ? "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label><select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>" +
           "<div class='teacher-filter-group'><label for='teacherTermClassSelect'><strong>班級</strong></label><select id='teacherTermClassSelect'>" +
           "<option value='all'>全部班級</option>" +
-          classOrder.map(name => "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>").join("") +
+          visibleTermClasses.map(name => "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>").join("") +
           "</select></div>"
         : "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label><select id='teacherExamSelect'>" + (examOptions || "<option value=''>目前沒有考試週期</option>") + "</select></div>" +
           "<div class='teacher-filter-group'><label for='teacherClassSelect'><strong>班級</strong></label><select id='teacherClassSelect'>" + classOptions + "</select></div>") +
