@@ -66,9 +66,16 @@ test('沒有選修科目時不判定為整週請假', () => {
   assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', [], sessions, []), false);
 });
 
-test('檢閱狀態只依家長實際檢閱紀錄判斷，沒有成績或請假不會自動視為已檢閱', () => {
-  const hasReviewRecord = record => Boolean(record);
-  assert.equal(hasReviewRecord(null), false);
-  assert.equal(hasReviewRecord(undefined), false);
-  assert.equal(hasReviewRecord({ reviewed_at: '2026-11-28T10:00:00Z' }), true);
+
+test('檢閱狀態只依家長實際檢閱紀錄判斷', () => {
+  assert.equal(context.getStudentReviewStatusLabel(null), '未檢閱');
+  assert.equal(context.getStudentReviewStatusLabel(undefined), '未檢閱');
+  assert.equal(context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }), '已檢閱');
+});
+
+test('沒有成績或整週請假但沒有檢閱紀錄，仍顯示未檢閱', () => {
+  const noScoreReviewRecord = null;
+  const leaveWeekReviewRecord = null;
+  assert.equal(context.getStudentReviewStatusLabel(noScoreReviewRecord), '未檢閱');
+  assert.equal(context.getStudentReviewStatusLabel(leaveWeekReviewRecord), '未檢閱');
 });
