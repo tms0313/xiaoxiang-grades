@@ -2,6 +2,7 @@
 var teacherTermExamScoresCache = [];
 // 教師目前選取的段考學年度／學期／次數。
 var teacherSelectedTermExamKey = "";
+var teacherSelectedTermClassName = "all";
 var teacherSelectedResultView = "weekly";
 
 async function renderTeacherDashboard() {
@@ -227,17 +228,17 @@ function renderTeacherResults() {
       return [key, { key, year, semester, examNumber }];
     })
   ).values()).sort((a, b) =>
-    a.year.localeCompare(b.year, "zh-Hant", { numeric: true }) ||
-    (a.semester === "上學期" ? 1 : 2) - (b.semester === "上學期" ? 1 : 2) ||
-    a.examNumber - b.examNumber
+    b.year.localeCompare(a.year, "zh-Hant", { numeric: true }) ||
+    (b.semester === "上學期" ? 1 : 2) - (a.semester === "上學期" ? 1 : 2) ||
+    b.examNumber - a.examNumber
   );
   if (!teacherSelectedTermExamKey || !teacherTermExamOptions.some(item => item.key === teacherSelectedTermExamKey)) {
-    teacherSelectedTermExamKey = teacherTermExamOptions.length ? teacherTermExamOptions[teacherTermExamOptions.length - 1].key : "";
+    teacherSelectedTermExamKey = teacherTermExamOptions.length ? teacherTermExamOptions[0].key : "";
   }
   const teacherTermExamSelectOptions = teacherTermExamOptions.map(item => {
     const semesterLabel = item.semester === "上學期" ? "上" : "下";
-    const examLabel = ["", "第一次段考", "第二次段考", "第三次段考"][item.examNumber] || ("第" + item.examNumber + "次段考");
-    return "<option value='" + escapeHtml(item.key) + "'>" + escapeHtml(item.year + "（" + semesterLabel + "）" + examLabel) + "</option>";
+    const examLabel = ["", "第一次", "第二次", "第三次"][item.examNumber] || ("第" + item.examNumber + "次");
+    return "<option value='" + escapeHtml(item.key) + "'>" + escapeHtml(item.year + "(" + semesterLabel + ")" + examLabel) + "</option>";
   }).join("");
 
   const selectedExam = teacherExamsByIdCache.get(String(teacherSelectedExamId)) || null;
@@ -360,41 +361,49 @@ function renderTeacherResults() {
     ).join("");
 
 
-  const termClassName = teacherSelectedClassName || visibleClasses[0] || "";
-  const termClassSubjects = teacherPermittedSubjectsByClass.get(termClassName) || new Set();
+  const termClassName = teacherSelectedTermClassName;
   const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
-  const termSubjectSections = SUBJECTS.filter(subject => termClassSubjects.has(subject)).map(subject => {
-    const students = teacherStudentsByClassSubject.get(JSON.stringify([termClassName, subject])) || [];
-    const rows = students.map(student => {
-      const record = teacherTermExamScoresCache.find(item =>
-        String(item.student_id) === String(student.id) && item.subject === subject && selectedTermExam &&
-        String(item.academic_year) === selectedTermExam.year &&
-        item.semester === selectedTermExam.semester &&
-        Number(item.exam_number) === selectedTermExam.examNumber
-      );
-      const resultText = record
-        ? "<span class='parent-score-number'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
-        : "<span class='grade-missing'>尚未登錄</span>";
-      return "<div class='teacher-score-row'>" +
-        "<div class='teacher-score-student'>" + escapeHtml(student.full_name) +
-          "<small>" + escapeHtml(student.student_code || "") + "</small></div>" +
-        "<div class='teacher-score-value'>" + resultText + "</div>" +
-      "</div>";
+  const termClassesToRender = termClassName === "all"
+    ? classOrder.filter(name => permittedClasses.includes(name))
+    : (permittedClasses.includes(termClassName) ? [termClassName] : []);
+  const termClassSections = termClassesToRender.map(className => {
+    const classSubjects = teacherPermittedSubjectsByClass.get(className) || new Set();
+    const subjectSections = SUBJECTS.filter(subject => classSubjects.has(subject)).map(subject => {
+      const students = teacherStudentsByClassSubject.get(JSON.stringify([className, subject])) || [];
+      const rows = students.map(student => {
+        const record = selectedTermExam && teacherTermExamScoresCache.find(item =>
+          String(item.student_id) === String(student.id) && item.subject === subject &&
+          String(item.academic_year) === selectedTermExam.year &&
+          item.semester === selectedTermExam.semester &&
+          Number(item.exam_number) === selectedTermExam.examNumber
+        );
+        const resultText = record
+          ? "<span class='parent-score-number'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
+          : "<span class='grade-missing'>尚未登錄</span>";
+        return "<div class='teacher-score-row'>" +
+          "<div class='teacher-score-student'>" + escapeHtml(student.full_name) +
+            "<small>" + escapeHtml(student.student_code || "") + "</small></div>" +
+          "<div class='teacher-score-value'>" + resultText + "</div>" +
+        "</div>";
+      }).join("");
+      return "<section class='teacher-subject-section'>" +
+        "<h4 class='teacher-subject-heading'>" + escapeHtml(subject) + "</h4>" +
+        "<div class='teacher-score-rows'>" +
+          (rows || "<div class='empty'>目前沒有修讀此科目的在學學生。</div>") +
+        "</div></section>";
     }).join("");
-    return "<section class='teacher-subject-section'>" +
-      "<h4 class='teacher-subject-heading'>" + escapeHtml(subject) + "</h4>" +
-      "<div class='teacher-score-rows'>" +
-        (rows || "<div class='empty'>目前沒有修讀此科目的在學學生。</div>") +
-      "</div></section>";
+    return "<section class='panel teacher-class-panel'><h3 class='teacher-class-heading'>" +
+      escapeHtml(className) + "</h3>" +
+      (subjectSections || "<div class='empty'>目前沒有授權科目。</div>") + "</section>";
   }).join("");
   const isTermView = teacherSelectedResultView === "term";
   const termTitle = selectedTermExam
     ? selectedTermExam.year + "（" + (selectedTermExam.semester === "上學期" ? "上" : "下") + "）" +
       (["", "第一次段考", "第二次段考", "第三次段考"][selectedTermExam.examNumber] || ("第" + selectedTermExam.examNumber + "次段考"))
     : "尚未選擇段考";
-  const termViewContent = "<section class='panel teacher-class-panel teacher-term-view'><h3 class='teacher-class-heading'>" +
-    escapeHtml(termClassName) + "｜" + escapeHtml(termTitle) + "</h3>" +
-    (termSubjectSections || "<div class='empty'>目前沒有授權科目。</div>") + "</section>";
+  const termViewContent = selectedTermExam
+    ? (termClassSections || "<div class='empty'>目前沒有授課權限範圍內的班級。</div>")
+    : "<div class='empty'>目前沒有段考資料。</div>";
 
   appRoot.innerHTML =
     "<div class='topbar'><div><h1>小象文教機構｜教師專區 僅供查詢</h1></div></div>" +
@@ -403,9 +412,11 @@ function renderTeacherResults() {
       "<button type='button' class='tab-btn " + (isTermView ? "active" : "") + "' id='teacherTermViewButton'>段考成績</button></div>" +
       "<div class='toolbar teacher-toolbar'>" +
       (isTermView
-        ? "<div class='teacher-filter-group'><label for='teacherTermClassSelect'><strong>班級</strong></label><select id='teacherTermClassSelect'>" +
-          classOrder.filter(name => permittedClasses.includes(name)).map(name => "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>").join("") + "</select></div>" +
-          "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label><select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>"
+        ? "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label><select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>" +
+          "<div class='teacher-filter-group'><label for='teacherTermClassSelect'><strong>班級</strong></label><select id='teacherTermClassSelect'>" +
+          "<option value='all'>全部班級</option>" +
+          classOrder.map(name => "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>").join("") +
+          "</select></div>"
         : "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label><select id='teacherExamSelect'>" + (examOptions || "<option value=''>目前沒有考試週期</option>") + "</select></div>" +
           "<div class='teacher-filter-group'><label for='teacherClassSelect'><strong>班級</strong></label><select id='teacherClassSelect'>" + classOptions + "</select></div>") +
       "<button class='btn btn-secondary' id='teacherRefreshButton'>重新整理</button></div>" +
@@ -421,13 +432,13 @@ function renderTeacherResults() {
   });
   if ($("teacherTermViewButton")) $("teacherTermViewButton").addEventListener("click", function () {
     teacherSelectedResultView = "term";
-    if (!teacherSelectedClassName) teacherSelectedClassName = visibleClasses[0] || "";
+    if (!teacherSelectedTermClassName) teacherSelectedTermClassName = "all";
     renderTeacherResults();
   });
   if ($("teacherTermClassSelect")) {
-    $("teacherTermClassSelect").value = termClassName;
+    $("teacherTermClassSelect").value = teacherSelectedTermClassName;
     $("teacherTermClassSelect").addEventListener("change", function () {
-      teacherSelectedClassName = this.value;
+      teacherSelectedTermClassName = this.value;
       renderTeacherResults();
     });
   }
@@ -472,6 +483,7 @@ function resetTeacherDashboardStateAfterLogout() {
   teacherScoresByStudentExamSubject = new Map();
   teacherSelectedExamId = "";
   teacherSelectedTermExamKey = "";
+  teacherSelectedTermClassName = "all";
   teacherSelectedResultView = "weekly";
   teacherSelectedClassName = "";
 }
