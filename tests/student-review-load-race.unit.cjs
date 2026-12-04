@@ -70,8 +70,8 @@ function createHarness() {
       is_active: true
     }],
     scoresCache: [
-      { student_id: 'student-1', exam_id: 'exam-1', score: 85 },
-      { student_id: 'student-1', exam_id: 'exam-2', score: 90 }
+      { student_id: 'student-1', exam_id: 'exam-1', subject: '國文', score: 85 },
+      { student_id: 'student-1', exam_id: 'exam-2', subject: '國文', score: 90 }
     ],
     db: {
       from(table) {
