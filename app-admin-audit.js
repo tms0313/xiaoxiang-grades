@@ -193,6 +193,8 @@ function getDefaultStudentReviewExamId(examList) {
 
 // 同一份在學學生名冊在考試週期／班級篩選時重複使用排序結果。
 // 管理資料重建會替換 explicitlyActiveStudentsCache 陣列參照，WeakMap 可自然失效。
+// 未知班級名稱僅作為既有班級排序後的次要排序；共用比較器避免每次比較重複建立語系排序器。
+const STUDENT_REVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
 const studentReviewSortedStudentsCache = new WeakMap();
 
 function getSortedStudentReviewStudents(students) {
@@ -206,7 +208,7 @@ function getSortedStudentReviewStudents(students) {
     const orderA = reviewClassOrder[classA] || 99;
     const orderB = reviewClassOrder[classB] || 99;
     if (orderA !== orderB) return orderA - orderB;
-    if (orderA === 99 && classA !== classB) return classA.localeCompare(classB, "zh-Hant");
+    if (orderA === 99 && classA !== classB) return STUDENT_REVIEW_CLASS_COLLATOR.compare(classA, classB);
     return 0;
   });
   studentReviewSortedStudentsCache.set(students, sorted);
