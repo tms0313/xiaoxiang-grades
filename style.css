@@ -142,10 +142,32 @@ input[type="number"]::-webkit-outer-spin-button {
 /* 以上字體規格同時套用於手機與桌面，不變更欄位高度及版面尺寸。 */
 
 
-/* 週考檢閱紀錄：清單內班級、學生資料及檢閱時間統一使用純黑字體 */
-#appRoot #reviewRecordContent .student-record-table tbody td {
+/* 週考與每月出席檢閱共用同一組欄寬、欄位間距及文字顏色。 */
+#appRoot .review-record-table {
+  width: 100% !important;
+  min-width: 620px !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+#appRoot .review-record-table th,
+#appRoot .review-record-table tbody td {
+  padding: 5px 8px !important;
+  line-height: 1.3 !important;
+  vertical-align: middle !important;
+}
+#appRoot .review-record-table tbody td {
   color: #000000 !important;
 }
+#appRoot .review-record-table th:nth-child(1),
+#appRoot .review-record-table td:nth-child(1) { width: 14% !important; }
+#appRoot .review-record-table th:nth-child(2),
+#appRoot .review-record-table td:nth-child(2) { width: 18.5% !important; }
+#appRoot .review-record-table th:nth-child(3),
+#appRoot .review-record-table td:nth-child(3) { width: 18.5% !important; }
+#appRoot .review-record-table th:nth-child(4),
+#appRoot .review-record-table td:nth-child(4) { width: 18.5% !important; }
+#appRoot .review-record-table th:nth-child(5),
+#appRoot .review-record-table td:nth-child(5) { width: 30.5% !important; }
 
 
 /* 段考成績登錄：學生姓名 18px 純黑；學生編號維持 14px 及原有顏色 */
