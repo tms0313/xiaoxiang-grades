@@ -132,9 +132,11 @@
     }
   }
 
-  const originalRenderAdminTab = window.renderAdminTab;
-  if (typeof originalRenderAdminTab === "function") {
+  function installAdminIntegration() {
+    if (typeof window.renderAdminTab !== "function" ||
+        window.__monthlyAttendanceReviewAdminIntegration) return;
     ADMIN_TAB_KEYS.add("monthlyAttendanceReviews");
+    const originalRenderAdminTab = window.renderAdminTab;
     window.renderAdminTab = function () {
       if (activeTab === "monthlyAttendanceReviews") {
         renderMonthlyAttendanceReviewRecords();
@@ -142,6 +144,13 @@
       }
       return originalRenderAdminTab.apply(this, arguments);
     };
+    window.__monthlyAttendanceReviewAdminIntegration = true;
+
+    // 若管理員直接以每月檢閱網址進入，補上頁籤後立即切換至指定頁面。
+    if (window.location.hash === "#admin/monthlyAttendanceReviews") {
+      activeTab = "monthlyAttendanceReviews";
+      window.renderAdminTab();
+    }
   }
 
   async function renderMonthlyAttendanceReviewRecords() {
@@ -236,6 +245,7 @@
   }
 
   function installAdminTab() {
+    installAdminIntegration();
     const tabs = document.getElementById("adminTabs");
     if (!tabs || tabs.querySelector("[data-tab='monthlyAttendanceReviews']")) return;
     const link = document.createElement("a");
