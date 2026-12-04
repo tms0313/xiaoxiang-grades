@@ -21,33 +21,38 @@ function loadDefaultExamSelector() {
 
 const selectDefaultExam = loadDefaultExamSelector();
 
-test('defaults to the second newest exam period', () => {
-  const exams = [{ id: 'latest' }, { id: 'previous' }, { id: 'older' }];
-  assert.equal(selectDefaultExam(exams), 'previous');
-});
-
-test('uses the only available exam when there is no previous week', () => {
-  assert.equal(selectDefaultExam([{ id: 'only' }]), 'only');
-});
-
-test('ignores undated records when selecting the previous exam week', () => {
+test('defaults to the calendar previous week even when no current-week exam exists', () => {
   const exams = [
-    { id: 'latest', start_date: '2026-11-23' },
-    { id: 'previous', start_date: '2026-11-16' },
-    { id: 'undated' }
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' },
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' },
+    { id: '2026-11-09', start_date: '2026-11-09', end_date: '2026-11-14' }
   ];
-  assert.equal(selectDefaultExam(exams), 'previous');
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-23');
 });
 
-test('ignores end-date-only records because ordering uses start_date', () => {
+test('selects last week when the current week exam period is also present', () => {
   const exams = [
-    { id: 'latest', start_date: '2026-11-23' },
-    { id: 'previous', start_date: '2026-11-16' },
-    { id: 'end-only', end_date: '2026-11-30' }
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' },
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' }
   ];
-  assert.equal(selectDefaultExam(exams), 'previous');
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-23');
 });
 
+test('falls back to the nearest earlier exam period when the exact previous week is absent', () => {
+  const exams = [
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' },
+    { id: '2026-11-09', start_date: '2026-11-09', end_date: '2026-11-14' }
+  ];
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-16');
+});
+
+test('uses the only available exam when it is the nearest previous period', () => {
+  assert.equal(
+    selectDefaultExam([{ id: 'only', start_date: '2026-11-23' }], new Date(2026, 11, 4)),
+    'only'
+  );
+});
 
 test('returns an empty value when no exam period exists', () => {
   assert.equal(selectDefaultExam([]), '');
