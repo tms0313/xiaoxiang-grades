@@ -161,7 +161,7 @@
       now.year + "-" + String(now.month - 1).padStart(2, "0");
     content.innerHTML =
       "<h2 class='section-title'>每月出席統計檢閱紀錄</h2>" +
-      "<div class='toolbar' style='align-items:flex-end'>" +
+      "<div class='toolbar review-record-toolbar' style='align-items:flex-end'>" +
         "<div class='field' style='margin:0;min-width:220px;flex:1'>" +
           "<label for='monthlyReviewMonth'>統計月份</label>" +
           "<input id='monthlyReviewMonth' type='month' value='" + defaultMonth + "' style='width:100%;padding:10px;border:1px solid #ccd4df;border-radius:8px'>" +
