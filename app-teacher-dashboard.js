@@ -320,7 +320,7 @@ function renderTeacherResults() {
               "<small>" + escapeHtml(item.student.student_code || "") + "</small></div>" +
             "<div class='teacher-score-value'>" + item.resultText + "</div>" +
           "</div>" +
-          (item.showTermScores ? "<div class='teacher-term-score-row'><span>本學期段考</span>" + renderStudentTermScores(item.student) + "</div>" : "");
+          (item.showTermScores ? "<div class='teacher-term-score-row'><span>" + escapeHtml(latestTerm ? latestTerm.year + "學年度" + latestTerm.semester + "段考" : "本學期段考") + "</span>" + renderStudentTermScores(item.student) + "</div>" : "");
         }).join("");
 
         return "<section class='teacher-scope-group'>" +
