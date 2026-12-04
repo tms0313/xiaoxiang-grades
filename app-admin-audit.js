@@ -199,8 +199,15 @@ const studentReviewSortedStudentsCache = new WeakMap();
 
 function hasStudentWeeklyScore(studentId, examId, scores) {
   return (Array.isArray(scores) ? scores : []).some(function(score) {
-    return String(score.student_id) === String(studentId) &&
-      String(score.exam_id) === String(examId);
+    if (
+      String(score.student_id) !== String(studentId) ||
+      String(score.exam_id) !== String(examId)
+    ) return false;
+
+    // 請假／缺席等紀錄可能也會建立 scores 資料列，但沒有實際分數，不應列入檢閱名單。
+    // score = 0 仍是有效成績；部分題型以 correct_count 儲存作答結果，也必須納入。
+    return (score.score !== null && score.score !== undefined) ||
+      (score.correct_count !== null && score.correct_count !== undefined);
   });
 }
 
