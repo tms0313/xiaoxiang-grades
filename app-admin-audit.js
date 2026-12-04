@@ -212,25 +212,35 @@ function getDefaultStudentReviewExamId(examList, referenceDate) {
 const STUDENT_REVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
 const studentReviewSortedStudentsCache = new WeakMap();
 
-function hasStudentWeeklyScore(studentId, examId, scores) {
+function getStudentActiveReviewSubjects(studentId) {
+  return (Array.isArray(studentSubjectsCache) ? studentSubjectsCache : [])
+    .filter(item =>
+      String(item.student_id) === String(studentId) &&
+      item.is_active === true &&
+      String(item.subject || "").trim()
+    )
+    .map(item => String(item.subject).trim());
+}
+
+function hasStudentWeeklyScore(studentId, examId, scores, enrolledSubjects) {
+  const subjectSet = new Set(Array.isArray(enrolledSubjects) ? enrolledSubjects : []);
+  if (!subjectSet.size) return false;
   return (Array.isArray(scores) ? scores : []).some(function(score) {
     if (
       String(score.student_id) !== String(studentId) ||
-      String(score.exam_id) !== String(examId)
+      String(score.exam_id) !== String(examId) ||
+      !subjectSet.has(String(score.subject || "").trim())
     ) return false;
 
-    // 請假／缺席等紀錄可能也會建立 scores 資料列，但沒有實際分數，不應列入檢閱名單。
-    // score = 0 仍是有效成績；部分題型以 correct_count 儲存作答結果，也必須納入。
+    // 只檢查學生實際選修科目的成績；0 分仍是有效成績。
     return (score.score !== null && score.score !== undefined) ||
       (score.correct_count !== null && score.correct_count !== undefined);
   });
 }
 
-function isStudentAllWeeklyCoursesOnLeave(studentId, className, sessions, attendanceRecords) {
-  const classSessions = (Array.isArray(sessions) ? sessions : []).filter(session =>
-    String(session.class_name || "") === String(className || "")
-  );
-  if (!classSessions.length) return false;
+function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubjects, sessions, attendanceRecords) {
+  const subjects = Array.isArray(enrolledSubjects) ? enrolledSubjects : [];
+  if (!subjects.length) return false;
 
   const studentRecordsBySession = new Map(
     (Array.isArray(attendanceRecords) ? attendanceRecords : [])
@@ -238,11 +248,17 @@ function isStudentAllWeeklyCoursesOnLeave(studentId, className, sessions, attend
       .map(record => [String(record.session_id), record])
   );
 
-  // 必須涵蓋該班本週所有已建立課堂，且每堂都有該生的請假紀錄；
-  // 只要有一堂出席、缺席或缺少紀錄，就不能判定為「整週請假」。
-  return classSessions.every(session => {
-    const record = studentRecordsBySession.get(String(session.id));
-    return Boolean(record && record.attendance_status === "leave");
+  // 只檢查學生實際選修科目的課堂；其他未修習科目完全不參與請假判斷。
+  return subjects.every(subject => {
+    const subjectSessions = (Array.isArray(sessions) ? sessions : []).filter(session =>
+      String(session.class_name || "") === String(className || "") &&
+      String(session.subject || "").trim() === subject
+    );
+    if (!subjectSessions.length) return false;
+    return subjectSessions.every(session => {
+      const record = studentRecordsBySession.get(String(session.id));
+      return Boolean(record && record.attendance_status === "leave");
+    });
   });
 }
 
@@ -371,14 +387,19 @@ async function renderStudentReviewRecords(selectedExamId) {
       sortedReviewStudents.forEach(function(student) {
         if (selectedClass && student.class_name !== selectedClass) return;
 
-        const hasWeeklyScore = hasStudentWeeklyScore(student.id, selectedExamId, scoresCache);
-        // 全體在學學生都列入名單；沒有實際成績者標示「無成績」，並自動計入已檢閱。
+        const enrolledSubjects = getStudentActiveReviewSubjects(student.id);
+        // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
+        if (!enrolledSubjects.length) return;
+        const hasWeeklyScore = hasStudentWeeklyScore(
+          student.id, selectedExamId, scoresCache, enrolledSubjects
+        );
         visibleCount++;
         eligibleCount++;
         const record = reviewMap.get(String(student.id));
         const isNoScore = !hasWeeklyScore;
-        const isLeaveNoScore = isNoScore && isStudentAllWeeklyCoursesOnLeave(
-          student.id, student.class_name, weeklyAttendanceSessions, weeklyAttendanceRecords
+        const isLeaveNoScore = isNoScore && isStudentAllEnrolledSubjectsOnLeave(
+          student.id, student.class_name, enrolledSubjects,
+          weeklyAttendanceSessions, weeklyAttendanceRecords
         );
         if (isNoScore || record) reviewedCount++;
 
