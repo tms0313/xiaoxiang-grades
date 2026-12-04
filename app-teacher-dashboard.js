@@ -389,6 +389,7 @@ function resetTeacherDashboardStateAfterLogout() {
   teacherExamsByIdCache = new Map();
   teacherExamOptionsCache = "";
   teacherScoresCache = [];
+  teacherTermExamScoresCache = [];
   teacherStudentSubjectsCache = [];
   teacherPermittedSubjectsByClass = new Map();
   teacherStudentsByClassSubject = new Map();
