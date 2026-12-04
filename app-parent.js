@@ -420,12 +420,12 @@ async function renderParentDashboard() {
           ? "<div class='parent-attendance-error' role='alert'>整月出缺席資料暫時無法讀取，請稍後再試。</div>"
           : "<div class='parent-attendance-summary-grid'>" +
               "<div class='parent-attendance-stat'>" +
-                " <span class='parent-attendance-stat-label'>遲到</span>" +
+                "<span class='parent-attendance-stat-label'>遲到</span>" +
                 "<span class='parent-attendance-stat-value" + (monthlySummary.lateMinutes > 0 ? " attendance-alert" : "") + "'>" +
                   monthlySummary.lateMinutes + " <small>分鐘</small></span>" +
               "</div>" +
               "<div class='parent-attendance-stat'>" +
-                " <span class='parent-attendance-stat-label'>未打卡</span>" +
+                "<span class='parent-attendance-stat-label'>未打卡</span>" +
                 "<span class='parent-attendance-stat-value" + (monthlySummary.uncheckedCount > 0 ? " attendance-alert" : "") + "'>" +
                   monthlySummary.uncheckedCount + " <small>次</small></span>" +
               "</div>" +
