@@ -361,7 +361,7 @@ function renderTeacherResults() {
     ).join("");
 
 
-  const termClassName = teacherSelectedTermClassName;
+  let termClassName = teacherSelectedTermClassName;
   const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
   // 班級選項與學生名冊沿用管理員「段考成績登錄」頁的學年度對應規則。
   const historicalTermClasses = selectedTermExam
@@ -371,9 +371,14 @@ function renderTeacherResults() {
     const currentRosterClass = getTermExamCurrentRosterClass(selectedTermExam.year, historicalClassName);
     return currentRosterClass && permittedClasses.includes(currentRosterClass);
   });
+  if (termClassName !== "all" && !visibleTermClasses.includes(termClassName)) {
+    // 切換學年度後，若原班級在新年度不存在或不屬於授課範圍，回到全部班級。
+    termClassName = "all";
+    teacherSelectedTermClassName = "all";
+  }
   const termClassesToRender = termClassName === "all"
     ? visibleTermClasses
-    : (visibleTermClasses.includes(termClassName) ? [termClassName] : []);
+    : [termClassName];
   const termClassSections = termClassesToRender.map(className => {
     const currentRosterClass = getTermExamCurrentRosterClass(selectedTermExam.year, className);
     const classSubjects = teacherPermittedSubjectsByClass.get(currentRosterClass) || new Set();
