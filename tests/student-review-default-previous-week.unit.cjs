@@ -63,7 +63,7 @@ test('review page uses the previous-week selector only as its default', () => {
 });
 
 function loadSortedStudentSelector() {
-  const start = source.indexOf('const studentReviewSortedStudentsCache = new WeakMap();');
+  const start = source.indexOf('const STUDENT_REVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");');
   const end = source.indexOf('\n}\n', source.indexOf('function getSortedStudentReviewStudents(', start)) + 3;
   assert.ok(start >= 0 && end > start, 'review student sort cache helper must exist');
   const sandbox = {};
@@ -105,4 +105,42 @@ test('rebuilds the sorted review roster when the source array is replaced', () =
   const second = selectSortedStudents(secondSource);
   assert.notEqual(first, second);
   assert.equal(second[0].id, 'b');
+});
+
+test('reuses one module-level Traditional Chinese collator for unknown review classes', () => {
+  assert.equal(source.split('new Intl.Collator("zh-Hant")').length - 1, 1);
+  const helperStart = source.indexOf('function getSortedStudentReviewStudents(');
+  const helperEnd = source.indexOf('\n}', helperStart);
+  const helper = source.slice(helperStart, helperEnd);
+  assert.ok(helper.includes('STUDENT_REVIEW_CLASS_COLLATOR.compare(classA, classB)'));
+  assert.ok(!helper.includes('localeCompare('));
+});
+
+function loadWeeklyScoreSelector() {
+  const start = source.indexOf('function hasStudentWeeklyScore(');
+  const end = source.indexOf('\n}', start) + 2;
+  assert.ok(start >= 0 && end > start, 'weekly score eligibility helper must exist');
+  const sandbox = {};
+  vm.runInNewContext(source.slice(start, end) + '\nglobalThis.hasWeeklyScore = hasStudentWeeklyScore;', sandbox);
+  return sandbox.hasWeeklyScore;
+}
+
+const hasWeeklyScore = loadWeeklyScoreSelector();
+
+test('includes a student in review only when the selected week has at least one score', () => {
+  const scores = [
+    { student_id: 'student-a', exam_id: 'week-1', score: 85 },
+    { student_id: 'student-a', exam_id: 'week-2', score: 90 },
+    { student_id: 'student-b', exam_id: 'week-1', score: 0 }
+  ];
+  assert.equal(hasWeeklyScore('student-a', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-b', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-a', 'week-3', scores), false);
+  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), false);
+});
+
+test('review page filters out students without a score before counting or rendering', () => {
+  assert.match(source, /if \(!hasWeeklyScore\) return;[\s\S]*?visibleCount\+\+;[\s\S]*?eligibleCount\+\+;/);
+  assert.match(source, /本週有週考成績的學生共/);
+  assert.doesNotMatch(source, /無成績不列入檢閱人數/);
 });
