@@ -72,11 +72,9 @@ function getParentAttendanceMonthlyPeriod(taiwanDateTime, allowTestPreview) {
   };
 }
 
-function hasParentExamEffectiveScore(scores) {
-  return (Array.isArray(scores) ? scores : []).some(function (score) {
-    return (score.score !== null && score.score !== undefined) ||
-      (score.correct_count !== null && score.correct_count !== undefined);
-  });
+function canParentReviewExam(examReleased) {
+  // 成績是否存在、是否請假不影響家長檢閱；僅依考試是否已正式開放決定是否顯示按鈕。
+  return !!examReleased;
 }
 
 function summarizeParentAttendanceRecords(records) {
@@ -585,8 +583,7 @@ async function renderParentDashboard() {
 
       const studentExamScores = getStudentScores(student, exam);
       const reviewRecord = findReviewRecord(student, exam);
-      const hasEffectiveScore = hasParentExamEffectiveScore(studentExamScores);
-      const canReview = released && hasEffectiveScore;
+      const canReview = canParentReviewExam(released);
       const reviewButton = canReview
         ? (
             "<div class='parent-review-action'>" +
