@@ -154,11 +154,15 @@ test('includes only actual score records and keeps a score of zero eligible', ()
   assert.equal(hasWeeklyScore('student-a', 'week-1', scores, []), false, '沒有選修科目不得視為有成績');
 });
 
-test('review page includes students without scores and counts them as reviewed', () => {
-  assert.doesNotMatch(source, /if \(!hasWeeklyScore\) return;/);
-  assert.match(source, /visibleCount\+\+;[\s\S]*?eligibleCount\+\+;/);
-  assert.match(source, /const isNoScore = !hasWeeklyScore;/);
-  assert.match(source, /if \(isNoScore \|\| record\) reviewedCount\+\+;/);
-  assert.match(source, /本班在學學生共/);
-  assert.match(source, /無成績/);
+test('review page includes students without scores but counts only actual parent review records', () => {
+  const reviewPageStart = source.indexOf('async function loadRecords(forceReload)');
+  const reviewPageEnd = source.indexOf('examSelect.addEventListener("change"', reviewPageStart);
+  const reviewPage = source.slice(reviewPageStart, reviewPageEnd);
+  assert.ok(reviewPageStart >= 0 && reviewPageEnd > reviewPageStart);
+  assert.doesNotMatch(reviewPage, /if \\(!hasWeeklyScore\\) return;/);
+  assert.match(reviewPage, /visibleCount\\+\\+;[\\s\\S]*?eligibleCount\\+\\+;/);
+  assert.match(reviewPage, /if \\(record\\) reviewedCount\\+\\+;/);
+  assert.match(reviewPage, /getStudentReviewStatusLabel\\(record\\)/);
+  assert.doesNotMatch(reviewPage, /isNoScore|無成績/);
+  assert.match(reviewPage, /本班在學學生共/);
 });
