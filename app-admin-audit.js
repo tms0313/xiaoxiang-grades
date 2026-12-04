@@ -262,6 +262,10 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
   });
 }
 
+function getStudentReviewStatusLabel(reviewRecord) {
+  return reviewRecord ? "已檢閱" : "未檢閱";
+}
+
 function getSortedStudentReviewStudents(students) {
   if (!Array.isArray(students)) return [];
   const cached = studentReviewSortedStudentsCache.get(students);
@@ -376,7 +380,8 @@ async function renderStudentReviewRecords(selectedExamId) {
         const record = reviewMap.get(String(student.id));
         if (record) reviewedCount++;
 
-        const status = record
+        const reviewStatusLabel = getStudentReviewStatusLabel(record);
+        const status = reviewStatusLabel === "已檢閱"
           ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
           : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
         const reviewedAt = record && record.reviewed_at
