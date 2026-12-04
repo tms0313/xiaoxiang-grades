@@ -53,7 +53,8 @@
     "test:alumni-mock-filter": "node --test tests/alumni-mock-filter.unit.cjs",
     "test:parent-grade-tag-inline": "node --test tests/parent-grade-tag-inline.unit.cjs",
     "test:student-management-sort": "node --test tests/student-management-sort.unit.cjs",
-    "test:student-review-leave-status": "node --test tests/student-review-leave-status.unit.cjs"
+    "test:student-review-leave-status": "node --test tests/student-review-leave-status.unit.cjs",
+    "test:parent-review-requirement": "node --test tests/parent-review-requirement.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
