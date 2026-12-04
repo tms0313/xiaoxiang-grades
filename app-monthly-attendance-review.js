@@ -214,7 +214,11 @@
         // 未綁定家長或尚無檢閱紀錄的學生仍列入名單，狀態顯示「未檢閱」。
         const activeStudents = getSortedStudentReviewStudents(
           (Array.isArray(studentsCache) ? studentsCache : [])
-            .filter(student => student.is_active === true)
+            .filter(student =>
+              student.is_active === true &&
+              typeof getStudentActiveReviewSubjects === "function" &&
+              getStudentActiveReviewSubjects(student.id).length > 0
+            )
         );
         let visibleCount = 0;
         let reviewedCount = 0;
