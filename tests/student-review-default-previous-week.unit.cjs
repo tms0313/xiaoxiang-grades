@@ -21,33 +21,38 @@ function loadDefaultExamSelector() {
 
 const selectDefaultExam = loadDefaultExamSelector();
 
-test('defaults to the second newest exam period', () => {
-  const exams = [{ id: 'latest' }, { id: 'previous' }, { id: 'older' }];
-  assert.equal(selectDefaultExam(exams), 'previous');
-});
-
-test('uses the only available exam when there is no previous week', () => {
-  assert.equal(selectDefaultExam([{ id: 'only' }]), 'only');
-});
-
-test('ignores undated records when selecting the previous exam week', () => {
+test('defaults to the calendar previous week even when no current-week exam exists', () => {
   const exams = [
-    { id: 'latest', start_date: '2026-11-23' },
-    { id: 'previous', start_date: '2026-11-16' },
-    { id: 'undated' }
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' },
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' },
+    { id: '2026-11-09', start_date: '2026-11-09', end_date: '2026-11-14' }
   ];
-  assert.equal(selectDefaultExam(exams), 'previous');
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-23');
 });
 
-test('ignores end-date-only records because ordering uses start_date', () => {
+test('selects last week when the current week exam period is also present', () => {
   const exams = [
-    { id: 'latest', start_date: '2026-11-23' },
-    { id: 'previous', start_date: '2026-11-16' },
-    { id: 'end-only', end_date: '2026-11-30' }
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' },
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' }
   ];
-  assert.equal(selectDefaultExam(exams), 'previous');
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-23');
 });
 
+test('falls back to the nearest earlier exam period when the exact previous week is absent', () => {
+  const exams = [
+    { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' },
+    { id: '2026-11-09', start_date: '2026-11-09', end_date: '2026-11-14' }
+  ];
+  assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-16');
+});
+
+test('uses the only available exam when it is the nearest previous period', () => {
+  assert.equal(
+    selectDefaultExam([{ id: 'only', start_date: '2026-11-23' }], new Date(2026, 11, 4)),
+    'only'
+  );
+});
 
 test('returns an empty value when no exam period exists', () => {
   assert.equal(selectDefaultExam([]), '');
@@ -127,16 +132,24 @@ function loadWeeklyScoreSelector() {
 
 const hasWeeklyScore = loadWeeklyScoreSelector();
 
-test('includes a student in review only when the selected week has at least one score', () => {
+test('includes only actual score records and keeps a score of zero eligible', () => {
   const scores = [
     { student_id: 'student-a', exam_id: 'week-1', score: 85 },
     { student_id: 'student-a', exam_id: 'week-2', score: 90 },
-    { student_id: 'student-b', exam_id: 'week-1', score: 0 }
+    { student_id: 'student-b', exam_id: 'week-1', score: 0 },
+    { student_id: 'student-c', exam_id: 'week-1', score: null, correct_count: 8, grade_level: 'B+' },
+    { student_id: 'student-d', exam_id: 'week-1', score: null, correct_count: null, grade_level: '請假' },
+    { student_id: 'student-e', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺席' },
+    { student_id: 'student-f', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺考' }
   ];
   assert.equal(hasWeeklyScore('student-a', 'week-1', scores), true);
   assert.equal(hasWeeklyScore('student-b', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), true);
+  assert.equal(hasWeeklyScore('student-d', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-e', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-f', 'week-1', scores), false);
   assert.equal(hasWeeklyScore('student-a', 'week-3', scores), false);
-  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-x', 'week-1', scores), false);
 });
 
 test('review page filters out students without a score before counting or rendering', () => {

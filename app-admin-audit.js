@@ -180,15 +180,30 @@ async function clearAllLoginLogs() {
 // 13-1. 學生週考檢閱紀錄
 // ==================================================
 
-function getDefaultStudentReviewExamId(examList) {
+function getDefaultStudentReviewExamId(examList, referenceDate) {
   if (!Array.isArray(examList) || !examList.length) return "";
-  // 清單依 start_date 由新到舊排序；只採用具備相同排序欄位的週期。
+
+  // 以台灣本地日期計算本週星期一，再定位上一週星期一的考試週期。
+  const today = referenceDate instanceof Date ? referenceDate : new Date();
+  const currentWeekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const daysSinceMonday = (currentWeekStart.getDay() + 6) % 7;
+  currentWeekStart.setDate(currentWeekStart.getDate() - daysSinceMonday - 7);
+  const targetStartDate = [
+    currentWeekStart.getFullYear(),
+    String(currentWeekStart.getMonth() + 1).padStart(2, "0"),
+    String(currentWeekStart.getDate()).padStart(2, "0")
+  ].join("-");
+
   const datedExams = examList.filter(exam => exam && exam.start_date);
-  const candidates = datedExams.length ? datedExams : examList;
-  const previousWeekExam = candidates[Math.min(1, candidates.length - 1)];
-  return previousWeekExam && previousWeekExam.id != null
-    ? String(previousWeekExam.id)
-    : "";
+  const exactPreviousWeek = datedExams.find(exam => String(exam.start_date).slice(0, 10) === targetStartDate);
+  if (exactPreviousWeek && exactPreviousWeek.id != null) return String(exactPreviousWeek.id);
+
+  // 若上一週沒有完全相符的週期，退回選取該日期以前最近的一個週期，避免跳過最近一週。
+  const precedingExams = datedExams
+    .filter(exam => String(exam.start_date).slice(0, 10) <= targetStartDate)
+    .sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+  const fallbackExam = precedingExams[0];
+  return fallbackExam && fallbackExam.id != null ? String(fallbackExam.id) : "";
 }
 
 // 同一份在學學生名冊在考試週期／班級篩選時重複使用排序結果。
@@ -199,8 +214,15 @@ const studentReviewSortedStudentsCache = new WeakMap();
 
 function hasStudentWeeklyScore(studentId, examId, scores) {
   return (Array.isArray(scores) ? scores : []).some(function(score) {
-    return String(score.student_id) === String(studentId) &&
-      String(score.exam_id) === String(examId);
+    if (
+      String(score.student_id) !== String(studentId) ||
+      String(score.exam_id) !== String(examId)
+    ) return false;
+
+    // 請假／缺席等紀錄可能也會建立 scores 資料列，但沒有實際分數，不應列入檢閱名單。
+    // score = 0 仍是有效成績；部分題型以 correct_count 儲存作答結果，也必須納入。
+    return (score.score !== null && score.score !== undefined) ||
+      (score.correct_count !== null && score.correct_count !== undefined);
   });
 }
 
