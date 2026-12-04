@@ -15,7 +15,7 @@
   }
 
   function getReportMonthFromLabel(label) {
-    const match = String(label || "").match(/(\d{1,2})月整月統計/);
+    const match = String(label || "").match(/(\d{1,2})月(?:整月)?統計/);
     if (!match) return null;
     const shownMonth = Number(match[1]);
     const now = taiwanYearMonth();
