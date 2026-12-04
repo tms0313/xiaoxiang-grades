@@ -7,6 +7,22 @@
 const TERM_EXAM_TEXT_COLLATOR = new Intl.Collator("zh-Hant");
 const TERM_EXAM_NATURAL_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });
 
+// 段考學年度與目前學生名冊的班級對應：供管理員登錄頁與教師查詢頁共用。
+function getTermExamAvailableClasses(year) {
+  return String(year).trim() === "114"
+    ? ["國一班", "國二班"]
+    : ["國一班", "國二班", "國三班"];
+}
+
+function getTermExamCurrentRosterClass(year, historicalClassName) {
+  if (String(year).trim() === "114") {
+    return ({ "國一班": "國二班", "國二班": "國三班" })[historicalClassName] || "";
+  }
+  return ["國一班", "國二班", "國三班"].includes(historicalClassName)
+    ? historicalClassName
+    : "";
+}
+
 let termExamSaveInProgress = false;
 let termExamDeleteInProgress = false;
 
@@ -107,8 +123,8 @@ async function renderTermExamEntry() {
   });
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d;}catch(_){return d;}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
-  const available=y=>String(y).trim()==="114"?["國一班","國二班"]:classes;
-  const rosterClass=(y,c)=>String(y).trim()==="114"?({"國一班":"國二班","國二班":"國三班"})[c]||"":c;
+  const available=y=>getTermExamAvailableClasses(y);
+  const rosterClass=(y,c)=>getTermExamCurrentRosterClass(y,c);
   const criteria=()=>({year:$("termAcademicYear").value.trim(),semester:$("termSemester").value,exam:$("termExamNumber").value,className:$("termClass").value});
   const termRecordKey=(year,semester,exam,studentId)=>JSON.stringify([String(year),String(semester),String(exam),String(studentId)]);
   const ready=c=>!!(c.year&&c.semester&&c.exam&&c.className), cid=c=>[c.year,c.semester,c.exam,c.className].join("|");
