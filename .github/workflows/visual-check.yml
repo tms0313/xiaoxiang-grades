@@ -93,6 +93,8 @@ jobs:
           node --check tests/script-loading.spec.js
           node --check tests/font-audit.spec.js
           node --check tests/font-audit-mobile.spec.js
+      - name: Run auth startup listener ordering tests
+        run: npm run test:auth-startup-listener
       - name: Run shared paginated fetch error recovery tests
         run: npm run test:fetch-all-rows-errors
       - name: Run release-time boundary tests
