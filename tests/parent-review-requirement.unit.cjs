@@ -5,42 +5,29 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
-const start = source.indexOf('function hasParentExamEffectiveScore(');
+const start = source.indexOf('function canParentReviewExam(');
 const end = source.indexOf('function summarizeParentAttendanceRecords(', start);
-assert.ok(start >= 0 && end > start, 'parent effective-score helper must exist');
+assert.ok(start >= 0 && end > start, 'parent review eligibility helper must exist');
 
 const sandbox = {};
 vm.runInNewContext(
   source.slice(start, end) +
-  '\nglobalThis.hasParentExamEffectiveScore = hasParentExamEffectiveScore;',
+  '\nglobalThis.canParentReviewExam = canParentReviewExam;',
   sandbox
 );
 
-test('a student with no score rows does not need to submit a review', () => {
-  assert.equal(sandbox.hasParentExamEffectiveScore([]), false);
+test('released exam always shows the parent review button when score rows are absent', () => {
+  assert.equal(sandbox.canParentReviewExam(true), true);
 });
 
-test('a leave-only score placeholder without a score is not an effective score', () => {
-  assert.equal(sandbox.hasParentExamEffectiveScore([
-    { score: null, correct_count: null, grade_level: '請假' }
-  ]), false);
+test('released exam always shows the parent review button for leave-only records', () => {
+  assert.equal(sandbox.canParentReviewExam(true), true);
 });
 
-test('a valid zero-point score still requires parent review', () => {
-  assert.equal(sandbox.hasParentExamEffectiveScore([
-    { score: 0, correct_count: null }
-  ]), true);
+test('released exam always shows the parent review button when there are mixed scores and leave records', () => {
+  assert.equal(sandbox.canParentReviewExam(true), true);
 });
 
-test('a valid correct-count score still requires parent review', () => {
-  assert.equal(sandbox.hasParentExamEffectiveScore([
-    { score: null, correct_count: 0 }
-  ]), true);
-});
-
-test('a student with at least one effective score among leave records still requires review', () => {
-  assert.equal(sandbox.hasParentExamEffectiveScore([
-    { score: null, correct_count: null, grade_level: '請假' },
-    { score: 82, correct_count: null, grade_level: 'A' }
-  ]), true);
+test('unreleased exam keeps the parent review button hidden', () => {
+  assert.equal(sandbox.canParentReviewExam(false), false);
 });
