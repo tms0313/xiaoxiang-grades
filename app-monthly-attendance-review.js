@@ -162,73 +162,102 @@
     content.innerHTML =
       "<h2 class='section-title'>每月出席統計檢閱紀錄</h2>" +
       "<div class='toolbar' style='align-items:flex-end'>" +
-        "<div class='field' style='margin:0;min-width:180px'><label for='monthlyReviewMonth'>統計月份</label>" +
-        "<input id='monthlyReviewMonth' type='month' value='" + defaultMonth + "'></div>" +
+        "<div class='field' style='margin:0;min-width:220px;flex:1'>" +
+          "<label for='monthlyReviewMonth'>統計月份</label>" +
+          "<input id='monthlyReviewMonth' type='month' value='" + defaultMonth + "' style='width:100%;padding:10px;border:1px solid #ccd4df;border-radius:8px'>" +
+        "</div>" +
+        "<div class='field' style='margin:0;min-width:150px;flex:1'>" +
+          "<label for='monthlyReviewClass'>班級</label>" +
+          "<select id='monthlyReviewClass' style='width:100%;padding:10px;border:1px solid #ccd4df;border-radius:8px'>" +
+            "<option value=''>全部班級</option><option value='國一班'>國一班</option>" +
+            "<option value='國二班'>國二班</option><option value='國三班'>國三班</option>" +
+          "</select>" +
+        "</div>" +
         "<button class='btn btn-secondary' id='monthlyReviewRefresh' type='button'>重新整理</button>" +
       "</div><div id='monthlyReviewContent' class='empty'>正在讀取檢閱紀錄……</div>";
     const monthInput = document.getElementById("monthlyReviewMonth");
+    const classSelect = document.getElementById("monthlyReviewClass");
+    const refreshButton = document.getElementById("monthlyReviewRefresh");
     const resultBox = document.getElementById("monthlyReviewContent");
+    let cachedMonth = "";
+    let cachedReviewMap = new Map();
+    let latestRequestId = 0;
 
-    async function load() {
+    async function loadRecords(forceReload) {
+      const requestId = ++latestRequestId;
+      const selectedMonth = monthInput.value;
+      const selectedClass = classSelect.value;
       resultBox.innerHTML = "<div class='empty'>正在讀取檢閱紀錄……</div>";
-      const reportMonth = monthInput.value + "-01";
-      const recordsResult = await db.from("monthly_attendance_review_records")
-        .select("guardian_id, student_id, reviewed_at")
-        .eq("report_month", reportMonth);
-      if (recordsResult.error) {
-        resultBox.innerHTML = "<div class='system-message error' style='display:block'>讀取失敗：" +
-          escapeHtml(recordsResult.error.message) + "</div>";
-        return;
+      refreshButton.disabled = true;
+      try {
+        if (forceReload || cachedMonth !== selectedMonth) {
+          const result = await db.from("monthly_attendance_review_records")
+            .select("student_id, reviewed_at")
+            .eq("report_month", selectedMonth + "-01");
+          if (result.error) throw result.error;
+          if (requestId !== latestRequestId) return;
+          // 同一學生若有多位家長，任何一位完成檢閱即標記學生已檢閱；
+          // 同時保留最新檢閱時間，表格仍以學生為單位、不顯示家長帳號。
+          cachedReviewMap = new Map();
+          (result.data || []).forEach(record => {
+            const key = String(record.student_id);
+            const previous = cachedReviewMap.get(key);
+            if (!previous || new Date(record.reviewed_at) > new Date(previous.reviewed_at)) {
+              cachedReviewMap.set(key, record);
+            }
+          });
+          cachedMonth = selectedMonth;
+        }
+        if (requestId !== latestRequestId) return;
+        const activeStudents = getSortedStudentReviewStudents(explicitlyActiveStudentsCache);
+        let visibleCount = 0;
+        let reviewedCount = 0;
+        const rows = [];
+        activeStudents.forEach(student => {
+          if (selectedClass && student.class_name !== selectedClass) return;
+          if (!getStudentActiveReviewSubjects(student.id).length) return;
+          visibleCount++;
+          const record = cachedReviewMap.get(String(student.id));
+          if (record) reviewedCount++;
+          const status = record
+            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
+            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
+          const reviewedAt = record ? formatReviewedAt(record.reviewed_at) : "—";
+          rows.push("<tr>" +
+            "<td>" + escapeHtml(student.class_name || "—") + "</td>" +
+            "<td>" + escapeHtml(student.student_code || "—") + "</td>" +
+            "<td>" + escapeHtml(student.full_name || "—") + "</td>" +
+            "<td>" + status + "</td>" +
+            "<td>" + escapeHtml(reviewedAt) + "</td>" +
+          "</tr>");
+        });
+        if (requestId !== latestRequestId) return;
+        const pendingCount = visibleCount - reviewedCount;
+        const completionRate = visibleCount ? Math.round(reviewedCount / visibleCount * 100) : 0;
+        resultBox.innerHTML =
+          "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>已檢閱</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
+          "</div>" +
+          "<p class='muted'>符合條件的在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
+          "<div class='table-wrap'><table class='student-record-table' style='min-width:620px'><thead><tr>" +
+            "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
+          "</tr></thead><tbody>" +
+            (rows.join("") || "<tr><td colspan='5' class='empty'>目前沒有符合條件的在學學生。</td></tr>") +
+          "</tbody></table></div>";
+      } catch (error) {
+        if (requestId !== latestRequestId) return;
+        resultBox.innerHTML = "<div class='system-message error' style='display:block'>讀取檢閱紀錄失敗：" +
+          escapeHtml(error.message) + "</div>";
+      } finally {
+        if (requestId === latestRequestId) refreshButton.disabled = false;
       }
-      const links = Array.isArray(guardianLinksCache) ? guardianLinksCache : [];
-      const studentMap = studentsByIdCache;
-      const guardianIds = Array.from(new Set(links.map(link => String(link.guardian_id))));
-      const profileResult = guardianIds.length
-        ? await db.from("profiles").select("id,email").in("id", guardianIds)
-        : { data: [], error: null };
-      if (profileResult.error) {
-        resultBox.innerHTML = "<div class='system-message error' style='display:block'>讀取家長帳號失敗：" +
-          escapeHtml(profileResult.error.message) + "</div>";
-        return;
-      }
-      const profileMap = new Map((profileResult.data || []).map(profile => [String(profile.id), profile]));
-      const reviewMap = new Map((recordsResult.data || []).map(record => [
-        JSON.stringify([String(record.guardian_id), String(record.student_id)]), record
-      ]));
-      const rows = links.map(link => {
-        const student = studentMap.get(String(link.student_id));
-        if (!student || student.is_active === false) return "";
-        const record = reviewMap.get(JSON.stringify([String(link.guardian_id), String(link.student_id)]));
-        const profile = profileMap.get(String(link.guardian_id));
-        const status = record
-          ? "<span style='color:#20683d;font-weight:800'>已檢閱</span>"
-          : "<span style='color:#a32626;font-weight:800'>未檢閱</span>";
-        const reviewedAt = record ? formatReviewedAt(record.reviewed_at) : "—";
-        return "<tr><td>" + escapeHtml(student.class_name || "—") + "</td>" +
-          "<td>" + escapeHtml(student.full_name || "—") + "</td>" +
-          "<td>" + escapeHtml(profile && profile.email || "—") + "</td>" +
-          "<td>" + status + "</td><td>" + escapeHtml(reviewedAt) + "</td></tr>";
-      }).join("");
-      const total = links.filter(link => {
-        const student = studentMap.get(String(link.student_id));
-        return student && student.is_active !== false;
-      }).length;
-      const reviewed = (recordsResult.data || []).length;
-      const pending = Math.max(0, total - reviewed);
-      const rate = total ? Math.round(reviewed / total * 100) : 0;
-      resultBox.innerHTML =
-        "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
-          "<div class='panel' style='margin:0;padding:8px;text-align:center'><div class='muted'>已檢閱</div><strong style='font-size:20px;color:#27845b'>" + reviewed + "</strong></div>" +
-          "<div class='panel' style='margin:0;padding:8px;text-align:center'><div class='muted'>未檢閱</div><strong style='font-size:20px;color:#bd4242'>" + pending + "</strong></div>" +
-          "<div class='panel' style='margin:0;padding:8px;text-align:center'><div class='muted'>完成率</div><strong style='font-size:20px;color:#315d86'>" + rate + "%</strong></div>" +
-        "</div><div class='table-wrap'><table class='student-record-table' style='min-width:650px'><thead><tr>" +
-          "<th>班級</th><th>學生姓名</th><th>家長帳號</th><th>檢閱狀態</th><th>檢閱時間</th>" +
-        "</tr></thead><tbody>" + (rows || "<tr><td colspan='5' class='empty'>目前沒有綁定中的學生。</td></tr>") +
-        "</tbody></table></div>";
     }
-    document.getElementById("monthlyReviewRefresh").addEventListener("click", load);
-    monthInput.addEventListener("change", load);
-    await load();
+    monthInput.addEventListener("change", () => loadRecords(true));
+    classSelect.addEventListener("change", () => loadRecords(false));
+    refreshButton.addEventListener("click", () => loadRecords(true));
+    await loadRecords(true);
   }
 
   function installParentObserver() {
