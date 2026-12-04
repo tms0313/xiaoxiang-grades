@@ -76,11 +76,11 @@ function createHarness() {
               return {
                 gte(column, date) {
                   assert.equal(column, 'session_date');
-                  assert.equal(date, '2026-11-23');
+                  assert.ok(['2026-11-23', '2026-11-16'].includes(date));
                   return {
                     lte(endColumn, endDate) {
                       assert.equal(endColumn, 'session_date');
-                      assert.equal(endDate, '2026-11-29');
+                      assert.equal(endDate, date === '2026-11-23' ? '2026-11-29' : '2026-11-22');
                       return Promise.resolve({ data: [], error: null });
                     }
                   };
