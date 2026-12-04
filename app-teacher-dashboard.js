@@ -347,7 +347,6 @@ function renderTeacherResults() {
       }).join("");
 
       return "<section class='teacher-subject-section'>" +
-        "<h4 class='teacher-subject-heading'>" + escapeHtml(subject) + "</h4>" +
         (scopeGroups || "<div class='empty'>目前沒有修讀此科目的在學學生。</div>") +
       "</section>";
     }).join("");
@@ -420,7 +419,6 @@ function renderTeacherResults() {
         "</div>";
       }).join("");
       return "<section class='teacher-subject-section'>" +
-        "<h4 class='teacher-subject-heading'>" + escapeHtml(subject) + "</h4>" +
         "<div class='teacher-score-rows'>" +
           (rows || "<div class='empty'>目前沒有修讀此科目的在學學生。</div>") +
         "</div></section>";
