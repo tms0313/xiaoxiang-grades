@@ -305,6 +305,14 @@ async function changeOwnPassword() {
 async function initializeApp() {
   loginPage();
 
+  // 先啟動登出監聽，再讀取既有 Session，避免初始化載入期間漏接 SIGNED_OUT。
+  db.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT") {
+      resetSessionStateAfterLogout();
+      if ($("appRoot")) loginPage();
+    }
+  });
+
   try {
     const result = await db.auth.getSession();
 
@@ -321,12 +329,5 @@ async function initializeApp() {
     console.error("系統初始化失敗：", error);
     showMessage("系統初始化失敗：" + error.message, "error");
   }
-
-  db.auth.onAuthStateChange(function (event, session) {
-    if (event === "SIGNED_OUT") {
-      resetSessionStateAfterLogout();
-      if ($("appRoot")) loginPage();
-    }
-  });
 }
 
