@@ -134,13 +134,13 @@ const hasWeeklyScore = loadWeeklyScoreSelector();
 
 test('includes only actual score records and keeps a score of zero eligible', () => {
   const scores = [
-    { student_id: 'student-a', exam_id: 'week-1', score: 85 },
-    { student_id: 'student-a', exam_id: 'week-2', score: 90 },
-    { student_id: 'student-b', exam_id: 'week-1', score: 0 },
-    { student_id: 'student-c', exam_id: 'week-1', score: null, correct_count: 8, grade_level: 'B+' },
-    { student_id: 'student-d', exam_id: 'week-1', score: null, correct_count: null, grade_level: '請假' },
-    { student_id: 'student-e', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺席' },
-    { student_id: 'student-f', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺考' }
+    { student_id: 'student-a', exam_id: 'week-1', subject: '國文', score: 85 },
+    { student_id: 'student-a', exam_id: 'week-2', subject: '國文', score: 90 },
+    { student_id: 'student-b', exam_id: 'week-1', subject: '國文', score: 0 },
+    { student_id: 'student-c', exam_id: 'week-1', subject: '國文', score: null, correct_count: 8, grade_level: 'B+' },
+    { student_id: 'student-d', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '請假' },
+    { student_id: 'student-e', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '缺席' },
+    { student_id: 'student-f', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '缺考' }
   ];
   assert.equal(hasWeeklyScore('student-a', 'week-1', scores, ['國文']), true);
   assert.equal(hasWeeklyScore('student-b', 'week-1', scores, ['國文']), true);
