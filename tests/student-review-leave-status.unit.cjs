@@ -9,44 +9,59 @@ const context = {};
 vm.runInNewContext(source, context, { filename: 'app-admin-audit.js' });
 
 const sessions = [
-  { id: 's1', class_name: '國一班' },
-  { id: 's2', class_name: '國一班' },
-  { id: 's3', class_name: '國二班' }
+  { id: 'math-1', class_name: '國一班', subject: '數學' },
+  { id: 'math-2', class_name: '國一班', subject: '數學' },
+  { id: 'science-1', class_name: '國一班', subject: '自然' },
+  { id: 'chinese-1', class_name: '國一班', subject: '國文' },
+  { id: 'math-other-class', class_name: '國二班', subject: '數學' }
 ];
 
-test('整週每堂課都有請假紀錄才判定為請假', () => {
+test('只有學生實際選修科目全部請假才判定為整週請假', () => {
   const records = [
-    { session_id: 's1', student_id: 'p1', attendance_status: 'leave' },
-    { session_id: 's2', student_id: 'p1', attendance_status: 'leave' }
+    { session_id: 'math-1', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'math-2', student_id: 'p1', attendance_status: 'leave' }
   ];
-  assert.equal(context.isStudentAllWeeklyCoursesOnLeave('p1', '國一班', sessions, records), true);
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['數學'], sessions, records), true);
 });
 
-test('同週至少一堂正常出席就不判定為整週請假', () => {
+test('未選修的其他科目沒有請假紀錄也不會影響請假判斷', () => {
   const records = [
-    { session_id: 's1', student_id: 'p1', attendance_status: 'leave' },
-    { session_id: 's2', student_id: 'p1', attendance_status: 'normal' }
+    { session_id: 'math-1', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'math-2', student_id: 'p1', attendance_status: 'leave' }
   ];
-  assert.equal(context.isStudentAllWeeklyCoursesOnLeave('p1', '國一班', sessions, records), false);
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['數學'], sessions, records), true);
 });
 
-test('缺少任何一堂課的紀錄時不判定為整週請假', () => {
+test('只要其中一個已選修科目未全數請假，就不判定整週請假', () => {
   const records = [
-    { session_id: 's1', student_id: 'p1', attendance_status: 'leave' }
+    { session_id: 'math-1', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'math-2', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'science-1', student_id: 'p1', attendance_status: 'normal' }
   ];
-  assert.equal(context.isStudentAllWeeklyCoursesOnLeave('p1', '國一班', sessions, records), false);
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['數學', '自然'], sessions, records), false);
 });
 
-test('沒有本週課堂紀錄時不判定為整週請假', () => {
-  assert.equal(context.isStudentAllWeeklyCoursesOnLeave('p1', '國一班', [], []), false);
+test('已選修科目缺少任何一堂課的請假紀錄時不判定為整週請假', () => {
+  const records = [
+    { session_id: 'math-1', student_id: 'p1', attendance_status: 'leave' }
+  ];
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['數學'], sessions, records), false);
+});
+
+test('沒有該選修科目的本週課堂時不判定為整週請假', () => {
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['英文'], sessions, []), false);
 });
 
 test('其他班級的課堂與其他學生的請假紀錄不影響判斷', () => {
   const records = [
-    { session_id: 's1', student_id: 'p1', attendance_status: 'leave' },
-    { session_id: 's2', student_id: 'p1', attendance_status: 'leave' },
-    { session_id: 's3', student_id: 'p1', attendance_status: 'normal' },
-    { session_id: 's1', student_id: 'p2', attendance_status: 'normal' }
+    { session_id: 'math-1', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'math-2', student_id: 'p1', attendance_status: 'leave' },
+    { session_id: 'math-other-class', student_id: 'p1', attendance_status: 'normal' },
+    { session_id: 'math-1', student_id: 'p2', attendance_status: 'normal' }
   ];
-  assert.equal(context.isStudentAllWeeklyCoursesOnLeave('p1', '國一班', sessions, records), true);
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', ['數學'], sessions, records), true);
+});
+
+test('沒有選修科目時不判定為整週請假', () => {
+  assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', [], sessions, []), false);
 });
