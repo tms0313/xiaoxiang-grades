@@ -1,3 +1,6 @@
+// 教師可檢視的段考成績（由受權限控管的 RPC 回傳單一科目分數）。
+var teacherTermExamScoresCache = [];
+
 async function renderTeacherDashboard() {
   // 教師模式啟動時，使尚未完成的家長頁面請求失效。
   parentDashboardRequestId++;
@@ -28,6 +31,7 @@ async function renderTeacherDashboard() {
     teacherExamOptionsCache = "";
     teacherStudentSubjectsCache = [];
     teacherScoresCache = [];
+    teacherTermExamScoresCache = [];
     teacherPermittedSubjectsByClass = new Map();
     teacherStudentsByClassSubject = new Map();
     teacherScoresByStudentExamSubject = new Map();
@@ -129,6 +133,43 @@ async function renderTeacherDashboard() {
     if (result.error) throw new Error("成績資料讀取失敗：" + result.error.message);
   }
   teacherScoresCache = teacherScoreResults.flatMap(result => result.data || []);
+
+  // 段考成績透過 SECURITY DEFINER RPC 讀取，只回傳教師對該學生、該科有授課權限的分數。
+  const teacherTermExamQueries = [];
+  const termAssignmentKeys = new Set();
+  teacherAssignmentsCache.forEach(function (assignment) {
+    const assignmentKey = JSON.stringify([assignment.class_name, assignment.subject]);
+    if (termAssignmentKeys.has(assignmentKey)) return;
+    termAssignmentKeys.add(assignmentKey);
+    const studentIds = teacherStudentsCache
+      .filter(function (student) {
+        const activeSubjects = activeSubjectsByStudent.get(String(student.id));
+        return student.class_name === assignment.class_name &&
+          activeSubjects && activeSubjects.has(assignment.subject);
+      })
+      .map(student => String(student.id));
+    for (let i = 0; i < studentIds.length; i += 200) {
+      const batchIds = studentIds.slice(i, i + 200);
+      teacherTermExamQueries.push(function () {
+        return db.rpc("get_teacher_term_exam_scores", {
+          p_student_ids: batchIds,
+          p_subject: assignment.subject
+        });
+      });
+    }
+  });
+  const teacherTermExamResults = [];
+  for (let i = 0; i < teacherTermExamQueries.length; i += 6) {
+    const batchResults = await Promise.all(
+      teacherTermExamQueries.slice(i, i + 6).map(query => query())
+    );
+    if (requestId !== teacherDashboardRequestId) return;
+    teacherTermExamResults.push(...batchResults);
+  }
+  for (const result of teacherTermExamResults) {
+    if (result.error) throw new Error("段考成績讀取失敗：" + result.error.message);
+  }
+  teacherTermExamScoresCache = teacherTermExamResults.flatMap(result => result.data || []);
 
   // 教師頁切換考試或班級時重用授課、修課與成績索引，避免每次重新掃描完整快取。
   teacherPermittedSubjectsByClass = new Map();
@@ -232,10 +273,37 @@ function renderTeacherResults() {
               ? -Infinity
               : Number(isGrade3Class(student.class_name) && !isGrade3Math(student.class_name, subject)
                 ? score.correct_count
-                : score.score)
+                : score.score),
+            showTermScores: records.length === 1
           });
         });
       });
+
+      const subjectTermScores = teacherTermExamScoresCache.filter(item => item.subject === subject);
+      const latestTerm = subjectTermScores.reduce(function (latest, item) {
+        const year = String(item.academic_year || "");
+        const semesterOrder = item.semester === "下學期" ? 2 : 1;
+        if (!latest || year.localeCompare(latest.year, "zh-Hant", { numeric: true }) > 0 ||
+          (year === latest.year && semesterOrder > latest.semesterOrder)) {
+          return { year: year, semester: item.semester, semesterOrder: semesterOrder };
+        }
+        return latest;
+      }, null);
+      const termExamNames = ["", "第一次段考", "第二次段考", "第三次段考"];
+      const renderStudentTermScores = function (student) {
+        if (!latestTerm) return "<div class='teacher-term-empty'>尚無段考成績</div>";
+        const records = subjectTermScores.filter(item =>
+          String(item.student_id) === String(student.id) &&
+          String(item.academic_year) === latestTerm.year &&
+          item.semester === latestTerm.semester
+        ).sort((a, b) => Number(a.exam_number) - Number(b.exam_number));
+        if (!records.length) return "<div class='teacher-term-empty'>尚無段考成績</div>";
+        return "<div class='teacher-term-scores'>" + records.map(item =>
+          "<span class='teacher-term-score-item'><small>" +
+          escapeHtml(termExamNames[Number(item.exam_number)] || "段考") +
+          "</small><strong>" + escapeHtml(item.score == null ? "—" : item.score) + " 分</strong></span>"
+        ).join("") + "</div>";
+      };
 
       const scopeGroups = Array.from(groups.entries()).map(function (entry) {
         const scope = entry[0];
@@ -249,7 +317,8 @@ function renderTeacherResults() {
             "<div class='teacher-score-student'>" + escapeHtml(item.student.full_name) +
               "<small>" + escapeHtml(item.student.student_code || "") + "</small></div>" +
             "<div class='teacher-score-value'>" + item.resultText + "</div>" +
-          "</div>";
+          "</div>" +
+          (item.showTermScores ? "<div class='teacher-term-score-row'><span>本學期段考</span>" + renderStudentTermScores(item.student) + "</div>" : "");
         }).join("");
 
         return "<section class='teacher-scope-group'>" +
