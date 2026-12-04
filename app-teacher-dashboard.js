@@ -228,12 +228,14 @@ function renderTeacherResults() {
       return [key, { key, year, semester, examNumber }];
     })
   ).values()).sort((a, b) =>
-    b.year.localeCompare(a.year, "zh-Hant", { numeric: true }) ||
-    (b.semester === "上學期" ? 1 : 2) - (a.semester === "上學期" ? 1 : 2) ||
-    b.examNumber - a.examNumber
+    a.year.localeCompare(b.year, "zh-Hant", { numeric: true }) ||
+    (a.semester === "上學期" ? 1 : 2) - (b.semester === "上學期" ? 1 : 2) ||
+    a.examNumber - b.examNumber
   );
   if (!teacherSelectedTermExamKey || !teacherTermExamOptions.some(item => item.key === teacherSelectedTermExamKey)) {
-    teacherSelectedTermExamKey = teacherTermExamOptions.length ? teacherTermExamOptions[0].key : "";
+    teacherSelectedTermExamKey = teacherTermExamOptions.length
+      ? teacherTermExamOptions[teacherTermExamOptions.length - 1].key
+      : "";
   }
   const teacherTermExamSelectOptions = teacherTermExamOptions.map(item => {
     const semesterLabel = item.semester === "上學期" ? "上" : "下";
