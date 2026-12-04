@@ -405,7 +405,7 @@ async function renderStudentReviewRecords(selectedExamId) {
 
         const status = isNoScore
           ? isLeaveNoScore
-            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#eef2f7;color:#475569;border:1px solid #cbd5e1;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>請假</span>"
+            ? "<span class='review-status-badge review-status-leave' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>請假</span>"
             : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#f3e8ff;color:#6b3fa0;border:1px solid #d8b4fe;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
           : record
             ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
