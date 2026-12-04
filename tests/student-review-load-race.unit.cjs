@@ -63,6 +63,12 @@ function createHarness() {
       class_name: '國一班',
       full_name: '測試學生'
     }],
+    // 新版週考檢閱狀態依學生實際選修科目判斷；測試需提供對應快取。
+    studentSubjectsCache: [{
+      student_id: 'student-1',
+      subject: '國文',
+      is_active: true
+    }],
     scoresCache: [
       { student_id: 'student-1', exam_id: 'exam-1', score: 85 },
       { student_id: 'student-1', exam_id: 'exam-2', score: 90 }
