@@ -145,12 +145,9 @@ async function renderTeacherDashboard() {
     const assignmentKey = JSON.stringify([assignment.class_name, assignment.subject]);
     if (termAssignmentKeys.has(assignmentKey)) return;
     termAssignmentKeys.add(assignmentKey);
+    // 段考查詢以教師授課班級的完整在學名冊為基礎，不以 student_subjects 啟用狀態篩掉已登記成績的學生。
     const studentIds = teacherStudentsCache
-      .filter(function (student) {
-        const activeSubjects = activeSubjectsByStudent.get(String(student.id));
-        return student.class_name === assignment.class_name &&
-          activeSubjects && activeSubjects.has(assignment.subject);
-      })
+      .filter(student => student.class_name === assignment.class_name)
       .map(student => String(student.id));
     for (let i = 0; i < studentIds.length; i += 200) {
       const batchIds = studentIds.slice(i, i + 200);
@@ -390,7 +387,8 @@ function renderTeacherResults() {
     const currentRosterClass = getTermExamCurrentRosterClass(selectedTermExam.year, className);
     const classSubjects = teacherPermittedSubjectsByClass.get(currentRosterClass) || new Set();
     const subjectSections = SUBJECTS.filter(subject => classSubjects.has(subject)).map(subject => {
-      const students = teacherStudentsByClassSubject.get(JSON.stringify([currentRosterClass, subject])) || [];
+      // 段考名冊依授課班級完整列出；已登記的段考成績不受 student_subjects 狀態影響。
+      const students = teacherStudentsCache.filter(student => student.class_name === currentRosterClass);
       const rows = students.map(student => {
         const record = selectedTermExam && teacherTermExamScoresCache.find(item =>
           String(item.student_id) === String(student.id) && item.subject === subject &&
