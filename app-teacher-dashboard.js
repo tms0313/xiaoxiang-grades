@@ -242,6 +242,7 @@ function renderTeacherResults() {
           : [];
 
         const records = studentScores.length ? studentScores : [null];
+        let showTermScores = true;
         records.forEach(function (score) {
           const scope = score && score.scope
             ? String(score.scope).trim()
@@ -274,8 +275,9 @@ function renderTeacherResults() {
               : Number(isGrade3Class(student.class_name) && !isGrade3Math(student.class_name, subject)
                 ? score.correct_count
                 : score.score),
-            showTermScores: records.length === 1
+            showTermScores: showTermScores
           });
+          showTermScores = false;
         });
       });
 
