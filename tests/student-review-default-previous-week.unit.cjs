@@ -159,10 +159,10 @@ test('review page includes students without scores but counts only actual parent
   const reviewPageEnd = source.indexOf('examSelect.addEventListener("change"', reviewPageStart);
   const reviewPage = source.slice(reviewPageStart, reviewPageEnd);
   assert.ok(reviewPageStart >= 0 && reviewPageEnd > reviewPageStart);
-  assert.doesNotMatch(reviewPage, /if \\(!hasWeeklyScore\\) return;/);
-  assert.match(reviewPage, /visibleCount\\+\\+;[\\s\\S]*?eligibleCount\\+\\+;/);
-  assert.match(reviewPage, /if \\(record\\) reviewedCount\\+\\+;/);
-  assert.match(reviewPage, /getStudentReviewStatusLabel\\(record\\)/);
+  assert.doesNotMatch(reviewPage, /if \(!hasWeeklyScore\) return;/);
+  assert.match(reviewPage, /visibleCount\+\+;[\s\S]*?eligibleCount\+\+;/);
+  assert.match(reviewPage, /if \(record\) reviewedCount\+\+;/);
+  assert.match(reviewPage, /getStudentReviewStatusLabel\(record\)/);
   assert.doesNotMatch(reviewPage, /isNoScore|無成績/);
   assert.match(reviewPage, /本班在學學生共/);
 });
