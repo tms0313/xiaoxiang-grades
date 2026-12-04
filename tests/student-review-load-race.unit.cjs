@@ -69,6 +69,27 @@ function createHarness() {
     ],
     db: {
       from(table) {
+        if (table === 'attendance_sessions') {
+          return {
+            select(columns) {
+              assert.equal(columns, 'id,session_date,class_name,subject');
+              return {
+                gte(column, date) {
+                  assert.equal(column, 'session_date');
+                  assert.ok(['2026-11-23', '2026-11-16'].includes(date));
+                  return {
+                    lte(endColumn, endDate) {
+                      assert.equal(endColumn, 'session_date');
+                      assert.equal(endDate, date === '2026-11-23' ? '2026-11-29' : '2026-11-22');
+                      return Promise.resolve({ data: [], error: null });
+                    }
+                  };
+                }
+              };
+            }
+          };
+        }
+
         assert.equal(table, 'score_review_records');
         return {
           select(columns) {

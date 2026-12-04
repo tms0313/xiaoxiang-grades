@@ -226,6 +226,26 @@ function hasStudentWeeklyScore(studentId, examId, scores) {
   });
 }
 
+function isStudentAllWeeklyCoursesOnLeave(studentId, className, sessions, attendanceRecords) {
+  const classSessions = (Array.isArray(sessions) ? sessions : []).filter(session =>
+    String(session.class_name || "") === String(className || "")
+  );
+  if (!classSessions.length) return false;
+
+  const studentRecordsBySession = new Map(
+    (Array.isArray(attendanceRecords) ? attendanceRecords : [])
+      .filter(record => String(record.student_id) === String(studentId))
+      .map(record => [String(record.session_id), record])
+  );
+
+  // 必須涵蓋該班本週所有已建立課堂，且每堂都有該生的請假紀錄；
+  // 只要有一堂出席、缺席或缺少紀錄，就不能判定為「整週請假」。
+  return classSessions.every(session => {
+    const record = studentRecordsBySession.get(String(session.id));
+    return Boolean(record && record.attendance_status === "leave");
+  });
+}
+
 function getSortedStudentReviewStudents(students) {
   if (!Array.isArray(students)) return [];
   const cached = studentReviewSortedStudentsCache.get(students);
@@ -319,6 +339,28 @@ async function renderStudentReviewRecords(selectedExamId) {
       }
 
       if (requestId !== latestReviewLoadRequestId) return;
+
+      const selectedExam = examList.find(exam => String(exam.id) === String(selectedExamId));
+      let weeklyAttendanceSessions = [];
+      let weeklyAttendanceRecords = [];
+      if (selectedExam && selectedExam.start_date && selectedExam.end_date) {
+        const sessionsResult = await db.from("attendance_sessions")
+          .select("id,session_date,class_name,subject")
+          .gte("session_date", String(selectedExam.start_date).slice(0, 10))
+          .lte("session_date", String(selectedExam.end_date).slice(0, 10));
+        if (sessionsResult.error) throw sessionsResult.error;
+        weeklyAttendanceSessions = sessionsResult.data || [];
+
+        if (weeklyAttendanceSessions.length) {
+          const attendanceResult = await db.from("attendance_records")
+            .select("session_id,student_id,attendance_status")
+            .in("session_id", weeklyAttendanceSessions.map(session => session.id));
+          if (attendanceResult.error) throw attendanceResult.error;
+          weeklyAttendanceRecords = attendanceResult.data || [];
+        }
+      }
+
+      if (requestId !== latestReviewLoadRequestId) return;
       const reviewMap = cachedReviewMap;
       let visibleCount = 0;
       let eligibleCount = 0;
@@ -335,10 +377,15 @@ async function renderStudentReviewRecords(selectedExamId) {
         eligibleCount++;
         const record = reviewMap.get(String(student.id));
         const isNoScore = !hasWeeklyScore;
+        const isLeaveNoScore = isNoScore && isStudentAllWeeklyCoursesOnLeave(
+          student.id, student.class_name, weeklyAttendanceSessions, weeklyAttendanceRecords
+        );
         if (isNoScore || record) reviewedCount++;
 
         const status = isNoScore
-          ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e6f4ff;color:#315d86;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
+          ? isLeaveNoScore
+            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#eef2f7;color:#475569;border:1px solid #cbd5e1;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>請假</span>"
+            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#f3e8ff;color:#6b3fa0;border:1px solid #d8b4fe;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
           : record
             ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
             : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";

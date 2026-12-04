@@ -68,6 +68,13 @@ function getParentAttendanceMonthlyPeriod(taiwanDateTime) {
   };
 }
 
+function hasParentExamEffectiveScore(scores) {
+  return (Array.isArray(scores) ? scores : []).some(function (score) {
+    return (score.score !== null && score.score !== undefined) ||
+      (score.correct_count !== null && score.correct_count !== undefined);
+  });
+}
+
 function summarizeParentAttendanceRecords(records) {
   return (records || []).reduce(function (summary, record) {
     if (record.attendance_status === "normal") {
@@ -250,7 +257,7 @@ async function renderParentDashboard() {
           .select("id")
           .gte("session_date", monthlyAttendancePeriod.start)
           .lte("session_date", monthlyAttendancePeriod.end)
-      : Promise.resolve({ data: [], error: null })
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   if (requestId !== parentDashboardRequestId) return;
@@ -267,6 +274,7 @@ async function renderParentDashboard() {
   const monthlySessionIds = monthlyAttendanceSessionsResult.error
     ? []
     : (monthlyAttendanceSessionsResult.data || []).map(item => item.id);
+
 
   const attendanceRecordRequests = await Promise.all([
     weeklySessionIds.length
@@ -569,7 +577,8 @@ async function renderParentDashboard() {
 
       const studentExamScores = getStudentScores(student, exam);
       const reviewRecord = findReviewRecord(student, exam);
-      const canReview = released && studentExamScores.length > 0;
+      const hasEffectiveScore = hasParentExamEffectiveScore(studentExamScores);
+      const canReview = released && hasEffectiveScore;
       const reviewButton = canReview
         ? (
             "<div class='parent-review-action'>" +
