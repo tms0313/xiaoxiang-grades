@@ -142,14 +142,16 @@ test('includes only actual score records and keeps a score of zero eligible', ()
     { student_id: 'student-e', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺席' },
     { student_id: 'student-f', exam_id: 'week-1', score: null, correct_count: null, grade_level: '缺考' }
   ];
-  assert.equal(hasWeeklyScore('student-a', 'week-1', scores), true);
-  assert.equal(hasWeeklyScore('student-b', 'week-1', scores), true);
-  assert.equal(hasWeeklyScore('student-c', 'week-1', scores), true);
-  assert.equal(hasWeeklyScore('student-d', 'week-1', scores), false);
-  assert.equal(hasWeeklyScore('student-e', 'week-1', scores), false);
-  assert.equal(hasWeeklyScore('student-f', 'week-1', scores), false);
-  assert.equal(hasWeeklyScore('student-a', 'week-3', scores), false);
-  assert.equal(hasWeeklyScore('student-x', 'week-1', scores), false);
+  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, ['國文']), true);
+  assert.equal(hasWeeklyScore('student-b', 'week-1', scores, ['國文']), true);
+  assert.equal(hasWeeklyScore('student-c', 'week-1', scores, ['國文']), true);
+  assert.equal(hasWeeklyScore('student-d', 'week-1', scores, ['國文']), false);
+  assert.equal(hasWeeklyScore('student-e', 'week-1', scores, ['國文']), false);
+  assert.equal(hasWeeklyScore('student-f', 'week-1', scores, ['國文']), false);
+  assert.equal(hasWeeklyScore('student-a', 'week-3', scores, ['國文']), false);
+  assert.equal(hasWeeklyScore('student-x', 'week-1', scores, ['國文']), false);
+  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, ['數學']), false, '未選修科目的成績不得視為有效');
+  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, []), false, '沒有選修科目不得視為有成績');
 });
 
 test('review page includes students without scores and counts them as reviewed', () => {
