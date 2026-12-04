@@ -77,6 +77,25 @@ function canParentReviewExam(examReleased) {
   return !!examReleased;
 }
 
+function getParentAttendanceWeekPeriod(taiwanDateTime) {
+  const todayISO = taiwanDateTime.year + "-" + taiwanDateTime.month + "-" + taiwanDateTime.day;
+  const currentDate = new Date(todayISO + "T00:00:00Z");
+  const weekday = currentDate.getUTCDay();
+  // 家長端持續顯示最近一次週六 18:00 已發布的出缺席週，統計範圍為週一至週六。
+  const latestReleasedSaturday = new Date(currentDate);
+  const daysSinceSaturday = (weekday + 1) % 7;
+  latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - daysSinceSaturday);
+  if (weekday === 6 && Number(taiwanDateTime.hour) < 18) {
+    latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - 7);
+  }
+  const weekStartDate = new Date(latestReleasedSaturday);
+  weekStartDate.setUTCDate(weekStartDate.getUTCDate() - 5);
+  const weekStartISO = weekStartDate.toISOString().slice(0, 10);
+  const weekEndDate = new Date(latestReleasedSaturday);
+  const weekEndISO = weekEndDate.toISOString().slice(0, 10);
+  return { start: weekStartISO, end: weekEndISO };
+}
+
 function summarizeParentAttendanceRecords(records) {
   return (records || []).reduce(function (summary, record) {
     if (record.attendance_status === "normal") {
@@ -104,7 +123,11 @@ async function renderParentDashboard() {
     attendanceStyle.id = "parentAttendanceSummaryStyles";
     attendanceStyle.textContent =
       ".parent-attendance-summary{margin:0 0 18px;padding:0}" +
-      ".parent-attendance-summary-title{margin:0 0 10px;color:#526477;font-size: 20px;font-weight:800;line-height:1.4}" +
+      ".parent-attendance-summary-title{margin:0 0 10px;color:#526477;font-size:20px;font-weight:800;line-height:1.4}" +
+      ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #d5e3f2;border-radius:14px;background:#edf4fc}" +
+      ".parent-monthly-attendance .parent-attendance-summary-title{color:#315779}" +
+      ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#d5e3f2}" +
+      ".parent-weekly-attendance .parent-attendance-summary-title{margin-top:0}"+
       ".parent-attendance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
       ".parent-attendance-stat{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:12px 14px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb}" +
       " .parent-attendance-stat-label{color:#647487;font-size: 16px !important;font-weight:700;line-height:1.45}" +
@@ -226,21 +249,9 @@ async function renderParentDashboard() {
 
   // 家長端僅顯示本週彙總，不呈現每日或逐堂明細。
   const taiwanToday = getTaiwanDateTime();
-  const todayISO = taiwanToday.year + "-" + taiwanToday.month + "-" + taiwanToday.day;
-  const currentDate = new Date(todayISO + "T00:00:00Z");
-  const weekday = currentDate.getUTCDay();
-  // 家長端持續顯示最近一次週六 18:00 已發布的出缺席週，直到下次發布。
-  const latestReleasedSaturday = new Date(currentDate);
-  const daysSinceSaturday = (weekday + 1) % 7;
-  latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - daysSinceSaturday);
-  if (weekday === 6 && Number(taiwanToday.hour) < 18) {
-    latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - 7);
-  }
-  const weekStartDate = new Date(latestReleasedSaturday);
-  weekStartDate.setUTCDate(weekStartDate.getUTCDate() - 5);
-  const weekStartISO = weekStartDate.toISOString().slice(0, 10);
-  weekStartDate.setUTCDate(weekStartDate.getUTCDate() + 6);
-  const weekEndISO = weekStartDate.toISOString().slice(0, 10);
+  const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday);
+  const weekStartISO = attendanceWeekPeriod.start;
+  const weekEndISO = attendanceWeekPeriod.end;
   const isNovemberAttendancePreviewAccount = currentUser && currentUser.id === "61e3c4aa-f792-4ce3-8448-cda9b657e817";
   const monthlyAttendancePreviewStudentId = "c807cff1-a724-40f9-95ad-ac0d3c7c0f85";
   const monthlyAttendancePeriod = getParentAttendanceMonthlyPeriod(taiwanToday, isNovemberAttendancePreviewAccount);
@@ -402,27 +413,32 @@ async function renderParentDashboard() {
     const shouldShowMonthlySummary = monthlyAttendancePeriod &&
       (!isNovemberAttendancePreviewAccount || String(student.id) === monthlyAttendancePreviewStudentId);
     const monthlySection = !shouldShowMonthlySummary ? "" :
-      "<h3 class='parent-attendance-summary-title parent-attendance-month-title'>" +
-        monthlyAttendancePeriod.month + "整月統計</h3>" +
-      (parentMonthlyAttendanceLoadError
-        ? "<div class='parent-attendance-error' role='alert'>整月出缺席資料暫時無法讀取，請稍後再試。</div>"
-        : "<div class='parent-attendance-summary-grid'>" +
-            "<div class='parent-attendance-stat'>" +
-              "<span class='parent-attendance-stat-label'>遲到共計</span>" +
-              "<span class='parent-attendance-stat-value" + (monthlySummary.lateMinutes > 0 ? " attendance-alert" : "") + "'>" +
-                monthlySummary.lateMinutes + " <small>分鐘</small></span>" +
-            "</div>" +
-            "<div class='parent-attendance-stat'>" +
-              "<span class='parent-attendance-stat-label'>未打卡共計</span>" +
-              "<span class='parent-attendance-stat-value" + (monthlySummary.uncheckedCount > 0 ? " attendance-alert" : "") + "'>" +
-                monthlySummary.uncheckedCount + " <small>次</small></span>" +
-            "</div>" +
-          "</div>");
+      "<div class='parent-monthly-attendance'>" +
+        "<h3 class='parent-attendance-summary-title parent-attendance-month-title'>" +
+          monthlyAttendancePeriod.month + "整月統計</h3>" +
+        (parentMonthlyAttendanceLoadError
+          ? "<div class='parent-attendance-error' role='alert'>整月出缺席資料暫時無法讀取，請稍後再試。</div>"
+          : "<div class='parent-attendance-summary-grid'>" +
+              "<div class='parent-attendance-stat'>" +
+                "<span class='parent-attendance-stat-label'>遲到共計</span>" +
+                "<span class='parent-attendance-stat-value" + (monthlySummary.lateMinutes > 0 ? " attendance-alert" : "") + "'>" +
+                  monthlySummary.lateMinutes + " <small>分鐘</small></span>" +
+              "</div>" +
+              "<div class='parent-attendance-stat'>" +
+                "<span class='parent-attendance-stat-label'>未打卡共計</span>" +
+                "<span class='parent-attendance-stat-value" + (monthlySummary.uncheckedCount > 0 ? " attendance-alert" : "") + "'>" +
+                  monthlySummary.uncheckedCount + " <small>次</small></span>" +
+              "</div>" +
+            "</div>") +
+      "</div>";
 
     if (parentAttendanceLoadError) {
-      return sectionStart +
-        "<div class='parent-attendance-error' role='alert'>出缺席資料暫時無法讀取，請稍後再試。</div>" +
+      return "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
         monthlySection +
+        "<div class='parent-weekly-attendance'>" +
+          "<h3 class='parent-attendance-summary-title'>出缺席統計（" + periodLabel + "）</h3>" +
+          "<div class='parent-attendance-error' role='alert'>出缺席資料暫時無法讀取，請稍後再試。</div>" +
+        "</div>" +
       "</section>";
     }
 
@@ -434,7 +450,10 @@ async function renderParentDashboard() {
     };
     const hasLate = summary.lateMinutes > 0;
     return (
-      sectionStart +
+      "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
+        monthlySection +
+        "<div class='parent-weekly-attendance'>" +
+        "<h3 class='parent-attendance-summary-title'>出缺席統計（" + periodLabel + "）</h3>" +
         "<div class='parent-attendance-summary-grid'>" +
           "<div class='parent-attendance-stat'>" +
             "<div><span class='parent-attendance-stat-label'>" + (hasLate ? "遲到" : "無遲到紀錄") + "</span></div>" +
@@ -447,7 +466,7 @@ async function renderParentDashboard() {
               summary.uncheckedCount + " <small>次</small></span>" +
           "</div>" +
         "</div>" +
-        monthlySection +
+        "</div>" +
       "</section>"
     );
   }
