@@ -317,8 +317,13 @@ function renderTeacherResults() {
           Number(item.exam_number) === selectedTermExam.examNumber
         );
         if (!record) return "<div class='teacher-term-empty'>尚無段考成績</div>";
-        return "<div class='teacher-term-scores'><span class='teacher-term-score-item'><strong>" +
-          escapeHtml(record.score == null ? "—" : record.score) + " 分</strong></span></div>";
+        const termScore = record.score == null ? null : Number(record.score);
+        const termScoreClass = termScore !== null && Number.isFinite(termScore) && termScore < 60
+          ? " low-score"
+          : "";
+        return "<div class='teacher-term-scores'><span class='teacher-term-score-item'>" +
+          "<span class='parent-score-number" + termScoreClass + "'>" +
+          escapeHtml(record.score == null ? "—" : record.score) + " 分</span></span></div>";
       };
 
       const scopeGroups = Array.from(groups.entries()).map(function (entry) {
