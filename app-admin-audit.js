@@ -357,25 +357,6 @@ async function renderStudentReviewRecords(selectedExamId) {
       if (requestId !== latestReviewLoadRequestId) return;
 
       const selectedExam = examList.find(exam => String(exam.id) === String(selectedExamId));
-      let weeklyAttendanceSessions = [];
-      let weeklyAttendanceRecords = [];
-      if (selectedExam && selectedExam.start_date && selectedExam.end_date) {
-        const sessionsResult = await db.from("attendance_sessions")
-          .select("id,session_date,class_name,subject")
-          .gte("session_date", String(selectedExam.start_date).slice(0, 10))
-          .lte("session_date", String(selectedExam.end_date).slice(0, 10));
-        if (sessionsResult.error) throw sessionsResult.error;
-        weeklyAttendanceSessions = sessionsResult.data || [];
-
-        if (weeklyAttendanceSessions.length) {
-          const attendanceResult = await db.from("attendance_records")
-            .select("session_id,student_id,attendance_status")
-            .in("session_id", weeklyAttendanceSessions.map(session => session.id));
-          if (attendanceResult.error) throw attendanceResult.error;
-          weeklyAttendanceRecords = attendanceResult.data || [];
-        }
-      }
-
       if (requestId !== latestReviewLoadRequestId) return;
       const reviewMap = cachedReviewMap;
       let visibleCount = 0;
@@ -390,27 +371,15 @@ async function renderStudentReviewRecords(selectedExamId) {
         const enrolledSubjects = getStudentActiveReviewSubjects(student.id);
         // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
         if (!enrolledSubjects.length) return;
-        const hasWeeklyScore = hasStudentWeeklyScore(
-          student.id, selectedExamId, scoresCache, enrolledSubjects
-        );
         visibleCount++;
         eligibleCount++;
         const record = reviewMap.get(String(student.id));
-        const isNoScore = !hasWeeklyScore;
-        const isLeaveNoScore = isNoScore && isStudentAllEnrolledSubjectsOnLeave(
-          student.id, student.class_name, enrolledSubjects,
-          weeklyAttendanceSessions, weeklyAttendanceRecords
-        );
-        if (isNoScore || record) reviewedCount++;
+        if (record) reviewedCount++;
 
-        const status = isNoScore
-          ? isLeaveNoScore
-            ? "<span class='review-status-badge review-status-leave' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>請假</span>"
-            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#f3e8ff;color:#6b3fa0;border:1px solid #d8b4fe;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
-          : record
-            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
-            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
-        const reviewedAt = !isNoScore && record && record.reviewed_at
+        const status = record
+          ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
+          : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
+        const reviewedAt = record && record.reviewed_at
           ? new Date(record.reviewed_at).toLocaleString("zh-TW", {
               timeZone: "Asia/Taipei",
               year: "numeric",
@@ -444,7 +413,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；無成績學生自動計入已檢閱人數。</p>" +
+        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
         "<div class='table-wrap'><table class='student-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
