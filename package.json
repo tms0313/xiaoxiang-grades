@@ -55,7 +55,8 @@
     "test:student-management-sort": "node --test tests/student-management-sort.unit.cjs",
     "test:student-review-leave-status": "node --test tests/student-review-leave-status.unit.cjs",
     "test:parent-review-requirement": "node --test tests/parent-review-requirement.unit.cjs",
-    "test:fetch-all-rows-errors": "node --test tests/fetch-all-rows-errors.unit.cjs"
+    "test:fetch-all-rows-errors": "node --test tests/fetch-all-rows-errors.unit.cjs",
+    "test:auth-startup-listener": "node --test tests/auth-startup-listener.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
