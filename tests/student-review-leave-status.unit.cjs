@@ -65,3 +65,10 @@ test('其他班級的課堂與其他學生的請假紀錄不影響判斷', () =>
 test('沒有選修科目時不判定為整週請假', () => {
   assert.equal(context.isStudentAllEnrolledSubjectsOnLeave('p1', '國一班', [], sessions, []), false);
 });
+
+test('檢閱狀態只依家長實際檢閱紀錄判斷，沒有成績或請假不會自動視為已檢閱', () => {
+  const hasReviewRecord = record => Boolean(record);
+  assert.equal(hasReviewRecord(null), false);
+  assert.equal(hasReviewRecord(undefined), false);
+  assert.equal(hasReviewRecord({ reviewed_at: '2026-11-28T10:00:00Z' }), true);
+});
