@@ -245,3 +245,23 @@ input[type="number"]::-webkit-outer-spin-button {
   font-weight:600 !important;
 }
 
+/* 每月出席檢閱清單：文字顏色與週考檢閱紀錄一致，欄位留白及列高統一 */
+#appRoot #monthlyReviewContent .student-record-table tbody td {
+  color: #000000 !important;
+  padding: 12px 16px !important;
+  line-height: 1.5 !important;
+  vertical-align: middle !important;
+}
+#appRoot #monthlyReviewContent .student-record-table thead th {
+  padding: 12px 16px !important;
+  line-height: 1.5 !important;
+  vertical-align: middle !important;
+}
+#appRoot #monthlyReviewContent .student-record-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#appRoot #monthlyReviewContent .student-record-table th,
+#appRoot #monthlyReviewContent .student-record-table td {
+  white-space: nowrap;
+}
