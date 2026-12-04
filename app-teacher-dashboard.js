@@ -377,6 +377,16 @@ function renderTeacherResults() {
           item.semester === selectedTermExam.semester &&
           Number(item.exam_number) === selectedTermExam.examNumber
         );
+        return { student, record };
+      }).sort((a, b) => {
+        const scoreA = a.record && a.record.score != null && Number.isFinite(Number(a.record.score))
+          ? Number(a.record.score) : -Infinity;
+        const scoreB = b.record && b.record.score != null && Number.isFinite(Number(b.record.score))
+          ? Number(b.record.score) : -Infinity;
+        return scoreB - scoreA ||
+          teacherStudentCodeCollator.compare(String(a.student.student_code || ""), String(b.student.student_code || "")) ||
+          teacherStudentNameCollator.compare(String(a.student.full_name || ""), String(b.student.full_name || ""));
+      }).map(({ student, record }) => {
         const resultText = record
           ? "<span class='parent-score-number'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
           : "<span class='grade-missing'>尚未登錄</span>";
