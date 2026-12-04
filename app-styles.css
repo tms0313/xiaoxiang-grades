@@ -1215,3 +1215,20 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .teacher-term-score-row { margin-left:4px; padding:9px 10px; font-size:14px; }
   .teacher-term-score-item strong { font-size:16px; }
 }
+
+
+/* 教師段考成績獨立班級清單 */
+.teacher-result-tabs { margin-bottom:16px; }
+.teacher-term-view > h3 { margin:0 0 16px; color:#23466b; }
+.teacher-term-subject-panel { margin:14px 0 20px; }
+.teacher-term-subject-panel h4 { margin:0 0 8px; padding:9px 12px; border-radius:8px; background:#edf3f8; color:#315d86; font-size:18px; }
+.teacher-term-roster-table { min-width:0; width:100%; table-layout:fixed; }
+.teacher-term-roster-table th,.teacher-term-roster-table td { padding:10px 9px; font-size:16px; }
+.teacher-term-roster-table th:first-child,.teacher-term-roster-table td:first-child { width:22%; text-align:center; }
+.teacher-term-roster-table th:last-child,.teacher-term-roster-table td:last-child { width:28%; text-align:center; }
+.teacher-term-roster-score { color:#263445; font-size:19px; }
+.teacher-term-roster-empty { color:#8994a3; }
+@media(max-width:600px) {
+  .teacher-term-roster-table th,.teacher-term-roster-table td { padding:10px 6px; font-size:16px; }
+  .teacher-term-roster-score { font-size:18px; }
+}
