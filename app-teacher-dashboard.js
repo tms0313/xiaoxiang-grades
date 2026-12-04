@@ -408,8 +408,12 @@ function renderTeacherResults() {
           teacherStudentCodeCollator.compare(String(a.student.student_code || ""), String(b.student.student_code || "")) ||
           teacherStudentNameCollator.compare(String(a.student.full_name || ""), String(b.student.full_name || ""));
       }).map(({ student, record }) => {
+        const termScore = record && record.score != null ? Number(record.score) : null;
+        const termScoreClass = termScore !== null && Number.isFinite(termScore) && termScore < 60
+          ? " low-score"
+          : "";
         const resultText = record
-          ? "<span class='parent-score-number'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
+          ? "<span class='parent-score-number" + termScoreClass + "'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
           : "<span class='grade-missing'>尚未登錄</span>";
         return "<div class='teacher-score-row'>" +
           "<div class='teacher-score-student'>" + escapeHtml(student.full_name) +
