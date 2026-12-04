@@ -197,6 +197,13 @@ function getDefaultStudentReviewExamId(examList) {
 const STUDENT_REVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
 const studentReviewSortedStudentsCache = new WeakMap();
 
+function hasStudentWeeklyScore(studentId, examId, scores) {
+  return (Array.isArray(scores) ? scores : []).some(function(score) {
+    return String(score.student_id) === String(studentId) &&
+      String(score.exam_id) === String(examId);
+  });
+}
+
 function getSortedStudentReviewStudents(students) {
   if (!Array.isArray(students)) return [];
   const cached = studentReviewSortedStudentsCache.get(students);
@@ -293,7 +300,6 @@ async function renderStudentReviewRecords(selectedExamId) {
       const reviewMap = cachedReviewMap;
       let visibleCount = 0;
       let eligibleCount = 0;
-      let noScoreCount = 0;
       let reviewedCount = 0;
       const rowHtml = [];
       const sortedReviewStudents = getSortedStudentReviewStudents(activeStudents);
@@ -301,18 +307,14 @@ async function renderStudentReviewRecords(selectedExamId) {
       sortedReviewStudents.forEach(function(student) {
         if (selectedClass && student.class_name !== selectedClass) return;
 
+        const hasWeeklyScore = hasStudentWeeklyScore(student.id, selectedExamId, scoresCache);
+        // 檢閱名單只列出該週至少有一筆成績的學生；未參加考試者不顯示。
+        if (!hasWeeklyScore) return;
+
         visibleCount++;
-        const hasWeeklyScore = scoresCache.some(function(score) {
-          return String(score.student_id) === String(student.id) &&
-            String(score.exam_id) === String(selectedExamId);
-        });
-        const record = hasWeeklyScore ? reviewMap.get(String(student.id)) : null;
-        if (!hasWeeklyScore) {
-          noScoreCount++;
-        } else {
-          eligibleCount++;
-          if (record) reviewedCount++;
-        }
+        eligibleCount++;
+        const record = reviewMap.get(String(student.id));
+        if (record) reviewedCount++;
 
         const status = !hasWeeklyScore
           ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;color:#000000;font-size: 18px;line-height:30px;font-weight:800;white-space:nowrap'>無成績</span>"
@@ -353,11 +355,11 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>目前在學學生共 " + visibleCount + " 人；有週考成績 " + eligibleCount + " 人，無成績 " + noScoreCount + " 人（無成績不列入檢閱人數及完成率計算）。</p>" +
+        "<p class='muted'>本週有週考成績的學生共 " + visibleCount + " 人；僅列入有成績學生的檢閱統計。</p>" +
         "<div class='table-wrap'><table class='student-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
-          (rows || "<tr><td colspan='5' class='empty'>此班級目前沒有在學學生。</td></tr>") +
+          (rows || "<tr><td colspan='5' class='empty'>此班級本週沒有週考成績學生。</td></tr>") +
         "</tbody></table></div>";
     } catch (error) {
       if (requestId !== latestReviewLoadRequestId) return;
