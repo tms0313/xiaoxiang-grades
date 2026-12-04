@@ -106,3 +106,12 @@ test('rebuilds the sorted review roster when the source array is replaced', () =
   assert.notEqual(first, second);
   assert.equal(second[0].id, 'b');
 });
+
+test('reuses one module-level Traditional Chinese collator for unknown review classes', () => {
+  assert.equal((source.match(/new Intl\\.Collator\\("zh-Hant"\\)/g) || []).length, 1);
+  const helperStart = source.indexOf('function getSortedStudentReviewStudents(');
+  const helperEnd = source.indexOf('\\n}', helperStart);
+  const helper = source.slice(helperStart, helperEnd);
+  assert.match(helper, /STUDENT_REVIEW_CLASS_COLLATOR\\.compare\\(classA, classB\\)/);
+  assert.doesNotMatch(helper, /localeCompare\\(/);
+});
