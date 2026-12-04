@@ -372,21 +372,27 @@ function renderTeacherResults() {
         item.semester === selectedTermExam.semester &&
         Number(item.exam_number) === selectedTermExam.examNumber
       );
-      return "<tr><td>" + escapeHtml(student.student_code || "") + "</td><td>" +
-        escapeHtml(student.full_name || "") + "</td><td>" +
-        (record ? "<strong>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</strong>" : "<span class='teacher-term-roster-empty'>尚無成績</span>") +
-        "</td></tr>";
+      const resultText = record
+        ? "<span class='parent-score-number'>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</span>"
+        : "<span class='grade-missing'>尚未登錄</span>";
+      return "<div class='teacher-score-row'>" +
+        "<div class='teacher-score-student'>" + escapeHtml(student.full_name) +
+          "<small>" + escapeHtml(student.student_code || "") + "</small></div>" +
+        "<div class='teacher-score-value'>" + resultText + "</div>" +
+      "</div>";
     }).join("");
-    return "<section class='teacher-term-subject-panel'><h4>" + escapeHtml(subject) +
-      "</h4><div class='table-wrap'><table class='teacher-term-roster-table'><thead><tr><th>座號</th><th>學生姓名</th><th>段考成績</th></tr></thead><tbody>" +
-      (rows || "<tr><td colspan='3'>目前沒有在學學生</td></tr>") + "</tbody></table></div></section>";
+    return "<section class='teacher-subject-section'>" +
+      "<h4 class='teacher-subject-heading'>" + escapeHtml(subject) + "</h4>" +
+      "<div class='teacher-score-rows'>" +
+        (rows || "<div class='empty'>目前沒有修讀此科目的在學學生。</div>") +
+      "</div></section>";
   }).join("");
   const isTermView = teacherSelectedResultView === "term";
   const termTitle = selectedTermExam
     ? selectedTermExam.year + "（" + (selectedTermExam.semester === "上學期" ? "上" : "下") + "）" +
       (["", "第一次段考", "第二次段考", "第三次段考"][selectedTermExam.examNumber] || ("第" + selectedTermExam.examNumber + "次段考"))
     : "尚未選擇段考";
-  const termViewContent = "<section class='panel teacher-term-view'><h3>" +
+  const termViewContent = "<section class='panel teacher-class-panel teacher-term-view'><h3 class='teacher-class-heading'>" +
     escapeHtml(termClassName) + "｜" + escapeHtml(termTitle) + "</h3>" +
     (termSubjectSections || "<div class='empty'>目前沒有授權科目。</div>") + "</section>";
 
