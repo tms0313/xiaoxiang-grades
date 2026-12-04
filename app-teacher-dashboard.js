@@ -2,6 +2,7 @@
 var teacherTermExamScoresCache = [];
 // 教師目前選取的段考學年度／學期／次數。
 var teacherSelectedTermExamKey = "";
+var teacherSelectedResultView = "weekly";
 
 async function renderTeacherDashboard() {
   // 教師模式啟動時，使尚未完成的家長頁面請求失效。
@@ -331,8 +332,7 @@ function renderTeacherResults() {
             "<div class='teacher-score-student'>" + escapeHtml(item.student.full_name) +
               "<small>" + escapeHtml(item.student.student_code || "") + "</small></div>" +
             "<div class='teacher-score-value'>" + item.resultText + "</div>" +
-          "</div>" +
-          (item.showTermScores ? "<div class='teacher-term-score-row'><span>" + escapeHtml(selectedTermExam ? selectedTermExam.year + "（" + (selectedTermExam.semester === "上學期" ? "上" : "下") + "）" + (["", "第一次段考", "第二次段考", "第三次段考"][selectedTermExam.examNumber] || ("第" + selectedTermExam.examNumber + "次段考")) : "段考") + "</span>" + renderStudentTermScores(item.student) + "</div>" : "");
+          "</div>";
         }).join("");
 
         return "<section class='teacher-scope-group'>" +
@@ -359,9 +359,123 @@ function renderTeacherResults() {
       "<option value='" + escapeHtml(className) + "'>" + escapeHtml(className) + "</option>"
     ).join("");
 
+
+  const termClassName = teacherSelectedClassName || visibleClasses[0] || "";
+  const termClassSubjects = teacherPermittedSubjectsByClass.get(termClassName) || new Set();
+  const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
+  const termSubjectSections = SUBJECTS.filter(subject => termClassSubjects.has(subject)).map(subject => {
+    const students = teacherStudentsByClassSubject.get(JSON.stringify([termClassName, subject])) || [];
+    const rows = students.map(student => {
+      const record = teacherTermExamScoresCache.find(item =>
+        String(item.student_id) === String(student.id) && item.subject === subject && selectedTermExam &&
+        String(item.academic_year) === selectedTermExam.year &&
+        item.semester === selectedTermExam.semester &&
+        Number(item.exam_number) === selectedTermExam.examNumber
+      );
+      return "<tr><td>" + escapeHtml(student.student_code || "") + "</td><td>" +
+        escapeHtml(student.full_name || "") + "</td><td>" +
+        (record ? "<strong>" + escapeHtml(record.score == null ? "—" : record.score) + " 分</strong>" : "<span class='teacher-term-roster-empty'>尚無成績</span>") +
+        "</td></tr>";
+    }).join("");
+    return "<section class='teacher-term-subject-panel'><h4>" + escapeHtml(subject) +
+      "</h4><div class='table-wrap'><table class='teacher-term-roster-table'><thead><tr><th>座號</th><th>學生姓名</th><th>段考成績</th></tr></thead><tbody>" +
+      (rows || "<tr><td colspan='3'>目前沒有在學學生</td></tr>") + "</tbody></table></div></section>";
+  }).join("");
+  const isTermView = teacherSelectedResultView === "term";
+  const termTitle = selectedTermExam
+    ? selectedTermExam.year + "（" + (selectedTermExam.semester === "上學期" ? "上" : "下") + "）" +
+      (["", "第一次段考", "第二次段考", "第三次段考"][selectedTermExam.examNumber] || ("第" + selectedTermExam.examNumber + "次段考"))
+    : "尚未選擇段考";
+  const termViewContent = "<section class='panel teacher-term-view'><h3>" +
+    escapeHtml(termClassName) + "｜" + escapeHtml(termTitle) + "</h3>" +
+    (termSubjectSections || "<div class='empty'>目前沒有授權科目。</div>") + "</section>";
+
+  const classOptions =
+    "<option value=''>全部</option>" +
+    classOrder.map(className =>
+      "<option value='" + escapeHtml(className) + "'>" + escapeHtml(className) + "</option>"
+    ).join("");
+
   appRoot.innerHTML =
     "<div class='topbar'><div><h1>小象文教機構｜教師專區 僅供查詢</h1></div></div>" +
-    "<main class='dashboard teacher-dashboard'><div class='toolbar teacher-toolbar'>" +
+    "<main class='dashboard teacher-dashboard'><div class='tabs teacher-result-tabs'>" +
+      "<button type='button' class='tab-btn " + (!isTermView ? "active" : "") + "' id='teacherWeeklyViewButton'>週考成績</button>" +
+      "<button type='button' class='tab-btn " + (isTermView ? "active" : "") + "' id='teacherTermViewButton'>段考成績</button></div>" +
+      "<div class='toolbar teacher-toolbar'>" +
+      (isTermView
+        ? "<div class='teacher-filter-group'><label for='teacherTermClassSelect'><strong>班級</strong></label><select id='teacherTermClassSelect'>" +
+          classOrder.filter(name => permittedClasses.includes(name)).map(name => "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>").join("") + "</select></div>" +
+          "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label><select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>"
+        : "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label><select id='teacherExamSelect'>" + (examOptions || "<option value=''>目前沒有考試週期</option>") + "</select></div>" +
+          "<div class='teacher-filter-group'><label for='teacherClassSelect'><strong>班級</strong></label><select id='teacherClassSelect'>" + classOptions + "</select></div>") +
+      "<button class='btn btn-secondary' id='teacherRefreshButton'>重新整理</button></div>" +
+    (isTermView ? termViewContent : ((selectedExam ? "<p class='muted'>目前顯示：" + escapeHtml(formatDateRange(selectedExam)) + "</p>" : "") +
+    (classSections || "<div class='empty'>目前選擇的班級沒有授權範圍內的在學學生。</div>"))) +
+    "</main><div class='footer'>© 小象文教機構</div>" +
+    buildParentBottomNav();
+
+  bindParentActionButtons();
+  if ($("teacherWeeklyViewButton")) $("teacherWeeklyViewButton").addEventListener("click", function () {
+    teacherSelectedResultView = "weekly";
+    renderTeacherResults();
+  });
+  if ($("teacherTermViewButton")) $("teacherTermViewButton").addEventListener("click", function () {
+    teacherSelectedResultView = "term";
+    if (!teacherSelectedClassName) teacherSelectedClassName = visibleClasses[0] || "";
+    renderTeacherResults();
+  });
+  if ($("teacherTermClassSelect")) {
+    $("teacherTermClassSelect").value = termClassName;
+    $("teacherTermClassSelect").addEventListener("change", function () {
+      teacherSelectedClassName = this.value;
+      renderTeacherResults();
+    });
+  }
+  if ($("teacherTermExamSelect")) {
+    $("teacherTermExamSelect").value = teacherSelectedTermExamKey;
+    $("teacherTermExamSelect").addEventListener("change", function () {
+      teacherSelectedTermExamKey = this.value;
+      renderTeacherResults();
+    });
+  }
+  if ($("teacherExamSelect")) {
+    $("teacherExamSelect").value = teacherSelectedExamId;
+    $("teacherExamSelect").addEventListener("change", function () {
+      teacherSelectedExamId = this.value;
+      renderTeacherResults();
+    });
+  }
+  if ($("teacherClassSelect")) {
+    $("teacherClassSelect").value = teacherSelectedClassName;
+    $("teacherClassSelect").addEventListener("change", function () {
+      teacherSelectedClassName = this.value;
+      renderTeacherResults();
+    });
+  }
+  $("teacherRefreshButton").addEventListener("click", async function () {
+    await renderDashboard();
+  });
+}
+
+function resetTeacherDashboardStateAfterLogout() {
+  teacherDashboardRequestId++;
+  teacherAssignmentsCache = [];
+  teacherStudentsCache = [];
+  teacherExamsCache = [];
+  teacherExamsByIdCache = new Map();
+  teacherExamOptionsCache = "";
+  teacherScoresCache = [];
+  teacherTermExamScoresCache = [];
+  teacherStudentSubjectsCache = [];
+  teacherPermittedSubjectsByClass = new Map();
+  teacherStudentsByClassSubject = new Map();
+  teacherScoresByStudentExamSubject = new Map();
+  teacherSelectedExamId = "";
+  teacherSelectedTermExamKey = "";
+  teacherSelectedResultView = "weekly";
+  teacherSelectedClassName = "";
+}
+
       "<div class='teacher-filter-group'><label for='teacherTermExamSelect'><strong>段考</strong></label>" +
       "<select id='teacherTermExamSelect'>" + (teacherTermExamSelectOptions || "<option value=''>目前沒有段考資料</option>") + "</select></div>" +
       "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label>" +
