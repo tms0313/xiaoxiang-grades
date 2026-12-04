@@ -174,7 +174,7 @@
           "</select>" +
         "</div>" +
         "<button class='btn btn-secondary' id='monthlyReviewRefresh' type='button'>重新整理</button>" +
-      "</div><div id='monthlyReviewContent' class='empty'>正在讀取檢閱紀錄……</div>";
+      "</div><div id='monthlyReviewContent' class='empty review-record-content'>正在讀取檢閱紀錄……</div>";
     const monthInput = document.getElementById("monthlyReviewMonth");
     const classSelect = document.getElementById("monthlyReviewClass");
     const refreshButton = document.getElementById("monthlyReviewRefresh");
