@@ -622,9 +622,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     return examById.get(String(id));
   }
 
-  function buildOverviewRow(score, showExamRange) {
-    const student = getStudent(score.student_id);
-    const exam = getExam(score.exam_id);
+  function buildOverviewRow(score, student, exam, showExamRange) {
     if (!student || !exam) return "";
 
     const grade3 = isGrade3Class(student.class_name);
@@ -860,7 +858,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
         renderedExamIds.add(currentExamId);
         return item.missing
           ? buildMissingOverviewRow(item.student, item.exam, item.subject, item.scope, showExamRange)
-          : buildOverviewRow(item.score, showExamRange);
+          : buildOverviewRow(item.score, item.student, item.exam, showExamRange);
       }).join("") ||
       ($("overviewStatus").value === "missing"
         ? "<tr><td colspan='8' class='empty'>目前篩選條件下沒有待登錄提醒</td></tr>"
