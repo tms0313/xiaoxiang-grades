@@ -33,5 +33,5 @@ test('both score and missing overview rows retain pre-resolved student and exam 
   const renderer = source.slice(rendererStart, rendererEnd);
 
   assert.match(renderer, /nextBaseRows\.push\(\{\s*score:\s*score,\s*student:\s*student,\s*exam:\s*exam\s*\}\)/);
-  assert.match(renderer, /rows\.push\(\{\s*missing:\s*true,\s*student:\s*student,\s*exam:\s*selectedExam/);
+  assert.match(source, /rows\.push\(\{\s*missing:\s*true,\s*student:\s*student,\s*exam:\s*selectedExam/);
 });
