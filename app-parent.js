@@ -138,7 +138,7 @@ async function renderParentDashboard() {
     attendanceStyle.id = "parentAttendanceSummaryStyles";
     attendanceStyle.textContent =
       ".parent-attendance-summary{margin:0 0 18px;padding:0}" +
-      ".parent-attendance-summary-title{margin:0 0 10px;color:#526477;font-size:20px;font-weight:800;line-height:1.4}" +
+      ".parent-attendance-summary-title{margin:0 0 10px;color:#315d86;font-size:20px !important;font-weight:850;line-height:1.45}" +
       ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #f1d8c2;border-radius:14px;background:#fff3e8}" +
       ".parent-monthly-attendance .parent-attendance-summary-title{color:#89532f}" +
       ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#f1d8c2}" +
@@ -417,7 +417,7 @@ async function renderParentDashboard() {
 
   function buildParentAttendanceSummary(student) {
     // 顯示最近一次週六 18:00 已發布的出缺席週，並明確標示實際統計日期。
-    const periodLabel = weekStartISO.replace(/-/g, "/").slice(5) + "～" + weekEndISO.replace(/-/g, "/").slice(5);
+    const periodStart = weekStartISO.replace(/-/g, "/").slice(5);\n    const periodEnd = weekEndISO.replace(/-/g, "/").slice(5);\n    const sameMonth = weekStartISO.slice(0, 7) === weekEndISO.slice(0, 7);\n    const periodLabel = periodStart + " ~ " + (sameMonth ? periodEnd.slice(3) : periodEnd);
     const sectionStart =
       "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
         "<h3 class='parent-attendance-summary-title'>出缺席統計（" + periodLabel + "）</h3>";
