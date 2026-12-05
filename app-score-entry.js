@@ -135,7 +135,7 @@ function renderScoreEntry() {
   // 同一頁面的考試選項與考試列表共用排序結果，避免重複排序。
   const sortedExams = examsByDateDescCache;
   const examOptions = sortedExams.map(function (exam) {
-    return "<option value='" + escapeHtml(exam.id) + "'>" + escapeHtml(formatDateRange(exam)) + "</option>";
+    return "<option value='" + escapeHtml(exam.id) + "'>" + escapeHtml(formatWeeklyExamDateRange(exam)) + "</option>";
   }).join("");
   const examRows = sortedExams.map(function (exam) {
     return "<tr><td>" + escapeHtml(formatDate(exam.start_date)) + "</td><td>" + escapeHtml(formatDate(exam.end_date)) +
@@ -394,7 +394,7 @@ async function saveScore(event) {
       grade3 ? correctCount + " 題／" + gradeLevel : scoreValue + " 分";
     const exam = examsByIdCache.get(String(examId));
     if (!confirm("發現相同資料，是否覆蓋原有成績？\n\n" +
-      "考試：" + formatDateRange(exam) + "\n" +
+      "考試：" + formatWeeklyExamDateRange(exam) + "\n" +
       "學生：" + student.full_name + "（" + student.class_name + "）\n" +
       "科目：" + subject + "\n範圍：" + scope + "\n\n" +
       "原有成績：" + oldResult + "\n新輸入成績：" + newResult +
@@ -427,7 +427,7 @@ async function saveScore(event) {
       grade3Math ? scoreValue + " 分／" + gradeLevel :
       grade3 ? correctCount + " 題／" + gradeLevel : scoreValue + " 分";
     showMessage((duplicate ? "原有成績已成功覆蓋。" : "成績已成功儲存。") +
-      " 學生：" + student.full_name + "（" + student.class_name + "）；考試：" + formatDateRange(savedExam) +
+      " 學生：" + student.full_name + "（" + student.class_name + "）；考試：" + formatWeeklyExamDateRange(savedExam) +
       "；科目：" + subject + "；範圍：" + scope + "；結果：" + savedResultText +
       "。本次頁面累計完成 " + scoreEntrySavedCount + " 筆。", "success", true);
   } catch (error) {
