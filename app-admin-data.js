@@ -42,6 +42,7 @@ async function cleanupPreviousWeekExclusions() {
 
 async function loadAdminData() {
   const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   const scoreCacheRevisionAtStart = scoresCacheRevision;
   const adminLoadStartedAt = performance.now();
   const adminQueriesStartedAt = performance.now();
@@ -63,7 +64,7 @@ async function loadAdminData() {
     measureAdminQuery("未登錄排除資料", () => db.from("score_missing_exclusions").select("id, exam_id, student_id, subject, scope").order("id", { ascending: true }))
   ]);
   // 登出或切換帳號後，丟棄舊帳號尚未完成的查詢結果。
-  if (sessionGeneration !== appSessionGeneration) return;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   const adminQueriesMs = performance.now() - adminQueriesStartedAt;
 
   const names = ["學生資料", "考試資料", "全部帳號", "成績資料", "家長綁定資料", "學生修課資料", "教師授課權限", "額外身分資料", "未登錄排除資料"];
@@ -124,7 +125,7 @@ async function loadAdminData() {
   } catch (error) {
     console.error("清除上一週已排除提醒失敗：", error);
   }
-  if (sessionGeneration !== appSessionGeneration) return;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
   adminDataLoadMetrics = {
     queryMs: adminQueriesMs,
