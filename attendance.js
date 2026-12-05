@@ -300,7 +300,7 @@ function attendanceWeeklyOverviewWeekOptions() {
     cursor.setUTCDate(cursor.getUTCDate() - 7);
     const endDate = new Date(start + "T00:00:00Z");
     endDate.setUTCDate(endDate.getUTCDate() + 6);
-    options.push({ start, end: endDate.toISOString().slice(0, 10), label: start + " ～ " + endDate.toISOString().slice(0, 10) });
+    options.push({ start, end: endDate.toISOString().slice(0, 10), label: formatWeeklyExamDateRange({ start_date: start, end_date: endDate.toISOString().slice(0, 10) }) });
   }
   return options;
 }
