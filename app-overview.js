@@ -657,7 +657,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
     return (
       "<tr>" +
-        "<td>" + (showExamRange ? escapeHtml(formatDateRange(exam)) : "") + "</td>" +
+        "<td>" + (showExamRange ? escapeHtml(formatWeeklyExamDateRange(exam)) : "") + "</td>" +
         "<td>" + escapeHtml(student.class_name) + "</td>" +
         "<td>" + escapeHtml(student.student_code) + "</td>" +
         "<td>" + escapeHtml(student.full_name) + "</td>" +
@@ -687,7 +687,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     const selectedAttribute = selectedMissingItems.has(selectionKey) ? " checked" : "";
     return (
       "<tr class='overview-missing-row'>" +
-        "<td>" + (showExamRange ? escapeHtml(formatDateRange(exam)) : "") + "</td>" +
+        "<td>" + (showExamRange ? escapeHtml(formatWeeklyExamDateRange(exam)) : "") + "</td>" +
         "<td>" + escapeHtml(student.class_name) + "</td>" +
         "<td>" + escapeHtml(student.student_code) + "</td>" +
         "<td>" + escapeHtml(student.full_name) + "</td>" +
@@ -716,7 +716,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       const exam = getExam(item.exam_id);
       if (!student || !exam) return "";
       return "<tr>" +
-        "<td>" + escapeHtml(formatDateRange(exam)) + "</td>" +
+        "<td>" + escapeHtml(formatWeeklyExamDateRange(exam)) + "</td>" +
         "<td>" + escapeHtml(student.class_name) + "</td>" +
         "<td>" + escapeHtml(student.student_code) + "</td>" +
         "<td>" + escapeHtml(student.full_name) + "</td>" +
@@ -738,7 +738,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
   const examOptions = examsByDateDescCache.map(function (exam) {
     return "<option value='" + escapeHtml(exam.id) + "'>" +
-      escapeHtml(formatDateRange(exam)) + "</option>";
+      escapeHtml(formatWeeklyExamDateRange(exam)) + "</option>";
   }).join("");
 
   content.innerHTML =
@@ -990,7 +990,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
     const hint = $("overviewFilterHint");
     if (hint) {
-      const filterDescription = (examId ? formatDateRange(getExam(examId)) : "全部考試週期") +
+      const filterDescription = (examId ? formatWeeklyExamDateRange(getExam(examId)) : "全部考試週期") +
         "／" + (className || "全部班級") + "／" + (subject || "全部科目");
       hint.textContent =
         "目前條件：" + filterDescription +
@@ -1154,7 +1154,7 @@ async function excludeMissingRemindersBatch(items) {
     const student = studentsByIdCache.get(String(item.studentId));
     const exam = examsByIdCache.get(String(item.examId));
     return student && exam
-      ? student.full_name + "（" + student.class_name + "／" + formatDateRange(exam) + "／" + item.subject + "）"
+      ? student.full_name + "（" + student.class_name + "／" + formatWeeklyExamDateRange(exam) + "／" + item.subject + "）"
       : null;
   }).filter(Boolean);
   if (details.length !== uniqueItems.length) {
@@ -1253,7 +1253,7 @@ async function excludeMissingReminder(item) {
     "確定要排除此筆未登錄提醒嗎？\n\n" +
     "學生：" + student.full_name + "\n" +
     "班級：" + student.class_name + "\n" +
-    "考試：" + formatDateRange(exam) + "\n" +
+    "考試：" + formatWeeklyExamDateRange(exam) + "\n" +
     "科目：" + item.subject + "\n" +
     "考試範圍：" + (item.scope || "—") + "\n\n" +
     "只會排除此學生本次考試、此科目及範圍的提醒，不會刪除學生或成績資料。"
@@ -1341,7 +1341,7 @@ async function restoreMissingReminder(exclusionId) {
     "確定要恢復這筆未登錄提醒嗎？\n\n" +
     "學生：" + student.full_name + "\n" +
     "班級：" + student.class_name + "\n" +
-    "考試：" + formatDateRange(exam) + "\n" +
+    "考試：" + formatWeeklyExamDateRange(exam) + "\n" +
     "科目：" + exclusion.subject + "\n" +
     "考試範圍：" + (exclusion.scope || "—") + "\n\n" +
     "恢復後，系統會重新檢查並顯示這筆未登錄提醒。"
@@ -1425,7 +1425,7 @@ async function editScore(scoreId, missingEntry) {
   modal.innerHTML =
     "<div class='score-edit-dialog' role='dialog' aria-modal='true' aria-labelledby='scoreEditTitle'>" +
       "<div class='score-edit-header'><div><h3 id='scoreEditTitle'>" + (isNewScore ? "新增未登錄成績" : "修改成績") + "</h3><p>" +
-        escapeHtml(student.full_name) + "｜" + escapeHtml(student.class_name) + "｜" + escapeHtml(formatDateRange(exam)) +
+        escapeHtml(student.full_name) + "｜" + escapeHtml(student.class_name) + "｜" + escapeHtml(formatWeeklyExamDateRange(exam)) +
       "</p></div><button type='button' class='score-edit-close' id='scoreEditClose' aria-label='關閉'>×</button></div>" +
       "<form id='scoreEditForm'>" +
         "<p id='scoreEditError' class='system-message error' style='display:none'></p>" +
@@ -1661,7 +1661,7 @@ async function deleteScore(scoreId) {
     "確定要刪除以下這筆成績嗎？\n\n" +
     "學生：" + student.full_name + "\n" +
     "班級：" + student.class_name + "\n" +
-    "考試：" + formatDateRange(exam) + "\n" +
+    "考試：" + formatWeeklyExamDateRange(exam) + "\n" +
     "科目：" + score.subject + "\n" +
     "考試範圍：" + (score.scope || "—") + "\n" +
     "成績：" + resultText + "\n\n" +
