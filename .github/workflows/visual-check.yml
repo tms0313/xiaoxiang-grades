@@ -171,6 +171,8 @@ jobs:
         run: npm run test:parent-review-requirement
       - name: Run teacher dashboard stale-load race regression tests
         run: npm run test:teacher-dashboard-load-race
+      - name: Run teacher term score index regression tests
+        run: npm run test:teacher-term-score-index
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
