@@ -31,10 +31,13 @@ test('admin dashboard rejects any failed dataset before writing any shared cache
   assert.ok(firstCacheWrite > errorValidation);
 });
 
-test('admin dashboard discards results from a previous signed-in session', () => {
-  const generationCheck = body.indexOf('if (sessionGeneration !== appSessionGeneration) return;');
+test('admin dashboard discards results after logout or account replacement', () => {
+  const userCapture = body.indexOf('const sessionUserId = currentUser && currentUser.id;');
+  const sessionGuard = body.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;');
   const firstCacheWrite = body.indexOf('studentsCache = results[0].data || [];');
 
-  assert.ok(generationCheck >= 0, 'session generation guard must exist');
-  assert.ok(firstCacheWrite > generationCheck, 'old session results must be discarded before cache writes');
+  assert.ok(userCapture >= 0, 'admin load must capture the initiating account');
+  assert.ok(sessionGuard > userCapture, 'admin load must verify the initiating account is still active');
+  assert.ok(firstCacheWrite > sessionGuard, 'stale account results must be discarded before cache writes');
+  assert.match(body, /if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/g);
 });
