@@ -234,21 +234,17 @@ function getOverviewScoreCandidates(examId, className, subject, search, matchedS
   // 若既有考試／班級／科目索引更小，則保留原候選集，避免建立更大的暫存陣列。
   if (search && matchedStudentIds && matchedStudentIds.size) {
     let matchingScoreCount = 0;
-    const studentScoreLists = [];
+    const searchCandidates = [];
     for (const studentId of matchedStudentIds) {
       const studentScores = indexes.scoresByStudent.get(String(studentId)) || [];
       matchingScoreCount += studentScores.length;
       if (matchingScoreCount >= candidates.length) {
-        studentScoreLists.length = 0;
+        searchCandidates.length = 0;
         break;
       }
-      studentScoreLists.push(studentScores);
+      searchCandidates.push(...studentScores);
     }
-    if (matchingScoreCount < candidates.length) {
-      const searchCandidates = [];
-      studentScoreLists.forEach(studentScores => searchCandidates.push(...studentScores));
-      candidates = searchCandidates;
-    }
+    if (matchingScoreCount < candidates.length) candidates = searchCandidates;
   }
   return candidates;
 }
