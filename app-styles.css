@@ -1232,3 +1232,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .teacher-term-roster-table th,.teacher-term-roster-table td { padding:10px 6px; font-size:16px; }
   .teacher-term-roster-score { font-size:18px; }
 }
+
+/* 家長端學生區塊：移除最外層卡片邊框，保留內部成績與統計卡片樣式。 */
+.parent-page .student-card { border:0; }
