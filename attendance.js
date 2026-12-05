@@ -150,7 +150,7 @@ function attendanceInjectStyles() {
     ".attendance-record-table .attendance-status-select{border-radius:8px!important;overflow:hidden}",
     ".attendance-record-table .attendance-late-input{width:100px!important;min-width:100px!important;max-width:100px!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box;text-align:center;font-size: 18px;}",
     ".attendance-record-table .attendance-checkin-select{width:100px!important;min-width:100px!important;max-width:100px!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box;}",
-    ".attendance-record-table .attendance-late-input.has-late-value{color:#d32626;font-weight:400}",
+    ".attendance-record-table .attendance-late-input.has-late-value{color:#d32626!important;font-weight:400!important;font-style:normal!important}",
     ".attendance-record-table .attendance-checkin-select.is-unchecked{color:#d32626;font-weight:800}",
     ".attendance-record-table tbody td{padding:2px 8px!important;line-height:1.2!important;vertical-align:middle}",
     ".attendance-record-table tbody td:nth-child(2) strong{font-weight:400!important}",
@@ -597,7 +597,7 @@ async function loadAttendanceSessionStudents() {
   }).join("");
 
   panel.innerHTML =
-    "<h3>" + attendanceEscape(attendanceSelectedDate) + "　" +
+    "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
       attendanceEscape(attendanceSelectedSession.time) + "　" +
       attendanceEscape(attendanceSelectedSession.className) + "　" +
       attendanceEscape(attendanceSelectedSession.subject) + "</h3>" +
