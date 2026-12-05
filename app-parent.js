@@ -96,6 +96,21 @@ function getParentAttendanceWeekPeriod(taiwanDateTime) {
   return { start: weekStartISO, end: weekEndISO };
 }
 
+function formatParentExamDateRange(exam) {
+  if (!exam) return "—";
+  const start = exam.start_date ? String(exam.start_date).slice(0, 10) : "";
+  const end = exam.end_date ? String(exam.end_date).slice(0, 10) : "";
+  const startMatch = start.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const endMatch = end.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const formatStart = startMatch ? startMatch[1] + "/" + startMatch[2] + "/" + startMatch[3] : (start || "—");
+  const formatEnd = endMatch
+    ? (startMatch && startMatch[1] === endMatch[1] ? endMatch[2] + "/" + endMatch[3] : endMatch[1] + "/" + endMatch[2] + "/" + endMatch[3])
+    : end;
+  if (!start) return formatEnd || exam.title || "未設定日期";
+  if (!end || start === end) return formatStart;
+  return formatStart + "~" + formatEnd;
+}
+
 function summarizeParentAttendanceRecords(records) {
   return (records || []).reduce(function (summary, record) {
     if (record.attendance_status === "normal") {
@@ -618,7 +633,7 @@ async function renderParentDashboard() {
 
       return (
         "<div class='panel parent-weekly-exam-card'>" +
-          "<h3>" + escapeHtml(formatDateRange(exam)) + "</h3>" +
+          "<h3>" + escapeHtml(formatParentExamDateRange(exam)) + "</h3>" +
           (
             released
               ? buildParentScoreTable(student, exam)
