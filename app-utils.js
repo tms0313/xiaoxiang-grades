@@ -41,6 +41,25 @@ function formatDate(value) {
   return String(value).slice(0, 10);
 }
 
+function formatWeeklyExamDateRange(exam) {
+  if (!exam) return "—";
+  const start = exam.start_date ? String(exam.start_date).slice(0, 10) : "";
+  const end = exam.end_date ? String(exam.end_date).slice(0, 10) : "";
+  const startMatch = start.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const endMatch = end.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const formattedStart = startMatch
+    ? startMatch[1] + "/" + startMatch[2] + "/" + startMatch[3]
+    : (start || "—");
+  const formattedEnd = endMatch
+    ? (startMatch && startMatch[1] === endMatch[1]
+      ? endMatch[2] + "/" + endMatch[3]
+      : endMatch[1] + "/" + endMatch[2] + "/" + endMatch[3])
+    : end;
+  if (!start) return formattedEnd || exam.title || "未設定日期";
+  if (!end || start === end) return formattedStart;
+  return formattedStart + "~" + formattedEnd;
+}
+
 function formatDateRange(exam) {
   if (!exam) return "—";
 
