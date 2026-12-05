@@ -1,5 +1,28 @@
 // 教師可檢視的段考成績（由受權限控管的 RPC 回傳單一科目分數）。
 var teacherTermExamScoresCache = [];
+// 依學生、學年度、學期、段考次數及科目建立索引，避免教師頁每次渲染逐筆掃描段考成績。
+var teacherTermExamScoresByKey = new Map();
+
+function getTeacherTermExamScoreKey(studentId, year, semester, examNumber, subject) {
+  return JSON.stringify([
+    String(studentId),
+    String(year || ""),
+    String(semester || ""),
+    Number(examNumber),
+    String(subject || "")
+  ]);
+}
+
+function getTeacherTermExamScore(studentId, selectedExam, subject) {
+  if (!selectedExam) return null;
+  return teacherTermExamScoresByKey.get(getTeacherTermExamScoreKey(
+    studentId,
+    selectedExam.year,
+    selectedExam.semester,
+    selectedExam.examNumber,
+    subject
+  )) || null;
+}
 // 教師目前選取的段考學年度／學期／次數。
 var teacherSelectedTermExamKey = "";
 var teacherSelectedTermClassName = "all";
@@ -36,6 +59,7 @@ async function renderTeacherDashboard() {
     teacherStudentSubjectsCache = [];
     teacherScoresCache = [];
     teacherTermExamScoresCache = [];
+    teacherTermExamScoresByKey = new Map();
     teacherPermittedSubjectsByClass = new Map();
     teacherStudentsByClassSubject = new Map();
     teacherScoresByStudentExamSubject = new Map();
@@ -171,6 +195,18 @@ async function renderTeacherDashboard() {
     if (result.error) throw new Error("段考成績讀取失敗：" + result.error.message);
   }
   teacherTermExamScoresCache = teacherTermExamResults.flatMap(result => result.data || []);
+  teacherTermExamScoresByKey = new Map();
+  teacherTermExamScoresCache.forEach(function (record) {
+    const key = getTeacherTermExamScoreKey(
+      record.student_id,
+      record.academic_year,
+      record.semester,
+      record.exam_number,
+      record.subject
+    );
+    // 若舊資料存在重複鍵，保留原本 find() 會回傳的第一筆紀錄。
+    if (!teacherTermExamScoresByKey.has(key)) teacherTermExamScoresByKey.set(key, record);
+  });
 
   // 教師頁切換考試或班級時重用授課、修課與成績索引，避免每次重新掃描完整快取。
   teacherPermittedSubjectsByClass = new Map();
@@ -305,16 +341,10 @@ function renderTeacherResults() {
         });
       });
 
-      const subjectTermScores = teacherTermExamScoresCache.filter(item => item.subject === subject);
       const selectedTermExam = teacherTermExamOptions.find(item => item.key === teacherSelectedTermExamKey) || null;
       const renderStudentTermScores = function (student) {
         if (!selectedTermExam) return "<div class='teacher-term-empty'>請選擇段考</div>";
-        const record = subjectTermScores.find(item =>
-          String(item.student_id) === String(student.id) &&
-          String(item.academic_year) === selectedTermExam.year &&
-          item.semester === selectedTermExam.semester &&
-          Number(item.exam_number) === selectedTermExam.examNumber
-        );
+        const record = getTeacherTermExamScore(student.id, selectedTermExam, subject);
         if (!record) return "<div class='teacher-term-empty'>尚無段考成績</div>";
         const termScore = record.score == null ? null : Number(record.score);
         const termScoreClass = termScore !== null && Number.isFinite(termScore) && termScore < 60
@@ -389,12 +419,7 @@ function renderTeacherResults() {
       // 段考名冊依授課班級完整列出；已登記的段考成績不受 student_subjects 狀態影響。
       const students = teacherStudentsCache.filter(student => student.class_name === currentRosterClass);
       const rows = students.map(student => {
-        const record = selectedTermExam && teacherTermExamScoresCache.find(item =>
-          String(item.student_id) === String(student.id) && item.subject === subject &&
-          String(item.academic_year) === selectedTermExam.year &&
-          item.semester === selectedTermExam.semester &&
-          Number(item.exam_number) === selectedTermExam.examNumber
-        );
+        const record = getTeacherTermExamScore(student.id, selectedTermExam, subject);
         return { student, record };
       }).sort((a, b) => {
         const scoreA = a.record && a.record.score != null && Number.isFinite(Number(a.record.score))
