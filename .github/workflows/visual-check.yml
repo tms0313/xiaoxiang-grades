@@ -51,6 +51,7 @@ jobs:
           node --check tests/overview-pagination.unit.cjs
           node --check tests/overview-class-search-index.unit.cjs
           node --check tests/overview-status-filter-cache.unit.cjs
+          node --check tests/overview-date-sort.unit.cjs
           node --check tests/overview-missing-selection.unit.cjs
           node --check tests/overview-batch-exclusion-dedupe.unit.cjs
           node --check tests/overview-exclusion-cache.unit.cjs
