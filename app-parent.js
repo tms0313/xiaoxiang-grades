@@ -617,7 +617,7 @@ async function renderParentDashboard() {
         : "";
 
       return (
-        "<div class='panel'>" +
+        "<div class='panel parent-weekly-exam-card'>" +
           "<h3>" + escapeHtml(formatDateRange(exam)) + "</h3>" +
           (
             released
