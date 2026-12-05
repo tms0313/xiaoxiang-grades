@@ -170,3 +170,39 @@ test('overview renderer passes the class index to matched-student lookup', () =>
   assert.match(renderer, /studentsByClass,/);
   assert.match(renderer, /search, className, studentsCache, studentSearchIndex, studentsByClass/);
 });
+
+
+test('student search builds a smaller candidate list in one pass without changing student order', () => {
+  const first = [{ id: 'score-1', student_id: 's1' }, { id: 'score-2', student_id: 's1' }];
+  const second = [{ id: 'score-3', student_id: 's2' }];
+  const indexes = {
+    scoresByExam: new Map(),
+    scoresByClass: new Map(),
+    scoresBySubject: new Map(),
+    scoresByStudent: new Map([['s1', first], ['s2', second]])
+  };
+  const result = getScoreCandidates(
+    '', '', '', '王', new Set(['s1', 's2']),
+    [...first, ...second, { id: 'score-4', student_id: 's3' }],
+    indexes
+  );
+  assert.deepEqual(Array.from(result, score => score.id), ['score-1', 'score-2', 'score-3']);
+});
+
+test('student search abandons its temporary candidate list when it is not smaller', () => {
+  const allScores = [
+    { id: 'score-1', student_id: 's1' },
+    { id: 'score-2', student_id: 's2' }
+  ];
+  const indexes = {
+    scoresByExam: new Map(),
+    scoresByClass: new Map(),
+    scoresBySubject: new Map(),
+    scoresByStudent: new Map([
+      ['s1', [allScores[0]]],
+      ['s2', [allScores[1]]]
+    ])
+  };
+  const result = getScoreCandidates('', '', '', '王', new Set(['s1', 's2']), allScores, indexes);
+  assert.strictEqual(result, allScores);
+});
