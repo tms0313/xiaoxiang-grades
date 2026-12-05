@@ -97,6 +97,8 @@ jobs:
         run: npm run test:admin-data-atomic-load
       - name: Run auth profile query failure regression tests
         run: npm run test:auth-profile-query-errors
+      - name: Run logout failure session integrity tests
+        run: npm run test:logout-failure-session
       - name: Run auth startup listener ordering tests
         run: npm run test:auth-startup-listener
       - name: Run shared paginated fetch error recovery tests
