@@ -19,7 +19,7 @@ function renderExport() {
           escapeHtml(exam.id) +
         "'>" +
         "<span class='export-period-date'>" +
-          escapeHtml(formatDateRange(exam)) +
+          escapeHtml(formatWeeklyExamDateRange(exam)) +
         "</span>" +
       "</label>"
     );
@@ -148,7 +148,7 @@ function exportCsv() {
     if (!student || !exam) return;
 
     rows.push([
-      formatDateRange(exam),
+      formatWeeklyExamDateRange(exam),
       student.class_name,
       student.student_code,
       student.full_name,
