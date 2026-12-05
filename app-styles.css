@@ -1235,3 +1235,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 /* 家長端學生區塊：移除最外層卡片邊框，保留內部成績與統計卡片樣式。 */
 .parent-page .student-card { border:0; }
+
+/* 教師查詢頁：移除班級成績區塊最外層框線，保留範圍分組及成績列分隔線。 */
+.teacher-page .teacher-class-panel { border:0; box-shadow:none; }
