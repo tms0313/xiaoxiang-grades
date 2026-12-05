@@ -39,6 +39,7 @@
     "test:student-review-default-previous-week": "node --test tests/student-review-default-previous-week.unit.cjs",
     "test:student-review-load-race": "node --test tests/student-review-load-race.unit.cjs",
     "test:teacher-dashboard-load-race": "node --test tests/teacher-dashboard-load-race.unit.cjs",
+    "test:teacher-term-score-index": "node --test tests/teacher-dashboard-load-race.unit.cjs",
     "test:guardian-filter-render": "node --test tests/guardian-filter-render.unit.cjs",
     "test:guardian-active-student-sort-cache": "node --test tests/guardian-filter-render.unit.cjs",
     "test:term-exam-record-filter": "node --test tests/term-exam-record-filter.unit.cjs",
