@@ -38,7 +38,9 @@ function showMessage(message, type, keepScrollPosition) {
 
 function formatDate(value) {
   if (!value) return "—";
-  return String(value).slice(0, 10);
+  const date = String(value).slice(0, 10);
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? match[1] + "/" + match[2] + "/" + match[3] : date;
 }
 
 function formatWeeklyExamDateRange(exam) {
