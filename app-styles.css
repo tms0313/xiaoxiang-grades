@@ -1239,3 +1239,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 /* 教師查詢頁：移除班級成績區塊最外層框線，保留範圍分組及成績列分隔線。 */
 .teacher-page .teacher-class-panel { border:0; box-shadow:none; }
 
+
+@media(max-width:600px) {
+  /* 家長端每週成績外框向左右延伸至學生卡片內容邊緣。 */
+  .parent-page .parent-weekly-exam-card {
+    box-sizing:border-box;
+    width:calc(100% + 30px);
+    margin-left:-15px;
+    margin-right:-15px;
+  }
+}
