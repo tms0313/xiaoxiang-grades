@@ -291,7 +291,9 @@
     link.href = "#admin/monthlyAttendanceReviews";
     link.dataset.tab = "monthlyAttendanceReviews";
     link.textContent = "每月出席檢閱";
-    tabs.appendChild(link);
+    const loginLogsTab = tabs.querySelector("[data-tab='logs']");
+    if (loginLogsTab) tabs.insertBefore(link, loginLogsTab);
+    else tabs.appendChild(link);
   }
 
   function observeApp() {
