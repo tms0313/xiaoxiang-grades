@@ -119,6 +119,21 @@ async function handleLogout() {
   loginPage();
 }
 
+async function signOutAfterProfileAccessFailure(message) {
+  try {
+    const result = await db.auth.signOut();
+    if (result && result.error) throw result.error;
+  } catch (error) {
+    // 無法確認登出時，不切換成已登出畫面，避免 Session 與畫面狀態不一致。
+    showMessage("安全登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後重新整理。", "error");
+    return false;
+  }
+
+  loginPage();
+  showMessage(message, "error");
+  return true;
+}
+
 async function loadCurrentProfile() {
   const sessionGeneration = appSessionGeneration;
   const profileUserId = currentUser && currentUser.id;
@@ -161,9 +176,7 @@ async function loadCurrentProfile() {
 
   if (!result.data) {
     if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
-    await db.auth.signOut();
-    loginPage();
-    showMessage("找不到使用者資料，請聯絡管理員。", "error");
+    await signOutAfterProfileAccessFailure("找不到使用者資料，請聯絡管理員。");
     return;
   }
 
@@ -177,9 +190,7 @@ async function loadCurrentProfile() {
 
   if (!["admin", "parent", "teacher"].includes(currentProfile.role)) {
     if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
-    await db.auth.signOut();
-    loginPage();
-    showMessage("此帳號沒有系統使用權限。", "error");
+    await signOutAfterProfileAccessFailure("此帳號沒有系統使用權限。");
     return;
   }
 
