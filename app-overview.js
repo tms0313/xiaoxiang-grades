@@ -336,7 +336,8 @@ function getOverviewCachedStatusRows(rows, status, scoreClassFn, cache, compareR
 }
 
 function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
-  if (a.date !== b.date) return b.date.localeCompare(a.date);
+  // 考試日期為固定年月日格式，直接字串比較即可維持新到舊排序，避免排序熱路徑反覆呼叫 localeCompare。
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
   const examCompare = a.examId.localeCompare(b.examId);
   if (examCompare !== 0) return examCompare;
   const classCompare = classCollator.compare(a.className, b.className);
