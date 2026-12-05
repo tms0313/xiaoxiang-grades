@@ -122,6 +122,9 @@ function createHarness() {
     },
     formatDateRange(exam) {
       return exam.id;
+    },
+    formatWeeklyExamDateRange(exam) {
+      return exam.id;
     }
   };
 
