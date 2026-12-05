@@ -123,11 +123,24 @@ async function loadCurrentProfile() {
     return;
   }
 
-  const result = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", profileUserId)
-    .maybeSingle();
+  let result;
+  try {
+    result = await db
+      .from("profiles")
+      .select("role")
+      .eq("id", profileUserId)
+      .maybeSingle();
+  } catch (error) {
+    // 網路中斷或查詢 Promise rejected 時，顯示可理解的錯誤，不留下未處理例外。
+    if (
+      sessionGeneration !== appSessionGeneration ||
+      !currentUser ||
+      String(currentUser.id) !== String(profileUserId)
+    ) return;
+    if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
+    showMessage("讀取使用者資料失敗：" + (error && error.message ? error.message : String(error)), "error");
+    return;
+  }
 
   // 若查詢期間已登出或換帳號，不採用舊使用者的 profile 結果。
   if (
