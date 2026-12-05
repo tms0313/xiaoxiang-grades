@@ -1296,4 +1296,4 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   }
 }
 
-@media(max-width:600px){.parent-monthly-review-action{width:100%;align-items:center}.parent-monthly-review-btn{width:90%;max-width:none}}
+@media(max-width:600px){.parent-monthly-review-action{width:100%;align-items:center}.parent-monthly-review-btn{width:100% !important;max-width:none;box-sizing:border-box}}
