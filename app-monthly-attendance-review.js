@@ -139,6 +139,12 @@
     const originalRenderAdminTab = window.renderAdminTab;
     window.renderAdminTab = function () {
       if (activeTab === "monthlyAttendanceReviews") {
+        const adminTabs = document.getElementById("adminTabs");
+        if (adminTabs) {
+          adminTabs.querySelectorAll(".tab-btn").forEach(function (button) {
+            button.classList.toggle("active", button.dataset.tab === activeTab);
+          });
+        }
         renderMonthlyAttendanceReviewRecords();
         return;
       }
