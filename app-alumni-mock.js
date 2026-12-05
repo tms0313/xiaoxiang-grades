@@ -29,7 +29,7 @@ async function renderAlumniMockScores() {
       "<form id='alumniScoreForm'>" +
         "<div class='alumni-score-basic-grid'>" +
           "<div class='field'><label for='alumniAcademicYear'>學年度</label><input id='alumniAcademicYear' type='text' placeholder='例如：114學年度' maxlength='30' required></div>" +
-          "<div class='field'><label for='alumniStudentName'>學生姓名</label><input id='alumniStudentName' type='text' maxlength='50' required></div>" +
+          "<div class='field'><label for='alumniStudentName'>學生姓名</label><select id='alumniStudentName' required><option value=''>請選擇國三學生</option></select></div>" +
           "<div class='field'><label for='alumniExamScope'>新增類型</label><select id='alumniExamScope' required><option value=''>請選擇類型</option><option value='班內模考'>班內模考</option><option value='正式模考'>北北基模考</option><option value='會考'>會考</option></select></div>" +
           "<div class='field' id='alumniExamRangeField'><label for='alumniExamRange'>考試範圍</label><input id='alumniExamRange' type='text' maxlength='100' placeholder='例如：第一次模擬考全範圍' required></div>" +
           "<div class='field alumni-rank-field' id='alumniGenderRankField' style='display:none'><label for='alumniGenderRank'>區（男／女）排名</label><input id='alumniGenderRank' type='number' min='1' step='1' placeholder='請輸入名次'></div>" +
@@ -63,6 +63,36 @@ async function renderAlumniMockScores() {
 
   let editingId = "";
   let records = [];
+
+  // 模考成績新增時僅提供目前在籍的國三學生；編輯舊資料時保留原學生姓名選項。
+  const grade3Students = (Array.isArray(studentsCache) ? studentsCache : [])
+    .filter(function (student) {
+      return student && student.is_active !== false && isGrade3Class(student.class_name) &&
+        String(student.full_name || "").trim();
+    })
+    .slice()
+    .sort(function (a, b) {
+      return STUDENT_CODE_COLLATOR.compare(
+        String(a.student_code || ""),
+        String(b.student_code || "")
+      ) || STUDENT_NAME_COLLATOR.compare(String(a.full_name || ""), String(b.full_name || ""));
+    });
+
+  function renderAlumniStudentOptions(selectedName) {
+    const select = $("alumniStudentName");
+    const names = Array.from(new Set(grade3Students.map(function (student) {
+      return String(student.full_name || "").trim();
+    })));
+    const selected = String(selectedName || "").trim();
+    if (selected && !names.includes(selected)) names.push(selected);
+    select.innerHTML = "<option value=''>請選擇國三學生</option>" +
+      names.map(function (name) {
+        return "<option value='" + escapeHtml(name) + "'>" + escapeHtml(name) + "</option>";
+      }).join("");
+    select.value = selected;
+  }
+
+  renderAlumniStudentOptions();
   const fields = [
     ["chinese", "alumniChinese"],
     ["math", "alumniMath"],
@@ -124,7 +154,7 @@ async function renderAlumniMockScores() {
   function startEdit(record) {
     editingId = String(record.id);
     $("alumniAcademicYear").value = record.academic_year || "";
-    $("alumniStudentName").value = record.student_name || "";
+    renderAlumniStudentOptions(record.student_name || "");
     $("alumniExamScope").value = record.exam_scope || "";
     $("alumniExamRange").value = record.exam_range || "";
     $("alumniGenderRank").value = record.district_gender_rank == null ? "" : record.district_gender_rank;
