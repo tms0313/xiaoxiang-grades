@@ -419,7 +419,6 @@ async function renderParentDashboard() {
     // 顯示最近一次週六 18:00 已發布的出缺席週，並明確標示實際統計日期。
     const periodStart = weekStartISO.replace(/-/g, "/").slice(5);
     const periodEnd = weekEndISO.replace(/-/g, "/").slice(5);
-    const sameMonth = weekStartISO.slice(0, 7) === weekEndISO.slice(0, 7);
     const periodLabel = periodStart + "~" + periodEnd;
     const sectionStart =
       "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
