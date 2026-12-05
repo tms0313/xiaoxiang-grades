@@ -1251,7 +1251,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 家長與教師底部操作列：縮小按鈕並保留按鈕間距 */
+/* 家長與教師底部操作列：按鈕再縮小約 10%，並保留按鈕間距 */
 .parent-bottom-nav,
 .teacher-bottom-nav {
   display:flex !important;
@@ -1264,13 +1264,21 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 .parent-bottom-nav .parent-action-btn,
 .teacher-bottom-nav .parent-action-btn {
-  flex:0 1 240px !important;
+  flex:0 1 216px !important;
   width:auto !important;
-  max-width:240px;
+  max-width:216px;
   min-width:0 !important;
-  min-height:56px;
+  min-height:50px;
+  font-size:16px !important;
+  padding:4px 7px;
   margin:0 !important;
   box-sizing:border-box;
+}
+.parent-bottom-nav .parent-action-icon,
+.teacher-bottom-nav .parent-action-icon {
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
 }
 @media (max-width:600px) {
   .parent-bottom-nav,
@@ -1281,9 +1289,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   }
   .parent-bottom-nav .parent-action-btn,
   .teacher-bottom-nav .parent-action-btn {
-    flex:1 1 0 !important;
+    flex:0 1 216px !important;
     width:auto !important;
-    max-width:240px;
+    max-width:216px;
     min-width:0 !important;
   }
 }
