@@ -422,7 +422,7 @@ async function renderParentDashboard() {
     const periodLabel = periodStart + "~" + periodEnd;
     const sectionStart =
       "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
-        "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 出缺席統計</h3>";
+        "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 統計</h3>";
     const monthlySummary = parentMonthlyAttendanceByStudent.get(String(student.id)) || {
       lateMinutes: 0,
       uncheckedCount: 0
@@ -453,7 +453,7 @@ async function renderParentDashboard() {
       return "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
         monthlySection +
         "<div class='parent-weekly-attendance'>" +
-          "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 出缺席統計</h3>" +
+          "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 統計</h3>" +
           "<div class='parent-attendance-error' role='alert'>出缺席資料暫時無法讀取，請稍後再試。</div>" +
         "</div>" +
       "</section>";
@@ -470,7 +470,7 @@ async function renderParentDashboard() {
       "<section class='parent-attendance-summary' aria-label='出缺席統計：" + periodLabel + "'>" +
         monthlySection +
         "<div class='parent-weekly-attendance'>" +
-        "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 出缺席統計</h3>" +
+        "<h3 class='parent-attendance-summary-title'>" + periodLabel + " 統計</h3>" +
         "<div class='parent-attendance-summary-grid'>" +
           "<div class='parent-attendance-stat'>" +
             "<div><span class='parent-attendance-stat-label'>" + (hasLate ? "遲到" : "無遲到紀錄") + "</span></div>" +
