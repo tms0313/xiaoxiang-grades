@@ -57,7 +57,8 @@
     "test:parent-review-requirement": "node --test tests/parent-review-requirement.unit.cjs",
     "test:fetch-all-rows-errors": "node --test tests/fetch-all-rows-errors.unit.cjs",
     "test:auth-startup-listener": "node --test tests/auth-startup-listener.unit.cjs",
-    "test:admin-data-atomic-load": "node --test tests/admin-data-atomic-load.unit.cjs"
+    "test:admin-data-atomic-load": "node --test tests/admin-data-atomic-load.unit.cjs",
+    "test:auth-profile-query-errors": "node --test tests/auth-profile-query-errors.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
