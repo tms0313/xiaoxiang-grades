@@ -300,7 +300,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           examList.map(function(exam) {
             return "<option value='" + escapeHtml(exam.id) + "' " +
               (String(exam.id) === currentExamId ? "selected" : "") + ">" +
-              escapeHtml(formatDateRange(exam)) + "</option>";
+              escapeHtml(formatWeeklyExamDateRange(exam)) + "</option>";
           }).join("") +
         "</select>" +
       "</div>" +
