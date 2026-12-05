@@ -93,3 +93,14 @@ test('admin score cache replacement rebuilds all indexes only when revision rema
   assert.match(guardedBlock, /rebuildScoresByIdCache\(\)/);
   assert.match(guardedBlock, /invalidateAdminHighestPreviewCache\(\)/);
 });
+
+
+test('partial batch success refreshes existing-score list but preserves bulk rows with failures', () => {
+  const start = bulkSource.indexOf('async function saveBulkScores(');
+  const end = bulkSource.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
+  const handler = bulkSource.slice(start, end);
+  const existingRefresh = handler.indexOf('if (saved) renderExistingWeeklyScores();');
+  const bulkRefresh = handler.indexOf('if (!failures.length) renderBulkScoreEntryRows();');
+  assert.ok(existingRefresh >= 0, 'successful rows must refresh the existing-score list');
+  assert.ok(bulkRefresh > existingRefresh, 'bulk inputs must only rerender when no rows failed');
+});
