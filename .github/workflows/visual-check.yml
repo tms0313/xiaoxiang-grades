@@ -147,6 +147,8 @@ jobs:
         run: npm run test:overview-class-search-index
       - name: Run weekly overview status filter cache tests
         run: npm run test:overview-status-filter-cache
+      - name: Run weekly overview render index reuse tests
+        run: npm run test:overview-render-index-reuse
       - name: Run weekly overview missing reminder selection tests
         run: npm run test:overview-missing-selection
       - name: Run weekly overview batch exclusion deduplication tests
