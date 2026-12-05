@@ -59,7 +59,8 @@
     "test:auth-startup-listener": "node --test tests/auth-startup-listener.unit.cjs",
     "test:admin-data-atomic-load": "node --test tests/admin-data-atomic-load.unit.cjs",
     "test:auth-profile-query-errors": "node --test tests/auth-profile-query-errors.unit.cjs",
-    "test:logout-failure-session": "node --test tests/logout-failure-session.unit.cjs"
+    "test:logout-failure-session": "node --test tests/logout-failure-session.unit.cjs",
+    "test:auth-forced-signout-errors": "node --test tests/auth-forced-signout-errors.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
