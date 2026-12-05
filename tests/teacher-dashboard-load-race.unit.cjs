@@ -45,3 +45,29 @@ test('teacher dashboard stale batch guard runs before error handling and cache w
   assert.ok(errorHandlingIndex > guardIndex, 'stale batch guard must precede query error handling');
   assert.ok(cacheWriteIndex > errorHandlingIndex, 'stale batch guard must precede shared score cache writes');
 });
+
+
+test('teacher term exam results are indexed once and preserve the first matching record', () => {
+  assert.match(source, /var teacherTermExamScoresByKey = new Map\(\);/);
+  assert.match(source, /function getTeacherTermExamScoreKey\(/);
+  assert.match(source, /function getTeacherTermExamScore\(/);
+  assert.match(
+    source,
+    /if \(!teacherTermExamScoresByKey\.has\(key\)\) teacherTermExamScoresByKey\.set\(key, record\);/,
+    'duplicate keys must preserve the first record, matching Array.find() behavior'
+  );
+  assert.match(
+    source,
+    /teacherTermExamScoresCache\.forEach\(function \(record\)/,
+    'the lookup index must be built once after the RPC results are loaded'
+  );
+});
+
+test('teacher term exam rendering uses indexed lookups instead of scanning all records per student', () => {
+  const renderStart = source.indexOf('function renderTeacherResults()');
+  const renderBlock = source.slice(renderStart);
+  assert.ok(renderStart >= 0, 'teacher result renderer must exist');
+  assert.match(renderBlock, /getTeacherTermExamScore\(student\.id, selectedTermExam, subject\)/);
+  assert.doesNotMatch(renderBlock, /teacherTermExamScoresCache\.find\(/);
+  assert.doesNotMatch(renderBlock, /subjectTermScores\.find\(/);
+});
