@@ -419,6 +419,10 @@ async function saveScore(event) {
     if (result.error) throw result.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     upsertScoreToLocalCache(result.data);
+    if (typeof setWeeklyScoreEntryStatus === "function") {
+      try { await setWeeklyScoreEntryStatus("in_progress"); }
+      catch (statusError) { console.warn("更新週考登錄狀態失敗：", statusError); }
+    }
     scoreEntrySavedCount += 1;
     clearScoreEntryDraft();
     updateScoreStudentOptions(true);
