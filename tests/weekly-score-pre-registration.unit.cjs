@@ -77,6 +77,6 @@ test('new score entry still requires a non-empty scope', () => {
   const start = bulk.indexOf('function renderBulkScoreEntryRows()');
   const end = bulk.indexOf('function renderExistingWeeklyScores()', start);
   const renderer = bulk.slice(start, end);
-  assert.match(renderer, /!String\\(\\$\\("scoreScope"\\)\\.value \\|\\| ""\\)\\.trim\\(\\)/);
+  assert.ok(renderer.includes('!String($("scoreScope").value || "").trim()'));
   assert.match(renderer, /請先選擇考試週期、班級、科目，並填寫考試範圍/);
 });
