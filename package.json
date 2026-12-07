@@ -63,7 +63,8 @@
     "test:admin-data-atomic-load": "node --test tests/admin-data-atomic-load.unit.cjs",
     "test:auth-profile-query-errors": "node --test tests/auth-profile-query-errors.unit.cjs",
     "test:logout-failure-session": "node --test tests/logout-failure-session.unit.cjs",
-    "test:auth-forced-signout-errors": "node --test tests/auth-forced-signout-errors.unit.cjs"
+    "test:auth-forced-signout-errors": "node --test tests/auth-forced-signout-errors.unit.cjs",
+    "test:weekly-score-pre-registration": "node --test tests/weekly-score-pre-registration.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
