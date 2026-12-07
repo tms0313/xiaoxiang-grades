@@ -29,19 +29,19 @@ test('monthly summary remains hidden until the initial December 5, 2026 18:00 re
   assert.equal(beforeRelease, null);
 });
 
-test('authorized test preview can view November before release without changing the normal release gate', () => {
-  const preview = sandbox.getParentAttendanceMonthlyPeriod({
-    year: '2026', month: '12', day: '04', hour: '13'
-  }, true);
-  const regularParent = sandbox.getParentAttendanceMonthlyPeriod({
+test('monthly summary release gate applies equally to every parent account', () => {
+  const beforeRelease = sandbox.getParentAttendanceMonthlyPeriod({
     year: '2026', month: '12', day: '04', hour: '13'
   });
-  assert.deepEqual(JSON.parse(JSON.stringify(preview)), {
+  const atRelease = sandbox.getParentAttendanceMonthlyPeriod({
+    year: '2026', month: '12', day: '05', hour: '18'
+  });
+  assert.equal(beforeRelease, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(atRelease)), {
     month: '11月',
     start: '2026-11-01',
     end: '2026-11-30'
   });
-  assert.equal(regularParent, null);
 });
 
 test('first monthly summary release publishes November at December 5, 2026 18:00', () => {

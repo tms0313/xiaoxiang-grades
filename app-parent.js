@@ -35,11 +35,7 @@ function bindParentActionButtons() {
 // 15. 家長端畫面
 // ==================================================
 
-function getParentAttendanceMonthlyPeriod(taiwanDateTime, allowTestPreview) {
-  // 僅測試家長帳號可提前預覽林梃珵 2026 年 11 月月統計；正式家長仍依每月第一個週六 18:00 發布。
-  if (allowTestPreview) {
-    return { month: "11月", start: "2026-11-01", end: "2026-11-30" };
-  }
+function getParentAttendanceMonthlyPeriod(taiwanDateTime) {
   const today = new Date(Date.UTC(
     Number(taiwanDateTime.year),
     Number(taiwanDateTime.month) - 1,
@@ -267,9 +263,7 @@ async function renderParentDashboard() {
   const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday);
   const weekStartISO = attendanceWeekPeriod.start;
   const weekEndISO = attendanceWeekPeriod.end;
-  const isNovemberAttendancePreviewAccount = currentUser && currentUser.id === "61e3c4aa-f792-4ce3-8448-cda9b657e817";
-  const monthlyAttendancePreviewStudentId = "c807cff1-a724-40f9-95ad-ac0d3c7c0f85";
-  const monthlyAttendancePeriod = getParentAttendanceMonthlyPeriod(taiwanToday, isNovemberAttendancePreviewAccount);
+  const monthlyAttendancePeriod = getParentAttendanceMonthlyPeriod(taiwanToday);
 
   let parentAttendanceRecords = [];
   let parentAttendanceLoadError = null;
@@ -427,8 +421,7 @@ async function renderParentDashboard() {
       lateMinutes: 0,
       uncheckedCount: 0
     };
-    const shouldShowMonthlySummary = monthlyAttendancePeriod &&
-      (!isNovemberAttendancePreviewAccount || String(student.id) === monthlyAttendancePreviewStudentId);
+    const shouldShowMonthlySummary = Boolean(monthlyAttendancePeriod);
     const monthlySection = !shouldShowMonthlySummary ? "" :
       "<div class='parent-monthly-attendance'>" +
         "<h3 class='parent-attendance-summary-title parent-attendance-month-title'>" +
