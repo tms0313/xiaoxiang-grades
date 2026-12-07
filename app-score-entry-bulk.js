@@ -45,6 +45,160 @@ function getWeeklyScoreEntryRefreshTargets(controlId) {
 }
 
 // 對外初始化入口：批次模組自行管理篩選、既有成績及批次名冊的事件與渲染。
+
+let weeklyScoreEntryStatusRequestId = 0;
+
+function getWeeklyScoreEntryCondition() {
+  return {
+    exam_id: $("scoreExam") ? $("scoreExam").value : "",
+    class_name: $("scoreClass") ? $("scoreClass").value : "",
+    subject: $("scoreSubject") ? $("scoreSubject").value : "",
+    scope: $("scoreScope") ? $("scoreScope").value.trim() : ""
+  };
+}
+
+function getWeeklyScoreEntryStatusLabel(status) {
+  return status === "completed" ? "已完成" :
+    status === "in_progress" ? "登錄中" :
+    status === "draft" ? "已預先登錄考試範圍／待輸入成績" : "尚未預先登錄";
+}
+
+async function loadWeeklyScoreEntryStatus() {
+  const condition = getWeeklyScoreEntryCondition();
+  const target = $("weeklyScoreEntryStatus");
+  if (!target) return;
+  if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
+    target.textContent = "請先選擇考試週期、班級、科目及考試範圍。";
+    return;
+  }
+  const requestId = ++weeklyScoreEntryStatusRequestId;
+  const result = await db.from("weekly_score_entries")
+    .select("id,status")
+    .match(condition)
+    .maybeSingle();
+  if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected) return;
+  if (result.error) {
+    target.textContent = "登錄狀態讀取失敗：" + result.error.message;
+    return;
+  }
+  target.dataset.entryId = result.data ? result.data.id : "";
+  target.dataset.entryStatus = result.data ? result.data.status : "";
+  target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
+}
+
+async function saveWeeklyScoreEntryScope() {
+  const button = $("saveWeeklyScoreEntryButton");
+  const message = $("bulkScoreEntryMessage");
+  if (!button || button.disabled) return;
+  const condition = getWeeklyScoreEntryCondition();
+  if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
+    message.textContent = "請先完整選擇考試週期、班級、科目並填寫考試範圍。";
+    message.className = "system-message error"; message.style.display = "block"; return;
+  }
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
+  button.disabled = true; button.textContent = "儲存中…";
+  try {
+    const existing = await db.from("weekly_score_entries").select("status")
+      .match(condition).maybeSingle();
+    if (existing.error) throw existing.error;
+    const result = await db.from("weekly_score_entries").upsert({
+      ...condition,
+      status: existing.data ? existing.data.status : "draft",
+      created_by: sessionUserId,
+      updated_by: sessionUserId,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "exam_id,class_name,subject,scope" })
+      .select("id,status").single();
+    if (result.error) throw result.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const target = $("weeklyScoreEntryStatus");
+    if (target) {
+      target.dataset.entryId = result.data.id;
+      target.dataset.entryStatus = result.data.status;
+      target.textContent = getWeeklyScoreEntryStatusLabel(result.data.status);
+    }
+    message.textContent = "考試範圍已預先儲存；目前尚未建立任何學生分數。";
+    message.className = "system-message success"; message.style.display = "block";
+  } catch (error) {
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    message.textContent = "預先儲存考試範圍失敗：" + error.message;
+    message.className = "system-message error"; message.style.display = "block";
+  } finally {
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
+      button.disabled = false; button.textContent = "預先儲存考試範圍";
+    }
+  }
+}
+
+async function completeWeeklyScoreEntry() {
+  const button = $("completeWeeklyScoreEntryButton");
+  const message = $("bulkScoreEntryMessage");
+  if (!button || button.disabled) return;
+  const condition = getWeeklyScoreEntryCondition();
+  if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
+    message.textContent = "請先選擇考試週期、班級、科目及考試範圍。";
+    message.className = "system-message error"; message.style.display = "block"; return;
+  }
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  button.disabled = true; button.textContent = "確認中…";
+  try {
+    const entryResult = await db.from("weekly_score_entries").select("id,status")
+      .match(condition).maybeSingle();
+    if (entryResult.error) throw entryResult.error;
+    if (!entryResult.data) throw new Error("請先按「預先儲存考試範圍」。");
+    const students = getSortedWeeklyScoreEntryStudents(
+      scoreEntryStudentsByClassSubject.get(JSON.stringify([condition.class_name, condition.subject])) || []
+    );
+    if (!students.length) throw new Error("此班沒有設定修讀該科目的在學學生。");
+    const scoreResult = await db.from("scores")
+      .select("student_id,score,correct_count,grade_level")
+      .eq("exam_id", condition.exam_id)
+      .eq("subject", condition.subject)
+      .eq("scope", condition.scope);
+    if (scoreResult.error) throw scoreResult.error;
+    const byStudent = new Map((scoreResult.data || []).map(item => [String(item.student_id), item]));
+    const grade3 = isGrade3Class(condition.class_name);
+    const grade3Math = isGrade3Math(condition.class_name, condition.subject);
+    const missing = students.filter(student => {
+      const item = byStudent.get(String(student.id));
+      if (!item) return true;
+      if (item.grade_level === "請假") return false;
+      if (grade3Math) return item.score == null;
+      if (grade3) return item.correct_count == null;
+      return item.score == null;
+    });
+    if (missing.length) {
+      const names = missing.slice(0, 8).map(student => student.full_name);
+      const suffix = missing.length > names.length ? "等" + missing.length + "位" : "";
+      throw new Error("尚有 " + missing.length + " 位學生未完成成績或請假登記：" + names.join("、") + suffix);
+    }
+    const update = await db.from("weekly_score_entries").update({
+      status: "completed", updated_by: sessionUserId, updated_at: new Date().toISOString()
+    }).eq("id", entryResult.data.id).select("id,status").single();
+    if (update.error) throw update.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const target = $("weeklyScoreEntryStatus");
+    if (target) {
+      target.dataset.entryId = update.data.id;
+      target.dataset.entryStatus = update.data.status;
+      target.textContent = getWeeklyScoreEntryStatusLabel(update.data.status);
+    }
+    message.textContent = "本班「" + condition.subject + "」考試範圍已完成登錄。";
+    message.className = "system-message success"; message.style.display = "block";
+  } catch (error) {
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    message.textContent = "尚未完成登錄：" + error.message;
+    message.className = "system-message error"; message.style.display = "block";
+  } finally {
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
+      button.disabled = false; button.textContent = "完成登錄";
+    }
+  }
+}
+
 function initializeWeeklyScoreEntryPanels() {
   rebuildScoreEntryStudentsByClassSubject();
   ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"].forEach(function (id) {
@@ -55,6 +209,12 @@ function initializeWeeklyScoreEntryPanels() {
     });
   });
   $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
+  $("saveWeeklyScoreEntryButton").addEventListener("click", saveWeeklyScoreEntryScope);
+  $("completeWeeklyScoreEntryButton").addEventListener("click", completeWeeklyScoreEntry);
+  ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"].forEach(function (id) {
+    $(id).addEventListener("change", loadWeeklyScoreEntryStatus);
+  });
+  loadWeeklyScoreEntryStatus();
   $("existingWeeklyScoresContent").addEventListener("click", async function (event) {
     const button = event.target.closest("[data-save-existing-score]");
     if (button) await saveExistingWeeklyScore(button.closest("tr[data-existing-score-id]"));
