@@ -86,6 +86,32 @@ async function loadWeeklyScoreEntryStatus() {
   target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
 }
 
+
+async function setWeeklyScoreEntryStatus(status) {
+  const condition = getWeeklyScoreEntryCondition();
+  const userId = currentUser && currentUser.id;
+  if (!userId || !condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) return;
+  const existing = await db.from("weekly_score_entries").select("id")
+    .match(condition).maybeSingle();
+  if (existing.error) throw existing.error;
+  const payload = {
+    ...condition, status, updated_by: userId, updated_at: new Date().toISOString()
+  };
+  const result = existing.data
+    ? await db.from("weekly_score_entries").update(payload).eq("id", existing.data.id).select("id,status").single()
+    : await db.from("weekly_score_entries").insert({
+        ...payload, created_by: userId
+      }).select("id,status").single();
+  if (result.error) throw result.error;
+  const target = $("weeklyScoreEntryStatus");
+  if (target) {
+    target.dataset.entryId = result.data.id;
+    target.dataset.entryStatus = result.data.status;
+    target.textContent = getWeeklyScoreEntryStatusLabel(result.data.status);
+  }
+  return result.data;
+}
+
 async function saveWeeklyScoreEntryScope() {
   const button = $("saveWeeklyScoreEntryButton");
   const message = $("bulkScoreEntryMessage");
@@ -800,6 +826,7 @@ async function saveSingleBulkScoreRow(row) {
     if (nameCell && !nameCell.textContent.includes("已有成績")) {
       nameCell.innerHTML = escapeHtml(student.full_name) + " <span class='muted'>（已有成績）</span>";
     }
+    try { await setWeeklyScoreEntryStatus("in_progress"); } catch (statusError) { console.warn("更新週考登錄狀態失敗：", statusError); }
     message.textContent = student.full_name + " 的成績已" + (duplicate ? "覆蓋" : "儲存") + "成功。";
     message.className = "system-message success"; message.style.display = "block";
   } catch (error) {
@@ -987,6 +1014,10 @@ async function saveBulkScores() {
         cacheWarning = "；提醒：部分成績可能已寫入，但最新資料確認失敗。請確認網路後重新整理管理頁，再檢查未完成項目";
       }
     }
+    if (saved) {
+      try { await setWeeklyScoreEntryStatus("in_progress"); }
+      catch (statusError) { cacheWarning += "；成績已儲存，但登錄狀態更新失敗：" + statusError.message; }
+    }
     message.textContent = "完成 " + saved + " 筆" + (failures.length ? "；失敗 " + failures.length + " 筆：" + failures.join("；") : "；全部成功。") +
       (failures.length ? " 失敗項目可修正後重新儲存。" : "") + cacheWarning;
     message.className = failures.length ? "system-message error" : "system-message success";
@@ -1001,7 +1032,7 @@ async function saveBulkScores() {
     contextControls.forEach(control => { control.disabled = false; });
     rowSaveButtons.forEach(control => { control.disabled = false; });
     button.disabled = false;
-    button.textContent = "儲存本班成績";
+    button.textContent = "儲存已填寫的成績";
   }
 }
 
