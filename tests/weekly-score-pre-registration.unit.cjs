@@ -1,0 +1,58 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const entry = fs.readFileSync(path.join(root, 'app-score-entry.js'), 'utf8');
+const bulk = fs.readFileSync(path.join(root, 'app-score-entry-bulk.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261207150000_create_weekly_score_entries.sql'), 'utf8');
+
+test('weekly score entry UI exposes separate pre-registration, score save, and completion actions', () => {
+  assert.match(entry, /id='saveWeeklyScoreEntryButton'>預先儲存考試範圍/);
+  assert.match(entry, /id='saveBulkScoresButton'>儲存已填寫的成績/);
+  assert.match(entry, /id='completeWeeklyScoreEntryButton'>完成登錄/);
+  assert.match(entry, /id='weeklyScoreEntryStatus'/);
+});
+
+test('pre-registration persists scope metadata without inserting placeholder scores', () => {
+  const start = bulk.indexOf('async function saveWeeklyScoreEntryScope()');
+  const end = bulk.indexOf('async function completeWeeklyScoreEntry()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  assert.match(handler, /db\.from\("weekly_score_entries"\)\.upsert/);
+  assert.match(handler, /status: existing\.data \? existing\.data\.status : "draft"/);
+  assert.match(handler, /onConflict: "exam_id,class_name,subject,scope"/);
+  assert.doesNotMatch(handler, /db\.from\("scores"\)\.(insert|upsert)/);
+  assert.match(handler, /尚未建立任何學生分數/);
+});
+
+test('completion requires a saved entry and validates every active subject student', () => {
+  const start = bulk.indexOf('async function completeWeeklyScoreEntry()');
+  const end = bulk.indexOf('function initializeWeeklyScoreEntryPanels()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  assert.match(handler, /請先按「預先儲存考試範圍」/);
+  assert.match(handler, /getSortedWeeklyScoreEntryStudents/);
+  assert.match(handler, /db\.from\("scores"\)/);
+  assert.match(handler, /item\.grade_level === "請假"/);
+  assert.match(handler, /status: "completed"/);
+  assert.match(handler, /尚有 .* 位學生未完成成績或請假登記/);
+});
+
+test('weekly score entry metadata table is protected by RLS and teacher assignment scope', () => {
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /grant select, insert, update, delete on public\.weekly_score_entries to authenticated/i);
+  assert.match(migration, /public\.is_admin\(\)/);
+  assert.match(migration, /public\.teacher_assignments ta/);
+  assert.match(migration, /ta\.class_name = weekly_score_entries\.class_name/);
+  assert.match(migration, /ta\.subject = weekly_score_entries\.subject/);
+  assert.match(migration, /unique \(exam_id, class_name, subject, scope\)/);
+});
+
+test('all application assets use the weekly score pre-registration cache version', () => {
+  const versions = [...html.matchAll(/(?:src|href)=["'][^"']+\?v=([^"']+)["']/g)].map(match => match[1]);
+  assert.ok(versions.length > 10);
+  assert.ok(versions.every(version => version === '20261207-weekly-score-pre-registration-v37'));
+});
