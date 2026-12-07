@@ -104,3 +104,23 @@ test('partial batch success refreshes existing-score list but preserves bulk row
   assert.ok(existingRefresh >= 0, 'successful rows must refresh the existing-score list');
   assert.ok(bulkRefresh > existingRefresh, 'bulk inputs must only rerender when no rows failed');
 });
+
+test('partial-save cache refresh rebuilds the duplicate index used by the next retry', () => {
+  const refreshStart = bulkSource.indexOf('async function refreshScoreCacheForScope(');
+  const refreshEnd = bulkSource.indexOf('\\n}', refreshStart) + 2;
+  const refreshHandler = bulkSource.slice(refreshStart, refreshEnd);
+  const mapRebuild = refreshHandler.indexOf('bulkEntryExistingScoresByStudent = new Map(');
+  const contextUpdate = refreshHandler.indexOf('bulkEntryScoreContextKey = JSON.stringify([');
+  const refreshedRows = refreshHandler.indexOf('const refreshedRows = result.data || [];');
+
+  assert.ok(refreshedRows >= 0 && mapRebuild > refreshedRows);
+  assert.ok(contextUpdate > mapRebuild);
+  assert.match(refreshHandler, /refreshedRows\\.map\\(item => \\[String\\(item\\.student_id\\), item\\]\\)/);
+
+  const saveStart = bulkSource.indexOf('async function saveBulkScores(');
+  const saveEnd = bulkSource.indexOf('\\nfunction resetBulkScoreEntrySessionStateAfterLogout', saveStart);
+  const saveHandler = bulkSource.slice(saveStart, saveEnd);
+  assert.match(saveHandler, /bulkEntryScoreContextKey === currentScoreContextKey\\s*\\? bulkEntryExistingScoresByStudent/);
+  assert.match(saveHandler, /const result = duplicate\\s*\\? await db\\.from\\("scores"\\)\\.update\\(entry\\.payload\\)/);
+  assert.match(saveHandler, /: await db\\.from\\("scores"\\)\\.insert\\(entry\\.payload\\)/);
+});
