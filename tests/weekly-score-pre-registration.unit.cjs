@@ -56,3 +56,24 @@ test('all application assets use the weekly score pre-registration cache version
   assert.ok(versions.length > 10);
   assert.ok(versions.every(version => version === '20261207-weekly-score-pre-registration-v38'));
 });
+
+test('existing weekly scores are independent of the new-entry scope field', () => {
+  const refresh = bulk.match(/function getWeeklyScoreEntryRefreshTargets\\(controlId\\) \\{([\\s\\S]*?)\\n\\}/);
+  assert.ok(refresh);
+  assert.match(refresh[1], /controlId === "scoreScope"\\) return \\[.*"existing".*"bulk"/);
+  const existingStart = bulk.indexOf('function renderExistingWeeklyScores()');
+  const existingEnd = bulk.indexOf('async function saveExistingWeeklyScore(', existingStart);
+  assert.ok(existingStart >= 0 && existingEnd > existingStart);
+  const renderer = bulk.slice(existingStart, existingEnd);
+  assert.match(renderer, /if \\(!examId \\|\\| !className \\|\\| !subject\\)/);
+  assert.doesNotMatch(renderer, /scoreScope/);
+  assert.match(renderer, /共 " \\+ rows.length \\+ " 筆既有成績/);
+});
+
+test('new score entry still requires a non-empty scope', () => {
+  const start = bulk.indexOf('function renderBulkScoreEntryRows()');
+  const end = bulk.indexOf('function renderExistingWeeklyScores()', start);
+  const renderer = bulk.slice(start, end);
+  assert.match(renderer, /!String\\(\\$\\("scoreScope"\\)\\.value \\|\\| ""\\)\\.trim\\(\\)/);
+  assert.match(renderer, /請先選擇考試週期、班級、科目，並填寫考試範圍/);
+});
