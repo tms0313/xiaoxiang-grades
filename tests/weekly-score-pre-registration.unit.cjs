@@ -54,5 +54,5 @@ test('weekly score entry metadata table is protected by RLS and teacher assignme
 test('all application assets use the weekly score pre-registration cache version', () => {
   const versions = [...html.matchAll(/(?:src|href)=["'][^"']+\?v=([^"']+)["']/g)].map(match => match[1]);
   assert.ok(versions.length > 10);
-  assert.ok(versions.every(version => version === '20261207-weekly-score-pre-registration-v37'));
+  assert.ok(versions.every(version => version === '20261207-weekly-score-pre-registration-v38'));
 });
