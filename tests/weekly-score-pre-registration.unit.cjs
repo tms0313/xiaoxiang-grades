@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const entry = fs.readFileSync(path.join(root, 'app-score-entry.js'), 'utf8');
 const bulk = fs.readFileSync(path.join(root, 'app-score-entry-bulk.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261207150000_create_weekly_score_entries.sql'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261207075506_create_weekly_score_entries.sql'), 'utf8');
 
 test('weekly score entry UI exposes separate pre-registration, score save, and completion actions', () => {
   assert.match(entry, /id='saveWeeklyScoreEntryButton'>預先儲存考試範圍/);
