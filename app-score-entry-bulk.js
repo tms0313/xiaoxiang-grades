@@ -39,7 +39,7 @@ function rebuildScoreEntryStudentsByClassSubject() {
 
 // 新增範圍只影響補登名單；變更考試、班級或科目才需要重繪既有成績。
 function getWeeklyScoreEntryRefreshTargets(controlId) {
-  if (controlId === "scoreScope") return ["existing", "bulk"];
+  if (controlId === "scoreScope") return ["bulk"];
   if (["scoreExam", "scoreClass", "scoreSubject"].includes(controlId)) return ["existing", "bulk"];
   return [];
 }
