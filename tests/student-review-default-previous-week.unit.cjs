@@ -13,7 +13,7 @@ function loadDefaultExamSelector() {
   const sandbox = {};
   vm.runInNewContext(
     source.slice(start, end) +
-    '\nglobalThis.selectDefaultExam = getDefaultStudentReviewExamId;',
+    '\nglobalThis.selectDefaultExam = (exams, referenceDate) => getDefaultStudentReviewExamId(exams, referenceDate ? new Date(referenceDate.getTime()) : undefined);',
     sandbox
   );
   return sandbox.selectDefaultExam;
