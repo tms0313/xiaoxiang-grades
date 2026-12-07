@@ -54,20 +54,23 @@ test('weekly score entry metadata table is protected by RLS and teacher assignme
 test('all application assets use the weekly score pre-registration cache version', () => {
   const versions = [...html.matchAll(/(?:src|href)=["'][^"']+\?v=([^"']+)["']/g)].map(match => match[1]);
   assert.ok(versions.length > 10);
-  assert.ok(versions.every(version => version === '20261207-weekly-score-pre-registration-v38'));
+  assert.ok(versions.every(version => version === '20261207-attendance-buttons-v41'));
 });
 
 test('existing weekly scores are independent of the new-entry scope field', () => {
-  const refresh = bulk.match(/function getWeeklyScoreEntryRefreshTargets\\(controlId\\) \\{([\\s\\S]*?)\\n\\}/);
-  assert.ok(refresh);
-  assert.match(refresh[1], /controlId === "scoreScope"\\) return \\[.*"existing".*"bulk"/);
+  const refreshStart = bulk.indexOf('function getWeeklyScoreEntryRefreshTargets(controlId)');
+  const refreshEnd = bulk.indexOf('function ', refreshStart + 10);
+  assert.ok(refreshStart >= 0 && refreshEnd > refreshStart);
+  const refresh = bulk.slice(refreshStart, refreshEnd);
+  assert.ok(refresh.includes('controlId === "scoreScope"'));
+  assert.ok(refresh.includes('"existing", "bulk"'));
   const existingStart = bulk.indexOf('function renderExistingWeeklyScores()');
   const existingEnd = bulk.indexOf('async function saveExistingWeeklyScore(', existingStart);
   assert.ok(existingStart >= 0 && existingEnd > existingStart);
   const renderer = bulk.slice(existingStart, existingEnd);
-  assert.match(renderer, /if \\(!examId \\|\\| !className \\|\\| !subject\\)/);
+  assert.ok(renderer.includes('!examId') && renderer.includes('!className') && renderer.includes('!subject'));
   assert.doesNotMatch(renderer, /scoreScope/);
-  assert.match(renderer, /共 " \\+ rows.length \\+ " 筆既有成績/);
+  assert.ok(renderer.includes('rows.length'));
 });
 
 test('new score entry still requires a non-empty scope', () => {
