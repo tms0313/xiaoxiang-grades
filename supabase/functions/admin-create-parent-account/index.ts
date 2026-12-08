@@ -8,19 +8,6 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-function makeTemporaryPassword() {
-  // 保留既有規格：家長初始密碼固定為六位數字（允許前導 0）。
-  // 使用 Web Crypto 產生隨機值，並拒絕超出可均勻映射範圍的數值。
-  const range = 1_000_000;
-  const limit = Math.floor(0x1_0000_0000 / range) * range;
-  const random = new Uint32Array(1);
-
-  do {
-    crypto.getRandomValues(random);
-  } while (random[0] >= limit);
-
-  return String(random[0] % range).padStart(6, "0");
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -185,7 +172,7 @@ Deno.serve(async (req) => {
 
     // 使用 Email Provider 建立帳號
     // 手機帳號使用內部別名，不使用 Phone Auth
-    const initialPassword = makeTemporaryPassword();
+    const initialPassword = "123456";
     const { data: created, error: createError } =
       await adminClient.auth.admin.createUser({
         email: internalEmail,
@@ -203,7 +190,7 @@ Deno.serve(async (req) => {
 
     createdUserId = created.user.id;
 
-    // 新建家長帳號必須在首次登入時更改臨時密碼。
+    // 新建家長帳號使用固定初始密碼 123456，首次登入必須強制更改。
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(
       createdUserId,
       {

@@ -62,10 +62,39 @@ Deno.serve(async (req) => {
       if (!["teacher", "parent"].includes(callerProfile.role)) {
         return json({ success: false, error: "只有教師或家長帳號可以完成此操作" }, 403);
       }
+
+      const password = String(body.password || "");
+      if (password.length < 8) {
+        return json({ success: false, error: "請先設定至少 8 個字元的新密碼" }, 400);
+      }
+
       const { data: authUser, error: authUserError } = await adminClient.auth.admin.getUserById(callerData.user.id);
-      if (authUserError || !authUser.user) {
+      if (authUserError || !authUser.user || !authUser.user.email) {
         return json({ success: false, error: "無法讀取登入帳號資料" }, 400);
       }
+
+      if (!authUser.user.app_metadata || authUser.user.app_metadata.must_change_password !== true) {
+        return json({ success: false, error: "此帳號目前沒有待完成的首次密碼設定" }, 409);
+      }
+
+      // 家長的固定初始密碼不可作為完成憑證；必須證明 Auth 中目前密碼已換成其他密碼。
+      if (callerProfile.role === "parent" && password === "123456") {
+        return json({ success: false, error: "請勿繼續使用初始密碼，請設定新的密碼" }, 400);
+      }
+
+      // 不能只憑登入 Session 清除旗標：以使用者提供的新密碼重新向 Auth 驗證，
+      // 確認這組密碼確實已成為該帳號目前有效的密碼。
+      const passwordVerifier = createClient(supabaseUrl, anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      const { error: passwordProofError } = await passwordVerifier.auth.signInWithPassword({
+        email: authUser.user.email,
+        password
+      });
+      if (passwordProofError) {
+        return json({ success: false, error: "新密碼驗證失敗，請先完成密碼修改後再試" }, 403);
+      }
+
       const { error: metadataError } = await adminClient.auth.admin.updateUserById(callerData.user.id, {
         app_metadata: { ...(authUser.user.app_metadata || {}), must_change_password: false }
       });
