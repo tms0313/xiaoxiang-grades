@@ -31,6 +31,14 @@ test("login log and profile caches survive tab navigation and provide manual ref
   assert.match(audit, /renderLoginLogs\(true\)/);
 });
 
+test("logout reset clears all three admin page caches", () => {
+  const state = read("app-state.js");
+  assert.match(state, /termExamRecordsCache = null/);
+  assert.match(state, /loginLogsDataCache = null/);
+  assert.match(state, /loginProfilesDataCache\.clear\(\)/);
+  assert.match(state, /studentReviewDataCache\.clear\(\)/);
+});
+
 test("clearing login events invalidates both login caches", () => {
   assert.match(audit, /loginLogsDataCache = null;\s*loginProfilesDataCache\.clear\(\);\s*await renderLoginLogs\(true\)/);
 });
