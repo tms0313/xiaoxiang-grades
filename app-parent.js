@@ -117,6 +117,22 @@ function summarizeParentAttendanceRecords(records) {
   }, { lateMinutes: 0, uncheckedCount: 0 });
 }
 
+// 依學生直接彙總月出缺席資料；單次走訪完成統計，避免先建立紀錄陣列再二次 reduce。
+function summarizeParentAttendanceByStudent(records) {
+  const summaries = new Map();
+  (records || []).forEach(function (record) {
+    const studentId = String(record.student_id);
+    if (!summaries.has(studentId)) {
+      summaries.set(studentId, { lateMinutes: 0, uncheckedCount: 0 });
+    }
+    const summary = summaries.get(studentId);
+    if (record.attendance_status !== "normal") return;
+    summary.lateMinutes += Math.max(0, Number(record.late_minutes) || 0);
+    if (record.checkin_status === "not_checked_in") summary.uncheckedCount++;
+  });
+  return summaries;
+}
+
 let parentDashboardRequestId = 0;
 let parentExamReleaseRefreshTimer = null;
 
@@ -398,16 +414,8 @@ async function renderParentDashboard() {
     }
   });
 
-  const parentMonthlyAttendanceByStudent = new Map();
-  const parentMonthlyRecordsByStudent = new Map();
-  parentMonthlyAttendanceRecords.forEach(function (record) {
-    const key = String(record.student_id);
-    if (!parentMonthlyRecordsByStudent.has(key)) parentMonthlyRecordsByStudent.set(key, []);
-    parentMonthlyRecordsByStudent.get(key).push(record);
-  });
-  parentMonthlyRecordsByStudent.forEach(function (records, studentId) {
-    parentMonthlyAttendanceByStudent.set(studentId, summarizeParentAttendanceRecords(records));
-  });
+  // 月統計直接依學生累加，避免額外保存每位學生的原始紀錄陣列。
+  const parentMonthlyAttendanceByStudent = summarizeParentAttendanceByStudent(parentMonthlyAttendanceRecords);
 
   function buildParentAttendanceSummary(student) {
     // 顯示最近一次週六 18:00 已發布的出缺席週，並明確標示實際統計日期。
