@@ -7,6 +7,8 @@ let overviewAutoRefreshTimer = null;
 let overviewAutoRefreshBusy = false;
 let overviewAutoRefreshGeneration = 0;
 let overviewCurrentPage = 0;
+// 跨管理員頁籤保留「未登錄提醒」的多筆選取；只在登出時清空。
+const overviewMissingSelectionCache = new Map();
 let overviewSearchTimer = null;
 let overviewSearchGeneration = 0;
 
@@ -93,6 +95,8 @@ function startOverviewAutoRefresh() {
 
 function resetOverviewSessionStateAfterLogout() {
   stopOverviewAutoRefresh();
+  overviewCurrentPage = 0;
+  overviewMissingSelectionCache.clear();
 }
 
 function areRowsEqualByFields(previousRows, nextRows, fields) {
@@ -672,7 +676,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     );
   }
 
-  const selectedMissingItems = new Map();
+  const selectedMissingItems = overviewMissingSelectionCache;
   const overviewPageSize = 100;
   let overviewFilteredRows = [];
   let lastOverviewFilterSignature = null;
