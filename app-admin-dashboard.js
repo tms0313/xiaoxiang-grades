@@ -13,6 +13,129 @@ const ADMIN_TAB_KEYS = new Set([
   "alumni", "export", "logs"
 ]);
 
+// 管理員各頁籤切換時保留操作狀態；只存在目前登入工作階段的記憶體中。
+const ADMIN_TAB_STATE_CACHE = new Map();
+
+function getAdminTabStateControlKey(element, keyCounts) {
+  if (element.id) return "id:" + element.id;
+  if (element.dataset && element.dataset.stateKey) return "state:" + element.dataset.stateKey;
+  const bulkRow = element.closest && element.closest("tr[data-bulk-student]");
+  if (bulkRow && bulkRow.dataset.bulkStudent) {
+    if (element.hasAttribute("data-bulk-score")) return "bulk-score:" + bulkRow.dataset.bulkStudent;
+    if (element.hasAttribute("data-bulk-grade")) return "bulk-grade:" + bulkRow.dataset.bulkStudent;
+    if (element.hasAttribute("data-bulk-status")) return "bulk-status:" + bulkRow.dataset.bulkStudent;
+  }
+  if (element.name) {
+    const base = "name:" + element.name + ":" + (element.type || element.tagName);
+    const occurrence = keyCounts.get(base) || 0;
+    keyCounts.set(base, occurrence + 1);
+    return base + ":" + occurrence;
+  }
+  return "";
+}
+
+function captureAdminTabState(tab) {
+  const content = $("adminContent");
+  if (!tab || !content) return;
+  if (tab === "scores") {
+    if (typeof saveScoreEntryProgress === "function") saveScoreEntryProgress();
+    if (typeof saveBulkScoreDraft === "function") saveBulkScoreDraft(true);
+  }
+  const keyCounts = new Map();
+  const controls = Array.from(content.querySelectorAll("input, select, textarea"))
+    .filter(function (element) {
+      return !["hidden", "password", "file", "button", "submit", "reset"].includes(String(element.type || "").toLowerCase());
+    })
+    .map(function (element) {
+      const key = getAdminTabStateControlKey(element, keyCounts);
+      if (!key) return null;
+      return {
+        key: key,
+        tag: element.tagName,
+        type: element.type || "",
+        value: element.multiple
+          ? Array.from(element.selectedOptions).map(option => option.value)
+          : element.value,
+        checked: !!element.checked
+      };
+    }).filter(Boolean);
+  const scrollTargets = Array.from(content.querySelectorAll(".table-wrap, .panel, [data-scroll-state]"))
+    .map(function (element, index) {
+      return {
+        key: element.id ? "id:" + element.id : "scroll:" + index,
+        top: element.scrollTop,
+        left: element.scrollLeft
+      };
+    });
+  const activeElement = document.activeElement;
+  const focusKey = activeElement && content.contains(activeElement)
+    ? getAdminTabStateControlKey(activeElement, new Map())
+    : "";
+  ADMIN_TAB_STATE_CACHE.set(tab, {
+    controls: controls,
+    scrollTargets: scrollTargets,
+    windowScrollY: window.scrollY || 0,
+    windowScrollX: window.scrollX || 0,
+    focusKey: focusKey
+  });
+}
+
+function restoreAdminTabState(tab) {
+  const state = ADMIN_TAB_STATE_CACHE.get(tab);
+  const content = $("adminContent");
+  if (!state || !content) return;
+  const keyCounts = new Map();
+  const controls = Array.from(content.querySelectorAll("input, select, textarea"));
+  const controlsByKey = new Map();
+  controls.forEach(function (element) {
+    const key = getAdminTabStateControlKey(element, keyCounts);
+    if (key) controlsByKey.set(key, element);
+  });
+
+  state.controls.forEach(function (saved) {
+    const element = controlsByKey.get(saved.key);
+    if (!element) return;
+    if (element.type === "checkbox" || element.type === "radio") {
+      element.checked = saved.checked;
+    } else if (element.multiple && Array.isArray(saved.value)) {
+      Array.from(element.options).forEach(option => {
+        option.selected = saved.value.includes(option.value);
+      });
+    } else {
+      const optionExists = element.tagName !== "SELECT" ||
+        Array.from(element.options).some(option => option.value === String(saved.value));
+      if (optionExists) element.value = saved.value;
+    }
+  });
+
+  // 讓篩選與成績名冊依還原後的選項重新整理，而非只改變畫面上的欄位文字。
+  state.controls.forEach(function (saved) {
+    const element = controlsByKey.get(saved.key);
+    if (!element) return;
+    if (element.tagName === "SELECT") {
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (element.id === "overviewSearch" || element.id === "termFilterStudentName") {
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+
+  const refreshedScrollTargets = Array.from(content.querySelectorAll(".table-wrap, .panel, [data-scroll-state]"));
+  state.scrollTargets.forEach(function (saved, index) {
+    const target = saved.key.startsWith("id:")
+      ? content.querySelector("#" + CSS.escape(saved.key.slice(3)))
+      : refreshedScrollTargets[index];
+    if (!target) return;
+    target.scrollTop = saved.top;
+    target.scrollLeft = saved.left;
+  });
+  window.scrollTo(state.windowScrollX, state.windowScrollY);
+
+  if (state.focusKey) {
+    const focusTarget = controlsByKey.get(state.focusKey);
+    if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus({ preventScroll: true });
+  }
+}
+
 function getAdminTabFromHash() {
   const match = String(window.location.hash || "").match(/^#admin\/([^/]+)$/);
   if (match && match[1] === "passwords") return "guardians";
@@ -35,6 +158,7 @@ function handleAdminTabHashChange() {
     window.history.replaceState(null, "", "#admin/attendance");
     return;
   }
+  captureAdminTabState(activeTab);
   activeTab = nextTab;
   renderAdminTab();
 }
@@ -74,56 +198,42 @@ function renderAdminDashboard() {
 }
 
 function renderAdminTab() {
-  if (activeTab !== "overview") stopOverviewAutoRefresh();
+  const renderedTab = activeTab;
+  if (renderedTab !== "overview") stopOverviewAutoRefresh();
   const systemMessage = $("systemMessage");
   const dashboard = document.querySelector(".dashboard");
   const adminTabs = $("adminTabs");
   if (systemMessage && dashboard && adminTabs) dashboard.insertBefore(systemMessage, adminTabs);
-  if (systemMessage && activeTab === "overview") {
-    systemMessage.style.display = "none";
-  }
+  if (systemMessage && renderedTab === "overview") systemMessage.style.display = "none";
 
-  // 僅更新管理員導覽列，避免掃描其他頁面的按鈕；每次切換只執行一個頁面渲染器。
   if (adminTabs) {
     adminTabs.querySelectorAll(".tab-btn").forEach(function (button) {
-      button.classList.toggle("active", button.dataset.tab === activeTab);
+      button.classList.toggle("active", button.dataset.tab === renderedTab);
     });
   }
 
-  switch (activeTab) {
-    case "overview":
-      renderOverview();
-      break;
-    case "scores":
-      renderScoreEntry();
-      break;
-    case "termScores":
-      renderTermExamEntry();
-      break;
-    case "students":
-      renderStudents();
-      break;
-    case "attendance":
-      renderAttendanceManagement();
-      break;
-    case "guardians":
-      renderGuardians();
-      break;
-    case "teachers":
-      renderTeacherManagement();
-      break;
-    case "logs":
-      renderLoginLogs();
-      break;
-    case "reviews":
-      renderStudentReviewRecords();
-      break;
-    case "export":
-      renderExport();
-      break;
-    case "alumni":
-      renderAlumniMockScores();
-      break;
+  let renderResult;
+  switch (renderedTab) {
+    case "overview": renderResult = renderOverview(); break;
+    case "scores": renderResult = renderScoreEntry(); break;
+    case "termScores": renderResult = renderTermExamEntry(); break;
+    case "students": renderResult = renderStudents(); break;
+    case "attendance": renderResult = renderAttendanceManagement(); break;
+    case "guardians": renderResult = renderGuardians(); break;
+    case "teachers": renderResult = renderTeacherManagement(); break;
+    case "logs": renderResult = renderLoginLogs(); break;
+    case "reviews": renderResult = renderStudentReviewRecords(); break;
+    case "export": renderResult = renderExport(); break;
+    case "alumni": renderResult = renderAlumniMockScores(); break;
+  }
+
+  const restore = function () {
+    if (activeTab === renderedTab) restoreAdminTabState(renderedTab);
+  };
+  if (renderResult && typeof renderResult.then === "function") {
+    renderResult.then(restore);
+  } else {
+    restore();
   }
 }
 
@@ -332,6 +442,7 @@ function renderAdminClassHighestPreview() {
 }
 
 function resetAdminDashboardStateAfterLogout() {
+  ADMIN_TAB_STATE_CACHE.clear();
   adminHighestPreviewExamId = "";
   adminHighestPreviewClassName = "";
   adminHighestPreviewSubject = "";

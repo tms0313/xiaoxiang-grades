@@ -219,6 +219,8 @@ jobs:
         run: npm run test:weekly-score-existing-index
       - name: Run attendance unsaved draft protection tests
         run: npm run test:attendance-draft-guard
+      - name: Run admin tab state preservation tests
+        run: npm run test:admin-tab-state
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test

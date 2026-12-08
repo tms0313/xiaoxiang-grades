@@ -12,19 +12,26 @@ function resetSingleScoreEntrySessionStateAfterLogout() {
 const SCORE_ENTRY_PROGRESS_KEY = "xiaoxiang_score_entry_progress_v1";
 
 function saveScoreEntryProgress() {
-  if (!$("scoreExam")) return;
+  // 舊版單筆登錄欄位已不一定存在；目前若只顯示整班批次登錄，
+  // 不應讀取不存在的 scoreStudent，也不應用空值覆蓋既有單筆草稿。
+  const requiredControls = ["scoreExam", "scoreClass", "scoreStudent", "scoreSubject", "scoreScope"];
+  if (!requiredControls.every(id => $(id))) return;
+  const valueOf = id => {
+    const element = $(id);
+    return element ? element.value : "";
+  };
   const progress = {
-    exam: $("scoreExam").value,
-    className: $("scoreClass").value,
-    student: $("scoreStudent").value,
-    subject: $("scoreSubject").value,
-    scope: $("scoreScope").value,
-    score: $("scoreValue").value,
-    mathScore: $("grade3MathScore").value,
-    mathGrade: $("grade3MathGrade").value,
-    correctCount: $("correctCount").value,
-    gradeLevel: $("gradeLevel").value,
-    generalAttendance: $("generalAttendance") ? $("generalAttendance").value : "normal",
+    exam: valueOf("scoreExam"),
+    className: valueOf("scoreClass"),
+    student: valueOf("scoreStudent"),
+    subject: valueOf("scoreSubject"),
+    scope: valueOf("scoreScope"),
+    score: valueOf("scoreValue"),
+    mathScore: valueOf("grade3MathScore"),
+    mathGrade: valueOf("grade3MathGrade"),
+    correctCount: valueOf("correctCount"),
+    gradeLevel: valueOf("gradeLevel"),
+    generalAttendance: valueOf("generalAttendance") || "normal",
     savedAt: new Date().toISOString()
   };
   try { localStorage.setItem(SCORE_ENTRY_PROGRESS_KEY, JSON.stringify(progress)); } catch (error) {}

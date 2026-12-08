@@ -131,6 +131,7 @@ function runAdminTabHashChange(options) {
       calls.discard.push(label);
       return settings.allowDiscard === true;
     },
+    captureAdminTabState() { calls.captures = (calls.captures || 0) + 1; },
     renderAdminTab() { calls.renders += 1; }
   };
   vm.runInNewContext(
