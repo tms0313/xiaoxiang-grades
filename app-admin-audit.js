@@ -262,8 +262,12 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
   });
 }
 
-function getStudentReviewStatusLabel(reviewRecord) {
-  return reviewRecord ? "已檢閱" : "未檢閱";
+function getStudentReviewStatusLabel(reviewRecord, hasWeeklyScore, allEnrolledSubjectsOnLeave) {
+  // 已檢閱紀錄優先保留；只有實際有週成績的學生才列入未檢閱。
+  if (reviewRecord) return "已檢閱";
+  if (hasWeeklyScore) return "未檢閱";
+  if (allEnrolledSubjectsOnLeave) return "請假";
+  return "無成績";
 }
 
 function getSortedStudentReviewStudents(students) {
@@ -361,11 +365,40 @@ async function renderStudentReviewRecords(selectedExamId) {
       if (requestId !== latestReviewLoadRequestId) return;
 
       const selectedExam = examList.find(exam => String(exam.id) === String(selectedExamId));
-      if (requestId !== latestReviewLoadRequestId) return;
+      if (!selectedExam) throw new Error("找不到所選考試週期資料。");
       const reviewMap = cachedReviewMap;
+      const examStartDate = String(selectedExam.start_date || "").slice(0, 10);
+      const examEndDate = String(selectedExam.end_date || selectedExam.start_date || "").slice(0, 10);
+      if (!examStartDate || !examEndDate) throw new Error("所選考試週期缺少起訖日期。");
+
+      // 依考試週期查詢該週實際開課與出缺席紀錄，僅用於判斷「整週請假」。
+      const sessionsResult = await db.from("attendance_sessions")
+        .select("id, session_date, class_name, subject")
+        .gte("session_date", examStartDate)
+        .lte("session_date", examEndDate);
+      if (sessionsResult.error) throw sessionsResult.error;
+      if (requestId !== latestReviewLoadRequestId) return;
+      const weeklySessions = sessionsResult.data || [];
+      const sessionIds = weeklySessions.map(session => String(session.id));
+      const relevantStudentIds = getSortedStudentReviewStudents(activeStudents)
+        .filter(student => !selectedClass || student.class_name === selectedClass)
+        .map(student => String(student.id));
+      let weeklyAttendanceRecords = [];
+      if (sessionIds.length && relevantStudentIds.length) {
+        const attendanceResult = await db.from("attendance_records")
+          .select("session_id, student_id, attendance_status")
+          .in("session_id", sessionIds)
+          .in("student_id", relevantStudentIds);
+        if (attendanceResult.error) throw attendanceResult.error;
+        if (requestId !== latestReviewLoadRequestId) return;
+        weeklyAttendanceRecords = attendanceResult.data || [];
+      }
+
       let visibleCount = 0;
       let eligibleCount = 0;
       let reviewedCount = 0;
+      let noScoreCount = 0;
+      let leaveCount = 0;
       const rowHtml = [];
       const sortedReviewStudents = getSortedStudentReviewStudents(activeStudents);
 
@@ -375,15 +408,29 @@ async function renderStudentReviewRecords(selectedExamId) {
         const enrolledSubjects = getStudentActiveReviewSubjects(student.id);
         // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
         if (!enrolledSubjects.length) return;
-        visibleCount++;
-        eligibleCount++;
+        const hasWeeklyScore = hasStudentWeeklyScore(student.id, selectedExamId, scoresCache, enrolledSubjects);
+        const allEnrolledSubjectsOnLeave = !hasWeeklyScore &&
+          isStudentAllEnrolledSubjectsOnLeave(
+            student.id, student.class_name, enrolledSubjects, weeklySessions, weeklyAttendanceRecords
+          );
         const record = reviewMap.get(String(student.id));
-        if (record) reviewedCount++;
+        const reviewStatusLabel = getStudentReviewStatusLabel(record, hasWeeklyScore, allEnrolledSubjectsOnLeave);
+        visibleCount++;
+        if (reviewStatusLabel === "已檢閱") reviewedCount++;
+        if (reviewStatusLabel === "無成績") noScoreCount++;
+        if (reviewStatusLabel === "請假") leaveCount++;
+        if (reviewStatusLabel === "已檢閱" || reviewStatusLabel === "未檢閱") eligibleCount++;
 
-        const reviewStatusLabel = getStudentReviewStatusLabel(record);
-        const status = reviewStatusLabel === "已檢閱"
-          ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
-          : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
+        const statusStyles = {
+          "已檢閱": "background:#e3f5e9;color:#20683d",
+          "未檢閱": "background:#fde8e8;color:#a32626",
+          "無成績": "background:#e5f1fb;color:#285d85",
+          "請假": "background:#f0edf8;color:#66518c"
+        };
+        const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
+          (statusStyles[reviewStatusLabel] || "background:#eef1f5;color:#526174") +
+          ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+          escapeHtml(reviewStatusLabel) + "</span>";
         const reviewedAt = record && record.reviewed_at
           ? new Date(record.reviewed_at).toLocaleString("zh-TW", {
               timeZone: "Asia/Taipei",
@@ -418,7 +465,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
+        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；無成績 " + noScoreCount + " 人、整週請假 " + leaveCount + " 人不列入檢閱完成率。</p>" +
         "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
