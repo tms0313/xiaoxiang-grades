@@ -35,6 +35,6 @@ test("async renderers restore only after completion and only for the active tab"
 });
 test("tab state is cleared on logout and static asset version is advanced", () => {
   assert.match(source, /ADMIN_TAB_STATE_CACHE\.clear\(\)/);
-  assert.match(index, /20261208-admin-tab-state-v47/);
+  assert.match(index, /20261208-admin-tab-state-v48/);
   assert.doesNotMatch(index, /20261208-parent-monthly-attendance-v46/);
 });
