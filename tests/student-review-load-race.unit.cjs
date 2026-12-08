@@ -78,7 +78,7 @@ function createHarness() {
         if (table === 'attendance_sessions') {
           return {
             select(columns) {
-              assert.equal(columns, 'id, session_date, class_name, subject');
+              assert.equal(columns, 'id, session_date, class_name, subject, attendance_records(student_id, attendance_status)');
               return {
                 gte(column, date) {
                   assert.equal(column, 'session_date');
