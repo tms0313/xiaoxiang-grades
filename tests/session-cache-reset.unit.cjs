@@ -286,7 +286,7 @@ test('overview timer lifecycle is owned by the overview module', () => {
   assert.match(overviewSource, /function startOverviewAutoRefresh\(\)/);
   assert.match(overviewSource, /function stopOverviewAutoRefresh\(\)/);
   assert.match(overviewSource, /function resetOverviewSessionStateAfterLogout\(\)[\s\S]*?stopOverviewAutoRefresh\(\)/);
-  assert.match(adminDashboardSource, /if \(activeTab !== "overview"\) stopOverviewAutoRefresh\(\)/);
+  assert.match(adminDashboardSource, /if \(renderedTab !== "overview"\) stopOverviewAutoRefresh\(\)/);
   assert.doesNotMatch(adminDashboardSource, /overviewAutoRefreshTimer|overviewAutoRefreshBusy/);
   assert.doesNotMatch(appSource, /overviewAutoRefreshTimer|overviewAutoRefreshBusy/);
 });
