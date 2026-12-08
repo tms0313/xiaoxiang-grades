@@ -7,6 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, "..", "app-admin-dashboard.j
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const scoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry.js"), "utf8");
 const attendanceSource = fs.readFileSync(path.join(__dirname, "..", "attendance.js"), "utf8");
+const overviewSourceForTest = fs.readFileSync(path.join(__dirname, "..", "app-overview.js"), "utf8");
 
 test("admin navigation snapshots the outgoing page before switching", () => {
   assert.match(source, /captureAdminTabState\(activeTab\);\s*activeTab = nextTab;/);
@@ -53,4 +54,21 @@ test("attendance page restores the previously selected class session after tab n
 
 test("changing attendance date clears the previous selected class session", () => {
   assert.match(attendanceSource, /attendanceSelectedDate = this\.dataset\.attendanceCalendarDate;\s*attendanceSelectedSession = null;/);
+});
+
+
+test("checkbox and radio state restoration dispatches change before filters rerender controls", () => {
+  const restoreStart = source.indexOf("// 先還原核取方塊／單選按鈕");
+  const checkboxChange = source.indexOf('element.dispatchEvent(new Event("change", { bubbles: true }))', restoreStart);
+  const selectChange = source.indexOf('element.tagName === "SELECT"', restoreStart);
+  assert.ok(restoreStart >= 0, "checkbox restoration phase exists");
+  assert.ok(checkboxChange >= 0 && checkboxChange < selectChange,
+    "checkbox/radio change handlers run before select filters can rerender the DOM");
+  assert.match(source, /dataset\.selectionKey\) return "selection:" \+ element\.dataset\.selectionKey/);
+});
+
+test("overview missing-reminder selections survive leaving and returning to the overview tab", () => {
+  assert.match(overviewSourceForTest, /const overviewMissingSelectionCache = new Map\(\)/);
+  assert.match(overviewSourceForTest, /const selectedMissingItems = overviewMissingSelectionCache/);
+  assert.match(overviewSourceForTest, /overviewMissingSelectionCache\.clear\(\)/);
 });
