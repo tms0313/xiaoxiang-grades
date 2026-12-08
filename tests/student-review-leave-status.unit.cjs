@@ -67,14 +67,21 @@ test('沒有選修科目時不判定為整週請假', () => {
 });
 
 
-test('四種週成績檢閱狀態依成績、請假及家長檢閱紀錄判斷', () => {
+test('沒有考試或沒有成績，只要不是整週所有選修課程都請假，就必須檢閱', () => {
   assert.equal(context.getStudentReviewStatusLabel(null, true, false), '未檢閱');
   assert.equal(context.getStudentReviewStatusLabel(undefined, true, false), '未檢閱');
-  assert.equal(context.getStudentReviewStatusLabel(null, false, false), '無成績');
+  assert.equal(context.getStudentReviewStatusLabel(null, false, false), '未檢閱');
+  assert.equal(
+    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, false),
+    '已檢閱'
+  );
+});
+
+test('所有實際選修課程整週都請假，才顯示請假且不要求家長檢閱', () => {
   assert.equal(context.getStudentReviewStatusLabel(null, false, true), '請假');
   assert.equal(
-    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, true),
-    '已檢閱'
+    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, true, true),
+    '請假'
   );
 });
 
