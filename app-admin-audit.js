@@ -406,14 +406,6 @@ async function renderStudentReviewRecords(selectedExamId) {
         if (!subjectsByStudent.has(id)) subjectsByStudent.set(id, []);
         subjectsByStudent.get(id).push(String(item.subject).trim());
       });
-      const scoresByStudent = new Map();
-      (Array.isArray(scoresCache) ? scoresCache : []).forEach(score => {
-        if (String(score.exam_id) !== String(selectedExamId)) return;
-        const id = String(score.student_id);
-        if (!scoresByStudent.has(id)) scoresByStudent.set(id, []);
-        scoresByStudent.get(id).push(score);
-      });
-
       let visibleCount = 0;
       let eligibleCount = 0;
       let reviewedCount = 0;
@@ -428,13 +420,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         const enrolledSubjects = subjectsByStudent.get(studentId) || [];
         // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
         if (!enrolledSubjects.length) return;
-        const subjectSet = new Set(enrolledSubjects);
-        const hasWeeklyScore = (scoresByStudent.get(studentId) || []).some(score =>
-          subjectSet.has(String(score.subject || "").trim()) &&
-          ((score.score !== null && score.score !== undefined) ||
-            (score.correct_count !== null && score.correct_count !== undefined))
-        );
-        const allEnrolledSubjectsOnLeave = !hasWeeklyScore && enrolledSubjects.every(subject => {
+        const allEnrolledSubjectsOnLeave = enrolledSubjects.every(subject => {
           const sessionIdsForSubject = sessionsByClassSubject.get(
             String(student.class_name || "") + "\\u0000" + subject
           ) || [];
@@ -443,7 +429,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           );
         });
         const record = reviewMap.get(String(student.id));
-        const reviewStatusLabel = getStudentReviewStatusLabel(record, hasWeeklyScore, allEnrolledSubjectsOnLeave);
+        const reviewStatusLabel = getStudentReviewStatusLabel(record, false, allEnrolledSubjectsOnLeave);
         visibleCount++;
         if (reviewStatusLabel === "已檢閱") reviewedCount++;
         if (reviewStatusLabel === "請假") leaveCount++;
