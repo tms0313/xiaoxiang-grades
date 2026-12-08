@@ -219,6 +219,9 @@ function getOverviewMatchedStudentIds(search, className, students, searchIndex, 
 }
 
 function getOverviewScoreCandidates(examId, className, subject, search, matchedStudentIds, scores, indexes) {
+  // 搜尋文字沒有命中任何學生時，直接回傳空集合，避免再掃描整份成績候選資料。
+  if (search && (!matchedStudentIds || matchedStudentIds.size === 0)) return [];
+
   let candidates = scores;
   if (examId) candidates = indexes.scoresByExam.get(String(examId)) || [];
   if (className) {

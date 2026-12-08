@@ -206,3 +206,15 @@ test('student search abandons its temporary candidate list when it is not smalle
   const result = getScoreCandidates('', '', '', '王', new Set(['s1', 's2']), allScores, indexes);
   assert.strictEqual(result, allScores);
 });
+
+
+test('student search with no matched students returns immediately without reading score indexes', () => {
+  const indexes = new Proxy({}, {
+    get() {
+      throw new Error('score indexes must not be accessed for an empty student match');
+    }
+  });
+  const allScores = [{ id: 'score-1', student_id: 's1' }];
+  const result = getScoreCandidates('', '', '', '不存在的學生', new Set(), allScores, indexes);
+  assert.deepEqual(Array.from(result), []);
+});
