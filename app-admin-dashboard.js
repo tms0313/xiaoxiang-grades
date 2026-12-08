@@ -19,6 +19,7 @@ const ADMIN_TAB_STATE_CACHE = new Map();
 function getAdminTabStateControlKey(element, keyCounts) {
   if (element.id) return "id:" + element.id;
   if (element.dataset && element.dataset.stateKey) return "state:" + element.dataset.stateKey;
+  if (element.dataset && element.dataset.selectionKey) return "selection:" + element.dataset.selectionKey;
   const bulkRow = element.closest && element.closest("tr[data-bulk-student]");
   if (bulkRow && bulkRow.dataset.bulkStudent) {
     if (element.hasAttribute("data-bulk-score")) return "bulk-score:" + bulkRow.dataset.bulkStudent;
@@ -108,6 +109,15 @@ function restoreAdminTabState(tab) {
     }
   });
 
+  // 先還原核取方塊／單選按鈕的實際狀態，讓委派的 change handler
+  // 有機會同步內部選取集合；之後再觸發篩選，避免重繪使欄位脫離 DOM。
+  state.controls.forEach(function (saved) {
+    const element = controlsByKey.get(saved.key);
+    if (!element) return;
+    if (element.type === "checkbox" || element.type === "radio") {
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
   // 讓篩選與成績名冊依還原後的選項重新整理，而非只改變畫面上的欄位文字。
   state.controls.forEach(function (saved) {
     const element = controlsByKey.get(saved.key);
