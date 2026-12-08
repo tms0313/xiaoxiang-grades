@@ -263,10 +263,10 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
 }
 
 function getStudentReviewStatusLabel(reviewRecord, hasWeeklyScore, allEnrolledSubjectsOnLeave) {
-  // 只有所有實際選修科目的當週課堂都請假，才排除家長檢閱。
-  // 其餘學生不論當週有無考試或成績，都必須由家長確認後才算完成。
+  // 請假學生仍須由家長檢閱；已有檢閱紀錄時一律顯示已檢閱。
+  if (reviewRecord) return "已檢閱";
   if (allEnrolledSubjectsOnLeave) return "請假";
-  return reviewRecord ? "已檢閱" : "未檢閱";
+  return "未檢閱";
 }
 
 function getSortedStudentReviewStudents(students) {
@@ -441,7 +441,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         visibleCount++;
         if (reviewStatusLabel === "已檢閱") reviewedCount++;
         if (reviewStatusLabel === "請假") leaveCount++;
-        if (reviewStatusLabel === "已檢閱" || reviewStatusLabel === "未檢閱") eligibleCount++;
+        eligibleCount++;
 
         const statusStyles = {
           "已檢閱": "background:#e3f5e9;color:#20683d",
@@ -486,7 +486,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；整週請假 " + leaveCount + " 人不列入檢閱完成率。沒有考試或沒有成績的學生，仍須由家長查詢後按下檢閱按鈕。</p>" +
+        "<p class='muted'>本班在學學生共 " + visibleCount + " 人，其中整週請假 " + leaveCount + " 人；所有在學學生均須由家長查詢後按下檢閱按鈕，才列入已檢閱。沒有考試或沒有成績的學生亦同。</p>" +
         "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
