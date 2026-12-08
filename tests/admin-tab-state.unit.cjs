@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app-admin-dashboard.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const scoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry.js"), "utf8");
 
 test("admin navigation snapshots the outgoing page before switching", () => {
   assert.match(source, /captureAdminTabState\(activeTab\);\s*activeTab = nextTab;/);
@@ -20,6 +21,11 @@ test("restored select and search values refresh dependent results", () => {
   assert.match(source, /dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/);
   assert.match(source, /dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
 });
+test("legacy single-entry progress save safely skips the bulk-only score page", () => {
+  assert.match(scoreEntrySource, /requiredControls = \["scoreExam", "scoreClass", "scoreStudent", "scoreSubject", "scoreScope"\]/);
+  assert.match(scoreEntrySource, /if \(!requiredControls\.every\(id => \$\(id\)\)\) return/);
+});
+
 test("weekly score drafts flush before leaving score entry", () => {
   assert.match(source, /if \(tab === "scores"\)[\s\S]*saveScoreEntryProgress\(\)[\s\S]*saveBulkScoreDraft\(true\)/);
 });
