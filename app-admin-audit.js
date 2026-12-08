@@ -346,38 +346,33 @@ async function renderStudentReviewRecords(selectedExamId) {
     refreshButton.disabled = true;
 
     try {
-      if (forceReload || cachedReviewExamId !== selectedExamId) {
-        const result = await db
-          .from("score_review_records")
-          .select("student_id, reviewed_at")
-          .eq("exam_id", selectedExamId);
-
-        if (result.error) throw result.error;
-        // 快速切換考試週期／班級時，只允許最後一次查詢更新快取與畫面。
-        if (requestId !== latestReviewLoadRequestId) return;
-
-        cachedReviewMap = new Map(
-          (result.data || []).map(record => [String(record.student_id), record])
-        );
-        cachedReviewExamId = selectedExamId;
-      }
-
-      if (requestId !== latestReviewLoadRequestId) return;
-
       const selectedExam = examList.find(exam => String(exam.id) === String(selectedExamId));
       if (!selectedExam) throw new Error("找不到所選考試週期資料。");
-      const reviewMap = cachedReviewMap;
       const examStartDate = String(selectedExam.start_date || "").slice(0, 10);
       const examEndDate = String(selectedExam.end_date || selectedExam.start_date || "").slice(0, 10);
       if (!examStartDate || !examEndDate) throw new Error("所選考試週期缺少起訖日期。");
 
-      // 依考試週期查詢該週實際開課與出缺席紀錄，僅用於判斷「整週請假」。
-      const sessionsResult = await db.from("attendance_sessions")
+      // 檢閱紀錄與當週課堂彼此獨立，平行查詢以避免等待時間累加。
+      const reviewPromise = forceReload || cachedReviewExamId !== selectedExamId
+        ? db.from("score_review_records")
+            .select("student_id, reviewed_at")
+            .eq("exam_id", selectedExamId)
+        : Promise.resolve(null);
+      const sessionsPromise = db.from("attendance_sessions")
         .select("id, session_date, class_name, subject")
         .gte("session_date", examStartDate)
         .lte("session_date", examEndDate);
+      const [reviewResult, sessionsResult] = await Promise.all([reviewPromise, sessionsPromise]);
+      if (reviewResult && reviewResult.error) throw reviewResult.error;
       if (sessionsResult.error) throw sessionsResult.error;
       if (requestId !== latestReviewLoadRequestId) return;
+      if (reviewResult) {
+        cachedReviewMap = new Map(
+          (reviewResult.data || []).map(record => [String(record.student_id), record])
+        );
+        cachedReviewExamId = selectedExamId;
+      }
+      const reviewMap = cachedReviewMap;
       const weeklySessions = sessionsResult.data || [];
       const sessionIds = weeklySessions.map(session => String(session.id));
       const relevantStudentIds = getSortedStudentReviewStudents(activeStudents)
@@ -394,6 +389,32 @@ async function renderStudentReviewRecords(selectedExamId) {
         weeklyAttendanceRecords = attendanceResult.data || [];
       }
 
+      // 將課堂、出缺席、選修科目及成績先建立索引，避免每位學生反覆掃描整份陣列。
+      const sessionsByClassSubject = new Map();
+      weeklySessions.forEach(session => {
+        const key = String(session.class_name || "") + "\\u0000" + String(session.subject || "").trim();
+        if (!sessionsByClassSubject.has(key)) sessionsByClassSubject.set(key, []);
+        sessionsByClassSubject.get(key).push(String(session.id));
+      });
+      const attendanceByStudentSession = new Map();
+      weeklyAttendanceRecords.forEach(record => {
+        attendanceByStudentSession.set(String(record.student_id) + "\\u0000" + String(record.session_id), record.attendance_status);
+      });
+      const subjectsByStudent = new Map();
+      (Array.isArray(studentSubjectsCache) ? studentSubjectsCache : []).forEach(item => {
+        if (item.is_active !== true || !String(item.subject || "").trim()) return;
+        const id = String(item.student_id);
+        if (!subjectsByStudent.has(id)) subjectsByStudent.set(id, []);
+        subjectsByStudent.get(id).push(String(item.subject).trim());
+      });
+      const scoresByStudent = new Map();
+      (Array.isArray(scoresCache) ? scoresCache : []).forEach(score => {
+        if (String(score.exam_id) !== String(selectedExamId)) return;
+        const id = String(score.student_id);
+        if (!scoresByStudent.has(id)) scoresByStudent.set(id, []);
+        scoresByStudent.get(id).push(score);
+      });
+
       let visibleCount = 0;
       let eligibleCount = 0;
       let reviewedCount = 0;
@@ -405,14 +426,24 @@ async function renderStudentReviewRecords(selectedExamId) {
       sortedReviewStudents.forEach(function(student) {
         if (selectedClass && student.class_name !== selectedClass) return;
 
-        const enrolledSubjects = getStudentActiveReviewSubjects(student.id);
+        const studentId = String(student.id);
+        const enrolledSubjects = subjectsByStudent.get(studentId) || [];
         // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
         if (!enrolledSubjects.length) return;
-        const hasWeeklyScore = hasStudentWeeklyScore(student.id, selectedExamId, scoresCache, enrolledSubjects);
-        const allEnrolledSubjectsOnLeave = !hasWeeklyScore &&
-          isStudentAllEnrolledSubjectsOnLeave(
-            student.id, student.class_name, enrolledSubjects, weeklySessions, weeklyAttendanceRecords
+        const subjectSet = new Set(enrolledSubjects);
+        const hasWeeklyScore = (scoresByStudent.get(studentId) || []).some(score =>
+          subjectSet.has(String(score.subject || "").trim()) &&
+          ((score.score !== null && score.score !== undefined) ||
+            (score.correct_count !== null && score.correct_count !== undefined))
+        );
+        const allEnrolledSubjectsOnLeave = !hasWeeklyScore && enrolledSubjects.every(subject => {
+          const sessionIdsForSubject = sessionsByClassSubject.get(
+            String(student.class_name || "") + "\\u0000" + subject
+          ) || [];
+          return sessionIdsForSubject.length > 0 && sessionIdsForSubject.every(sessionId =>
+            attendanceByStudentSession.get(studentId + "\\u0000" + sessionId) === "leave"
           );
+        });
         const record = reviewMap.get(String(student.id));
         const reviewStatusLabel = getStudentReviewStatusLabel(record, hasWeeklyScore, allEnrolledSubjectsOnLeave);
         visibleCount++;
