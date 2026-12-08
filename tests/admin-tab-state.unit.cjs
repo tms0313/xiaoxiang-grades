@@ -6,6 +6,7 @@ const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "..", "app-admin-dashboard.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const scoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry.js"), "utf8");
+const attendanceSource = fs.readFileSync(path.join(__dirname, "..", "attendance.js"), "utf8");
 
 test("admin navigation snapshots the outgoing page before switching", () => {
   assert.match(source, /captureAdminTabState\(activeTab\);\s*activeTab = nextTab;/);
@@ -37,4 +38,15 @@ test("tab state is cleared on logout and static asset version is advanced", () =
   assert.match(source, /ADMIN_TAB_STATE_CACHE\.clear\(\)/);
   assert.match(index, /20261208-admin-tab-state-v48/);
   assert.doesNotMatch(index, /20261208-parent-monthly-attendance-v46/);
+});
+
+test("attendance page restores the previously selected class session after tab navigation", () => {
+  assert.match(attendanceSource, /attendanceSelectedSession = sessions\.find\(item =>[\s\S]*item\.className === attendanceSelectedSession\.className[\s\S]*item\.subject === attendanceSelectedSession\.subject[\s\S]*item\.time === attendanceSelectedSession\.time/);
+  assert.match(attendanceSource, /if \(attendanceSelectedSession\) loadAttendanceSessionStudents\(\)/);
+  assert.match(attendanceSource, /attendanceSelectedSession \? " active" : ""/);
+  assert.match(attendanceSource, /正在恢復課堂學生名單/);
+});
+
+test("changing attendance date clears the previous selected class session", () => {
+  assert.match(attendanceSource, /attendanceSelectedDate = this\.dataset\.attendanceCalendarDate;\s*attendanceSelectedSession = null;/);
 });
