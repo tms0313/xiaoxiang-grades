@@ -26,6 +26,7 @@ jobs:
           node --check app.js
           node --check app-overview.js
           node --check app-score-entry.js
+          node --check tests/exam-date-calendar-event-binding.unit.cjs
           node --check tests/score-entry-student-options-cache.unit.cjs
           node --check app-score-entry-bulk.js
           node --check app-parent.js
@@ -125,6 +126,8 @@ jobs:
         run: npm run test:weekly-score-existing-records
       - name: Run weekly score pre-registration and completion tests
         run: node --test tests/weekly-score-pre-registration.unit.cjs
+      - name: Run exam date calendar event binding regression tests
+        run: node --test tests/exam-date-calendar-event-binding.unit.cjs
       - name: Run session cache reset regression tests
         run: npm run test:session-cache-reset
       - name: Run successful login event regression tests
