@@ -91,6 +91,25 @@ test('monthly attendance totals default to zero for no records', () => {
 });
 
 
+
+test('monthly attendance summaries aggregate each student in one pass', () => {
+  const summaries = sandbox.summarizeParentAttendanceByStudent([
+    { student_id: 's1', attendance_status: 'normal', late_minutes: 12, checkin_status: 'not_checked_in' },
+    { student_id: 's2', attendance_status: 'normal', late_minutes: 0, checkin_status: 'checked_in' },
+    { student_id: 's1', attendance_status: 'leave', late_minutes: 0, checkin_status: null },
+    { student_id: 's1', attendance_status: 'normal', late_minutes: 5, checkin_status: 'checked_in' },
+    { student_id: 's2', attendance_status: 'absent', late_minutes: 0, checkin_status: null }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(Array.from(summaries.entries()))), [
+    ['s1', { lateMinutes: 17, uncheckedCount: 1 }],
+    ['s2', { lateMinutes: 0, uncheckedCount: 0 }]
+  ]);
+});
+
+test('monthly attendance aggregation returns an empty map when there are no records', () => {
+  assert.equal(sandbox.summarizeParentAttendanceByStudent([]).size, 0);
+});
+
 test('weekly attendance period ends on Saturday and excludes Sunday records', () => {
   const sunday = sandbox.getParentAttendanceWeekPeriod({
     year: '2026', month: '11', day: '29', hour: '12'
