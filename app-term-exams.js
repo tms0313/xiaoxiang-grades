@@ -286,6 +286,13 @@ async function renderTermExamEntry() {
   for(const id of ["termAcademicYear","termSemester","termExamNumber","termClass"]){$(id).addEventListener(id==="termAcademicYear"?"input":"change",()=>{if(id==="termAcademicYear")updateClasses();write(prefKey,criteria());renderRoster();});}
   try{
     await loadRecords();renderRoster();
+    $("termExamRefreshButton").addEventListener("click", async () => {
+      const button = $("termExamRefreshButton");
+      button.disabled = true;
+      try { await loadRecords($("termExamRecords"), true); }
+      catch (error) { showMessage("段考成績重新整理失敗：" + error.message, "error", true); }
+      finally { if (button.isConnected) button.disabled = false; }
+    });
     $("termExamRecords").addEventListener("click", async e => {
       const edit = e.target.closest("[data-term-edit]");
       if (edit) {
