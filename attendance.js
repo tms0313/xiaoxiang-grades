@@ -225,6 +225,10 @@ function renderAttendanceCalendar(errorText) {
       if (blockAttendanceNavigationDuringSave()) return;
       if (!confirmAttendanceDraftDiscard("切換日期")) return;
       attendanceSelectedDate = this.dataset.attendanceCalendarDate;
+      attendanceSelectedSession = null;
+      attendanceLoadedStudents = [];
+      attendanceSavedSessionId = "";
+      attendanceInitialDraftRows = [];
       const dateInput = $("attendanceDate");
       if (dateInput) dateInput.value = attendanceSelectedDate;
       renderAttendanceManagement();
@@ -417,20 +421,24 @@ function renderAttendanceManagement() {
   const content = $("adminContent");
   if (!content) return;
 
-  // 切換日期或重新繪製管理頁時，立即作廢尚未完成的舊載入請求。
+  // 重新繪製頁面時作廢舊請求，但保留目前日期與選取課堂，供切換頁籤返回時恢復。
   attendanceLoadRequestId++;
 
   if (!attendanceSelectedDate) attendanceSelectedDate = attendanceTaipeiDateISO();
-  attendanceSelectedSession = null;
-  attendanceLoadedStudents = [];
-  attendanceSavedSessionId = "";
-  // 新管理頁不再持有前一頁／前一日期的草稿快照，避免空白畫面被誤判為未儲存修改。
-  attendanceInitialDraftRows = [];
 
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
-  const dayLabels = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   const sessions = getAttendanceScheduledSessions(day);
+  if (attendanceSelectedSession) {
+    attendanceSelectedSession = sessions.find(item =>
+      item.className === attendanceSelectedSession.className &&
+      item.subject === attendanceSelectedSession.subject &&
+      item.time === attendanceSelectedSession.time
+    ) || null;
+  }
+  attendanceLoadedStudents = [];
+  attendanceSavedSessionId = "";
+  attendanceInitialDraftRows = [];
 
   content.innerHTML =
     "<h2 class='section-title'>出缺席管理</h2>" +
@@ -442,7 +450,7 @@ function renderAttendanceManagement() {
         "<h3>當日課程</h3>" +
         (sessions.length
           ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
-              "<button type='button' class='attendance-session-btn' data-attendance-session='" + index + "'>" +
+              "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
                 "<strong>" + attendanceEscape(item.time) + "　" + attendanceEscape(item.className) + "</strong>" +
                 "<span>" + attendanceEscape(item.subject) + "</span>" +
               "</button>"
@@ -450,7 +458,9 @@ function renderAttendanceManagement() {
           : "<div class='empty'>當日沒有排定課程。</div>") +
       "</div>" +
     "</div>" +
-    "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'><div class='empty'>請選擇上方課程，載入學生名單。</div></div>";
+    "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
+      (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇上方課程，載入學生名單。</div>") +
+    "</div>";
 
   if (!attendanceCalendarMonth) attendanceCalendarMonth = attendanceSelectedDate.slice(0, 7);
   renderAttendanceWeeklyOverview();
@@ -469,6 +479,9 @@ function renderAttendanceManagement() {
       await loadAttendanceSessionStudents();
     });
   });
+
+  // 返回出缺席頁時，若原本已有選取課堂，自動重新載入學生名單及資料庫紀錄。
+  if (attendanceSelectedSession) loadAttendanceSessionStudents();
 }
 
 async function loadAttendanceSessionStudents() {

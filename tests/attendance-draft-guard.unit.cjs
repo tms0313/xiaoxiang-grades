@@ -166,16 +166,16 @@ test('attendance navigation guard reports and blocks while a save is in progress
   assert.match(message.textContent, /正在儲存/);
 });
 
-test('rendering a new attendance management view clears the previous draft snapshot', () => {
+test('rendering an attendance management view preserves the selected session and clears only the old draft snapshot', () => {
   const start = source.indexOf('function renderAttendanceManagement()');
   const end = source.indexOf('async function loadAttendanceSessionStudents()', start);
   assert.ok(start >= 0 && end > start, 'attendance management renderer must exist');
   const renderer = source.slice(start, end);
-  const selectedSessionReset = renderer.indexOf('attendanceSelectedSession = null;');
   const snapshotReset = renderer.indexOf('attendanceInitialDraftRows = [];');
   const contentRender = renderer.indexOf('content.innerHTML =');
-  assert.ok(selectedSessionReset >= 0);
-  assert.ok(snapshotReset > selectedSessionReset && snapshotReset < contentRender);
+  assert.ok(!renderer.includes('attendanceSelectedSession = null;'));
+  assert.ok(snapshotReset >= 0 && snapshotReset < contentRender);
+  assert.match(renderer, /if \(attendanceSelectedSession\) loadAttendanceSessionStudents\(\)/);
 });
 
 test('canceling an admin tab switch from attendance restores the attendance hash and keeps the page active', () => {
