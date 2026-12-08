@@ -263,11 +263,10 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
 }
 
 function getStudentReviewStatusLabel(reviewRecord, hasWeeklyScore, allEnrolledSubjectsOnLeave) {
-  // 已檢閱紀錄優先保留；只有實際有週成績的學生才列入未檢閱。
-  if (reviewRecord) return "已檢閱";
-  if (hasWeeklyScore) return "未檢閱";
+  // 只有所有實際選修科目的當週課堂都請假，才排除家長檢閱。
+  // 其餘學生不論當週有無考試或成績，都必須由家長確認後才算完成。
   if (allEnrolledSubjectsOnLeave) return "請假";
-  return "無成績";
+  return reviewRecord ? "已檢閱" : "未檢閱";
 }
 
 function getSortedStudentReviewStudents(students) {
@@ -418,7 +417,6 @@ async function renderStudentReviewRecords(selectedExamId) {
       let visibleCount = 0;
       let eligibleCount = 0;
       let reviewedCount = 0;
-      let noScoreCount = 0;
       let leaveCount = 0;
       const rowHtml = [];
       const sortedReviewStudents = getSortedStudentReviewStudents(activeStudents);
@@ -448,14 +446,12 @@ async function renderStudentReviewRecords(selectedExamId) {
         const reviewStatusLabel = getStudentReviewStatusLabel(record, hasWeeklyScore, allEnrolledSubjectsOnLeave);
         visibleCount++;
         if (reviewStatusLabel === "已檢閱") reviewedCount++;
-        if (reviewStatusLabel === "無成績") noScoreCount++;
         if (reviewStatusLabel === "請假") leaveCount++;
         if (reviewStatusLabel === "已檢閱" || reviewStatusLabel === "未檢閱") eligibleCount++;
 
         const statusStyles = {
           "已檢閱": "background:#e3f5e9;color:#20683d",
           "未檢閱": "background:#fde8e8;color:#a32626",
-          "無成績": "background:#e5f1fb;color:#285d85",
           "請假": "background:#f0edf8;color:#66518c"
         };
         const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
@@ -496,7 +492,7 @@ async function renderStudentReviewRecords(selectedExamId) {
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
           "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
-        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；無成績 " + noScoreCount + " 人、整週請假 " + leaveCount + " 人不列入檢閱完成率。</p>" +
+        "<p class='muted'>本班在學學生共 " + visibleCount + " 人；整週請假 " + leaveCount + " 人不列入檢閱完成率。沒有考試或沒有成績的學生，仍須由家長查詢後按下檢閱按鈕。</p>" +
         "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
           "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
         "</tr></thead><tbody>" +
