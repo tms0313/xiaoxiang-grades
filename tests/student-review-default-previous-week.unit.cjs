@@ -166,5 +166,6 @@ test('review page includes students without scores and counts leave students in 
   assert.match(reviewPage, /getStudentReviewStatusLabel\(record, false, allEnrolledSubjectsOnLeave\)/);
   assert.doesNotMatch(reviewPage, /無成績/);
   assert.match(reviewPage, /請假/);
-  assert.match(reviewPage, /本班在學學生共/);\n  assert.doesNotMatch(reviewPage, /不列入檢閱完成率/);
+  assert.match(reviewPage, /本班在學學生共/);
+  assert.doesNotMatch(reviewPage, /不列入檢閱完成率/);
 });
