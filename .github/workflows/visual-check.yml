@@ -79,6 +79,7 @@ jobs:
           node --check app-students.js
           node --check tests/student-management-sort.unit.cjs
           node --check app-term-exams.js
+          node --check tests/admin-page-data-cache.unit.cjs
           node --check tests/term-exam-record-filter.unit.cjs
           node --check tests/term-exam-save-guard.unit.cjs
           node --check tests/weekly-score-refresh-targets.unit.cjs
@@ -221,6 +222,8 @@ jobs:
         run: npm run test:attendance-draft-guard
       - name: Run admin tab state preservation tests
         run: npm run test:admin-tab-state
+      - name: Run admin page data cache regression tests
+        run: npm run test:admin-page-data-cache
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test
