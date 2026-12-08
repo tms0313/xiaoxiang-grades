@@ -101,6 +101,7 @@ function loadLogoutReset() {
     let adminHighestPreviewSubject = '數學';
     let adminDataLoadMetrics = { totalMs: 1 };
     let activeTab = 'overview';
+    const ADMIN_TAB_STATE_CACHE = new Map();
     let attendanceSelectedDate = '2026-11-27';
     let attendanceSelectedSession = {};
     let attendanceLoadedStudents = [{}];
