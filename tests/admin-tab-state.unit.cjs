@@ -36,7 +36,11 @@ test("async renderers restore only after completion and only for the active tab"
 });
 test("tab state is cleared on logout and static asset version is advanced", () => {
   assert.match(source, /ADMIN_TAB_STATE_CACHE\.clear\(\)/);
-  assert.match(index, /20261208-attendance-session-state-v49/);
+  const assetVersion = index.match(/<meta name="asset-version" content="([^"]+)">/)?.[1];
+  assert.ok(assetVersion, "index.html declares the current asset version");
+  const referencedVersions = [...index.matchAll(/(?:src|href)="[^"]+\\?v=([^"]+)"/g)].map(match => match[1]);
+  assert.ok(referencedVersions.length > 0, "index.html references versioned assets");
+  assert.ok(referencedVersions.every(version => version === assetVersion), "all assets use the declared current version");
   assert.doesNotMatch(index, /20261208-parent-monthly-attendance-v46/);
 });
 
