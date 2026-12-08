@@ -154,17 +154,18 @@ test('includes only actual score records and keeps a score of zero eligible', ()
   assert.equal(hasWeeklyScore('student-a', 'week-1', scores, []), false, '沒有選修科目不得視為有成績');
 });
 
-test('review page includes students without scores but counts only actual parent review records', () => {
+test('review page includes students without scores and counts leave students in completion denominator', () => {
   const reviewPageStart = source.indexOf('async function loadRecords(forceReload)');
   const reviewPageEnd = source.indexOf('examSelect.addEventListener("change"', reviewPageStart);
   const reviewPage = source.slice(reviewPageStart, reviewPageEnd);
   assert.ok(reviewPageStart >= 0 && reviewPageEnd > reviewPageStart);
   assert.doesNotMatch(reviewPage, /if \(!hasWeeklyScore\) return;/);
   assert.match(reviewPage, /visibleCount\+\+;/);
-  assert.match(reviewPage, /if \(reviewStatusLabel === \"已檢閱\" \|\| reviewStatusLabel === \"未檢閱\"\) eligibleCount\+\+;/);
+  assert.match(reviewPage, /eligibleCount\+\+;/);
   assert.match(reviewPage, /if \(reviewStatusLabel === \"已檢閱\"\) reviewedCount\+\+;/);
   assert.match(reviewPage, /getStudentReviewStatusLabel\(record, false, allEnrolledSubjectsOnLeave\)/);
   assert.doesNotMatch(reviewPage, /無成績/);
   assert.match(reviewPage, /請假/);
   assert.match(reviewPage, /本班在學學生共/);
+  assert.doesNotMatch(reviewPage, /不列入檢閱完成率/);
 });

@@ -77,12 +77,30 @@ test('沒有考試或沒有成績，只要不是整週所有選修課程都請�
   );
 });
 
-test('所有實際選修課程整週都請假，才顯示請假且不要求家長檢閱', () => {
+test('所有實際選修課程整週都請假時，未按下檢閱仍顯示請假', () => {
   assert.equal(context.getStudentReviewStatusLabel(null, false, true), '請假');
+});
+
+test('整週請假的學生按下家長檢閱後，狀態改為已檢閱', () => {
   assert.equal(
-    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, true, true),
-    '請假'
+    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, true),
+    '已檢閱'
   );
+});
+
+test('未檢閱、已檢閱及請假學生全部計入班級檢閱完成率分母', () => {
+  const students = [
+    { reviewRecord: null, allLeave: false },
+    { reviewRecord: null, allLeave: true },
+    { reviewRecord: { reviewed_at: '2026-11-28T10:00:00Z' }, allLeave: true }
+  ];
+  const statuses = students.map(student =>
+    context.getStudentReviewStatusLabel(student.reviewRecord, false, student.allLeave)
+  );
+  const reviewedCount = statuses.filter(status => status === '已檢閱').length;
+  assert.equal(statuses.length, 3);
+  assert.equal(reviewedCount, 1);
+  assert.equal(Math.round(reviewedCount / statuses.length * 100), 33);
 });
 
 test('0 分仍視為有效週成績，不會被歸類為無成績', () => {
