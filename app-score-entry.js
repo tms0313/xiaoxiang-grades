@@ -130,6 +130,53 @@ function setDefaultExamDates() {
   renderExamDateCalendar();
 }
 
+const EXAM_DATE_CALENDAR_BOUND_CONTAINERS = new WeakSet();
+
+function handleExamDateCalendarClick(event) {
+  const trigger = event.target.closest("#examDateRangeDisplay, #examCalendarTrigger");
+  if (trigger) {
+    event.preventDefault();
+    event.stopPropagation();
+    openExamDateCalendar();
+    return;
+  }
+  const calendar = event.target.closest("#examDateCalendar");
+  if (!calendar) return;
+  const nav = event.target.closest("[data-exam-calendar-nav]");
+  const day = event.target.closest("[data-exam-calendar-date]");
+  if (nav) {
+    event.preventDefault();
+    examCalendarMonth.setMonth(examCalendarMonth.getMonth() + Number(nav.dataset.examCalendarNav));
+    renderExamDateCalendar();
+    return;
+  }
+  if (!day) return;
+  event.preventDefault();
+  const selectedDate = day.dataset.examCalendarDate;
+  if (!examCalendarSelectingEnd) {
+    $("examStart").value = selectedDate;
+    $("examEnd").value = "";
+    examCalendarSelectingEnd = true;
+    const parts = selectedDate.split("-").map(Number);
+    examCalendarMonth = new Date(parts[0], parts[1] - 1, 1);
+  } else if (selectedDate < $("examStart").value) {
+    $("examStart").value = selectedDate;
+    $("examEnd").value = "";
+  } else {
+    $("examEnd").value = selectedDate;
+    examCalendarSelectingEnd = false;
+    examCalendarOpen = false;
+  }
+  updateExamDateRangeDisplay();
+  renderExamDateCalendar();
+}
+
+function bindExamDateCalendarEvents(content) {
+  if (EXAM_DATE_CALENDAR_BOUND_CONTAINERS.has(content)) return;
+  content.addEventListener("click", handleExamDateCalendarClick);
+  EXAM_DATE_CALENDAR_BOUND_CONTAINERS.add(content);
+}
+
 function renderScoreEntry() {
   const content = $("adminContent");
   // 同一頁面的考試選項與考試列表共用排序結果，避免重複排序。
@@ -173,45 +220,8 @@ function renderScoreEntry() {
   initializeWeeklyScoreEntryPanels();
   $("examForm").addEventListener("submit", saveExam);
   $("examCancel").addEventListener("click", clearExamForm);
-  // 日期選擇器改由頁面容器統一代理事件，避免動態重繪後點擊事件失效。
-  content.addEventListener("click", function (event) {
-    const trigger = event.target.closest("#examDateRangeDisplay, #examCalendarTrigger");
-    if (trigger) {
-      event.preventDefault();
-      event.stopPropagation();
-      openExamDateCalendar();
-      return;
-    }
-    const calendar = event.target.closest("#examDateCalendar");
-    if (!calendar) return;
-    const nav = event.target.closest("[data-exam-calendar-nav]");
-    const day = event.target.closest("[data-exam-calendar-date]");
-    if (nav) {
-      event.preventDefault();
-      examCalendarMonth.setMonth(examCalendarMonth.getMonth() + Number(nav.dataset.examCalendarNav));
-      renderExamDateCalendar();
-      return;
-    }
-    if (!day) return;
-    event.preventDefault();
-    const selectedDate = day.dataset.examCalendarDate;
-    if (!examCalendarSelectingEnd) {
-      $("examStart").value = selectedDate;
-      $("examEnd").value = "";
-      examCalendarSelectingEnd = true;
-      const parts = selectedDate.split("-").map(Number);
-      examCalendarMonth = new Date(parts[0], parts[1] - 1, 1);
-    } else if (selectedDate < $("examStart").value) {
-      $("examStart").value = selectedDate;
-      $("examEnd").value = "";
-    } else {
-      $("examEnd").value = selectedDate;
-      examCalendarSelectingEnd = false;
-      examCalendarOpen = false;
-    }
-    updateExamDateRangeDisplay();
-    renderExamDateCalendar();
-  });
+  // 同一個管理頁容器只綁定一次，避免每次重新進入頁面都累積事件監聽器。
+  bindExamDateCalendarEvents(content);
   content.onclick = async function (event) {
     const editButton = event.target.closest("[data-edit-exam]");
     const deleteButton = event.target.closest("[data-delete-exam]");
