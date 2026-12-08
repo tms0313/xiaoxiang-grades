@@ -1,0 +1,34 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "app-admin-dashboard.js"), "utf8");
+const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+test("admin navigation snapshots the outgoing page before switching", () => {
+  assert.match(source, /captureAdminTabState\(activeTab\);\s*activeTab = nextTab;/);
+});
+test("state captures controls, nested scroll positions and focus", () => {
+  assert.match(source, /querySelectorAll\("input, select, textarea"\)/);
+  assert.match(source, /top:\s*element\.scrollTop/);
+  assert.match(source, /windowScrollY:\s*window\.scrollY/);
+  assert.match(source, /focusKey:\s*focusKey/);
+  assert.match(source, /focusTarget\.focus\(\{ preventScroll: true \}\)/);
+});
+test("restored select and search values refresh dependent results", () => {
+  assert.match(source, /dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/);
+  assert.match(source, /dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
+});
+test("weekly score drafts flush before leaving score entry", () => {
+  assert.match(source, /if \(tab === "scores"\)[\s\S]*saveScoreEntryProgress\(\)[\s\S]*saveBulkScoreDraft\(true\)/);
+});
+test("async renderers restore only after completion and only for the active tab", () => {
+  assert.match(source, /renderResult\.then\(restore\)/);
+  assert.match(source, /activeTab === renderedTab/);
+});
+test("tab state is cleared on logout and static asset version is advanced", () => {
+  assert.match(source, /ADMIN_TAB_STATE_CACHE\.clear\(\)/);
+  assert.match(index, /20261208-admin-tab-state-v47/);
+  assert.doesNotMatch(index, /20261208-parent-monthly-attendance-v46/);
+});
