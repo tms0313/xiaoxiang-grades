@@ -3,6 +3,20 @@ var teacherTermExamScoresCache = [];
 // 依學生、學年度、學期、段考次數及科目建立索引，避免教師頁每次渲染逐筆掃描段考成績。
 var teacherTermExamScoresByKey = new Map();
 
+// 依班級建立完整在學名冊索引，讓段考查詢與畫面渲染重用同一份班級學生清單。
+var teacherStudentsByClass = new Map();
+
+function buildTeacherStudentsByClass(students) {
+  const studentsByClass = new Map();
+  (students || []).forEach(function (student) {
+    const className = String(student && student.class_name || "");
+    if (!className) return;
+    if (!studentsByClass.has(className)) studentsByClass.set(className, []);
+    studentsByClass.get(className).push(student);
+  });
+  return studentsByClass;
+}
+
 function getTeacherTermExamScoreKey(studentId, year, semester, examNumber, subject) {
   return JSON.stringify([
     String(studentId),
@@ -53,6 +67,7 @@ async function renderTeacherDashboard() {
   teacherAssignmentsCache = assignmentsResult.data || [];
   if (!teacherAssignmentsCache.length) {
     teacherStudentsCache = [];
+    teacherStudentsByClass = new Map();
     teacherExamsCache = [];
     teacherExamsByIdCache = new Map();
     teacherExamOptionsCache = "";
@@ -96,6 +111,7 @@ async function renderTeacherDashboard() {
   }
 
   teacherStudentsCache = results[0].data || [];
+  teacherStudentsByClass = buildTeacherStudentsByClass(teacherStudentsCache);
   teacherExamsCache = (results[1].data || []).sort(function (a, b) {
     return String(b.end_date || b.start_date || "").localeCompare(String(a.end_date || a.start_date || ""));
   });
@@ -170,8 +186,7 @@ async function renderTeacherDashboard() {
     if (termAssignmentKeys.has(assignmentKey)) return;
     termAssignmentKeys.add(assignmentKey);
     // 段考查詢以教師授課班級的完整在學名冊為基礎，不以 student_subjects 啟用狀態篩掉已登記成績的學生。
-    const studentIds = teacherStudentsCache
-      .filter(student => student.class_name === assignment.class_name)
+    const studentIds = (teacherStudentsByClass.get(assignment.class_name) || [])
       .map(student => String(student.id));
     for (let i = 0; i < studentIds.length; i += 200) {
       const batchIds = studentIds.slice(i, i + 200);
@@ -417,7 +432,7 @@ function renderTeacherResults() {
     const classSubjects = teacherPermittedSubjectsByClass.get(currentRosterClass) || new Set();
     const subjectSections = SUBJECTS.filter(subject => classSubjects.has(subject)).map(subject => {
       // 段考名冊依授課班級完整列出；已登記的段考成績不受 student_subjects 狀態影響。
-      const students = teacherStudentsCache.filter(student => student.class_name === currentRosterClass);
+      const students = teacherStudentsByClass.get(currentRosterClass) || [];
       const rows = students.map(student => {
         const record = getTeacherTermExamScore(student.id, selectedTermExam, subject);
         return { student, record };
@@ -528,6 +543,7 @@ function resetTeacherDashboardStateAfterLogout() {
   teacherDashboardRequestId++;
   teacherAssignmentsCache = [];
   teacherStudentsCache = [];
+  teacherStudentsByClass = new Map();
   teacherExamsCache = [];
   teacherExamsByIdCache = new Map();
   teacherExamOptionsCache = "";
