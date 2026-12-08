@@ -31,4 +31,10 @@ function resetSharedAppStateAfterLogout() {
 
   teacherProfilesCache = [];
   teacherProfilesByIdCache = new Map();
+
+  // 清除管理頁跨頁籤資料快取，避免登出後殘留前一個帳號的資料。
+  termExamRecordsCache = null;
+  loginLogsDataCache = null;
+  loginProfilesDataCache.clear();
+  studentReviewDataCache.clear();
 }
