@@ -43,7 +43,7 @@ test("tab state is cleared on logout and static asset version is advanced", () =
 test("attendance page restores the previously selected class session after tab navigation", () => {
   assert.match(attendanceSource, /attendanceSelectedSession = sessions\.find\(item =>[\s\S]*item\.className === attendanceSelectedSession\.className[\s\S]*item\.subject === attendanceSelectedSession\.subject[\s\S]*item\.time === attendanceSelectedSession\.time/);
   assert.match(attendanceSource, /if \(attendanceSelectedSession\) loadAttendanceSessionStudents\(\)/);
-  assert.match(attendanceSource, /attendanceSelectedSession \? " active" : ""/);
+  assert.match(attendanceSource, /attendanceSelectedSession && attendanceSelectedSession\.className === item\.className[\s\S]*\? " active" : ""/);
   assert.match(attendanceSource, /正在恢復課堂學生名單/);
 });
 
