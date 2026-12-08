@@ -335,6 +335,10 @@ async function renderStudentReviewRecords(selectedExamId) {
 
   let cachedReviewExamId = "";
   let cachedReviewMap = new Map();
+  // 同一考試週期的課堂與出缺席資料只讀取一次；切換班級時完全使用記憶體篩選。
+  let cachedWeeklyDataExamId = "";
+  let cachedWeeklySessions = [];
+  let cachedAttendanceByStudentSession = new Map();
   let latestReviewLoadRequestId = 0;
 
   async function loadRecords(forceReload) {
@@ -351,19 +355,22 @@ async function renderStudentReviewRecords(selectedExamId) {
       const examEndDate = String(selectedExam.end_date || selectedExam.start_date || "").slice(0, 10);
       if (!examStartDate || !examEndDate) throw new Error("所選考試週期缺少起訖日期。");
 
-      // 檢閱紀錄與當週課堂彼此獨立，平行查詢以避免等待時間累加。
+      // 同一週期只需兩個平行請求：檢閱紀錄，以及含出缺席明細的課堂資料。
+      // attendance_records 透過外鍵巢狀讀取，避免原本先查課堂、再等待查出缺席的第三趟網路往返。
       const reviewPromise = forceReload || cachedReviewExamId !== selectedExamId
         ? db.from("score_review_records")
             .select("student_id, reviewed_at")
             .eq("exam_id", selectedExamId)
         : Promise.resolve(null);
-      const sessionsPromise = db.from("attendance_sessions")
-        .select("id, session_date, class_name, subject")
-        .gte("session_date", examStartDate)
-        .lte("session_date", examEndDate);
-      const [reviewResult, sessionsResult] = await Promise.all([reviewPromise, sessionsPromise]);
+      const weeklyDataPromise = forceReload || cachedWeeklyDataExamId !== selectedExamId
+        ? db.from("attendance_sessions")
+            .select("id, session_date, class_name, subject, attendance_records(student_id, attendance_status)")
+            .gte("session_date", examStartDate)
+            .lte("session_date", examEndDate)
+        : Promise.resolve(null);
+      const [reviewResult, weeklyDataResult] = await Promise.all([reviewPromise, weeklyDataPromise]);
       if (reviewResult && reviewResult.error) throw reviewResult.error;
-      if (sessionsResult.error) throw sessionsResult.error;
+      if (weeklyDataResult && weeklyDataResult.error) throw weeklyDataResult.error;
       if (requestId !== latestReviewLoadRequestId) return;
       if (reviewResult) {
         cachedReviewMap = new Map(
@@ -371,34 +378,35 @@ async function renderStudentReviewRecords(selectedExamId) {
         );
         cachedReviewExamId = selectedExamId;
       }
-      const reviewMap = cachedReviewMap;
-      const weeklySessions = sessionsResult.data || [];
-      const sessionIds = weeklySessions.map(session => String(session.id));
-      const relevantStudentIds = getSortedStudentReviewStudents(activeStudents)
-        .filter(student => !selectedClass || student.class_name === selectedClass)
-        .map(student => String(student.id));
-      let weeklyAttendanceRecords = [];
-      if (sessionIds.length && relevantStudentIds.length) {
-        const attendanceResult = await db.from("attendance_records")
-          .select("session_id, student_id, attendance_status")
-          .in("session_id", sessionIds)
-          .in("student_id", relevantStudentIds);
-        if (attendanceResult.error) throw attendanceResult.error;
-        if (requestId !== latestReviewLoadRequestId) return;
-        weeklyAttendanceRecords = attendanceResult.data || [];
+      if (weeklyDataResult) {
+        cachedWeeklySessions = (weeklyDataResult.data || []).map(session => ({
+          id: session.id,
+          session_date: session.session_date,
+          class_name: session.class_name,
+          subject: session.subject
+        }));
+        cachedAttendanceByStudentSession = new Map();
+        (weeklyDataResult.data || []).forEach(session => {
+          (session.attendance_records || []).forEach(record => {
+            cachedAttendanceByStudentSession.set(
+              String(record.student_id) + "\\u0000" + String(session.id),
+              record.attendance_status
+            );
+          });
+        });
+        cachedWeeklyDataExamId = selectedExamId;
       }
+      const reviewMap = cachedReviewMap;
+      const weeklySessions = cachedWeeklySessions;
 
-      // 將課堂、出缺席、選修科目及成績先建立索引，避免每位學生反覆掃描整份陣列。
+      // 班級篩選完全在前端執行，不再因切換班級重新向資料庫查詢。
       const sessionsByClassSubject = new Map();
       weeklySessions.forEach(session => {
         const key = String(session.class_name || "") + "\\u0000" + String(session.subject || "").trim();
         if (!sessionsByClassSubject.has(key)) sessionsByClassSubject.set(key, []);
         sessionsByClassSubject.get(key).push(String(session.id));
       });
-      const attendanceByStudentSession = new Map();
-      weeklyAttendanceRecords.forEach(record => {
-        attendanceByStudentSession.set(String(record.student_id) + "\\u0000" + String(record.session_id), record.attendance_status);
-      });
+      const attendanceByStudentSession = cachedAttendanceByStudentSession;
       const subjectsByStudent = new Map();
       (Array.isArray(studentSubjectsCache) ? studentSubjectsCache : []).forEach(item => {
         if (item.is_active !== true || !String(item.subject || "").trim()) return;
