@@ -54,7 +54,7 @@ test('weekly score entry metadata table is protected by RLS and teacher assignme
 test('all application assets use the weekly score pre-registration cache version', () => {
   const versions = [...html.matchAll(/(?:src|href)=["'][^"']+\?v=([^"']+)["']/g)].map(match => match[1]);
   assert.ok(versions.length > 10);
-  assert.ok(versions.every(version => version === '20261207-score-scope-refresh-v42'));
+  assert.ok(versions.every(version => version === '20261208-exam-calendar-single-bind-v43'));
 });
 
 test('existing weekly scores are independent of the new-entry scope field', () => {
