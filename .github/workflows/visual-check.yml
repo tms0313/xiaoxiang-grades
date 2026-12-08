@@ -32,6 +32,7 @@ jobs:
           node --check app-parent.js
           node --check tests/parent-grade-tag-inline.unit.cjs
           node --check app-teacher-dashboard.js
+          node --check tests/teacher-students-class-index.unit.cjs
           node --check app-admin-dashboard.js
           node --check tests/admin-weekly-review-tab-order.unit.cjs
           node --check app-auth.js
@@ -200,6 +201,8 @@ jobs:
         run: npm run test:parent-latest-exams-order
       - name: Run teacher score pagination regression tests
         run: npm run test:teacher-score-pagination
+      - name: Run teacher student class index regression tests
+        run: npm run test:teacher-students-class-index
       - name: Run guardian list DOM filtering regression tests
         run: npm run test:guardian-filter-render
       - name: Run guardian active student sort cache regression tests
