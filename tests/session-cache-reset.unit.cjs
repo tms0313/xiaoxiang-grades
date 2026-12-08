@@ -52,6 +52,8 @@ function loadLogoutReset() {
     let overviewAutoRefreshGeneration = 0;
     let overviewSearchTimer = 404;
     let overviewSearchGeneration = 0;
+    const overviewMissingSelectionCache = new Map([['old-selection', {}]]);
+    overviewMissingSelectionCache.set('stale-selection', {});
     let currentUser = { id: 'old-user' };
     let pendingLoginEventUserId = 'old-user';
     let currentProfile = { role: 'admin' };
