@@ -28,7 +28,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   test.setTimeout(180000);
   expect(ADMIN_EMAIL && ADMIN_PASSWORD, 'FONT_AUDIT_ADMIN_EMAIL and FONT_AUDIT_ADMIN_PASSWORD must be configured').toBeTruthy();
 
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize({ width: 2560, height: 1440 });
   const restRequests = [];
   page.on('request', request => {
     const url = new URL(request.url());
