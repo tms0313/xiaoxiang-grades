@@ -25,6 +25,31 @@ vm.runInNewContext(
   sandbox
 );
 const buildIndex = sandbox.buildWeeklyScoreEntryExistingScoreIndex;
+const getMissingStudents = sandbox.getWeeklyScoreEntryStudentsMissingScores;
+
+test('bulk add and backfill list excludes students who already have a score in the exact scope', () => {
+  const students = [
+    { id: 's1', full_name: '已有成績' },
+    { id: 's2', full_name: '尚未登錄' },
+    { id: 's3', full_name: '已有成績二' }
+  ];
+  const existing = new Map([
+    ['s1', { score: 85 }],
+    ['s3', { score: 92 }]
+  ]);
+  const missing = getMissingStudents(students, existing);
+  assert.deepEqual(Array.from(missing, student => student.id), ['s2']);
+  assert.equal(missing[0].full_name, '尚未登錄');
+  assert.deepEqual(students.map(student => student.id), ['s1', 's2', 's3'],
+    'filtering must not mutate the original class roster');
+});
+
+test('bulk add and backfill returns an empty list when every student already has a score', () => {
+  const students = [{ id: 's1' }, { id: 's2' }];
+  const existing = new Map([['s1', {}], ['s2', {}]]);
+  assert.equal(getMissingStudents(students, existing).length, 0);
+});
+
 
 test('finds existing scores only for students in the current roster and exact conditions', () => {
   const alice = { id: 'score-a', student_id: 's1', exam_id: 'exam-1', subject: '英文', scope: 'Unit 1' };
