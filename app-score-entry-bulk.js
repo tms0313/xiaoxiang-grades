@@ -54,7 +54,9 @@ function getWeeklyScoreEntryCondition() {
     exam_id: $("scoreExam") ? $("scoreExam").value : "",
     class_name: $("scoreClass") ? $("scoreClass").value : "",
     subject: $("scoreSubject") ? $("scoreSubject").value : "",
-    scope: $("scoreScope") ? $("scoreScope").value.trim() : ""
+    scope: $("savedWeeklyScoreScope") && $("savedWeeklyScoreScope").value
+      ? $("savedWeeklyScoreScope").value.trim()
+      : ($("scoreScope") ? $("scoreScope").value.trim() : "")
   };
 }
 
@@ -288,8 +290,14 @@ function initializeWeeklyScoreEntryPanels() {
   });
   $("savedWeeklyScoreScope").addEventListener("change", function () {
     if (!this.value) return;
-    $("scoreScope").value = this.value;
+    // 已儲存範圍由下拉選單獨立提供；清空手動新增欄位，避免兩種來源混在一起。
+    $("scoreScope").value = "";
     $("scoreScope").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  $("scoreScope").addEventListener("input", function () {
+    // 開始輸入新範圍時，取消已儲存範圍，讓新輸入成為目前登錄範圍。
+    const savedSelect = $("savedWeeklyScoreScope");
+    if (this.value.trim() && savedSelect && savedSelect.value) savedSelect.value = "";
   });
   $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
   $("saveWeeklyScoreEntryButton").addEventListener("click", saveWeeklyScoreEntryScope);
@@ -332,7 +340,9 @@ function getBulkScoreCondition() {
     examId: $("scoreExam") ? $("scoreExam").value : "",
     className: $("scoreClass") ? $("scoreClass").value : "",
     subject: $("scoreSubject") ? $("scoreSubject").value : "",
-    scope: $("scoreScope") ? $("scoreScope").value.trim() : ""
+    scope: $("savedWeeklyScoreScope") && $("savedWeeklyScoreScope").value
+      ? $("savedWeeklyScoreScope").value.trim()
+      : ($("scoreScope") ? $("scoreScope").value.trim() : "")
   };
 }
 
