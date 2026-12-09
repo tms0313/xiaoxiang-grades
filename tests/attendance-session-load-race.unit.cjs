@@ -1,0 +1,97 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const start = source.indexOf('async function loadAttendanceSessionStudents()');
+const end = source.indexOf('\nlet attendanceSaveInProgress', start);
+assert.ok(start >= 0 && end > start, 'attendance session loader must exist');
+
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+function createQuery(terminal) {
+  const query = {
+    select() { return query; },
+    eq() { return query; },
+    order() { return terminal(); },
+    maybeSingle() { return terminal(); }
+  };
+  return query;
+}
+
+test('a stale first-stage attendance load cannot start follow-up queries or replace the current panel', async () => {
+  const sessionLookup = deferred();
+  const studentsLookup = deferred();
+  const calls = [];
+  const panel = { innerHTML: '' };
+  const sandbox = {
+    attendanceLoadRequestId: 0,
+    attendanceSelectedDate: '2026-12-07',
+    attendanceSelectedSession: {
+      className: '國一班',
+      subject: '數學',
+      time: '19:00'
+    },
+    attendanceSavedSessionId: 'current-session',
+    attendanceInitialDraftRows: [{ student_id: 'current-student' }],
+    attendanceLoadedStudents: [{ id: 'current-student' }],
+    $: id => id === 'attendanceSessionContent' ? panel : null,
+    db: {
+      from(table) {
+        calls.push(table);
+        if (table === 'attendance_sessions') {
+          return createQuery(() => sessionLookup.promise);
+        }
+        if (table === 'students') {
+          return createQuery(() => studentsLookup.promise);
+        }
+        throw new Error('Unexpected follow-up query: ' + table);
+      }
+    }
+  };
+
+  vm.runInNewContext(
+    source.slice(start, end) +
+      '\nglobalThis.load = loadAttendanceSessionStudents;' +
+      '\nglobalThis.getRequestId = () => attendanceLoadRequestId;' +
+      '\nglobalThis.getSavedSessionId = () => attendanceSavedSessionId;' +
+      '\nglobalThis.getInitialDraftRows = () => attendanceInitialDraftRows;' +
+      '\nglobalThis.getLoadedStudents = () => attendanceLoadedStudents;',
+    sandbox
+  );
+
+  const pendingLoad = sandbox.load();
+  assert.equal(sandbox.getRequestId(), 1);
+  assert.match(panel.innerHTML, /正在載入學生名單/);
+
+  // 模擬新課堂已開始載入，並建立新課堂自己的狀態快照。
+  sandbox.attendanceLoadRequestId = 2;
+  sandbox.attendanceSavedSessionId = 'current-session';
+  sandbox.attendanceInitialDraftRows = [{ student_id: 'current-student' }];
+  sandbox.attendanceLoadedStudents = [{ id: 'current-student' }];
+  sessionLookup.resolve({ data: { id: 'stale-session' }, error: null });
+  studentsLookup.resolve({
+    data: [{ id: 'stale-student', student_code: 'G999', full_name: '舊課堂學生' }],
+    error: null
+  });
+
+  await pendingLoad;
+
+  assert.deepEqual(calls, ['attendance_sessions', 'students']);
+  assert.match(panel.innerHTML, /正在載入學生名單及既有紀錄/);
+  assert.equal(sandbox.getSavedSessionId(), 'current-session');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getInitialDraftRows())),
+    [{ student_id: 'current-student' }]
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getLoadedStudents())),
+    [{ id: 'current-student' }]
+  );
+});

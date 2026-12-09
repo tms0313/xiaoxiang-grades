@@ -268,3 +268,8 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* 每月出席檢閱直接沿用週考檢閱紀錄的 .student-record-table 樣式，不另設欄位間距。 */
+
+
+/* 家長頁可見的輔助文字至少維持 14px；出缺席數值沿用既有 20px 規格。 */
+body.parent-page small { font-size: 14px !important; }
+body.parent-page .parent-attendance-stat-value small { font-size: 20px !important; }
