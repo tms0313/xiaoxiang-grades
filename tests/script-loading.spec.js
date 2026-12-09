@@ -87,7 +87,7 @@ test('all local application scripts are versioned, present and loaded in depende
     teachers: typeof window.renderTeacherManagement === 'function',
     appState: typeof window.resetSharedAppStateAfterLogout === 'function',
     adminData: typeof window.loadAdminData === 'function' &&
-      typeof window.cleanupPreviousWeekExclusions === 'function' &&
+      typeof window.cleanupOldMissingExclusions === 'function' &&
       typeof window.hasLatestExamReachedReleaseTime === 'function',
     auth: typeof window.loginPage === 'function' &&
       typeof window.handleLogin === 'function' &&
