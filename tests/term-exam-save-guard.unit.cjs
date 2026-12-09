@@ -189,3 +189,24 @@ test('failed term exam batch save preserves the local draft', () => {
   assert.ok(clear > upsert && clear < catchBlock);
   assert.match(handler.slice(catchBlock), /輸入暫存仍保留，可修正後再試/);
 });
+
+
+test('batch save replaces old subject values with the current roster inputs', () => {
+  const handler = getSaveClassSource();
+  assert.match(handler, /const mergedScores=vals\.map\(value=>value===""\?null:Number\(value\)\)/);
+  assert.doesNotMatch(handler, /old&&old\[key\]/);
+  assert.match(handler, /class_rank:cr===""\?null:Number\(cr\)/);
+  assert.match(handler, /school_rank:sr===""\?null:Number\(sr\)/);
+});
+
+test('batch save clears stale total when any subject is blank', () => {
+  const handler = getSaveClassSource();
+  assert.match(handler, /const mergedTotal=mergedScores\.every\(value=>value!==null\)[\s\S]*?:\s*null/);
+  assert.doesNotMatch(handler, /old&&old\.total_score/);
+});
+
+test('batch save includes existing students even when all current fields are blank', () => {
+  const handler = getSaveClassSource();
+  assert.match(handler, /if\(!has&&!ranked&&!old\)continue/);
+  assert.doesNotMatch(handler, /if\(!has&&!ranked\)continue/);
+});
