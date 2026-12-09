@@ -210,3 +210,13 @@ test('batch save includes existing students even when all current fields are bla
   assert.match(handler, /if\(!has&&!ranked&&!old\)continue/);
   assert.doesNotMatch(handler, /if\(!has&&!ranked\)continue/);
 });
+
+
+test('term exam overview shows a dash instead of a stale total unless all seven subjects exist', () => {
+  const start = source.indexOf('function renderRecords()');
+  const end = source.indexOf('async function loadRecords(', start);
+  assert.ok(start >= 0 && end > start, 'renderRecords must exist');
+  const render = source.slice(start, end);
+  assert.match(render, /completeTotal=keys\.every\(key=>r\[key\]!=null\)/);
+  assert.match(render, /chosen\.key==="total_score"&&!completeTotal\?null:r\[chosen\.key\]/);
+});
