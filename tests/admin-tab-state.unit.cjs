@@ -34,7 +34,7 @@ test("weekly score drafts flush before leaving score entry", () => {
 });
 
 test("bulk weekly score drafts retain each student row across tab navigation", () => {
-  assert.match(source, /bulkRow && bulkRow\.dataset && bulkRow\.dataset\.bulkStudent[\s\S]*data-bulk-score/);
+  assert.match(source, /bulkRow && bulkRow\.dataset\.bulkStudent[\s\S]*data-bulk-score/);
   assert.match(source, /data-bulk-grade[\s\S]*data-bulk-status/);
   assert.match(bulkScoreEntrySource, /rows\[row\.dataset\.bulkStudent\] = \{/);
   assert.match(bulkScoreEntrySource, /score: input \? input\.value : ""/);
