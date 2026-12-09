@@ -17,7 +17,7 @@ test('weekly score entry UI exposes separate pre-registration, score save, and c
   assert.match(entry, /id='savedWeeklyScoreScope'/);
 });
 
-test('saved scopes are queried by exam, class and subject and can populate the editable scope field', () => {
+test('saved scopes are queried by exam, class and subject and remain separate from the new-scope input', () => {
   const start = bulk.indexOf('async function loadWeeklyScoreEntryScopes()');
   const end = bulk.indexOf('async function loadWeeklyScoreEntryStatus()', start);
   assert.ok(start >= 0 && end > start, 'saved-scope loader must exist');
@@ -29,7 +29,7 @@ test('saved scopes are queried by exam, class and subject and can populate the e
   assert.match(loader, /weeklyScoreEntryScopesRequestId/);
   assert.match(bulk, /id !== "scoreScope"\) loadWeeklyScoreEntryScopes\(\)/);
   assert.match(bulk, /savedWeeklyScoreScope.*addEventListener\("change"/);
-  assert.match(bulk, /\$\("scoreScope"\)\.value = this\.value/);
+  assert.match(bulk, /\$\("scoreScope"\)\.value = ""/);
   const saveStart = bulk.indexOf('async function saveWeeklyScoreEntryScope()');
   const saveEnd = bulk.indexOf('async function completeWeeklyScoreEntry()', saveStart);
   assert.match(bulk.slice(saveStart, saveEnd), /await loadWeeklyScoreEntryScopes\(\)/);
@@ -97,6 +97,23 @@ test('new score entry still requires a non-empty scope', () => {
   const start = bulk.indexOf('function renderBulkScoreEntryRows()');
   const end = bulk.indexOf('function renderExistingWeeklyScores()', start);
   const renderer = bulk.slice(start, end);
-  assert.ok(renderer.includes('!String($("scoreScope").value || "").trim()'));
+  assert.ok(renderer.includes("!getActiveWeeklyScoreScope()"));
   assert.match(renderer, /請先選擇考試週期、班級、科目，並填寫考試範圍/);
+});
+
+test('saved scope selection clears the manual new-scope input and remains the active scope', () => {
+  const conditionStart = bulk.indexOf('function getWeeklyScoreEntryCondition()');
+  const conditionEnd = bulk.indexOf('function getWeeklyScoreEntryStatusLabel()', conditionStart);
+  const condition = bulk.slice(conditionStart, conditionEnd);
+  assert.match(condition, /getActiveWeeklyScoreScope\(\)/);
+  const initStart = bulk.indexOf('function initializeWeeklyScoreEntryPanels()');
+  const initEnd = bulk.indexOf('function getBulkScoreCondition()', initStart);
+  const init = bulk.slice(initStart, initEnd);
+  assert.match(init, /savedWeeklyScoreScope.*addEventListener\("change"/);
+  assert.match(init, /\$\("scoreScope"\)\.value = ""/);
+  assert.match(init, /savedSelect\.value = ""/);
+  assert.match(init, /\$\("scoreScope"\)\.dispatchEvent/);
+  const bulkConditionStart = bulk.indexOf('function getBulkScoreCondition()');
+  const bulkConditionEnd = bulk.indexOf('function readBulkScoreDraft()', bulkConditionStart);
+  assert.match(bulk.slice(bulkConditionStart, bulkConditionEnd), /getActiveWeeklyScoreScope\(\)/);
 });

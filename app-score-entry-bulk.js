@@ -49,12 +49,18 @@ function getWeeklyScoreEntryRefreshTargets(controlId) {
 let weeklyScoreEntryStatusRequestId = 0;
 let weeklyScoreEntryScopesRequestId = 0;
 
+function getActiveWeeklyScoreScope() {
+  const savedSelect = $("savedWeeklyScoreScope");
+  const savedScope = savedSelect ? String(savedSelect.value || "").trim() : "";
+  return savedScope || ($("scoreScope") ? String($("scoreScope").value || "").trim() : "");
+}
+
 function getWeeklyScoreEntryCondition() {
   return {
     exam_id: $("scoreExam") ? $("scoreExam").value : "",
     class_name: $("scoreClass") ? $("scoreClass").value : "",
     subject: $("scoreSubject") ? $("scoreSubject").value : "",
-    scope: $("scoreScope") ? $("scoreScope").value.trim() : ""
+    scope: getActiveWeeklyScoreScope()
   };
 }
 
@@ -288,8 +294,14 @@ function initializeWeeklyScoreEntryPanels() {
   });
   $("savedWeeklyScoreScope").addEventListener("change", function () {
     if (!this.value) return;
-    $("scoreScope").value = this.value;
+    // 已儲存範圍由下拉選單獨立提供；清空手動新增欄位，避免兩種來源混在一起。
+    $("scoreScope").value = "";
     $("scoreScope").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  $("scoreScope").addEventListener("input", function () {
+    // 開始輸入新範圍時，取消已儲存範圍，讓新輸入成為目前登錄範圍。
+    const savedSelect = $("savedWeeklyScoreScope");
+    if (this.value.trim() && savedSelect && savedSelect.value) savedSelect.value = "";
   });
   $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
   $("saveWeeklyScoreEntryButton").addEventListener("click", saveWeeklyScoreEntryScope);
@@ -332,7 +344,7 @@ function getBulkScoreCondition() {
     examId: $("scoreExam") ? $("scoreExam").value : "",
     className: $("scoreClass") ? $("scoreClass").value : "",
     subject: $("scoreSubject") ? $("scoreSubject").value : "",
-    scope: $("scoreScope") ? $("scoreScope").value.trim() : ""
+    scope: getActiveWeeklyScoreScope()
   };
 }
 
@@ -435,7 +447,7 @@ function renderBulkScoreEntryRows() {
   const examId = $("scoreExam").value;
   const className = $("scoreClass").value;
   const subject = $("scoreSubject").value;
-  if (!examId || !className || !subject || !String($("scoreScope").value || "").trim()) {
+  if (!examId || !className || !subject || !getActiveWeeklyScoreScope()) {
     bulkEntryExistingScoresByStudent = new Map();
     bulkEntryScoreContextKey = "";
     root.innerHTML = "<div class='empty'>請先選擇考試週期、班級、科目，並填寫考試範圍。</div>";
@@ -455,7 +467,7 @@ function renderBulkScoreEntryRows() {
     return "<option value='" + escapeHtml(grade) + "'>" + escapeHtml(grade) + "</option>";
   }).join("");
   const draftRows = readBulkScoreDraft();
-  const scope = String($("scoreScope").value || "").trim();
+  const scope = getActiveWeeklyScoreScope();
   // 直接使用 app.js 維護的學生／考試／科目／範圍複合索引，
   // 只查詢目前名冊中的學生，避免每次切換條件都掃描整份成績快取。
   const existingScoreByStudent = buildWeeklyScoreEntryExistingScoreIndex(
@@ -799,7 +811,7 @@ async function saveSingleBulkScoreRow(row) {
   const examId = $("scoreExam").value;
   const className = $("scoreClass").value;
   const subject = $("scoreSubject").value;
-  const scope = $("scoreScope").value.trim();
+  const scope = getActiveWeeklyScoreScope();
   if (!student || !examId || !className || !subject || !scope) {
     message.textContent = "請先完整選擇考試週期、班級、科目及考試範圍。";
     message.className = "system-message error";
@@ -907,7 +919,7 @@ async function saveBulkScores() {
   const examId = $("scoreExam").value;
   const className = $("scoreClass").value;
   const subject = $("scoreSubject").value;
-  const scope = $("scoreScope").value.trim();
+  const scope = getActiveWeeklyScoreScope();
   if (!examId || !className || !subject || !scope) {
     message.textContent = "請先完整選擇考試週期、班級、科目及考試範圍。";
     message.className = "system-message error";
