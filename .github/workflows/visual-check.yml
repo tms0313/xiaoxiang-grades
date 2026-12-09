@@ -95,6 +95,7 @@ jobs:
           node --check attendance.js
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
+          node --check tests/admin-tab-performance.spec.js
           node --check tests/script-loading.spec.js
           node --check tests/font-audit.spec.js
           node --check tests/font-audit-mobile.spec.js
@@ -228,6 +229,11 @@ jobs:
         run: npm run test:script-loading
       - name: Run visual smoke test
         run: npx playwright test tests/visual-check.spec.js
+      - name: Run desktop admin tab performance audit
+        env:
+          FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
+          FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
+        run: npx playwright test tests/admin-tab-performance.spec.js
       - name: Verify typography audit secrets are available (names only)
         id: audit-secrets
         env:
@@ -272,6 +278,7 @@ jobs:
             screenshots/
             font-audit/
             font-audit-mobile/
+            admin-tab-performance/
             playwright-report/
             test-results/
           retention-days: 14
