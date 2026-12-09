@@ -206,20 +206,24 @@ async function renderTermExamEntry() {
     for(const row of rows){
       const vals=keys.map((_,i)=>row.querySelector('[data-term-score="'+i+'"]').value.trim()),cr=row.querySelector("[data-term-class-rank]").value.trim(),sr=row.querySelector("[data-term-school-rank]").value.trim();
       const has=vals.some(x=>x!==""),ranked=cr!==""||sr!=="";
-      if(!has&&!ranked)continue;
+      const studentId=row.dataset.termStudent,old=recordsByStudentKey.get(termRecordKey(c.year,c.semester,c.exam,studentId));
+      // 已存在的學生資料也必須納入整班 upsert；七科空白代表清除舊值，而非保留舊成績。
+      if(!has&&!ranked&&!old)continue;
       // 段考各科可分批登錄；空白科目代表尚未登錄，不阻擋其他已填科目儲存。
       for(let i=0;i<vals.length;i++)if(vals[i]!==""&&(!Number.isFinite(Number(vals[i]))||Number(vals[i])<0||Number(vals[i])>100)){alert(subjects[i]+"成績必須介於 0～100 分。");row.querySelector('[data-term-score="'+i+'"]').focus();return;}
       for(const [x,label] of [[cr,"班排"],[sr,"校排"]])if(x!==""&&(!Number.isInteger(Number(x))||Number(x)<1)){alert(label+"請輸入大於 0 的整數，或保持空白。");return;}
-      const studentId=row.dataset.termStudent,old=recordsByStudentKey.get(termRecordKey(c.year,c.semester,c.exam,studentId));
       if(old)oldCount++;
-      const mergedScores=keys.map((key,index)=>vals[index]===""?(old&&old[key]!=null?Number(old[key]):null):Number(vals[index]));
-      const mergedTotal=mergedScores.every(value=>value!==null)?mergedScores.reduce((sum,value)=>sum+value,0):(old&&old.total_score!=null?Number(old.total_score):null);
+      // 本次畫面內容是唯一儲存依據：空白科目清為 NULL，只有七科齊全才計算總分。
+      const mergedScores=vals.map(value=>value===""?null:Number(value));
+      const mergedTotal=mergedScores.every(value=>value!==null)
+        ? mergedScores.reduce((sum,value)=>sum+value,0)
+        : null;
       payloads.push({academic_year:c.year,semester:c.semester,exam_number:Number(c.exam),class_name:c.className,student_id:studentId,
         subject_chinese:mergedScores[0],subject_english:mergedScores[1],subject_math:mergedScores[2],
         subject_history:mergedScores[3],subject_geography:mergedScores[4],subject_civics:mergedScores[5],
         subject_natural:mergedScores[6],total_score:mergedTotal,
-        class_rank:cr===""?(old&&old.class_rank!=null?old.class_rank:null):Number(cr),
-        school_rank:sr===""?(old&&old.school_rank!=null?old.school_rank:null):Number(sr),updated_at:new Date().toISOString()});
+        class_rank:cr===""?null:Number(cr),
+        school_rank:sr===""?null:Number(sr),updated_at:new Date().toISOString()});
     }
     if(!payloads.length){alert("目前沒有可儲存的成績或排名。");return;}
     if(oldCount&&!confirm("本次將儲存 "+payloads.length+" 位學生，其中 "+oldCount+" 位已有段考資料，是否確認更新？"))return;
