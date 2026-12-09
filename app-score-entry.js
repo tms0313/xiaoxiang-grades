@@ -184,6 +184,11 @@ function bindExamDateCalendarEvents(content) {
   EXAM_DATE_CALENDAR_BOUND_CONTAINERS.add(content);
 }
 
+function getScoreEntryInitialExamId(exams) {
+  if (!Array.isArray(exams) || !exams.length) return "";
+  return String(exams[0].id);
+}
+
 function renderScoreEntry() {
   const content = $("adminContent");
   // 同一頁面的考試選項與考試列表共用排序結果，避免重複排序。
@@ -226,6 +231,13 @@ function renderScoreEntry() {
     "<div id='bulkScoreEntryMessage' class='system-message' role='status'></div></div>";
   setDefaultExamDates();
   initializeWeeklyScoreEntryPanels();
+  // 首次進入成績登錄時，預設選取日期最新的考試週期。
+  // 切換管理頁籤後，restoreAdminTabState 仍會還原使用者先前的選取值。
+  const initialExamId = getScoreEntryInitialExamId(sortedExams);
+  if (initialExamId && $("scoreExam")) {
+    $("scoreExam").value = initialExamId;
+    $("scoreExam").dispatchEvent(new Event("change", { bubbles: true }));
+  }
   $("examForm").addEventListener("submit", saveExam);
   $("examCancel").addEventListener("click", clearExamForm);
   // 同一個管理頁容器只綁定一次，避免每次重新進入頁面都累積事件監聽器。
