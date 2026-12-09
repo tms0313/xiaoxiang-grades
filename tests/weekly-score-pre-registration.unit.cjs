@@ -17,7 +17,7 @@ test('weekly score entry UI exposes separate pre-registration, score save, and c
   assert.match(entry, /id='savedWeeklyScoreScope'/);
 });
 
-test('saved scopes are queried by exam, class and subject and can populate the editable scope field', () => {
+test('saved scopes are queried by exam, class and subject and remain separate from the new-scope input', () => {
   const start = bulk.indexOf('async function loadWeeklyScoreEntryScopes()');
   const end = bulk.indexOf('async function loadWeeklyScoreEntryStatus()', start);
   assert.ok(start >= 0 && end > start, 'saved-scope loader must exist');
@@ -97,7 +97,7 @@ test('new score entry still requires a non-empty scope', () => {
   const start = bulk.indexOf('function renderBulkScoreEntryRows()');
   const end = bulk.indexOf('function renderExistingWeeklyScores()', start);
   const renderer = bulk.slice(start, end);
-  assert.ok(renderer.includes('!String($("scoreScope").value || "").trim()'));
+  assert.ok(renderer.includes("!getActiveWeeklyScoreScope()"));
   assert.match(renderer, /請先選擇考試週期、班級、科目，並填寫考試範圍/);
 });
 
