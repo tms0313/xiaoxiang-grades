@@ -93,6 +93,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
 
   for (const result of results) {
     expect(result.firstVisit.elapsedMs, result.tab + ' first visit should settle within 10 seconds').toBeLessThan(10000);
-    expect(result.returnVisit.elapsedMs, result.tab + ' return visit should settle within 10 seconds').toBeLessThan(10000);
+    expect(result.returnVisit.restRequestCount, result.tab + ' return visit should reuse cached data without REST requests').toBe(0);
+    expect(result.returnVisit.elapsedMs, result.tab + ' cached return visit should settle within 2 seconds').toBeLessThan(2000);
   }
 });
