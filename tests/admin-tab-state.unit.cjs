@@ -130,6 +130,6 @@ test("export exam selections are checkbox controls covered by the shared state s
 
 test("restored search inputs reapply student, guardian and alumni list filters", () => {
   assert.match(source, /element\.matches\("input\[type='search'\]"\)/);
-  assert.match(source, /"alumniNameFilter"\.includes\(element\.id\)/);
+  assert.match(source, /\["overviewSearch", "termFilterStudentName", "alumniNameFilter"\]\.includes\(element\.id\)/);
   assert.match(source, /element\.dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
 });
