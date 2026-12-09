@@ -8,6 +8,7 @@ const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const scoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry.js"), "utf8");
 const attendanceSource = fs.readFileSync(path.join(__dirname, "..", "attendance.js"), "utf8");
 const overviewSourceForTest = fs.readFileSync(path.join(__dirname, "..", "app-overview.js"), "utf8");
+const bulkScoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry-bulk.js"), "utf8");
 
 test("admin navigation snapshots the outgoing page before switching", () => {
   assert.match(source, /captureAdminTabState\(activeTab\);\s*activeTab = nextTab;/);
@@ -30,6 +31,17 @@ test("legacy single-entry progress save safely skips the bulk-only score page", 
 
 test("weekly score drafts flush before leaving score entry", () => {
   assert.match(source, /if \(tab === "scores"\)[\s\S]*saveScoreEntryProgress\(\)[\s\S]*saveBulkScoreDraft\(true\)/);
+});
+
+test("bulk weekly score drafts retain each student row across tab navigation", () => {
+  assert.match(source, /bulkRow && bulkRow\.dataset\.bulkStudent[\s\S]*data-bulk-score/);
+  assert.match(source, /data-bulk-grade[\s\S]*data-bulk-status/);
+  assert.match(bulkScoreEntrySource, /rows\[row\.dataset\.bulkStudent\] = \{/);
+  assert.match(bulkScoreEntrySource, /score: input \? input\.value : ""/);
+  assert.match(bulkScoreEntrySource, /grade: grade \? grade\.value : ""/);
+  assert.match(bulkScoreEntrySource, /status: status \? status\.value : "normal"/);
+  assert.match(bulkScoreEntrySource, /Object\.keys\(condition\)\.every\(key => String\(draft\.condition\[key\]/);
+  assert.match(source, /saveBulkScoreDraft\(true\)/);
 });
 test("async renderers restore only after completion and only for the active tab", () => {
   assert.match(source, /renderResult\.then\(restore\)/);
