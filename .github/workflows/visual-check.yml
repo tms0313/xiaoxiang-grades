@@ -37,6 +37,7 @@ jobs:
           node --check tests/admin-weekly-review-tab-order.unit.cjs
           node --check app-auth.js
           node --check app-admin-data.js
+          node --check tests/excluded-reminder-retention.unit.cjs
           node --check app-utils.js
           node --check tests/fetch-all-rows-errors.unit.cjs
           node --check tests/release-time.unit.cjs
@@ -101,6 +102,8 @@ jobs:
           node --check tests/script-loading.spec.js
           node --check tests/font-audit.spec.js
           node --check tests/font-audit-mobile.spec.js
+      - name: Run excluded missing reminder retention tests
+        run: npm run test:excluded-reminder-retention
       - name: Run admin data atomic load regression tests
         run: npm run test:admin-data-atomic-load
       - name: Run auth profile query failure regression tests
