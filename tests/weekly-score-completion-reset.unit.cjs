@@ -38,9 +38,10 @@ test('completion removes only the matching local draft and cancels its pending a
       removeItem: key => store.delete(key)
     }
   };
-  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft') + '\nclearCompletedWeeklyScoreEntryDraft(condition);', { ...context, condition });
+  const matchingContext = { ...context, condition };
+  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft') + '\nclearCompletedWeeklyScoreEntryDraft(condition);', matchingContext);
   assert.equal(clearedTimer, 123);
-  assert.equal(context.bulkScoreDraftSaveTimer, null);
+  assert.equal(matchingContext.bulkScoreDraftSaveTimer, null);
   assert.equal(store.has('xiaoxiang_bulk_score_entry_draft_v1'), false);
 
   store.set('xiaoxiang_bulk_score_entry_draft_v1', JSON.stringify({
