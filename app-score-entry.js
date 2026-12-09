@@ -215,8 +215,9 @@ function renderScoreEntry() {
     "<div class='field'><label>班級篩選</label><select id='scoreClass'><option value=''>請選擇班級</option><option value='國一班'>國一班</option><option value='國二班'>國二班</option><option value='國三班'>國三班</option></select></div>" +
     "<div class='field'><label>科目</label><select id='scoreSubject' required><option value=''>請選擇科目</option>" +
     SUBJECTS.map(subject => "<option value='" + escapeHtml(subject) + "'>" + escapeHtml(subject) + "</option>").join("") + "</select></div>" +
-    "<div class='field'><label>新增成績的考試範圍</label><input id='scoreScope' placeholder='例如：第 1～2 課、XX(補考)'></div></div>" +
-    "<p class='muted'>選擇考試週期、班級及科目後，會先列出所有既有成績；新增或補登成績時，再填寫考試範圍。</p>" +
+    "<div class='field'><label for='savedWeeklyScoreScope'>已儲存的考試範圍</label><select id='savedWeeklyScoreScope' disabled><option value=''>請先選擇考試週期、班級及科目</option></select></div>" +
+    "<div class='field'><label for='scoreScope'>新增成績的考試範圍</label><input id='scoreScope' placeholder='例如：第 1～2 課、XX(補考)'></div></div>" +
+    "<p class='muted'>選擇考試週期、班級及科目後，會列出該組合已預先儲存的考試範圍；可直接選取，也可以自行輸入新範圍。</p>" +
     "<h4>既有成績查詢與修改</h4><div id='existingWeeklyScoresContent'><div class='empty'>請先選擇考試週期、班級及科目。</div></div>" +"<h4>新增／補登成績</h4><div id='bulkScoreEntryContent'><div class='empty'>請選擇考試週期、班級、科目並填寫考試範圍。</div></div>" +
     "<div class='toolbar'><button class='btn btn-secondary' type='button' id='saveWeeklyScoreEntryButton'>預先儲存考試範圍</button>" +
     "<button class='btn btn-success' type='button' id='saveBulkScoresButton'>儲存已填寫的成績</button>" +

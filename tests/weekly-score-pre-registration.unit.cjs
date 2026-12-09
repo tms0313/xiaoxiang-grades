@@ -14,8 +14,26 @@ test('weekly score entry UI exposes separate pre-registration, score save, and c
   assert.match(entry, /id='saveBulkScoresButton'>儲存已填寫的成績/);
   assert.match(entry, /id='completeWeeklyScoreEntryButton'>完成登錄/);
   assert.match(entry, /id='weeklyScoreEntryStatus'/);
+  assert.match(entry, /id='savedWeeklyScoreScope'/);
 });
 
+test('saved scopes are queried by exam, class and subject and can populate the editable scope field', () => {
+  const start = bulk.indexOf('async function loadWeeklyScoreEntryScopes()');
+  const end = bulk.indexOf('async function loadWeeklyScoreEntryStatus()', start);
+  assert.ok(start >= 0 && end > start, 'saved-scope loader must exist');
+  const loader = bulk.slice(start, end);
+  assert.match(loader, /\.eq\("exam_id", condition\.exam_id\)/);
+  assert.match(loader, /\.eq\("class_name", condition\.class_name\)/);
+  assert.match(loader, /\.eq\("subject", condition\.subject\)/);
+  assert.match(loader, /\.order\("scope"/);
+  assert.match(loader, /weeklyScoreEntryScopesRequestId/);
+  assert.match(bulk, /id !== "scoreScope"\) loadWeeklyScoreEntryScopes\(\)/);
+  assert.match(bulk, /savedWeeklyScoreScope.*addEventListener\("change"/);
+  assert.match(bulk, /\$\("scoreScope"\)\.value = this\.value/);
+  const saveStart = bulk.indexOf('async function saveWeeklyScoreEntryScope()');
+  const saveEnd = bulk.indexOf('async function completeWeeklyScoreEntry()', saveStart);
+  assert.match(bulk.slice(saveStart, saveEnd), /await loadWeeklyScoreEntryScopes\(\)/);
+});
 test('pre-registration persists scope metadata without inserting placeholder scores', () => {
   const start = bulk.indexOf('async function saveWeeklyScoreEntryScope()');
   const end = bulk.indexOf('async function completeWeeklyScoreEntry()', start);
