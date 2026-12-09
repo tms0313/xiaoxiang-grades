@@ -8,35 +8,30 @@ function hasLatestExamReachedReleaseTime(exam) {
   return isExamReleasedAt(exam, new Date());
 }
 
-async function cleanupPreviousWeekExclusions() {
+async function cleanupOldMissingExclusions() {
   const sessionGeneration = appSessionGeneration;
-  // 管理資料載入時已建立日期排序索引；週期性檢查直接重用，避免重複排序。
+  // 僅保留日期最新的兩個週考週期；第三週起的舊提醒資料自動清除。
   const datedExams = examsByDateDescCache.filter(exam => exam.start_date || exam.end_date);
+  if (datedExams.length <= 2 || !missingExclusionsCache.length) return;
 
-  // 必須有本週與上一週兩筆考試，且本週成績已到週六 18:00 開放時間。
-  if (datedExams.length < 2 || !hasLatestExamReachedReleaseTime(datedExams[0])) {
-    return;
-  }
-
-  const previousExamId = datedExams[1].id;
-  const previousExamKey = String(previousExamId);
-
-  // 快取中沒有上一週的排除紀錄時，不必再送出空的 DELETE 請求。
-  const hasPreviousWeekExclusions = missingExclusionsCache.some(
-    item => String(item.exam_id) === previousExamKey
+  const retainedExamIds = new Set(datedExams.slice(0, 2).map(exam => String(exam.id)));
+  const expiredExamIds = new Set(
+    missingExclusionsCache
+      .map(item => String(item.exam_id))
+      .filter(examId => !retainedExamIds.has(examId))
   );
-  if (!hasPreviousWeekExclusions) return;
+  if (!expiredExamIds.size) return;
 
   const result = await db.from("score_missing_exclusions")
     .delete()
-    .eq("exam_id", previousExamId);
+    .in("exam_id", Array.from(expiredExamIds));
 
   if (result.error) throw result.error;
   if (sessionGeneration !== appSessionGeneration) return;
 
-  // 同步更新前端快取，避免本次畫面仍顯示已清除的名單。
+  // 同步更新前端快取，避免畫面繼續顯示已清除的舊提醒。
   missingExclusionsCache = missingExclusionsCache.filter(
-    item => String(item.exam_id) !== previousExamKey
+    item => !expiredExamIds.has(String(item.exam_id))
   );
 }
 
@@ -121,9 +116,9 @@ async function loadAdminData() {
 
   // 新一週成績於週六 18:00 開放時，自動清除上一週的已排除提醒名單。
   try {
-    await cleanupPreviousWeekExclusions();
+    await cleanupOldMissingExclusions();
   } catch (error) {
-    console.error("清除上一週已排除提醒失敗：", error);
+    console.error("清除兩週以外的已排除提醒失敗：", error);
   }
   if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
