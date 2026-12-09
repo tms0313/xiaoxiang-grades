@@ -220,3 +220,21 @@ test('term exam overview shows a dash instead of a stale total unless all seven 
   assert.match(render, /completeTotal=keys\.every\(key=>r\[key\]!=null\)/);
   assert.match(render, /chosen\.key==="total_score"&&!completeTotal\?null:r\[chosen\.key\]/);
 });
+
+test('term exam overview supplements every selected exam class with active roster students who have no score rows', () => {
+  const start = source.indexOf('function renderRecords()');
+  const end = source.indexOf('async function loadRecords(', start);
+  const render = source.slice(start, end);
+  assert.match(render, /const overviewRecords=records\.slice\(\)/);
+  assert.match(render, /if\(p\.year&&p\.semester&&p\.exam&&p\.className\)/);
+  assert.match(render, /termStudentsByClass\.get\(rosterClass\(group\.year,group\.className\)\)/);
+  assert.match(render, /if\(!exists\)overviewRecords\.push\(/);
+  assert.match(render, /id:null[\s\S]*?subject_natural:null[\s\S]*?total_score:null/);
+  assert.match(render, /r\.id==null\?"—"/);
+  assert.match(render, /getSortedTermExamRecords\(records,studentsById,p,chosen\.key,overviewSortedCache,overviewRecords\)/);
+});
+
+test('term exam overview sorting can use roster-completed rows rather than only saved score records', () => {
+  assert.match(source, /function getSortedTermExamRecords\(records, studentsById, filters, sortKey, cache, sourceRecords = records\)/);
+  assert.match(source, /const sorted = sourceRecords\.filter\(/);
+});
