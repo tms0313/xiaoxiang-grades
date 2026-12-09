@@ -105,7 +105,7 @@ test('saved scope selection clears the manual new-scope input and remains the ac
   const conditionStart = bulk.indexOf('function getWeeklyScoreEntryCondition()');
   const conditionEnd = bulk.indexOf('function getWeeklyScoreEntryStatusLabel()', conditionStart);
   const condition = bulk.slice(conditionStart, conditionEnd);
-  assert.match(condition, /savedWeeklyScoreScope[\s\S]*scoreScope/);
+  assert.match(condition, /getActiveWeeklyScoreScope\(\)/);
   const initStart = bulk.indexOf('function initializeWeeklyScoreEntryPanels()');
   const initEnd = bulk.indexOf('function getBulkScoreCondition()', initStart);
   const init = bulk.slice(initStart, initEnd);
@@ -115,5 +115,5 @@ test('saved scope selection clears the manual new-scope input and remains the ac
   assert.match(init, /\$\("scoreScope"\)\.dispatchEvent/);
   const bulkConditionStart = bulk.indexOf('function getBulkScoreCondition()');
   const bulkConditionEnd = bulk.indexOf('function readBulkScoreDraft()', bulkConditionStart);
-  assert.match(bulk.slice(bulkConditionStart, bulkConditionEnd), /savedWeeklyScoreScope[\s\S]*scoreScope/);
+  assert.match(bulk.slice(bulkConditionStart, bulkConditionEnd), /getActiveWeeklyScoreScope\(\)/);
 });
