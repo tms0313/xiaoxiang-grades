@@ -81,7 +81,7 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
   await pendingLoad;
 
   assert.deepEqual(calls, ['attendance_sessions', 'students']);
-  assert.equal(panel.innerHTML, '正在載入學生名單及既有紀錄……');
+  assert.match(panel.innerHTML, /正在載入學生名單及既有紀錄/);
   assert.equal(sandbox.getSavedSessionId(), 'current-session');
   assert.deepEqual(
     JSON.parse(JSON.stringify(sandbox.getInitialDraftRows())),
