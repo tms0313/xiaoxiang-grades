@@ -24,6 +24,8 @@ function getTermExamCurrentRosterClass(year, historicalClassName) {
 }
 
 let termExamSaveInProgress = false;
+// 跨頁籤保留段考總覽資料；重新整理或寫入資料後才重新查詢。
+let termExamRecordsCache = null;
 let termExamDeleteInProgress = false;
 
 function setTermExamDeleteUiLocked(root, locked) {
@@ -100,7 +102,7 @@ async function renderTermExamEntry() {
   const content=$("adminContent"), subjects=["國文","英文","數學","歷史","地理","公民","自然"];
   const keys=["subject_chinese","subject_english","subject_math","subject_history","subject_geography","subject_civics","subject_natural"];
   const classes=["國一班","國二班","國三班"], draftKey="xiaoxiang-term-exam-entry-draft-v2", prefKey="xiaoxiang-term-exam-entry-selection-v2";
-  let records=[];
+  let records=Array.isArray(termExamRecordsCache)?termExamRecordsCache:[];
   let recordsById=new Map();
   let recordsByStudentKey=new Map();
   let overviewStaticCache=null;
@@ -230,7 +232,7 @@ async function renderTermExamEntry() {
       // 只刷新發起儲存的頁面，避免切頁後更新另一個段考頁面。
       if(rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot){
         try{
-          const refreshed=await loadRecords(recordsRoot);
+          const refreshed=await loadRecords(recordsRoot,true);
           if(refreshed&&rosterRoot.isConnected&&$("termExamRoster")===rosterRoot){
             renderRoster();
             showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
@@ -272,18 +274,25 @@ async function renderTermExamEntry() {
     nameInput.addEventListener("input",filterNameRows);
     filterNameRows();
   }
-  async function loadRecords(expectedRoot){const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");if(res.error)throw res.error;if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;records=res.data||[];overviewSortedCache.clear();recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
+  async function loadRecords(expectedRoot,forceReload){if(!forceReload&&Array.isArray(termExamRecordsCache)){records=termExamRecordsCache;}else{const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");if(res.error)throw res.error;if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;records=res.data||[];termExamRecordsCache=records;}if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;overviewSortedCache.clear();recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
   const saved=read(prefKey,{});
   content.innerHTML="<h2 class='section-title'>段考成績登錄</h2><div class='panel term-exam-form'><div class='form-grid'>"+
     "<div class='field'><label for='termAcademicYear'>學年度（手動輸入）</label><input id='termAcademicYear' maxlength='20' placeholder='例如：115' value='"+escapeHtml(saved.year||"")+"'></div>"+
     "<div class='field'><label for='termSemester'>學期</label><select id='termSemester'><option value=''>請選擇學期</option><option value='上學期'>上學期</option><option value='下學期'>下學期</option></select></div>"+
     "<div class='field'><label for='termExamNumber'>段考</label><select id='termExamNumber'><option value=''>請選擇段考</option><option value='1'>第一次段考</option><option value='2'>第二次段考</option><option value='3'>第三次段考</option></select></div>"+
     "<div class='field'><label for='termClass'>班級</label><select id='termClass'><option value=''>請選擇班級</option>"+available(saved.year||"").map(x=>"<option value='"+x+"'>"+x+"</option>").join("")+"</select></div></div></div>"+
-    "<div id='termExamRoster'><div class='empty'>請先選擇學年度、學期、段考及班級。</div></div><div class='panel'><h3 id='termExamOverviewTitle'>段考成績總覽</h3><div id='termExamRecords'>資料載入中……</div></div>";
+    "<div id='termExamRoster'><div class='empty'>請先選擇學年度、學期、段考及班級。</div></div><div class='panel'><div style='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap'><h3 id='termExamOverviewTitle' style='margin:0'>段考成績總覽</h3><button class='btn btn-secondary btn-small' type='button' id='termExamRefreshButton'>重新整理</button></div><div id='termExamRecords'>資料載入中……</div></div>";
   $("termSemester").value=saved.semester||"";$("termExamNumber").value=saved.exam||"";$("termClass").value=available(saved.year||"").includes(saved.className)?saved.className:"";
   for(const id of ["termAcademicYear","termSemester","termExamNumber","termClass"]){$(id).addEventListener(id==="termAcademicYear"?"input":"change",()=>{if(id==="termAcademicYear")updateClasses();write(prefKey,criteria());renderRoster();});}
   try{
     await loadRecords();renderRoster();
+    $("termExamRefreshButton").addEventListener("click", async () => {
+      const button = $("termExamRefreshButton");
+      button.disabled = true;
+      try { await loadRecords($("termExamRecords"), true); }
+      catch (error) { showMessage("段考成績重新整理失敗：" + error.message, "error", true); }
+      finally { if (button.isConnected) button.disabled = false; }
+    });
     $("termExamRecords").addEventListener("click", async e => {
       const edit = e.target.closest("[data-term-edit]");
       if (edit) {

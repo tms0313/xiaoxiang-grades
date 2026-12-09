@@ -2,7 +2,12 @@
 // 13. 登入紀錄
 // ==================================================
 
-async function renderLoginLogs() {
+// 登入紀錄與帳號資料跨頁籤共用；強制刷新及清除紀錄時失效。
+let loginLogsDataCache = null;
+let loginProfilesDataCache = new Map();
+const studentReviewDataCache = new Map();
+
+async function renderLoginLogs(forceReload) {
   const content = $("adminContent");
 
   content.innerHTML =
@@ -11,25 +16,35 @@ async function renderLoginLogs() {
 
   try {
     // 先取得最近 200 筆登入紀錄，再只查這批紀錄涉及的帳號，避免傳輸整張 profiles。
-    const logsResult = await db.from("login_events")
-      .select("id, user_id, created_at")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(200);
-    if (logsResult.error) throw logsResult.error;
-
-    const logs = logsResult.data || [];
+    let logs = loginLogsDataCache;
+    if (forceReload || !Array.isArray(logs)) {
+      const logsResult = await db.from("login_events")
+        .select("id, user_id, created_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(200);
+      if (logsResult.error) throw logsResult.error;
+      logs = logsResult.data || [];
+      loginLogsDataCache = logs;
+    }
     const loggedUserIds = Array.from(new Set(
       logs.map(log => String(log.user_id)).filter(Boolean)
     ));
-    let profilesById = new Map();
-    if (loggedUserIds.length) {
+    const missingProfileIds = forceReload
+      ? loggedUserIds
+      : loggedUserIds.filter(id => !loginProfilesDataCache.has(id));
+    if (missingProfileIds.length) {
       const profilesResult = await db.from("profiles")
         .select("id, role, email")
-        .in("id", loggedUserIds);
+        .in("id", missingProfileIds);
       if (profilesResult.error) throw profilesResult.error;
-      profilesById = new Map((profilesResult.data || []).map(profile => [String(profile.id), profile]));
+      (profilesResult.data || []).forEach(profile => {
+        loginProfilesDataCache.set(String(profile.id), profile);
+      });
     }
+    const profilesById = new Map(loggedUserIds
+      .filter(id => loginProfilesDataCache.has(id))
+      .map(id => [id, loginProfilesDataCache.get(id)]));
     const studentsById = studentsByIdCache;
     const studentNamesByGuardian = new Map();
 
@@ -104,7 +119,10 @@ async function renderLoginLogs() {
       "<h2 class='section-title'>登入紀錄</h2>" +
       "<div class='toolbar' style='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap'>" +
         "<p class='muted' style='margin:0'>最近 200 筆登入紀錄（包含管理員、家長及教師）。</p>" +
-        "<button class='btn btn-danger btn-small' type='button' id='clearLoginLogsButton'>清除全部登入紀錄</button>" +
+        "<div style='display:flex;gap:8px;flex-wrap:wrap'>" +
+          "<button class='btn btn-secondary btn-small' type='button' id='refreshLoginLogsButton'>重新整理</button>" +
+          "<button class='btn btn-danger btn-small' type='button' id='clearLoginLogsButton'>清除全部登入紀錄</button>" +
+        "</div>" +
       "</div>" +
       "<div class='login-log-legend'>" +
         "<span class='login-log-legend-item'><i class='login-log-legend-swatch login-log-legend-admin'></i>管理員</span>" +
@@ -121,6 +139,8 @@ async function renderLoginLogs() {
 
     const clearButton = $("clearLoginLogsButton");
     if (clearButton) clearButton.addEventListener("click", clearAllLoginLogs);
+    const refreshButton = $("refreshLoginLogsButton");
+    if (refreshButton) refreshButton.addEventListener("click", () => renderLoginLogs(true));
 
     const keywordInput = $("loginLogKeyword");
     const resultCount = $("loginLogResultCount");
@@ -168,7 +188,9 @@ async function clearAllLoginLogs() {
       throw new Error("仍有 " + remaining.count + " 筆登入紀錄未清除，請確認資料表是否允許管理員刪除。");
     }
 
-    await renderLoginLogs();
+    loginLogsDataCache = null;
+    loginProfilesDataCache.clear();
+    await renderLoginLogs(true);
     showMessage("已清除管理員、家長及教師的全部登入紀錄；學生資料與成績不受影響。", "success");
   } catch (error) {
     await renderLoginLogs();
@@ -349,6 +371,14 @@ async function renderStudentReviewRecords(selectedExamId) {
     refreshButton.disabled = true;
 
     try {
+      const storedExamCache = !forceReload ? studentReviewDataCache.get(String(selectedExamId)) : null;
+      if (storedExamCache) {
+        cachedReviewExamId = String(selectedExamId);
+        cachedReviewMap = storedExamCache.reviewMap;
+        cachedWeeklyDataExamId = String(selectedExamId);
+        cachedWeeklySessions = storedExamCache.weeklySessions;
+        cachedAttendanceByStudentSession = storedExamCache.attendanceByStudentSession;
+      }
       const selectedExam = examList.find(exam => String(exam.id) === String(selectedExamId));
       if (!selectedExam) throw new Error("找不到所選考試週期資料。");
       const examStartDate = String(selectedExam.start_date || "").slice(0, 10);
@@ -395,6 +425,13 @@ async function renderStudentReviewRecords(selectedExamId) {
           });
         });
         cachedWeeklyDataExamId = selectedExamId;
+      }
+      if (cachedReviewExamId === selectedExamId && cachedWeeklyDataExamId === selectedExamId) {
+        studentReviewDataCache.set(String(selectedExamId), {
+          reviewMap: cachedReviewMap,
+          weeklySessions: cachedWeeklySessions,
+          attendanceByStudentSession: cachedAttendanceByStudentSession
+        });
       }
       const reviewMap = cachedReviewMap;
       const weeklySessions = cachedWeeklySessions;

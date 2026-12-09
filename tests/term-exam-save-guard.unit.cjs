@@ -68,12 +68,12 @@ test('save refreshes only the original connected page instance', () => {
   const handler = getSaveClassSource();
   assert.ok(handler.includes('const rosterRoot=$("termExamRoster"),recordsRoot=$("termExamRecords");'));
   const pageGuard = handler.indexOf('rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot');
-  const refresh = handler.indexOf('await loadRecords(recordsRoot)');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot,true)');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
 });
 
 test('loadRecords discards stale responses after the originating page is detached', () => {
-  const start = source.indexOf('async function loadRecords(expectedRoot)');
+  const start = source.indexOf('async function loadRecords(expectedRoot,forceReload)');
   const end = source.indexOf('\n  const saved=read(prefKey,{})', start);
   assert.ok(start >= 0 && end > start, 'loadRecords with expected root must exist');
   const loader = source.slice(start, end);
@@ -130,7 +130,7 @@ test('successful database save is not reported as failed when overview refresh r
   const handler = getSaveClassSource();
   const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
   const draftCleanup = handler.indexOf('delete all[cid(c)];');
-  const refreshCall = handler.indexOf('const refreshed=await loadRecords(recordsRoot);');
+  const refreshCall = handler.indexOf('const refreshed=await loadRecords(recordsRoot,true);');
   const refreshTry = handler.lastIndexOf('try{', refreshCall);
   const refreshCatch = handler.indexOf('}catch(refreshError){', refreshTry);
   const savedNotice = handler.indexOf('整班成績已成功儲存，但段考總覽更新失敗', refreshCatch);

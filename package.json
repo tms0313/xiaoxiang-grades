@@ -66,7 +66,8 @@
     "test:logout-failure-session": "node --test tests/logout-failure-session.unit.cjs",
     "test:auth-forced-signout-errors": "node --test tests/auth-forced-signout-errors.unit.cjs",
     "test:weekly-score-pre-registration": "node --test tests/weekly-score-pre-registration.unit.cjs",
-    "test:teacher-students-class-index": "node --test tests/teacher-students-class-index.unit.cjs"
+    "test:teacher-students-class-index": "node --test tests/teacher-students-class-index.unit.cjs",
+    "test:admin-page-data-cache": "node --test tests/admin-page-data-cache.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
