@@ -83,7 +83,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
 
   const report = {
     auditedAt: new Date().toISOString(),
-    viewport: { width: 1440, height: 1000 },
+    viewport: { width: 2560, height: 1440 },
     userAgent: await page.evaluate(() => navigator.userAgent),
     results
   };
