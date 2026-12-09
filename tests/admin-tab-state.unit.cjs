@@ -72,3 +72,54 @@ test("overview missing-reminder selections survive leaving and returning to the 
   assert.match(overviewSourceForTest, /const selectedMissingItems = overviewMissingSelectionCache/);
   assert.match(overviewSourceForTest, /overviewMissingSelectionCache\.clear\(\)/);
 });
+
+
+const studentManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-students.js"), "utf8");
+const guardianManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-guardians.js"), "utf8");
+const teacherManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-teachers.js"), "utf8");
+const alumniManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-alumni-mock.js"), "utf8");
+const exportManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-export.js"), "utf8");
+
+test("all eleven admin navigation tabs are registered, rendered and state-restorable", () => {
+  const registered = source.match(/const ADMIN_TAB_KEYS = new Set\\(\\[([\\s\\S]*?)\\]\\);/)?.[1] || "";
+  const keys = [...registered.matchAll(/"([A-Za-z]+)"/g)].map(match => match[1]);
+  assert.equal(keys.length, 11, "the admin navigation has eleven registered tabs");
+  keys.forEach(key => {
+    assert.match(source, new RegExp('data-tab="' + key + '"'), key + " has a navigation link");
+    assert.match(source, new RegExp('case "' + key + '":\\s*renderResult = render'), key + " has a renderer");
+  });
+  assert.match(source, /captureAdminTabState\\(activeTab\\);[\\s\\S]*activeTab = nextTab;[\\s\\S]*renderAdminTab\\(\\)/);
+  assert.match(source, /if \\(activeTab === renderedTab\\) restoreAdminTabState\\(renderedTab\\)/);
+});
+
+test("student management filters and unfinished form values have stable state keys", () => {
+  ["studentClass", "studentName", "studentStatusFilter", "studentClassFilter", "studentSubjectFilter", "studentKeywordFilter"].forEach(id => {
+    assert.match(studentManagementSource, new RegExp('id=\'' + id + '\\''));
+  });
+  assert.match(studentManagementSource, /name='studentSubject'/);
+});
+
+test("guardian management filters and unfinished binding selections have stable state keys", () => {
+  ["newParentAccountType", "newParentAccount", "newParentStudent", "guardianParent", "guardianStudent", "guardianClass", "guardianKeyword"].forEach(id => {
+    assert.match(guardianManagementSource, new RegExp('id=\'' + id + '\\''));
+  });
+});
+
+test("teacher management filters and unfinished assignment selections have stable state keys", () => {
+  ["newTeacherEmail", "teacherAccountSelect", "teacherClassSelect", "teacherSubjectSelect", "teacherAssignmentFilter"].forEach(id => {
+    assert.match(teacherManagementSource, new RegExp('id=\'' + id + '\\''));
+  });
+});
+
+test("alumni mock score filters and draft score fields have stable state keys", () => {
+  ["alumniAcademicYear", "alumniStudentName", "alumniExamScope", "alumniExamRange", "alumniChinese", "alumniMath", "alumniEnglish", "alumniSocial", "alumniScience", "alumniYearFilter", "alumniNameFilter", "alumniTypeFilter", "alumniRangeFilter", "alumniSubjectFilter"].forEach(id => {
+    assert.match(alumniManagementSource, new RegExp('id=\'' + id + '\\''));
+  });
+});
+
+test("export exam selections are checkbox controls covered by the shared state snapshot", () => {
+  assert.match(exportManagementSource, /class='exportExam'/);
+  assert.match(exportManagementSource, /id='exportSelectAll'/);
+  assert.match(source, /querySelectorAll\\("input, select, textarea"\\)/);
+  assert.match(source, /checked: !!element\\.checked/);
+});
