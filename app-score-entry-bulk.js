@@ -352,10 +352,6 @@ function initializeWeeklyScoreEntryPanels() {
     const button = event.target.closest("[data-save-existing-score]");
     if (button) await saveExistingWeeklyScore(button.closest("tr[data-existing-score-id]"));
   });
-  $("bulkScoreEntryContent").addEventListener("click", async function (event) {
-    const button = event.target.closest("[data-save-bulk-row]");
-    if (button) await saveSingleBulkScoreRow(button.closest("tr"));
-  });
   $("bulkScoreEntryContent").addEventListener("keydown", function (event) {
     const field = event.target.closest("[data-bulk-score], [data-bulk-grade], [data-bulk-status]");
     if (!field || event.key !== "Enter") return;
@@ -551,20 +547,20 @@ function renderBulkScoreEntryRows() {
       "<td>" + escapeHtml(student.student_code || "") + "</td>" +
       "<td>" + escapeHtml(student.full_name) + (existing ? " <span class='muted'>（已有成績）</span>" : "") + "</td>" +
       "<td><input class='bulk-scope-display' data-bulk-scope type='text' value='" + escapeHtml(scope) + "' readonly aria-label='考試範圍'></td>" +
-      fields + "<td><button class='btn btn-small' type='button' data-save-bulk-row>單筆儲存</button></td></tr>";
+      fields + "</tr>";
   }).join("");
   root.innerHTML = "<div class='muted' style='margin-bottom:10px'>尚有 " + studentsMissingScores.length + " 位學生未有成績；只會儲存有填寫資料的學生。</div>" +
     "<div class='table-wrap'><table class='bulk-score-entry-table weekly-score-layout-table'><thead><tr><th>編號</th><th>學生</th><th>考試範圍</th>" +
     (grade3Math ? "<th>數學分數</th><th>模擬考等級</th>" : grade3 ? "<th>答對題數</th><th>模擬考等級</th>" : "<th>成績</th><th>出席狀態</th>") +
-    "<th>操作</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+    "</tr></thead><tbody>" + rows + "</tbody></table></div>";
   const scoreEntryTable = root.querySelector(".bulk-score-entry-table");
   if (scoreEntryTable) {
     // 直接在表格元素鎖定尺寸，避免全站 table-wrap 的 100% 寬度規則把欄距再次撐開。
-    scoreEntryTable.style.setProperty("width", grade3 ? "1040px" : "900px", "important");
-    scoreEntryTable.style.setProperty("min-width", grade3 ? "1040px" : "900px", "important");
+    scoreEntryTable.style.setProperty("width", "700px", "important");
+    scoreEntryTable.style.setProperty("min-width", "700px", "important");
     scoreEntryTable.style.setProperty("max-width", "none", "important");
     scoreEntryTable.style.setProperty("table-layout", "fixed", "important");
-    const columnWidths = grade3 ? [120, 140, 160, 140, 140, 140, 200] : [120, 140, 160, 140, 140, 200];
+    const columnWidths = [120, 140, 160, 140, 140];
     scoreEntryTable.querySelectorAll("thead th, tbody td").forEach(function (cell) {
       const index = cell.cellIndex;
       if (columnWidths[index]) cell.style.setProperty("width", columnWidths[index] + "px", "important");
@@ -850,114 +846,6 @@ async function refreshScoreCacheForScope(examId, subject, scope) {
   invalidateAdminHighestPreviewCache();
 
   return refreshedRows;
-}
-
-async function saveSingleBulkScoreRow(row) {
-  if (!row || $("saveBulkScoresButton")?.disabled) return;
-  const button = row.querySelector("[data-save-bulk-row]");
-  const message = $("bulkScoreEntryMessage");
-  const studentId = row.dataset.bulkStudent;
-  const student = studentsByIdCache.get(String(studentId));
-  const examId = $("scoreExam").value;
-  const className = $("scoreClass").value;
-  const subject = $("scoreSubject").value;
-  const scope = getActiveWeeklyScoreScope();
-  if (!student || !examId || !className || !subject || !scope) {
-    message.textContent = "請先完整選擇考試週期、班級、科目及考試範圍。";
-    message.className = "system-message error";
-    message.style.display = "block";
-    return;
-  }
-  const grade3 = isGrade3Class(className);
-  const grade3Math = isGrade3Math(className, subject);
-  const input = row.querySelector("[data-bulk-score]");
-  const gradeSelect = row.querySelector("[data-bulk-grade]");
-  const statusSelect = row.querySelector("[data-bulk-status]");
-  const raw = input ? input.value.trim() : "";
-  const grade = gradeSelect ? gradeSelect.value : "";
-  const status = statusSelect ? statusSelect.value : "normal";
-  let score = null, correctCount = null, gradeLevel = null;
-  if (grade3) {
-    if (!grade || !GRADE_OPTIONS.includes(grade)) {
-      message.textContent = student.full_name + "：請選擇模擬考等級。";
-      message.className = "system-message error"; message.style.display = "block"; return;
-    }
-    if (grade === "缺考") {
-      if (grade3Math) score = 0; else correctCount = 0;
-    } else if (grade !== "請假") {
-      const value = Number(raw);
-      if (!raw || !Number.isFinite(value) || value < 0 || (grade3Math ? value > 100 : !Number.isInteger(value))) {
-        message.textContent = student.full_name + "：成績格式錯誤。";
-        message.className = "system-message error"; message.style.display = "block"; return;
-      }
-      if (grade3Math) score = value; else correctCount = value;
-    }
-    gradeLevel = grade;
-  } else if (status === "請假") {
-    gradeLevel = "請假";
-  } else if (status === "缺考") {
-    gradeLevel = "缺考";
-    score = 0;
-  } else {
-    const value = Number(raw);
-    if (!raw || !Number.isFinite(value) || value < 0 || value > 100) {
-      message.textContent = student.full_name + "：請輸入 0～100 分。";
-      message.className = "system-message error"; message.style.display = "block"; return;
-    }
-    score = value;
-  }
-  // 重用名冊渲染時建立的條件索引，單筆儲存不再掃描整份成績快取。
-  const scoreContextKey = JSON.stringify([String(examId), subject, scope]);
-  const duplicate = bulkEntryScoreContextKey === scoreContextKey
-    ? bulkEntryExistingScoresByStudent.get(String(studentId)) || null
-    : null;
-  if (duplicate && !confirm(student.full_name + " 已有相同考試、科目及範圍的成績，是否覆蓋？")) return;
-  button.disabled = true; button.textContent = "儲存中";
-  const sessionGeneration = appSessionGeneration;
-  const sessionUserId = currentUser && currentUser.id;
-  try {
-    const payload = { student_id: studentId, exam_id: examId, subject, scope, score, correct_count: correctCount, grade_level: gradeLevel };
-    // 寫入前推進版本，避免儲存期間啟動的舊查詢在稍後覆蓋本次修改。
-    markScoresCacheChanged();
-    const result = duplicate
-      ? await db.from("scores").update(payload).eq("id", duplicate.id).select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").single()
-      : await db.from("scores").insert(payload).select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level").single();
-    if (result.error) throw result.error;
-    if (!result.data) throw new Error("成績已送出，但未取得儲存後的資料，請重新整理確認。");
-    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
-    // DB 已確認寫入後再次推進版本，涵蓋寫入期間啟動的查詢。
-    markScoresCacheChanged();
-
-    // 更新既有物件或附加新資料，維持共用條件索引與 ID 索引的一致性。
-    if (duplicate) {
-      Object.assign(duplicate, result.data);
-      bulkEntryExistingScoresByStudent.set(String(studentId), duplicate);
-      scoresByIdCache.set(String(result.data.id), duplicate);
-      updateScoreCompositeIndex(duplicate);
-    } else {
-      scoresCache.push(result.data);
-      bulkEntryExistingScoresByStudent.set(String(studentId), result.data);
-      scoresByIdCache.set(String(result.data.id), result.data);
-      updateScoreCompositeIndex(result.data);
-    }
-    markScoresCacheChanged();
-    invalidateAdminHighestPreviewCache();
-    const nameCell = row.children[1];
-    if (nameCell && !nameCell.textContent.includes("已有成績")) {
-      nameCell.innerHTML = escapeHtml(student.full_name) + " <span class='muted'>（已有成績）</span>";
-    }
-    try { await setWeeklyScoreEntryStatus("in_progress"); } catch (statusError) { console.warn("更新週考登錄狀態失敗：", statusError); }
-    message.textContent = student.full_name + " 的成績已" + (duplicate ? "覆蓋" : "儲存") + "成功。";
-    message.className = "system-message success"; message.style.display = "block";
-  } catch (error) {
-    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
-    message.textContent = student.full_name + " 儲存失敗：" + error.message;
-    message.className = "system-message error"; message.style.display = "block";
-  } finally {
-    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
-      button.disabled = false; button.textContent = "單筆儲存";
-    }
-  }
 }
 
 async function saveBulkScores() {
