@@ -68,12 +68,12 @@ test('save refreshes only the original connected page instance', () => {
   const handler = getSaveClassSource();
   assert.ok(handler.includes('const rosterRoot=$("termExamRoster"),recordsRoot=$("termExamRecords");'));
   const pageGuard = handler.indexOf('rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot');
-  const refresh = handler.indexOf('await loadRecords(recordsRoot)');
+  const refresh = handler.indexOf('await loadRecords(recordsRoot,true)');
   assert.ok(pageGuard >= 0 && pageGuard < refresh);
 });
 
 test('loadRecords discards stale responses after the originating page is detached', () => {
-  const start = source.indexOf('async function loadRecords(expectedRoot)');
+  const start = source.indexOf('async function loadRecords(expectedRoot,forceReload)');
   const end = source.indexOf('\n  const saved=read(prefKey,{})', start);
   assert.ok(start >= 0 && end > start, 'loadRecords with expected root must exist');
   const loader = source.slice(start, end);
