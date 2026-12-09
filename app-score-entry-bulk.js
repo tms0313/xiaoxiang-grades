@@ -47,6 +47,7 @@ function getWeeklyScoreEntryRefreshTargets(controlId) {
 // 對外初始化入口：批次模組自行管理篩選、既有成績及批次名冊的事件與渲染。
 
 let weeklyScoreEntryStatusRequestId = 0;
+let weeklyScoreEntryScopesRequestId = 0;
 
 function getWeeklyScoreEntryCondition() {
   return {
@@ -61,6 +62,53 @@ function getWeeklyScoreEntryStatusLabel(status) {
   return status === "completed" ? "已完成" :
     status === "in_progress" ? "登錄中" :
     status === "draft" ? "已預先登錄考試範圍／待輸入成績" : "尚未預先登錄";
+}
+
+async function loadWeeklyScoreEntryScopes() {
+  const select = $("savedWeeklyScoreScope");
+  if (!select) return;
+  const condition = getWeeklyScoreEntryCondition();
+  const requestId = ++weeklyScoreEntryScopesRequestId;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!condition.exam_id || !condition.class_name || !condition.subject) {
+    select.innerHTML = "<option value=''>請先選擇考試週期、班級及科目</option>";
+    select.disabled = true;
+    return;
+  }
+  select.innerHTML = "<option value=''>正在載入已儲存範圍…</option>";
+  select.disabled = true;
+  try {
+    const result = await db.from("weekly_score_entries")
+      .select("scope")
+      .eq("exam_id", condition.exam_id)
+      .eq("class_name", condition.class_name)
+      .eq("subject", condition.subject)
+      .order("scope", { ascending: true });
+    if (requestId !== weeklyScoreEntryScopesRequestId || !select.isConnected) return;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    if (result.error) throw result.error;
+    const scopes = Array.from(new Set((result.data || [])
+      .map(item => String(item.scope || "").trim())
+      .filter(Boolean)));
+    select.innerHTML = "<option value=''>" +
+      (scopes.length ? "選擇已儲存的考試範圍（" + scopes.length + "）" : "此組合尚無已儲存的考試範圍") +
+      "</option>" + scopes.map(scope =>
+        "<option value='" + escapeHtml(scope) + "'>" + escapeHtml(scope) + "</option>"
+      ).join("");
+    select.disabled = scopes.length === 0;
+  } catch (error) {
+    if (requestId !== weeklyScoreEntryScopesRequestId || !select.isConnected ||
+        !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    select.innerHTML = "<option value=''>已儲存範圍讀取失敗</option>";
+    select.disabled = true;
+    const message = $("bulkScoreEntryMessage");
+    if (message) {
+      message.textContent = "已儲存考試範圍讀取失敗：" + error.message;
+      message.className = "system-message error";
+      message.style.display = "block";
+    }
+  }
 }
 
 async function loadWeeklyScoreEntryStatus() {
@@ -139,6 +187,9 @@ async function saveWeeklyScoreEntryScope() {
       .select("id,status").single();
     if (result.error) throw result.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    await loadWeeklyScoreEntryScopes();
+    const savedScopeSelect = $("savedWeeklyScoreScope");
+    if (savedScopeSelect) savedScopeSelect.value = condition.scope;
     const target = $("weeklyScoreEntryStatus");
     if (target) {
       target.dataset.entryId = result.data.id;
@@ -232,7 +283,13 @@ function initializeWeeklyScoreEntryPanels() {
       const targets = getWeeklyScoreEntryRefreshTargets(id);
       if (targets.includes("existing")) renderExistingWeeklyScores();
       if (targets.includes("bulk")) renderBulkScoreEntryRows();
+      if (id !== "scoreScope") loadWeeklyScoreEntryScopes();
     });
+  });
+  $("savedWeeklyScoreScope").addEventListener("change", function () {
+    if (!this.value) return;
+    $("scoreScope").value = this.value;
+    $("scoreScope").dispatchEvent(new Event("change", { bubbles: true }));
   });
   $("saveBulkScoresButton").addEventListener("click", saveBulkScores);
   $("saveWeeklyScoreEntryButton").addEventListener("click", saveWeeklyScoreEntryScope);
@@ -241,6 +298,7 @@ function initializeWeeklyScoreEntryPanels() {
     $(id).addEventListener("change", loadWeeklyScoreEntryStatus);
   });
   loadWeeklyScoreEntryStatus();
+  loadWeeklyScoreEntryScopes();
   $("existingWeeklyScoresContent").addEventListener("click", async function (event) {
     const button = event.target.closest("[data-save-existing-score]");
     if (button) await saveExistingWeeklyScore(button.closest("tr[data-existing-score-id]"));
