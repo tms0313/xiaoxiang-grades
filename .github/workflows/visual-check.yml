@@ -219,7 +219,7 @@ jobs:
         run: npm run test:term-exam-record-filter
       - name: Run term exam sorted-result cache regression tests
         run: npm run test:term-exam-sort-cache
-      - name: Run term exam save concurrency guard tests
+      - name: Run term exam save replacement and concurrency regression tests
         run: npm run test:term-exam-save-guard
       - name: Run weekly score refresh target regression tests
         run: npm run test:weekly-score-refresh-targets
