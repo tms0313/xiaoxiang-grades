@@ -188,7 +188,9 @@ async function clearAllLoginLogs() {
       throw new Error("仍有 " + remaining.count + " 筆登入紀錄未清除，請確認資料表是否允許管理員刪除。");
     }
 
-    await renderLoginLogs();
+    loginLogsDataCache = null;
+    loginProfilesDataCache.clear();
+    await renderLoginLogs(true);
     showMessage("已清除管理員、家長及教師的全部登入紀錄；學生資料與成績不受影響。", "success");
   } catch (error) {
     await renderLoginLogs();
