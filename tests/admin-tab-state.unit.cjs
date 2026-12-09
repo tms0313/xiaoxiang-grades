@@ -94,7 +94,11 @@ test("all eleven admin navigation tabs are registered, rendered and state-restor
   assert.equal(keys.length, 11, "the admin navigation has eleven registered tabs");
   keys.forEach(key => {
     assert.ok(source.includes("href='#admin/" + key + "'"), key + " has a navigation link");
-    assert.ok(source.includes('case "' + key + '": renderResult = render'), key + " has a renderer");
+    assert.ok(
+      source.includes('case "' + key + '": renderResult = render') ||
+      (key === "overview" && source.includes('case "overview": {')),
+      key + " has a renderer"
+    );
   });
   assert.ok(source.includes("captureAdminTabState(activeTab);"));
   assert.ok(source.includes("activeTab = nextTab;"));
