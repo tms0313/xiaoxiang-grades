@@ -12,7 +12,7 @@ test("term exam records survive tab unmount and return without another query", (
   assert.match(term, /Array\.isArray\(termExamRecordsCache\)/);
   assert.match(term, /if\(!forceReload&&Array\.isArray\(termExamRecordsCache\)\)/);
   assert.match(term, /termExamRecordsCache=records/);
-  assert.match(term, /id='termExamRefreshButton'/);
+  assert.match(term, /\$\("termExamRefreshButton"\)\.addEventListener\("click"/);
 });
 
 test("weekly review cache is shared across page renders and can be force-refreshed", () => {
