@@ -68,9 +68,9 @@ test("checkbox and radio state restoration dispatches change before filters rere
 });
 
 test("weekly overview pagination is captured and restored when returning to the tab", () => {
-  assert.match(source, /overviewCurrentPage: tab === "overview"[\\s\\S]*?overviewCurrentPage/);
-  assert.match(source, /case "overview": \\{[\\s\\S]*renderOverview\\(undefined, undefined, preservedPage\\)/);
-  assert.match(overviewSourceForTest, /let initialPageToRestore = Number\\.isInteger\\(preservedPage\\)/);
+  assert.match(source, /overviewCurrentPage: tab === "overview"[\s\\S]*?overviewCurrentPage/);
+  assert.match(source, /case "overview": \\{[\s\\S]*renderOverview\\(undefined, undefined, preservedPage\\)/);
+  assert.match(overviewSourceForTest, /let initialPageToRestore = Number\.isInteger\\(preservedPage\\)/);
 });
 
 test("overview missing-reminder selections survive leaving and returning to the overview tab", () => {
