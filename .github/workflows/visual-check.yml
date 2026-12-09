@@ -71,6 +71,7 @@ jobs:
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
           node --check tests/attendance-schedule-toggle.unit.cjs
+          node --check tests/attendance-session-load-race.unit.cjs
           node --check tests/parent-monthly-attendance.unit.cjs
           node --check tests/parent-attendance-pagination.unit.cjs
           node --check tests/parent-latest-exams-order.unit.cjs
@@ -228,6 +229,8 @@ jobs:
         run: npm run test:weekly-score-bulk-missing-students
       - name: Run attendance unsaved draft protection tests
         run: npm run test:attendance-draft-guard
+      - name: Run attendance session stale-load race regression tests
+        run: npm run test:attendance-session-load-race
       - name: Run admin tab state preservation tests
         run: npm run test:admin-tab-state
       - name: Run admin page data cache regression tests
