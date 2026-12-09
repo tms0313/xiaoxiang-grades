@@ -130,7 +130,7 @@ test('successful database save is not reported as failed when overview refresh r
   const handler = getSaveClassSource();
   const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
   const draftCleanup = handler.indexOf('delete all[cid(c)];');
-  const refreshCall = handler.indexOf('const refreshed=await loadRecords(recordsRoot);');
+  const refreshCall = handler.indexOf('const refreshed=await loadRecords(recordsRoot,true);');
   const refreshTry = handler.lastIndexOf('try{', refreshCall);
   const refreshCatch = handler.indexOf('}catch(refreshError){', refreshTry);
   const savedNotice = handler.indexOf('整班成績已成功儲存，但段考總覽更新失敗', refreshCatch);
