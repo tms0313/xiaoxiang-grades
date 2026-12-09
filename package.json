@@ -50,6 +50,7 @@
     "test:weekly-score-refresh-targets": "node --test tests/weekly-score-refresh-targets.unit.cjs",
     "test:attendance-draft-guard": "node --test tests/attendance-draft-guard.unit.cjs",
     "test:weekly-score-existing-index": "node --test tests/weekly-score-existing-index.unit.cjs",
+    "test:weekly-score-bulk-missing-students": "node --test tests/weekly-score-existing-index.unit.cjs",
     "test:attendance-schedule-toggle": "node --test tests/attendance-schedule-toggle.unit.cjs",
     "test:term-exam-sort-cache": "node --test tests/term-exam-record-filter.unit.cjs",
     "test:score-entry-student-options-cache": "node --test tests/score-entry-student-options-cache.unit.cjs",
