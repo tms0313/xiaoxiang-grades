@@ -476,6 +476,14 @@ function buildWeeklyScoreEntryExistingScoreIndex(students, examId, subject, scop
   return result;
 }
 
+// 下方新增／補登區只列出目前考試範圍尚未有成績的學生；
+// 已有成績的學生統一在上方「既有成績查詢與修改」區處理。
+function getWeeklyScoreEntryStudentsMissingScores(students, existingScoreByStudent) {
+  return (Array.isArray(students) ? students : []).filter(function (student) {
+    return !existingScoreByStudent.has(String(student.id));
+  });
+}
+
 function renderBulkScoreEntryRows() {
   const root = $("bulkScoreEntryContent");
   if (!root) return;
@@ -513,8 +521,13 @@ function renderBulkScoreEntryRows() {
   // 將本次登錄條件的既有成績索引保留給單筆儲存共用，避免每按一次都掃描整份快取。
   bulkEntryExistingScoresByStudent = existingScoreByStudent;
   bulkEntryScoreContextKey = JSON.stringify([String(examId), subject, scope]);
-  const rows = students.map(function (student) {
-    const existing = existingScoreByStudent.get(String(student.id));
+  const studentsMissingScores = getWeeklyScoreEntryStudentsMissingScores(students, existingScoreByStudent);
+  if (!studentsMissingScores.length) {
+    root.innerHTML = "<div class='empty'>目前考試範圍的學生皆已有成績，請至上方「既有成績查詢與修改」區調整。</div>";
+    return;
+  }
+  const rows = studentsMissingScores.map(function (student) {
+    const existing = null;
     const draft = draftRows[String(student.id)] || {};
     const rawValue = Object.prototype.hasOwnProperty.call(draft, "score")
       ? draft.score
@@ -540,7 +553,7 @@ function renderBulkScoreEntryRows() {
       "<td><input class='bulk-scope-display' data-bulk-scope type='text' value='" + escapeHtml(scope) + "' readonly aria-label='考試範圍'></td>" +
       fields + "<td><button class='btn btn-small' type='button' data-save-bulk-row>單筆儲存</button></td></tr>";
   }).join("");
-  root.innerHTML = "<div class='muted' style='margin-bottom:10px'>共 " + students.length + " 位學生；只會儲存有填寫資料的學生。</div>" +
+  root.innerHTML = "<div class='muted' style='margin-bottom:10px'>尚有 " + studentsMissingScores.length + " 位學生未有成績；只會儲存有填寫資料的學生。</div>" +
     "<div class='table-wrap'><table class='bulk-score-entry-table weekly-score-layout-table'><thead><tr><th>編號</th><th>學生</th><th>考試範圍</th>" +
     (grade3Math ? "<th>數學分數</th><th>模擬考等級</th>" : grade3 ? "<th>答對題數</th><th>模擬考等級</th>" : "<th>成績</th><th>出席狀態</th>") +
     "<th>操作</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
