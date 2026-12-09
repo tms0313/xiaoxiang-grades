@@ -117,3 +117,19 @@ test('saved scope selection clears the manual new-scope input and remains the ac
   const bulkConditionEnd = bulk.indexOf('function readBulkScoreDraft()', bulkConditionStart);
   assert.match(bulk.slice(bulkConditionStart, bulkConditionEnd), /getActiveWeeklyScoreScope\(\)/);
 });
+
+
+test('successful completion clears only the active scope inputs and its local draft while preserving saved scope metadata', () => {
+  const completionStart = bulk.indexOf('async function completeWeeklyScoreEntry()');
+  const completionEnd = bulk.indexOf('function initializeWeeklyScoreEntryPanels()', completionStart);
+  const completion = bulk.slice(completionStart, completionEnd);
+  assert.match(completion, /status: "completed"/);
+  assert.match(completion, /resetWeeklyScoreEntryScopeInputsAfterCompletion\(condition\)/);
+  assert.ok(completion.indexOf('status: "completed"') < completion.indexOf('resetWeeklyScoreEntryScopeInputsAfterCompletion(condition)'));
+  assert.match(bulk, /savedScopeSelect\.value = ""/);
+  assert.match(bulk, /newScopeInput\.value = ""/);
+  assert.match(bulk, /renderBulkScoreEntryRows\(\)/);
+  assert.match(bulk, /localStorage\.removeItem\(BULK_SCORE_DRAFT_KEY\)/);
+  assert.match(bulk, /String\(saved\.scope \|\| ""\) === String\(condition\.scope \|\| ""\)/);
+  assert.doesNotMatch(bulk.slice(bulk.indexOf('function resetWeeklyScoreEntryScopeInputsAfterCompletion'), completionStart), /db\.from\("weekly_score_entries"\).*delete/s);
+});
