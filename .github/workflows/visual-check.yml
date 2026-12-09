@@ -224,6 +224,8 @@ jobs:
         run: npm run test:weekly-score-refresh-targets
       - name: Run weekly score composite-index lookup tests
         run: npm run test:weekly-score-existing-index
+      - name: Run weekly score bulk missing-student list regression tests
+        run: npm run test:weekly-score-bulk-missing-students
       - name: Run attendance unsaved draft protection tests
         run: npm run test:attendance-draft-guard
       - name: Run admin tab state preservation tests
