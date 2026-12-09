@@ -124,7 +124,11 @@ function restoreAdminTabState(tab) {
     if (!element) return;
     if (element.tagName === "SELECT") {
       element.dispatchEvent(new Event("change", { bubbles: true }));
-    } else if (element.id === "overviewSearch" || element.id === "termFilterStudentName") {
+    } else if (
+      element.matches("input[type='search']") ||
+      ["overviewSearch", "termFilterStudentName", "alumniNameFilter"].includes(element.id)
+    ) {
+      // 搜尋欄位還原後必須重新執行 input handler，讓清單結果同步套用篩選。
       element.dispatchEvent(new Event("input", { bubbles: true }));
     }
   });
