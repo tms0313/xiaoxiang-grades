@@ -138,6 +138,8 @@ test('all local application scripts are versioned, present and loaded in depende
   expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
   expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);
   expect(bulkScoreEntrySource).toMatch(/function rebuildScoreEntryStudentsByClassSubject\(\)/);
+  expect(bulkScoreEntrySource).not.toContain('data-save-bulk-row');
+  expect(bulkScoreEntrySource).not.toContain('saveSingleBulkScoreRow');
 
   expect(moduleEntrypoints).toEqual({
     attendance: true,
