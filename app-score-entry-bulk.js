@@ -215,6 +215,42 @@ async function saveWeeklyScoreEntryScope() {
   }
 }
 
+function clearCompletedWeeklyScoreEntryDraft(condition) {
+  // 完成後只移除本次考試／班級／科目／範圍的本機草稿，不影響其他範圍。
+  if (bulkScoreDraftSaveTimer) {
+    clearTimeout(bulkScoreDraftSaveTimer);
+    bulkScoreDraftSaveTimer = null;
+  }
+  try {
+    const raw = localStorage.getItem(BULK_SCORE_DRAFT_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    const saved = draft && draft.condition;
+    const matches = saved &&
+      String(saved.examId || "") === String(condition.exam_id || "") &&
+      String(saved.className || "") === String(condition.class_name || "") &&
+      String(saved.subject || "") === String(condition.subject || "") &&
+      String(saved.scope || "") === String(condition.scope || "");
+    if (matches) localStorage.removeItem(BULK_SCORE_DRAFT_KEY);
+  } catch (error) {}
+}
+
+function resetWeeklyScoreEntryScopeInputsAfterCompletion(condition) {
+  clearCompletedWeeklyScoreEntryDraft(condition);
+  const savedScopeSelect = $("savedWeeklyScoreScope");
+  if (savedScopeSelect) savedScopeSelect.value = "";
+  const newScopeInput = $("scoreScope");
+  if (newScopeInput) newScopeInput.value = "";
+
+  // 清空目前範圍後重繪批次區，已儲存的範圍選項仍保留在下拉選單中。
+  bulkEntryRenderedCondition = getBulkScoreCondition();
+  renderBulkScoreEntryRows();
+  const target = $("weeklyScoreEntryStatus");
+  if (target && target.dataset.entryStatus === "completed") {
+    target.textContent = "已完成（可選擇下一個考試範圍）";
+  }
+}
+
 async function completeWeeklyScoreEntry() {
   const button = $("completeWeeklyScoreEntryButton");
   const message = $("bulkScoreEntryMessage");
@@ -269,7 +305,8 @@ async function completeWeeklyScoreEntry() {
       target.dataset.entryStatus = update.data.status;
       target.textContent = getWeeklyScoreEntryStatusLabel(update.data.status);
     }
-    message.textContent = "本班「" + condition.subject + "」考試範圍已完成登錄。";
+    resetWeeklyScoreEntryScopeInputsAfterCompletion(condition);
+    message.textContent = "本班「" + condition.subject + "」考試範圍已完成登錄，已清空目前範圍；可接著選擇下一個範圍。";
     message.className = "system-message success"; message.style.display = "block";
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
