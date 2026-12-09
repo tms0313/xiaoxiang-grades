@@ -75,6 +75,7 @@ test("overview missing-reminder selections survive leaving and returning to the 
 
 
 
+
 const studentManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-students.js"), "utf8");
 const guardianManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-guardians.js"), "utf8");
 const teacherManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-teachers.js"), "utf8");
@@ -86,7 +87,7 @@ test("all eleven admin navigation tabs are registered, rendered and state-restor
   const keys = [...registered.matchAll(/"([A-Za-z]+)"/g)].map(match => match[1]);
   assert.equal(keys.length, 11, "the admin navigation has eleven registered tabs");
   keys.forEach(key => {
-    assert.ok(source.includes('data-tab="' + key + '"'), key + " has a navigation link");
+    assert.ok(source.includes("href='#admin/" + key + "'"), key + " has a navigation link");
     assert.ok(source.includes('case "' + key + '": renderResult = render'), key + " has a renderer");
   });
   assert.ok(source.includes("captureAdminTabState(activeTab);"));
