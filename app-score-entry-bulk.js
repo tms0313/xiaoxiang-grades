@@ -963,9 +963,7 @@ async function saveBulkScores() {
   button.textContent = "儲存中……";
   const contextControls = ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"]
     .map(id => $(id)).filter(Boolean);
-  const rowSaveButtons = Array.from($("bulkScoreEntryContent").querySelectorAll("[data-save-bulk-row]"));
   contextControls.forEach(control => { control.disabled = true; });
-  rowSaveButtons.forEach(control => { control.disabled = true; });
   message.textContent = "正在儲存 " + entries.length + " 筆成績……";
   message.className = "system-message";
   message.style.display = "block";
@@ -1038,7 +1036,6 @@ async function saveBulkScores() {
   } finally {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     contextControls.forEach(control => { control.disabled = false; });
-    rowSaveButtons.forEach(control => { control.disabled = false; });
     button.disabled = false;
     button.textContent = "儲存已填寫的成績";
   }
