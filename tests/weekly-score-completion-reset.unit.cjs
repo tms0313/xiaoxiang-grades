@@ -38,8 +38,7 @@ test('completion removes only the matching local draft and cancels its pending a
       removeItem: key => store.delete(key)
     }
   };
-  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft'), context);
-  vm.runInNewContext('clearCompletedWeeklyScoreEntryDraft(condition)', { ...context, condition });
+  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft') + '\nclearCompletedWeeklyScoreEntryDraft(condition);', { ...context, condition });
   assert.equal(clearedTimer, 123);
   assert.equal(context.bulkScoreDraftSaveTimer, null);
   assert.equal(store.has('xiaoxiang_bulk_score_entry_draft_v1'), false);
@@ -53,8 +52,7 @@ test('completion removes only the matching local draft and cancels its pending a
     bulkScoreDraftSaveTimer: null,
     localStorage: context.localStorage
   };
-  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft'), otherContext);
-  vm.runInNewContext('clearCompletedWeeklyScoreEntryDraft(condition)', { ...otherContext, condition });
+  vm.runInNewContext(extractFunction('clearCompletedWeeklyScoreEntryDraft') + '\nclearCompletedWeeklyScoreEntryDraft(condition);', { ...otherContext, condition });
   assert.equal(store.has('xiaoxiang_bulk_score_entry_draft_v1'), true);
 });
 
@@ -75,8 +73,7 @@ test('completion reset clears visible scope selectors but leaves saved-scope opt
     renderBulkScoreEntryRows: () => { rendered = true; },
     bulkEntryRenderedCondition: null
   };
-  vm.runInNewContext(extractFunction('resetWeeklyScoreEntryScopeInputsAfterCompletion'), context);
-  vm.runInNewContext('resetWeeklyScoreEntryScopeInputsAfterCompletion({})', context);
+  vm.runInNewContext(extractFunction('resetWeeklyScoreEntryScopeInputsAfterCompletion') + '\nresetWeeklyScoreEntryScopeInputsAfterCompletion({});', context);
   assert.equal(savedSelect.value, '');
   assert.equal(manualInput.value, '');
   assert.deepEqual(savedSelect.options, ['第1課', '第2課']);
