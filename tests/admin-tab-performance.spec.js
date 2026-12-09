@@ -1,0 +1,98 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+
+const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
+
+const TARGET_TABS = [
+  { key: 'termScores', label: '段考成績登錄', ready: async page => {
+    await expect(page.locator('#termExamRecords')).toBeVisible();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#termExamRecords');
+      return Boolean(el) && !el.textContent.includes('資料載入中');
+    });
+  }},
+  { key: 'reviews', label: '週考檢閱紀錄', ready: async page => {
+    await expect(page.locator('#reviewRecordContent')).toBeVisible();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#reviewRecordContent');
+      return Boolean(el) && !el.textContent.includes('正在讀取檢閱紀錄');
+    });
+  }},
+  { key: 'logs', label: '登入紀錄', ready: async page => {
+    await expect(page.locator('#loginLogRows')).toBeVisible();
+  }}
+];
+
+test('desktop admin tab first-visit and return performance', async ({ page }) => {
+  test.setTimeout(180000);
+  expect(ADMIN_EMAIL && ADMIN_PASSWORD, 'FONT_AUDIT_ADMIN_EMAIL and FONT_AUDIT_ADMIN_PASSWORD must be configured').toBeTruthy();
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const restRequests = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.includes('/rest/v1/')) {
+      restRequests.push({ path: url.pathname, method: request.method() });
+    }
+  });
+
+  await page.goto('/?automation-admin-tab-performance=1');
+  await expect(page.locator('#loginForm')).toBeVisible();
+  await page.locator('#email').fill(ADMIN_EMAIL);
+  await page.locator('#password').fill(ADMIN_PASSWORD);
+  await page.getByRole('button', { name: '登入系統' }).click();
+  await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
+  await expect(page.locator('#adminTabs')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('#adminContent')).toBeVisible();
+
+  const results = [];
+
+  async function switchAndMeasure(tab) {
+    const link = page.locator(`#adminTabs [data-tab="${tab.key}"]`);
+    await expect(link).toBeVisible();
+    const requestStart = restRequests.length;
+    const startedAt = await page.evaluate(() => performance.now());
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`#admin/${tab.key}$`));
+    await tab.ready(page);
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ));
+    const elapsedMs = await page.evaluate(startedAt => performance.now() - startedAt, startedAt);
+    return {
+      tab: tab.key,
+      label: tab.label,
+      elapsedMs: Number(elapsedMs.toFixed(2)),
+      restRequestCount: restRequests.length - requestStart,
+      restRequests: restRequests.slice(requestStart).map(item => item.path + ' ' + item.method)
+    };
+  }
+
+  for (const tab of TARGET_TABS) {
+    const firstVisit = await switchAndMeasure(tab);
+    await page.locator('#adminTabs [data-tab="overview"]').click();
+    await expect(page).toHaveURL(/#admin\/overview$/);
+    await expect(page.locator('#adminContent')).toBeVisible();
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ));
+    const returnVisit = await switchAndMeasure(tab);
+    results.push({ tab: tab.key, firstVisit, returnVisit });
+  }
+
+  const report = {
+    auditedAt: new Date().toISOString(),
+    viewport: { width: 1440, height: 1000 },
+    userAgent: await page.evaluate(() => navigator.userAgent),
+    results
+  };
+  fs.mkdirSync('admin-tab-performance', { recursive: true });
+  fs.writeFileSync('admin-tab-performance/desktop-admin-tab-performance.json', JSON.stringify(report, null, 2));
+  console.log('DESKTOP ADMIN TAB PERFORMANCE', JSON.stringify(report, null, 2));
+
+  for (const result of results) {
+    expect(result.firstVisit.elapsedMs, result.tab + ' first visit should settle within 10 seconds').toBeLessThan(10000);
+    expect(result.returnVisit.elapsedMs, result.tab + ' return visit should settle within 10 seconds').toBeLessThan(10000);
+  }
+});
