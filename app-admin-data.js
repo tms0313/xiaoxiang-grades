@@ -114,7 +114,7 @@ async function loadAdminData() {
   teacherProfilesCache = Array.from(teacherMap.values());
   teacherProfilesByIdCache = new Map(teacherProfilesCache.map(profile => [String(profile.id), profile]));
 
-  // 新一週成績於週六 18:00 開放時，自動清除上一週的已排除提醒名單。
+  // 每次載入管理資料時，將已排除提醒的保存範圍限制在最近兩個週考週期。
   try {
     await cleanupOldMissingExclusions();
   } catch (error) {
