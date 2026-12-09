@@ -77,7 +77,10 @@ function captureAdminTabState(tab) {
     scrollTargets: scrollTargets,
     windowScrollY: window.scrollY || 0,
     windowScrollX: window.scrollX || 0,
-    focusKey: focusKey
+    focusKey: focusKey,
+    overviewCurrentPage: tab === "overview" && Number.isInteger(overviewCurrentPage)
+      ? overviewCurrentPage
+      : null
   });
 }
 
@@ -228,7 +231,14 @@ function renderAdminTab() {
 
   let renderResult;
   switch (renderedTab) {
-    case "overview": renderResult = renderOverview(); break;
+    case "overview": {
+      const savedOverviewState = ADMIN_TAB_STATE_CACHE.get("overview");
+      const preservedPage = savedOverviewState && Number.isInteger(savedOverviewState.overviewCurrentPage)
+        ? savedOverviewState.overviewCurrentPage
+        : undefined;
+      renderResult = renderOverview(undefined, undefined, preservedPage);
+      break;
+    }
     case "scores": renderResult = renderScoreEntry(); break;
     case "termScores": renderResult = renderTermExamEntry(); break;
     case "students": renderResult = renderStudents(); break;

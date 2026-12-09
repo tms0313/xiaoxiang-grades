@@ -67,6 +67,12 @@ test("checkbox and radio state restoration dispatches change before filters rere
   assert.match(source, /dataset\.selectionKey\) return "selection:" \+ element\.dataset\.selectionKey/);
 });
 
+test("weekly overview pagination is captured and restored when returning to the tab", () => {
+  assert.ok(source.includes("overviewCurrentPage: tab === \"overview\""), "overview page number is captured");
+  assert.ok(source.includes("renderOverview(undefined, undefined, preservedPage)"), "saved page number is passed back to the overview renderer");
+  assert.ok(overviewSourceForTest.includes("let initialPageToRestore = Number.isInteger(preservedPage)"), "overview renderer accepts a preserved page number");
+});
+
 test("overview missing-reminder selections survive leaving and returning to the overview tab", () => {
   assert.match(overviewSourceForTest, /const overviewMissingSelectionCache = new Map\(\)/);
   assert.match(overviewSourceForTest, /const selectedMissingItems = overviewMissingSelectionCache/);
@@ -88,7 +94,11 @@ test("all eleven admin navigation tabs are registered, rendered and state-restor
   assert.equal(keys.length, 11, "the admin navigation has eleven registered tabs");
   keys.forEach(key => {
     assert.ok(source.includes("href='#admin/" + key + "'"), key + " has a navigation link");
-    assert.ok(source.includes('case "' + key + '": renderResult = render'), key + " has a renderer");
+    assert.ok(
+      source.includes('case "' + key + '": renderResult = render') ||
+      (key === "overview" && source.includes('case "overview": {')),
+      key + " has a renderer"
+    );
   });
   assert.ok(source.includes("captureAdminTabState(activeTab);"));
   assert.ok(source.includes("activeTab = nextTab;"));
