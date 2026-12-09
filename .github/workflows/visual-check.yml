@@ -47,6 +47,7 @@ jobs:
           node --check tests/admin-reset-parent-password.unit.cjs
           node --check tests/weekly-score-existing-records.unit.cjs
           node --check tests/weekly-score-pre-registration.unit.cjs
+          node --check tests/weekly-score-completion-reset.unit.cjs
           node --check tests/session-cache-reset.unit.cjs
           node --check tests/login-events.unit.cjs
           node --check tests/weekly-score-entry-sort.unit.cjs
@@ -129,6 +130,8 @@ jobs:
         run: npm run test:weekly-score-existing-records
       - name: Run weekly score pre-registration and completion tests
         run: node --test tests/weekly-score-pre-registration.unit.cjs
+      - name: Run weekly score completion reset regression tests
+        run: npm run test:weekly-score-completion-reset
       - name: Run exam date calendar event binding regression tests
         run: node --test tests/exam-date-calendar-event-binding.unit.cjs
       - name: Run session cache reset regression tests
