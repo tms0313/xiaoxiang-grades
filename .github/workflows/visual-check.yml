@@ -139,6 +139,8 @@ jobs:
         run: npm run test:login-log-order
       - name: Run weekly score entry sorting tests
         run: npm run test:weekly-score-entry-sort
+      - name: Run weekly score entry default exam period tests
+        run: npm run test:score-entry-default-exam
       - name: Run student management sorting tests
         run: npm run test:student-management-sort
       - name: Run weekly score entry student option cache tests
