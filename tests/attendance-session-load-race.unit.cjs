@@ -70,8 +70,11 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
   assert.equal(sandbox.getRequestId(), 1);
   assert.match(panel.innerHTML, /正在載入學生名單/);
 
-  // 模擬使用者已切換課堂並啟動較新的載入請求。
+  // 模擬新課堂已開始載入，並建立新課堂自己的狀態快照。
   sandbox.attendanceLoadRequestId = 2;
+  sandbox.attendanceSavedSessionId = 'current-session';
+  sandbox.attendanceInitialDraftRows = [{ student_id: 'current-student' }];
+  sandbox.attendanceLoadedStudents = [{ id: 'current-student' }];
   sessionLookup.resolve({ data: { id: 'stale-session' }, error: null });
   studentsLookup.resolve({
     data: [{ id: 'stale-student', student_code: 'G999', full_name: '舊課堂學生' }],
