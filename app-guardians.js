@@ -71,11 +71,16 @@ function renderGuardians() {
 
   // 學生快取未變更時，重用已排序清單，避免每次開啟家長綁定頁都重新排序。
   const activeStudents = getSortedGuardianActiveStudents(activeStudentsCache);
-  const studentOptions = activeStudents.map(function (student) {
-    return "<option value='" + escapeHtml(student.id) + "'>" +
-      escapeHtml(student.class_name + "｜" + student.student_code + "｜" + student.full_name) +
-      "</option>";
-  }).join("");
+  const guardianClassOptions = classOrder
+    .filter(function (className) {
+      return activeStudents.some(function (student) {
+        return student.class_name === className;
+      });
+    })
+    .map(function (className) {
+      return "<option value='" + escapeHtml(className) + "'>" +
+        escapeHtml(className) + "</option>";
+    }).join("");
 
   // 靜態列資料只建立一次；搜尋時只比對預先整理好的文字，避免每次輸入都重建所有 HTML。
   const guardianRowItems = [];
@@ -184,7 +189,8 @@ function renderGuardians() {
       "<form id='createParentForm'><div class='form-grid'>" +
         "<div class='field'><label>帳號類型</label><select id='newParentAccountType'><option value='email'>Email 登入</option><option value='phone'>手機號碼登入</option></select></div>" +
         "<div class='field'><label>家長 Email／手機號碼</label><input id='newParentAccount' type='text' placeholder='請輸入 Email 或 0912345678' autocomplete='off' required></div>" +
-        "<div class='field'><label>綁定學生</label><select id='newParentStudent' required><option value=''>請選擇學生</option>" + studentOptions + "</select></div>" +
+        "<div class='field'><label>班級</label><select id='newParentClass'><option value=''>請先選擇班級</option>" + guardianClassOptions + "</select></div>" +
+        "<div class='field'><label>綁定學生</label><select id='newParentStudent' required disabled><option value=''>請先選擇班級</option></select></div>" +
       "</div>" +
       "<p class='muted'>家長帳號初始密碼為 123456。首次登入時，必須先設定至少 8 個字元的新密碼。</p>" +
       "<button class='btn btn-success' type='submit' id='createParentButton'>建立家長帳號</button>" +
@@ -193,7 +199,8 @@ function renderGuardians() {
     "<div class='panel'><h3>既有家長帳號與學生綁定</h3>" +
       "<form id='guardianForm'><div class='form-grid'>" +
         "<div class='field'><label>家長帳號</label><select id='guardianParent' required><option value=''>請選擇家長</option>" + parentOptions + "</select></div>" +
-        "<div class='field'><label>學生</label><select id='guardianStudent' required><option value=''>請選擇學生</option>" + studentOptions + "</select></div>" +
+        "<div class='field'><label>班級</label><select id='guardianStudentClass'><option value=''>請先選擇班級</option>" + guardianClassOptions + "</select></div>" +
+        "<div class='field'><label>學生</label><select id='guardianStudent' required disabled><option value=''>請先選擇班級</option></select></div>" +
       "</div><button class='btn btn-success' type='submit' id='saveGuardianBindingButton'>建立綁定</button></form></div>" +
 
     "<div class='panel'>" +
@@ -222,6 +229,30 @@ function renderGuardians() {
       "</table></div>" +
     "</div>";
 
+  function updateStudentOptions(classSelectId, studentSelectId) {
+    const selectedClass = $(classSelectId).value;
+    const studentSelect = $(studentSelectId);
+    const matchingStudents = selectedClass
+      ? activeStudents.filter(function (student) {
+          return student.class_name === selectedClass;
+        })
+      : [];
+    studentSelect.innerHTML = "<option value=''>" +
+      (selectedClass ? "請選擇學生" : "請先選擇班級") +
+      "</option>" + matchingStudents.map(function (student) {
+        return "<option value='" + escapeHtml(student.id) + "'>" +
+          escapeHtml(student.student_code + "｜" + student.full_name) +
+          "</option>";
+      }).join("");
+    studentSelect.disabled = matchingStudents.length === 0;
+  }
+
+  $("newParentClass").addEventListener("change", function () {
+    updateStudentOptions("newParentClass", "newParentStudent");
+  });
+  $("guardianStudentClass").addEventListener("change", function () {
+    updateStudentOptions("guardianStudentClass", "guardianStudent");
+  });
   $("createParentForm").addEventListener("submit", createParentAccount);
   $("guardianForm").addEventListener("submit", saveGuardianBinding);
 
