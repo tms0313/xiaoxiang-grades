@@ -36,7 +36,7 @@ test('batch weekly score insert or overwrite advances the cache revision before 
   const write = handler.indexOf('Promise.all(batch.map');
   const sessionGuard = handler.indexOf('isCurrentAppSession(sessionGeneration, sessionUserId)', write);
   const postWrite = handler.indexOf('if (batchSaved) markScoresCacheChanged();');
-  const refresh = handler.indexOf('await refreshScoreCacheForScope(examId, subject, scope)');
+  const refresh = handler.indexOf('await refreshScoreCacheForScope(examId, subject, scope)', postWrite + 1);
 
   assert.ok(preWrite >= 0 && preWrite < write);
   assert.ok(sessionGuard > write && sessionGuard < postWrite);
