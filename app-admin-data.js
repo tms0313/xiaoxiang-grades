@@ -71,6 +71,8 @@ async function loadAdminData() {
   }
 
   const allProfiles = results[2].data || [];
+  // 登入紀錄頁重用本次完整帳號查詢結果，避免開啟頁面時再查一次 profiles。
+  primeLoginProfilesDataCache(allProfiles);
   studentsCache = results[0].data || [];
   examsCache = results[1].data || [];
   rebuildExamIndexes();
