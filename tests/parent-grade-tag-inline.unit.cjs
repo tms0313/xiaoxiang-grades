@@ -31,3 +31,14 @@ test("mobile parent score number keeps its unit on the same line", () => {
   assert.match(styles, /\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*white-space:\s*nowrap/);
   assert.match(styles, /\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*flex-shrink:\s*0/);
 });
+
+test("parent score table evaluates the student's grade-3 class once per table", () => {
+  const parent = fs.readFileSync("app-parent.js", "utf8");
+  const start = parent.indexOf("function buildParentScoreTable(");
+  const end = parent.indexOf("const studentCards =", start);
+  assert.ok(start >= 0 && end > start, "parent score table builder must exist");
+  const builder = parent.slice(start, end);
+  assert.match(builder, /const grade3 = isGrade3Class\(student\.class_name\);/);
+  assert.match(builder, /const grade3Math = grade3 && score\.subject === "數學";/);
+  assert.doesNotMatch(builder, /displayScores\.map\(function \(score\) \{\s*const grade3 = isGrade3Class/);
+});
