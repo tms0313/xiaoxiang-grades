@@ -37,18 +37,37 @@
       .filter(section => !section.dataset.monthlyReviewReady);
     if (!sections.length) return;
 
+    // 先同步鎖定所有區塊，再開始任何非同步查詢，避免 MutationObserver
+    // 在資料載入期間重複進入，為同一月份插入多個檢閱按鈕。
+    sections.forEach(section => {
+      section.dataset.monthlyReviewReady = "loading";
+    });
+
+    const resetLoadingSections = () => {
+      sections.forEach(section => {
+        if (section.dataset.monthlyReviewReady === "loading") {
+          section.dataset.monthlyReviewReady = "";
+        }
+      });
+    };
+
     const linksResult = await db.from("guardian_students")
       .select("student_id").eq("guardian_id", currentUser.id);
     if (linksResult.error) {
+      resetLoadingSections();
       console.error("讀取每月出席檢閱綁定資料失敗：", linksResult.error);
       return;
     }
     const ids = (linksResult.data || []).map(item => item.student_id);
-    if (!ids.length) return;
+    if (!ids.length) {
+      resetLoadingSections();
+      return;
+    }
     const studentsResult = await db.from("students")
       .select("id, student_code, full_name, class_name")
       .in("id", ids).order("student_code");
     if (studentsResult.error) {
+      resetLoadingSections();
       console.error("讀取每月出席檢閱學生資料失敗：", studentsResult.error);
       return;
     }
@@ -65,14 +84,28 @@
       const className = heading && heading.querySelector(".student-class");
       const student = studentByKey.get(String(name && name.textContent || "").trim() +
         "|" + String(className && className.textContent || "").trim());
-      if (!reportMonth || !student) continue;
+      if (!reportMonth || !student) {
+        section.dataset.monthlyReviewReady = "";
+        continue;
+      }
+      const existingActions = section.querySelectorAll(".parent-monthly-review-action");
+      if (existingActions.length) {
+        // 舊版重複 observer 可能已留下多個操作列；保留第一個並清除其餘項目。
+        existingActions.forEach((item, index) => {
+          if (index > 0) item.remove();
+        });
+        section.dataset.monthlyReviewReady = "true";
+        continue;
+      }
 
-      section.dataset.monthlyReviewReady = "loading";
+      // 檢閱狀態以學生與月份為單位：任一已綁定家長完成檢閱，
+      // 其他綁定家長也應看到相同的已檢閱狀態。
       const existingResult = await db.from("monthly_attendance_review_records")
         .select("reviewed_at")
-        .eq("guardian_id", currentUser.id)
         .eq("student_id", student.id)
         .eq("report_month", reportMonth)
+        .order("reviewed_at", { ascending: true })
+        .limit(1)
         .maybeSingle();
       if (existingResult.error) {
         section.dataset.monthlyReviewReady = "";
@@ -104,6 +137,19 @@
 
       button.addEventListener("click", async function () {
         if (button.disabled) return;
+        // 記錄按鈕操作前的視窗位置，避免操作後頁面跳回最上方。
+        const scrollX = window.scrollX;
+        const scrollY = window.scrollY;
+        const restoreScrollPosition = () => {
+          const html = document.documentElement;
+          const previousBehavior = html.style.scrollBehavior;
+          html.style.scrollBehavior = "auto";
+          window.scrollTo(scrollX, scrollY);
+          requestAnimationFrame(() => {
+            window.scrollTo(scrollX, scrollY);
+            html.style.scrollBehavior = previousBehavior;
+          });
+        };
         button.disabled = true;
         button.textContent = "正在儲存……";
         const sessionGeneration = appSessionGeneration;
@@ -122,10 +168,12 @@
           time.textContent = "檢閱時間：" + formatReviewedAt(new Date().toISOString());
           time.style.cssText = "color:#647487;font-size:12px";
           action.appendChild(time);
+          restoreScrollPosition();
         } catch (error) {
           if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           button.disabled = false;
           button.textContent = "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
+          restoreScrollPosition();
           alert("儲存每月出席檢閱紀錄失敗：" + (error.message || "請稍後重試。"));
         }
       });
