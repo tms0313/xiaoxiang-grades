@@ -517,7 +517,8 @@ async function renderParentDashboard() {
       return "<div class='empty'>本次考試尚無成績資料。</div>";
     }
     // 國三家長端依科目分組排序；同科目內保留原本範圍順序。
-    const displayScores = isGrade3Class(student.class_name)
+    const grade3 = isGrade3Class(student.class_name);
+    const displayScores = grade3
       ? scores.slice().sort(function (a, b) {
           return SUBJECTS.indexOf(a.subject) - SUBJECTS.indexOf(b.subject);
         })
@@ -525,8 +526,7 @@ async function renderParentDashboard() {
     return (
       "<div class='parent-score-list'>" +
       displayScores.map(function (score) {
-        const grade3 = isGrade3Class(student.class_name);
-        const grade3Math = isGrade3Math(student.class_name, score.subject);
+        const grade3Math = grade3 && score.subject === "數學";
         let resultText = "";
         if (score.grade_level === "請假") {
           resultText = gradeTag("請假");
