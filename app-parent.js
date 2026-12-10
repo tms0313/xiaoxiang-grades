@@ -512,8 +512,7 @@ async function renderParentDashboard() {
   // 手機版：每科一張直式卡片
   // ==================================================
 
-  function buildParentScoreTable(student, exam) {
-    const scores = getStudentScores(student, exam);
+  function buildParentScoreTable(student, exam, scores) {
     if (scores.length === 0) {
       return "<div class='empty'>本次考試尚無成績資料。</div>";
     }
@@ -620,7 +619,7 @@ async function renderParentDashboard() {
     const examCards = latestThreeExams.map(function (exam) {
       const released = isExamReleased(exam);
 
-      const studentExamScores = getStudentScores(student, exam);
+      const studentExamScores = released ? getStudentScores(student, exam) : [];
       const reviewRecord = findReviewRecord(student, exam);
       const canReview = canParentReviewExam(released);
       const reviewButton = canReview
@@ -641,7 +640,7 @@ async function renderParentDashboard() {
           "<h3>" + escapeHtml(formatParentExamDateRange(exam)) + "</h3>" +
           (
             released
-              ? buildParentScoreTable(student, exam)
+              ? buildParentScoreTable(student, exam, studentExamScores)
               : "<div class='empty'>本週考試成績將於週六 18:00 開放查詢。</div>"
           ) +
           reviewButton +
