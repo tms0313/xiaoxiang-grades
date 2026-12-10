@@ -37,18 +37,37 @@
       .filter(section => !section.dataset.monthlyReviewReady);
     if (!sections.length) return;
 
+    // 先同步鎖定所有區塊，再開始任何非同步查詢，避免 MutationObserver
+    // 在資料載入期間重複進入，為同一月份插入多個檢閱按鈕。
+    sections.forEach(section => {
+      section.dataset.monthlyReviewReady = "loading";
+    });
+
+    const resetLoadingSections = () => {
+      sections.forEach(section => {
+        if (section.dataset.monthlyReviewReady === "loading") {
+          section.dataset.monthlyReviewReady = "";
+        }
+      });
+    };
+
     const linksResult = await db.from("guardian_students")
       .select("student_id").eq("guardian_id", currentUser.id);
     if (linksResult.error) {
+      resetLoadingSections();
       console.error("讀取每月出席檢閱綁定資料失敗：", linksResult.error);
       return;
     }
     const ids = (linksResult.data || []).map(item => item.student_id);
-    if (!ids.length) return;
+    if (!ids.length) {
+      resetLoadingSections();
+      return;
+    }
     const studentsResult = await db.from("students")
       .select("id, student_code, full_name, class_name")
       .in("id", ids).order("student_code");
     if (studentsResult.error) {
+      resetLoadingSections();
       console.error("讀取每月出席檢閱學生資料失敗：", studentsResult.error);
       return;
     }
@@ -65,9 +84,15 @@
       const className = heading && heading.querySelector(".student-class");
       const student = studentByKey.get(String(name && name.textContent || "").trim() +
         "|" + String(className && className.textContent || "").trim());
-      if (!reportMonth || !student) continue;
+      if (!reportMonth || !student) {
+        section.dataset.monthlyReviewReady = "";
+        continue;
+      }
+      if (section.querySelector(".parent-monthly-review-action")) {
+        section.dataset.monthlyReviewReady = "true";
+        continue;
+      }
 
-      section.dataset.monthlyReviewReady = "loading";
       const existingResult = await db.from("monthly_attendance_review_records")
         .select("reviewed_at")
         .eq("guardian_id", currentUser.id)
