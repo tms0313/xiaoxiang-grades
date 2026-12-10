@@ -33,11 +33,26 @@ function getSortedGuardianActiveStudents(students) {
   return guardianSortedStudentsCache;
 }
 
+// 家長帳號建立與既有綁定共用：選定班級後才載入該班學生。
+function getGuardianStudentOptionsHtml(students, selectedClass) {
+  if (!selectedClass) return "";
+  return (Array.isArray(students) ? students : [])
+    .filter(function (student) {
+      return student.class_name === selectedClass;
+    })
+    .map(function (student) {
+      return "<option value='" + escapeHtml(student.id) + "'>" +
+        escapeHtml(student.student_code + "｜" + student.full_name) +
+        "</option>";
+    }).join("");
+}
+
 // ==================================================
 // 11. 家長帳號建立、家長及學生綁定
 // ==================================================
 
 function renderGuardians() {
+  const previousScrollY = typeof window !== "undefined" ? window.scrollY : 0;
   const content = $("adminContent");
   const studentsById = studentsByIdCache;
   const parentsById = parentProfilesByIdCache;
@@ -68,10 +83,8 @@ function renderGuardians() {
 
   // 學生快取未變更時，重用已排序清單，避免每次開啟家長綁定頁都重新排序。
   const activeStudents = getSortedGuardianActiveStudents(activeStudentsCache);
-  const studentOptions = activeStudents.map(function (student) {
-    return "<option value='" + escapeHtml(student.id) + "'>" +
-      escapeHtml(student.class_name + "｜" + student.student_code + "｜" + student.full_name) +
-      "</option>";
+  const guardianClassOptions = classOrder.map(function (className) {
+    return "<option value='" + escapeHtml(className) + "'>" + escapeHtml(className) + "</option>";
   }).join("");
 
   // 靜態列資料只建立一次；搜尋時只比對預先整理好的文字，避免每次輸入都重建所有 HTML。
@@ -181,7 +194,8 @@ function renderGuardians() {
       "<form id='createParentForm'><div class='form-grid'>" +
         "<div class='field'><label>帳號類型</label><select id='newParentAccountType'><option value='email'>Email 登入</option><option value='phone'>手機號碼登入</option></select></div>" +
         "<div class='field'><label>家長 Email／手機號碼</label><input id='newParentAccount' type='text' placeholder='請輸入 Email 或 0912345678' autocomplete='off' required></div>" +
-        "<div class='field'><label>綁定學生</label><select id='newParentStudent' required><option value=''>請選擇學生</option>" + studentOptions + "</select></div>" +
+        "<div class='field'><label>班級</label><select id='newParentClass' required><option value=''>請先選擇班級</option>" + guardianClassOptions + "</select></div>" +
+        "<div class='field'><label>綁定學生</label><select id='newParentStudent' required disabled><option value=''>請先選擇班級</option></select></div>" +
       "</div>" +
       "<p class='muted'>家長帳號初始密碼為 123456。首次登入時，必須先設定至少 8 個字元的新密碼。</p>" +
       "<button class='btn btn-success' type='submit' id='createParentButton'>建立家長帳號</button>" +
@@ -190,7 +204,8 @@ function renderGuardians() {
     "<div class='panel'><h3>既有家長帳號與學生綁定</h3>" +
       "<form id='guardianForm'><div class='form-grid'>" +
         "<div class='field'><label>家長帳號</label><select id='guardianParent' required><option value=''>請選擇家長</option>" + parentOptions + "</select></div>" +
-        "<div class='field'><label>學生</label><select id='guardianStudent' required><option value=''>請選擇學生</option>" + studentOptions + "</select></div>" +
+        "<div class='field'><label>班級</label><select id='guardianStudentClass' required><option value=''>請先選擇班級</option>" + guardianClassOptions + "</select></div>" +
+        "<div class='field'><label>學生</label><select id='guardianStudent' required disabled><option value=''>請先選擇班級</option></select></div>" +
       "</div><button class='btn btn-success' type='submit' id='saveGuardianBindingButton'>建立綁定</button></form></div>" +
 
     "<div class='panel'>" +
@@ -221,6 +236,23 @@ function renderGuardians() {
 
   $("createParentForm").addEventListener("submit", createParentAccount);
   $("guardianForm").addEventListener("submit", saveGuardianBinding);
+
+  function connectClassStudentSelectors(classSelectId, studentSelectId) {
+    const classSelect = $(classSelectId);
+    const studentSelect = $(studentSelectId);
+    classSelect.addEventListener("change", function () {
+      const selectedClass = classSelect.value;
+      const options = getGuardianStudentOptionsHtml(activeStudents, selectedClass);
+      studentSelect.innerHTML = selectedClass
+        ? "<option value=''>" + (options ? "請選擇學生" : "該班目前沒有可綁定學生") + "</option>" + options
+        : "<option value=''>請先選擇班級</option>";
+      studentSelect.disabled = !selectedClass || !options;
+      studentSelect.value = "";
+    });
+  }
+
+  connectClassStudentSelectors("newParentClass", "newParentStudent");
+  connectClassStudentSelectors("guardianStudentClass", "guardianStudent");
 
   function refreshGuardianRows() {
     const rows = $("guardianRows").querySelectorAll("[data-guardian-row-index]");
@@ -271,6 +303,13 @@ function renderGuardians() {
       await deleteParentAccount(deleteButton.dataset.deleteParent);
     }
   };
+
+  // 綁定、修改、解除或刪除後重新繪製頁面，恢復操作前的捲動位置。
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(function () {
+      window.scrollTo(0, previousScrollY);
+    });
+  }
 }
 
 // ==================================================
