@@ -72,7 +72,11 @@
     "test:admin-page-data-cache": "node --test tests/admin-page-data-cache.unit.cjs",
     "test:score-entry-default-exam": "node --test tests/score-entry-default-exam.unit.cjs",
     "test:weekly-score-completion-reset": "node --test tests/weekly-score-completion-reset.unit.cjs",
-    "test:excluded-reminder-retention": "node --test tests/excluded-reminder-retention.unit.cjs"
+    "test:excluded-reminder-retention": "node --test tests/excluded-reminder-retention.unit.cjs",
+    "test:admin-review-summary-label-weight": "node --test tests/admin-review-summary-label-weight.unit.cjs",
+    "test:monthly-attendance-tab-active-state": "node --test tests/monthly-attendance-tab-active-state.unit.cjs",
+    "test:parent-monthly-review-button-width": "node --test tests/parent-monthly-review-button-width.unit.cjs",
+    "test:parent-review-button-width": "node --test tests/parent-review-button-width.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
