@@ -133,3 +133,50 @@ test('successful completion clears only the active scope inputs and its local dr
   assert.match(bulk, /String\(saved\.scope \|\| ""\) === String\(condition\.scope \|\| ""\)/);
   assert.doesNotMatch(bulk.slice(bulk.indexOf('function resetWeeklyScoreEntryScopeInputsAfterCompletion'), completionStart), /db\.from\("weekly_score_entries"\).*delete/s);
 });
+
+
+test('weekly score status loading invalidates stale scope requests and guards the active session', () => {
+  const start = bulk.indexOf('async function loadWeeklyScoreEntryStatus()');
+  const end = bulk.indexOf('async function setWeeklyScoreEntryStatus(', start);
+  assert.ok(start >= 0 && end > start, 'status loader must exist');
+  const loader = bulk.slice(start, end);
+  assert.match(loader, /const requestId = \+\+weeklyScoreEntryStatusRequestId/);
+  assert.ok(loader.indexOf('const requestId = ++weeklyScoreEntryStatusRequestId;') <
+    loader.indexOf('if (!condition.exam_id'));
+  assert.match(loader, /sessionGeneration = appSessionGeneration/);
+  assert.match(loader, /isCurrentAppSession\(sessionGeneration, sessionUserId\)/);
+  assert.match(loader, /catch \(error\)/);
+  assert.match(loader, /target.dataset.entryStatus = ""/);
+});
+
+
+test('weekly score status writes stop after the login session changes', () => {
+  const start = bulk.indexOf('async function setWeeklyScoreEntryStatus(');
+  const end = bulk.indexOf('async function saveWeeklyScoreEntryScope(', start);
+  assert.ok(start >= 0 && end > start, 'status writer must exist');
+  const writer = bulk.slice(start, end);
+  const sessionCapture = writer.indexOf('const sessionGeneration = appSessionGeneration');
+  const userCapture = writer.indexOf('const sessionUserId = currentUser && currentUser.id');
+  const lookup = writer.indexOf('await db.from("weekly_score_entries").select("id")');
+  const firstGuard = writer.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;');
+  const write = writer.indexOf('await db.from("weekly_score_entries").update(payload)');
+  const secondGuard = writer.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', firstGuard + 1);
+  const insert = writer.indexOf('await db.from("weekly_score_entries").insert({');
+  assert.ok(sessionCapture >= 0 && userCapture > sessionCapture && userCapture < lookup);
+  assert.ok(lookup >= 0 && firstGuard > lookup && firstGuard < write);
+  assert.ok(write >= 0 && secondGuard > write);
+  assert.ok(insert >= 0 && secondGuard > insert);
+  assert.match(writer, /target && isCurrentAppSession\(sessionGeneration, sessionUserId\)/);
+});
+
+test('bulk save refreshes the missing-score list after partial success and preserves failed drafts', () => {
+  const start = bulk.indexOf('async function saveBulkScores()');
+  const end = bulk.indexOf('function resetBulkScoreEntrySessionStateAfterLogout()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  assert.match(handler, /scoreCacheRefreshSucceeded = true/);
+  assert.match(handler, /saved && scoreCacheRefreshSucceeded\) renderBulkScoreEntryRows\(\)/);
+  assert.match(handler, /if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+  assert.match(handler, /await setWeeklyScoreEntryStatus\("in_progress"\)[\s\S]*?if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+  assert.match(handler, /失敗項目可修正後重新儲存/);
+});

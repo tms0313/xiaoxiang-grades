@@ -121,44 +121,58 @@ async function loadWeeklyScoreEntryStatus() {
   const condition = getWeeklyScoreEntryCondition();
   const target = $("weeklyScoreEntryStatus");
   if (!target) return;
+  // 每次呼叫都先遞增請求序號；條件變空時也必須使前一個範圍的請求失效。
+  const requestId = ++weeklyScoreEntryStatusRequestId;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
+    target.dataset.entryId = "";
+    target.dataset.entryStatus = "";
     target.textContent = "請先選擇考試週期、班級、科目及考試範圍。";
     return;
   }
-  const requestId = ++weeklyScoreEntryStatusRequestId;
-  const result = await db.from("weekly_score_entries")
-    .select("id,status")
-    .match(condition)
-    .maybeSingle();
-  if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected) return;
-  if (result.error) {
-    target.textContent = "登錄狀態讀取失敗：" + result.error.message;
-    return;
+  try {
+    const result = await db.from("weekly_score_entries")
+      .select("id,status")
+      .match(condition)
+      .maybeSingle();
+    if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
+        !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    if (result.error) throw result.error;
+    target.dataset.entryId = result.data ? result.data.id : "";
+    target.dataset.entryStatus = result.data ? result.data.status : "";
+    target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
+  } catch (error) {
+    if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
+        !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    target.dataset.entryId = "";
+    target.dataset.entryStatus = "";
+    target.textContent = "登錄狀態讀取失敗：" + error.message;
   }
-  target.dataset.entryId = result.data ? result.data.id : "";
-  target.dataset.entryStatus = result.data ? result.data.status : "";
-  target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
 }
 
 
 async function setWeeklyScoreEntryStatus(status) {
   const condition = getWeeklyScoreEntryCondition();
-  const userId = currentUser && currentUser.id;
-  if (!userId || !condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) return;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) return;
   const existing = await db.from("weekly_score_entries").select("id")
     .match(condition).maybeSingle();
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (existing.error) throw existing.error;
   const payload = {
-    ...condition, status, updated_by: userId, updated_at: new Date().toISOString()
+    ...condition, status, updated_by: sessionUserId, updated_at: new Date().toISOString()
   };
   const result = existing.data
     ? await db.from("weekly_score_entries").update(payload).eq("id", existing.data.id).select("id,status").single()
     : await db.from("weekly_score_entries").insert({
-        ...payload, created_by: userId
+        ...payload, created_by: sessionUserId
       }).select("id,status").single();
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (result.error) throw result.error;
   const target = $("weeklyScoreEntryStatus");
-  if (target) {
+  if (target && isCurrentAppSession(sessionGeneration, sessionUserId)) {
     target.dataset.entryId = result.data.id;
     target.dataset.entryStatus = result.data.status;
     target.textContent = getWeeklyScoreEntryStatusLabel(result.data.status);
@@ -1008,10 +1022,12 @@ async function saveBulkScores() {
     }
 
     let cacheWarning = "";
+    let scoreCacheRefreshSucceeded = false;
     if (saved) {
       try {
         await refreshScoreCacheForScope(examId, subject, scope);
         if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+        scoreCacheRefreshSucceeded = true;
       } catch (refreshError) {
         if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
         console.warn(refreshError);
@@ -1023,12 +1039,15 @@ async function saveBulkScores() {
     if (saved) {
       try { await setWeeklyScoreEntryStatus("in_progress"); }
       catch (statusError) { cacheWarning += "；成績已儲存，但登錄狀態更新失敗：" + statusError.message; }
+      // 狀態更新也可能跨越登出／切換帳號；舊 Session 不得再操作新頁面的 DOM。
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     }
     message.textContent = "完成 " + saved + " 筆" + (failures.length ? "；失敗 " + failures.length + " 筆：" + failures.join("；") : "；全部成功。") +
       (failures.length ? " 失敗項目可修正後重新儲存。" : "") + cacheWarning;
     message.className = failures.length ? "system-message error" : "system-message success";
     if (saved) renderExistingWeeklyScores();
-    if (!failures.length) renderBulkScoreEntryRows();
+    // 只有快取已確認最新時才重繪：成功項目會從待補名單移除，失敗項目則由本機草稿保留。
+    if (saved && scoreCacheRefreshSucceeded) renderBulkScoreEntryRows();
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     message.textContent = "批次儲存中斷：已完成 " + saved + " 筆；" + error.message;
