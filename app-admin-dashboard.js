@@ -39,7 +39,6 @@ function captureAdminTabState(tab) {
   const content = $("adminContent");
   if (!tab || !content) return;
   if (tab === "scores") {
-    if (typeof saveScoreEntryProgress === "function") saveScoreEntryProgress();
     if (typeof saveBulkScoreDraft === "function") saveBulkScoreDraft(true);
   }
   const keyCounts = new Map();
