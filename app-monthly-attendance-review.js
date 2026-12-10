@@ -98,11 +98,14 @@
         continue;
       }
 
+      // 檢閱狀態以學生與月份為單位：任一已綁定家長完成檢閱，
+      // 其他綁定家長也應看到相同的已檢閱狀態。
       const existingResult = await db.from("monthly_attendance_review_records")
         .select("reviewed_at")
-        .eq("guardian_id", currentUser.id)
         .eq("student_id", student.id)
         .eq("report_month", reportMonth)
+        .order("reviewed_at", { ascending: true })
+        .limit(1)
         .maybeSingle();
       if (existingResult.error) {
         section.dataset.monthlyReviewReady = "";
