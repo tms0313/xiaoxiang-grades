@@ -97,3 +97,14 @@ test('guardian renderer uses the cached active-student ordering helper', () => {
   assert.match(render, /getSortedGuardianActiveStudents\(activeStudentsCache\)/);
   assert.doesNotMatch(render, /activeStudentsCache\.slice\(\)\.sort/);
 });
+
+
+test('guardian actions preserve the current page scroll position after rerender', () => {
+  const renderStart = source.indexOf('function renderGuardians()');
+  const renderEnd = source.indexOf('\n}', renderStart) + 2;
+  const render = source.slice(renderStart, renderEnd);
+  assert.match(render, /const preservedScrollX = window\.scrollX/);
+  assert.match(render, /const preservedScrollY = window\.scrollY/);
+  assert.match(render, /requestAnimationFrame\(function \(\)/);
+  assert.match(render, /window\.scrollTo\(preservedScrollX, preservedScrollY\)/);
+});
