@@ -267,6 +267,7 @@
             });
             cachedMonth = selectedMonth;
           }
+        }
         if (requestId !== latestRequestId) return;
         // 每月出席檢閱名單以所有明確啟用的學生為準，
         // 不依家長是否綁定，也不依學生是否有啟用修課科目篩選。
