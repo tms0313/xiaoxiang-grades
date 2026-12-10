@@ -79,6 +79,7 @@ jobs:
           node --check tests/parent-latest-exams-order.unit.cjs
           node --check tests/teacher-score-pagination.unit.cjs
           node --check tests/guardian-filter-render.unit.cjs
+          node --check tests/guardian-class-student-selectors.unit.cjs
           node --check app-export.js
           node --check app-students.js
           node --check tests/student-management-sort.unit.cjs
@@ -228,6 +229,8 @@ jobs:
         run: npm run test:teacher-students-class-index
       - name: Run guardian list DOM filtering regression tests
         run: npm run test:guardian-filter-render
+      - name: Run guardian class-first student selector regression tests
+        run: npm run test:guardian-class-student-selectors
       - name: Run guardian active student sort cache regression tests
         run: npm run test:guardian-active-student-sort-cache
       - name: Run term exam record filter regression tests
