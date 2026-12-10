@@ -154,22 +154,25 @@ async function loadWeeklyScoreEntryStatus() {
 
 async function setWeeklyScoreEntryStatus(status) {
   const condition = getWeeklyScoreEntryCondition();
-  const userId = currentUser && currentUser.id;
-  if (!userId || !condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) return;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) return;
   const existing = await db.from("weekly_score_entries").select("id")
     .match(condition).maybeSingle();
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (existing.error) throw existing.error;
   const payload = {
-    ...condition, status, updated_by: userId, updated_at: new Date().toISOString()
+    ...condition, status, updated_by: sessionUserId, updated_at: new Date().toISOString()
   };
   const result = existing.data
     ? await db.from("weekly_score_entries").update(payload).eq("id", existing.data.id).select("id,status").single()
     : await db.from("weekly_score_entries").insert({
-        ...payload, created_by: userId
+        ...payload, created_by: sessionUserId
       }).select("id,status").single();
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (result.error) throw result.error;
   const target = $("weeklyScoreEntryStatus");
-  if (target) {
+  if (target && isCurrentAppSession(sessionGeneration, sessionUserId)) {
     target.dataset.entryId = result.data.id;
     target.dataset.entryStatus = result.data.status;
     target.textContent = getWeeklyScoreEntryStatusLabel(result.data.status);
