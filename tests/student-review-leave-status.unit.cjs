@@ -77,14 +77,14 @@ test('沒有考試或沒有成績，只要不是整週所有選修課程都請�
   );
 });
 
-test('所有實際選修課程整週都請假時，未按下檢閱仍顯示請假', () => {
-  assert.equal(context.getStudentReviewStatusLabel(null, false, true), '請假');
+test('所有實際選修課程整週都請假且家長尚未檢閱時，顯示請假／未檢閱', () => {
+  assert.equal(context.getStudentReviewStatusLabel(null, false, true), '請假／未檢閱');
 });
 
-test('整週請假的學生按下家長檢閱後，狀態改為已檢閱', () => {
+test('整週請假的學生完成家長檢閱後，顯示請假／已檢閱', () => {
   assert.equal(
     context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, true),
-    '已檢閱'
+    '請假／已檢閱'
   );
 });
 
@@ -97,7 +97,7 @@ test('未檢閱、已檢閱及請假學生全部計入班級檢閱完成率分�
   const statuses = students.map(student =>
     context.getStudentReviewStatusLabel(student.reviewRecord, false, student.allLeave)
   );
-  const reviewedCount = statuses.filter(status => status === '已檢閱').length;
+  const reviewedCount = statuses.filter(status => status.includes('已檢閱')).length;
   assert.equal(statuses.length, 3);
   assert.equal(reviewedCount, 1);
   assert.equal(Math.round(reviewedCount / statuses.length * 100), 33);
@@ -111,4 +111,18 @@ test('0 分仍視為有效週成績，不會被歸類為無成績', () => {
 test('非選修科目成績不會讓學生被判定為有週成績', () => {
   const scores = [{ student_id: 'p1', exam_id: 'e1', subject: '英文', score: 88, correct_count: null }];
   assert.equal(context.hasStudentWeeklyScore('p1', 'e1', scores, ['數學']), false);
+});
+
+
+test('leave status is retained independently from weekly review completion', () => {
+  assert.equal(context.getStudentReviewStatusLabel(null, false, true), '請假／未檢閱');
+  assert.equal(
+    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, true),
+    '請假／已檢閱'
+  );
+  assert.equal(context.getStudentReviewStatusLabel(null, false, false), '未檢閱');
+  assert.equal(
+    context.getStudentReviewStatusLabel({ reviewed_at: '2026-11-28T10:00:00Z' }, false, false),
+    '已檢閱'
+  );
 });
