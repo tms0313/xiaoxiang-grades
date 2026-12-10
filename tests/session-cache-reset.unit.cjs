@@ -10,7 +10,6 @@ const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const teacherDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-teacher-dashboard.js'), 'utf8');
 const bulkSource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-bulk.js'), 'utf8');
-const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
 const adminDashboardSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const adminDataSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-data.js'), 'utf8');
@@ -97,7 +96,6 @@ function loadLogoutReset() {
     let bulkScoreDraftSaveTimer = 303;
     let teacherSelectedExamId = 'old-exam';
     let teacherSelectedClassName = '國一班';
-    let scoreEntrySavedCount = 4;
     let adminHighestPreviewExamId = 'old-exam';
     let adminHighestPreviewClassName = '國一班';
     let adminHighestPreviewSubject = '數學';
@@ -146,7 +144,6 @@ function loadLogoutReset() {
       extractFunction(parentSource, 'resetParentSessionStateAfterLogout'),
       extractFunction(teacherDashboardSource, 'resetTeacherDashboardStateAfterLogout'),
       extractFunction(attendanceSource, 'resetAttendanceStateAfterLogout'),
-      extractFunction(scoreEntrySource, 'resetSingleScoreEntrySessionStateAfterLogout'),
       extractFunction(bulkSource, 'resetBulkScoreEntrySessionStateAfterLogout'),
       extractFunction(overviewSource, 'clearOverviewSearchDebounce'),
       extractFunction(overviewSource, 'scheduleOverviewSearch'),
@@ -172,7 +169,7 @@ function loadLogoutReset() {
         teacherExamsByIdCache, teacherExamOptionsCache, teacherScoresCache, teacherStudentSubjectsCache,
         teacherPermittedSubjectsByClass, teacherStudentsByClassSubject, teacherScoresByStudentExamSubject,
         scoreEntryStudentsByClassSubject, bulkEntryExistingScoresByStudent, bulkEntryScoreContextKey, bulkScoreDraftSaveTimer,
-        teacherSelectedExamId, teacherSelectedClassName, scoreEntrySavedCount,
+        teacherSelectedExamId, teacherSelectedClassName,
         adminHighestPreviewExamId, adminHighestPreviewClassName, adminHighestPreviewSubject,
         adminDataLoadMetrics, activeTab, attendanceSelectedDate, attendanceSelectedSession,
         attendanceLoadedStudents, attendanceSavedSessionId, attendanceCalendarMonth,
@@ -230,7 +227,6 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.bulkScoreDraftSaveTimer, null);
   assert.equal(state.teacherSelectedExamId, '');
   assert.equal(state.teacherSelectedClassName, '');
-  assert.equal(state.scoreEntrySavedCount, 0);
   assert.equal(state.adminDataLoadMetrics, null);
   assert.equal(state.activeTab, 'overview');
   assert.equal(state.attendanceSelectedDate, '');
@@ -300,7 +296,6 @@ test('admin and overview requests discard results started under an earlier sessi
   assert.match(authSource, /resetParentSessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetTeacherDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /resetAttendanceStateAfterLogout\(\)/);
-  assert.match(authSource, /resetSingleScoreEntrySessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetBulkScoreEntrySessionStateAfterLogout\(\)/);
   assert.match(authSource, /resetAdminDashboardStateAfterLogout\(\)/);
   assert.match(authSource, /const sessionGeneration = appSessionGeneration;[\s\S]*?profileUserId = currentUser && currentUser\.id/);
