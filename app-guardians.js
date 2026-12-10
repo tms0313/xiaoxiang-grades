@@ -54,6 +54,13 @@ function getGuardianStudentOptionsHtml(students, selectedClass) {
 function renderGuardians() {
   const previousScrollY = typeof window !== "undefined" ? window.scrollY : 0;
   const content = $("adminContent");
+  // 綁定操作後重新繪製時，保留清單原本的班級與關鍵字篩選條件。
+  const previousGuardianClass = content.querySelector("#guardianClass")
+    ? content.querySelector("#guardianClass").value
+    : "";
+  const previousGuardianKeyword = content.querySelector("#guardianKeyword")
+    ? content.querySelector("#guardianKeyword").value
+    : "";
   const studentsById = studentsByIdCache;
   const parentsById = parentProfilesByIdCache;
   const firstLinkedStudentByGuardian = new Map();
@@ -275,6 +282,9 @@ function renderGuardians() {
 
   $("guardianClass").addEventListener("change", refreshGuardianRows);
   $("guardianKeyword").addEventListener("input", refreshGuardianRows);
+  // 先還原篩選條件，再更新列可見狀態，避免解除綁定後跳回全部班級。
+  $("guardianClass").value = previousGuardianClass;
+  $("guardianKeyword").value = previousGuardianKeyword;
   refreshGuardianRows();
 
   content.onclick = async function (event) {
