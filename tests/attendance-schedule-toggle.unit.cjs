@@ -21,7 +21,7 @@ vm.runInNewContext(
   sandbox
 );
 
-test('Thursday Chinese sessions for all three junior-high classes remain configured but disabled', () => {
+test('Thursday Chinese session is restored for grade 9 while grade 7 and 8 remain paused', () => {
   const paused = Array.from(sandbox.schedule).filter(item =>
     item.day === 4 && item.subject === '國文'
   );
@@ -32,15 +32,17 @@ test('Thursday Chinese sessions for all three junior-high classes remain configu
     [
       ['國二班', '17:30', false],
       ['國一班', '19:00', false],
-      ['國三班', '19:00', false]
+      ['國三班', '19:00', undefined]
     ]
   );
 });
 
-test('disabled Thursday Chinese sessions are hidden from daily attendance choices', () => {
+test('Thursday attendance choices include only the restored grade 9 Chinese session', () => {
   const thursdaySessions = Array.from(sandbox.getSessions(4));
-  assert.equal(thursdaySessions.some(item => item.subject === '國文'), false);
-  assert.equal(thursdaySessions.length, 0);
+  assert.deepEqual(
+    thursdaySessions.map(item => [item.className, item.subject, item.time]),
+    [['國三班', '國文', '19:00']]
+  );
 });
 
 test('other weekday attendance sessions remain available and sorted by time', () => {
