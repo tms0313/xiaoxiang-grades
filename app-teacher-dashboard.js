@@ -1,5 +1,26 @@
 // 教師可檢視的段考成績（由受權限控管的 RPC 回傳單一科目分數）。
 var teacherTermExamScoresCache = [];
+// 段考選單只依 RPC 結果建立一次，切換班級或成績檢視模式時直接重用。
+var teacherTermExamOptionsCache = [];
+const TEACHER_TERM_EXAM_COLLATOR = new Intl.Collator("zh-Hant", { numeric: true });
+
+function buildTeacherTermExamOptions(records) {
+  const optionsByKey = new Map();
+  (Array.isArray(records) ? records : []).forEach(function (item) {
+    const year = String(item.academic_year || "");
+    const semester = String(item.semester || "");
+    const examNumber = Number(item.exam_number);
+    const key = JSON.stringify([year, semester, examNumber]);
+    if (!optionsByKey.has(key)) {
+      optionsByKey.set(key, { key, year, semester, examNumber });
+    }
+  });
+  return Array.from(optionsByKey.values()).sort((a, b) =>
+    TEACHER_TERM_EXAM_COLLATOR.compare(a.year, b.year) ||
+    (a.semester === "上學期" ? 1 : 2) - (b.semester === "上學期" ? 1 : 2) ||
+    a.examNumber - b.examNumber
+  );
+}
 // 依學生、學年度、學期、段考次數及科目建立索引，避免教師頁每次渲染逐筆掃描段考成績。
 var teacherTermExamScoresByKey = new Map();
 
@@ -74,6 +95,7 @@ async function renderTeacherDashboard() {
     teacherStudentSubjectsCache = [];
     teacherScoresCache = [];
     teacherTermExamScoresCache = [];
+    teacherTermExamOptionsCache = [];
     teacherTermExamScoresByKey = new Map();
     teacherPermittedSubjectsByClass = new Map();
     teacherStudentsByClassSubject = new Map();
@@ -210,6 +232,7 @@ async function renderTeacherDashboard() {
     if (result.error) throw new Error("段考成績讀取失敗：" + result.error.message);
   }
   teacherTermExamScoresCache = teacherTermExamResults.flatMap(result => result.data || []);
+  teacherTermExamOptionsCache = buildTeacherTermExamOptions(teacherTermExamScoresCache);
   teacherTermExamScoresByKey = new Map();
   teacherTermExamScoresCache.forEach(function (record) {
     const key = getTeacherTermExamScoreKey(
@@ -260,19 +283,7 @@ async function renderTeacherDashboard() {
 
 function renderTeacherResults() {
   const examOptions = teacherExamOptionsCache;
-  const teacherTermExamOptions = Array.from(new Map(
-    teacherTermExamScoresCache.map(item => {
-      const year = String(item.academic_year || "");
-      const semester = String(item.semester || "");
-      const examNumber = Number(item.exam_number);
-      const key = JSON.stringify([year, semester, examNumber]);
-      return [key, { key, year, semester, examNumber }];
-    })
-  ).values()).sort((a, b) =>
-    a.year.localeCompare(b.year, "zh-Hant", { numeric: true }) ||
-    (a.semester === "上學期" ? 1 : 2) - (b.semester === "上學期" ? 1 : 2) ||
-    a.examNumber - b.examNumber
-  );
+  const teacherTermExamOptions = teacherTermExamOptionsCache;
   if (!teacherSelectedTermExamKey || !teacherTermExamOptions.some(item => item.key === teacherSelectedTermExamKey)) {
     teacherSelectedTermExamKey = teacherTermExamOptions.length
       ? teacherTermExamOptions[teacherTermExamOptions.length - 1].key
@@ -542,6 +553,7 @@ function resetTeacherDashboardStateAfterLogout() {
   teacherExamOptionsCache = "";
   teacherScoresCache = [];
   teacherTermExamScoresCache = [];
+  teacherTermExamOptionsCache = [];
   teacherStudentSubjectsCache = [];
   teacherPermittedSubjectsByClass = new Map();
   teacherStudentsByClassSubject = new Map();
