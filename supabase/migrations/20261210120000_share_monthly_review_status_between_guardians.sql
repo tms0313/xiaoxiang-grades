@@ -15,3 +15,11 @@ CREATE POLICY monthly_attendance_review_parent_select
         AND gs.student_id = monthly_attendance_review_records.student_id
     )
   );
+
+-- Expose only the fields required by parent/admin review screens.
+-- Keep guardian_id and the internal row id unavailable through direct SELECT.
+REVOKE SELECT, INSERT ON TABLE public.monthly_attendance_review_records FROM authenticated;
+GRANT SELECT (student_id, report_month, reviewed_at)
+  ON TABLE public.monthly_attendance_review_records TO authenticated;
+GRANT INSERT (guardian_id, student_id, report_month)
+  ON TABLE public.monthly_attendance_review_records TO authenticated;
