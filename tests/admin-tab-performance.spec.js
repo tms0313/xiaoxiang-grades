@@ -46,6 +46,16 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   await expect(page.locator('#adminTabs')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#adminContent')).toBeVisible();
 
+  // 等待管理員初始資料載入完成，將九組平行查詢的實際耗時與資料筆數寫入報告。
+  await page.waitForFunction(() =>
+    typeof adminDataLoadMetrics !== 'undefined' &&
+    adminDataLoadMetrics &&
+    Array.isArray(adminDataLoadMetrics.queryBreakdown)
+  , null, { timeout: 30000 });
+  const initialAdminLoad = await page.evaluate(() =>
+    JSON.parse(JSON.stringify(adminDataLoadMetrics))
+  );
+
   const results = [];
 
   async function switchAndMeasure(tab) {
@@ -85,6 +95,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
     auditedAt: new Date().toISOString(),
     viewport: { width: 2560, height: 1440 },
     userAgent: await page.evaluate(() => navigator.userAgent),
+    initialAdminLoad,
     results
   };
   fs.mkdirSync('admin-tab-performance', { recursive: true });
