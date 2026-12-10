@@ -66,6 +66,7 @@ jobs:
           node --check tests/student-review-default-previous-week.unit.cjs
           node --check tests/student-review-load-race.unit.cjs
           node --check tests/student-review-leave-status.unit.cjs
+          node --check tests/monthly-review-leave-status.unit.cjs
           node --check tests/parent-review-requirement.unit.cjs
           node --check tests/teacher-dashboard-load-race.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
@@ -198,6 +199,8 @@ jobs:
         run: npm run test:student-review-load-race
       - name: Run student review leave status tests
         run: npm run test:student-review-leave-status
+      - name: Run monthly attendance review leave status tests
+        run: npm run test:monthly-review-leave-status
       - name: Run parent review requirement tests
         run: npm run test:parent-review-requirement
       - name: Run teacher dashboard stale-load race regression tests
