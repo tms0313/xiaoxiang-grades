@@ -38,6 +38,9 @@ function getSortedGuardianActiveStudents(students) {
 // ==================================================
 
 function renderGuardians() {
+  // 家長管理資料更新會重建 adminContent；先記錄頁面捲動位置，避免操作後跳回頂端。
+  const preservedScrollX = window.scrollX;
+  const preservedScrollY = window.scrollY;
   const content = $("adminContent");
   const studentsById = studentsByIdCache;
   const parentsById = parentProfilesByIdCache;
@@ -271,6 +274,15 @@ function renderGuardians() {
       await deleteParentAccount(deleteButton.dataset.deleteParent);
     }
   };
+
+  // 等 DOM 完成重繪後再還原，並於下一個 frame 再校正一次，
+  // 避免列表高度變動或瀏覽器 scroll anchoring 造成位置偏移。
+  requestAnimationFrame(function () {
+    window.scrollTo(preservedScrollX, preservedScrollY);
+    requestAnimationFrame(function () {
+      window.scrollTo(preservedScrollX, preservedScrollY);
+    });
+  });
 }
 
 // ==================================================
