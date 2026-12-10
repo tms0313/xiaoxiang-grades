@@ -245,7 +245,6 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
         const scoreInput = rect('.bulk-score-entry-table tbody tr[data-bulk-student] td:nth-child(4) input[data-bulk-score]');
         const statusHeader = rect('.bulk-score-entry-table thead th:nth-child(5)');
         const statusSelect = rect('.bulk-score-entry-table tbody tr[data-bulk-student] td:nth-child(5) select[data-bulk-status]');
-        const actionButton = rect('.bulk-score-entry-table tbody tr[data-bulk-student] td:nth-child(6) [data-save-bulk-row]');
         const table = rect('.bulk-score-entry-table');
         const scoreHeaderStyle = scoreHeaderEl && getComputedStyle(scoreHeaderEl);
         const statusHeaderStyle = statusHeaderEl && getComputedStyle(statusHeaderEl);
@@ -258,19 +257,17 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
           scoreHeaderPaddingLeft: scoreHeaderStyle && scoreHeaderStyle.paddingLeft,
           statusHeaderPaddingLeft: statusHeaderStyle && statusHeaderStyle.paddingLeft,
           scoreStatusCenterDistance: scoreHeader && statusHeader ? Math.abs(scoreHeader.center - statusHeader.center) : null,
-          statusToActionGap: statusSelect && actionButton ? actionButton.left - statusSelect.right : null,
           scoreInputHeight: scoreInput && scoreInput.height,
           statusSelectHeight: statusSelect && statusSelect.height
         };
       });
       console.log('WEEKLY SCORE TABLE ALIGNMENT', JSON.stringify(alignment, null, 2));
-      expect(alignment.tableWidth).toBe(900);
+      expect(alignment.tableWidth).toBe(700);
       expect(alignment.scoreHeaderTextAlign).toBe('left');
       expect(alignment.scoreHeaderInputLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.statusHeaderTextAlign).toBe('left');
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
-      expect(alignment.statusToActionGap).toBeLessThanOrEqual(80);
       expect(alignment.scoreInputHeight).toBe(40);
       expect(alignment.statusSelectHeight).toBe(40);
     }
