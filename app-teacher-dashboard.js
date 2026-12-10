@@ -137,11 +137,11 @@ async function renderTeacherDashboard() {
     if (teacherAssignmentKeys.has(assignmentKey)) return;
     teacherAssignmentKeys.add(assignmentKey);
 
-    const studentIds = teacherStudentsCache
+    // 先從班級索引縮小名冊，再檢查修課科目，避免每個授課組合都掃描全校學生。
+    const studentIds = (teacherStudentsByClass.get(assignment.class_name) || [])
       .filter(function (student) {
         const activeSubjects = activeSubjectsByStudent.get(String(student.id));
-        return student.class_name === assignment.class_name &&
-          activeSubjects && activeSubjects.has(assignment.subject);
+        return activeSubjects && activeSubjects.has(assignment.subject);
       })
       .map(student => String(student.id));
 
@@ -233,16 +233,9 @@ async function renderTeacherDashboard() {
   });
 
   teacherStudentsByClassSubject = new Map();
-  const teacherActiveSubjectsByStudent = new Map();
-  teacherStudentSubjectsCache.forEach(function (item) {
-    const studentId = String(item.student_id);
-    if (!teacherActiveSubjectsByStudent.has(studentId)) {
-      teacherActiveSubjectsByStudent.set(studentId, new Set());
-    }
-    teacherActiveSubjectsByStudent.get(studentId).add(item.subject);
-  });
+  // 沿用建立成績查詢批次時的修課索引，不再重複掃描 student_subjects。
   teacherStudentsCache.forEach(function (student) {
-    const activeSubjects = teacherActiveSubjectsByStudent.get(String(student.id));
+    const activeSubjects = activeSubjectsByStudent.get(String(student.id));
     if (!activeSubjects) return;
     SUBJECTS.forEach(function (subject) {
       if (!activeSubjects.has(subject)) return;
