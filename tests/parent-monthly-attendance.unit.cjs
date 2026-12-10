@@ -158,3 +158,14 @@ test('parent monthly review decoration removes pre-existing duplicate action row
   assert.match(source, /if \(index > 0\) item\.remove\(\)/,
     'duplicate action rows must be removed while retaining the first');
 });
+
+
+test('monthly review button restores the original page scroll position after saving', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  assert.match(source, /const scrollX = window\.scrollX;[\s\S]*?const scrollY = window\.scrollY;/,
+    'the original horizontal and vertical scroll positions must be captured');
+  assert.match(source, /const restoreScrollPosition = \(\) => \{[\s\S]*?window\.scrollTo\(scrollX, scrollY\)/,
+    'the original scroll position must be restored');
+  assert.match(source, /action\.appendChild\(time\);\s*restoreScrollPosition\(\);/,
+    'the scroll position must be restored after the successful review action');
+});
