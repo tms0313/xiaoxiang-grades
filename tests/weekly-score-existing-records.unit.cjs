@@ -177,16 +177,9 @@ test('overview score edits update the composite index and invalidate dependent s
   assert.match(editBlock, /invalidateAdminHighestPreviewCache\(\)/);
 });
 
-test('deleting a student removes all of that student’s score index entries', () => {
-  const start = studentsSource.indexOf('async function deleteStudent');
-  assert.ok(start >= 0, 'student deletion handler must exist');
-  const handler = studentsSource.slice(start);
-  assert.match(handler, /scoresCache = scoresCache\.filter/);
-  assert.match(handler, /scoresByIdCache\.delete/);
-  assert.match(handler, /scoresByStudentExamSubjectScopeCache\.delete/);
-  assert.match(handler, /rebuildAdminEntityIndexes\(\)/);
-  assert.match(handler, /rebuildActiveSubjectsByStudentCache\(\)/);
-  assert.match(handler, /rebuildGuardianBindingIndexes\(\)/);
+test('student management does not expose the disconnected legacy student deletion handler', () => {
+  assert.doesNotMatch(studentsSource, /async function deleteStudent\s*\(/);
+  assert.doesNotMatch(studentsSource, /data-delete-student/);
 });
 
 test('weekly score entry sorts student codes numerically, then names, without mutating its cache', () => {
