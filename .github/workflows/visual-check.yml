@@ -27,7 +27,7 @@ jobs:
           node --check app-overview.js
           node --check app-score-entry.js
           node --check tests/exam-date-calendar-event-binding.unit.cjs
-          node --check tests/score-entry-student-options-cache.unit.cjs
+          node --check tests/score-entry-legacy-cleanup.unit.cjs
           node --check app-score-entry-bulk.js
           node --check app-parent.js
           node --check tests/parent-grade-tag-inline.unit.cjs
@@ -151,7 +151,7 @@ jobs:
       - name: Run student management sorting tests
         run: npm run test:student-management-sort
       - name: Run weekly score entry student option cache tests
-        run: npm run test:score-entry-student-options-cache
+        run: npm run test:score-entry-legacy-cleanup
       - name: Run admin weekly review tab order regression test
         run: npm run test:admin-weekly-review-tab-order
       - name: Run alumni mock shared filter regression tests
