@@ -104,6 +104,14 @@ jobs:
           node --check tests/font-audit-mobile.spec.js
       - name: Run excluded missing reminder retention tests
         run: npm run test:excluded-reminder-retention
+      - name: Run admin review summary label weight regression tests
+        run: npm run test:admin-review-summary-label-weight
+      - name: Run monthly attendance tab active state regression tests
+        run: npm run test:monthly-attendance-tab-active-state
+      - name: Run parent monthly review button width regression tests
+        run: npm run test:parent-monthly-review-button-width
+      - name: Run parent weekly review button width regression tests
+        run: npm run test:parent-review-button-width
       - name: Run admin data atomic load regression tests
         run: npm run test:admin-data-atomic-load
       - name: Run auth profile query failure regression tests
