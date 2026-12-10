@@ -100,10 +100,10 @@ test('partial batch success refreshes missing rows only after cache confirmation
   const end = bulkSource.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
   const handler = bulkSource.slice(start, end);
   const refreshSuccess = handler.indexOf('scoreCacheRefreshSucceeded = true');
-  const existingRefresh = handler.indexOf('if (saved) renderExistingWeeklyScores();');
-  const bulkRefresh = handler.indexOf('if (saved && scoreCacheRefreshSucceeded) renderBulkScoreEntryRows();');
+  const existingRefresh = handler.indexOf('if (scoreCacheRefreshSucceeded) {');
+  const bulkRefresh = handler.indexOf('renderBulkScoreEntryRows();', existingRefresh);
   assert.ok(refreshSuccess >= 0, 'cache refresh success must be explicitly recorded');
-  assert.ok(existingRefresh > refreshSuccess, 'existing-score list must refresh after cache confirmation');
+  assert.ok(existingRefresh > refreshSuccess, 'score lists must refresh after cache confirmation');
   assert.ok(bulkRefresh > existingRefresh, 'missing-score rows must be reconciled after confirmed cache refresh');
   assert.match(handler, /失敗項目可修正後重新儲存/);
   assert.match(bulkSource, /function readBulkScoreDraft\(\)[\s\S]*?return Object\.keys\(condition\)\.every/);
@@ -125,4 +125,15 @@ test('partial-save cache refresh rebuilds the duplicate index used by the next r
   assert.match(saveHandler, /bulkEntryScoreContextKey === currentScoreContextKey\s*\? bulkEntryExistingScoresByStudent/);
   assert.match(saveHandler, /const result = duplicate\s*\? await db\.from\("scores"\)\.update\(entry\.payload\)/);
   assert.match(saveHandler, /: await db\.from\("scores"\)\.insert\(entry\.payload\)/);
+});
+
+
+test('bulk save always reconciles remote scope after attempted writes, including all-error responses', () => {
+  const start = bulkSource.indexOf('async function saveBulkScores(');
+  const end = bulkSource.indexOf('\\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
+  const handler = bulkSource.slice(start, end);
+  assert.match(handler, /if \(entries\.length\) \{[\\s\\S]*?await refreshScoreCacheForScope\(examId, subject, scope\)/);
+  assert.match(handler, /bulkEntryScoreContextKey = "__stale__";/);
+  assert.match(handler, /if \(scoreCacheRefreshSucceeded\) \{\\s*renderExistingWeeklyScores\(\);\\s*renderBulkScoreEntryRows\(\);/);
+  assert.match(handler, /即使所有請求都回報失敗，也可能是資料庫已寫入但回應在網路途中遺失/);
 });
