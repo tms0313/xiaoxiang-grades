@@ -149,3 +149,12 @@ test('parent monthly review decoration locks sections before async requests and 
   assert.match(source, /const resetLoadingSections = \(\) =>/,
     'failed lookups must release the loading lock so a later retry can run');
 });
+
+
+test('parent monthly review decoration removes pre-existing duplicate action rows', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  assert.match(source, /querySelectorAll\("\.parent-monthly-review-action"\)/,
+    'all existing monthly review action rows must be inspected');
+  assert.match(source, /if \(index > 0\) item\.remove\(\)/,
+    'duplicate action rows must be removed while retaining the first');
+});
