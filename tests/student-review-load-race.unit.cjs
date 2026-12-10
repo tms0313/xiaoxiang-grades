@@ -64,11 +64,21 @@ function createHarness() {
       full_name: '測試學生'
     }],
     // 新版週考檢閱狀態依學生實際選修科目判斷；測試需提供對應快取。
-    studentSubjectsCache: [{
-      student_id: 'student-1',
-      subject: '國文',
-      is_active: true
-    }],
+    studentSubjectsCache: (() => {
+      const rows = [{
+        student_id: 'student-1',
+        subject: '國文',
+        is_active: true
+      }];
+      let iterations = 0;
+      const originalForEach = rows.forEach.bind(rows);
+      rows.forEach = function (...args) {
+        iterations += 1;
+        return originalForEach(...args);
+      };
+      rows.getIterationCount = () => iterations;
+      return rows;
+    })(),
     scoresCache: [
       { student_id: 'student-1', exam_id: 'exam-1', subject: '國文', score: 85 },
       { student_id: 'student-1', exam_id: 'exam-2', subject: '國文', score: 90 }
@@ -137,7 +147,10 @@ function createHarness() {
     requests,
     recordContent,
     refreshButton,
-    examSelect
+    examSelect,
+    getSubjectIndexIterationCount() {
+      return context.studentSubjectsCache.getIterationCount();
+    }
   };
 }
 
@@ -164,6 +177,8 @@ test('stale review query cannot overwrite the latest selected exam or unlock its
   latestRequest.resolve({ data: [], error: null });
   await latestLoad;
 
+  assert.equal(harness.getSubjectIndexIterationCount(), 1,
+    'student subject index should be built once and reused when changing exam periods');
   assert.equal(harness.refreshButton.disabled, false);
   assert.match(harness.recordContent.innerHTML, /review-status-badge[^>]*>未檢閱/);
   assert.doesNotMatch(harness.recordContent.innerHTML, /review-status-badge[^>]*>已檢閱/);
