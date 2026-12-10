@@ -175,7 +175,8 @@ test('bulk save refreshes the missing-score list after partial success and prese
   assert.ok(start >= 0 && end > start);
   const handler = bulk.slice(start, end);
   assert.match(handler, /scoreCacheRefreshSucceeded = true/);
-  assert.match(handler, /saved && scoreCacheRefreshSucceeded\) renderBulkScoreEntryRows\(\)/);
+  assert.match(handler, /if \(entries\.length\) \{[\s\S]*?await refreshScoreCacheForScope\(examId, subject, scope\)/);
+  assert.match(handler, /if \(scoreCacheRefreshSucceeded\) \{\s*renderExistingWeeklyScores\(\);\s*renderBulkScoreEntryRows\(\);/);
   assert.match(handler, /if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
   assert.match(handler, /await setWeeklyScoreEntryStatus\("in_progress"\)[\s\S]*?if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
   assert.match(handler, /失敗項目可修正後重新儲存/);
