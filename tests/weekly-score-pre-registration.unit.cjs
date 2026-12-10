@@ -148,3 +148,23 @@ test('weekly score status loading invalidates stale scope requests and guards th
   assert.match(loader, /catch \(error\)/);
   assert.match(loader, /target.dataset.entryStatus = ""/);
 });
+
+
+test('weekly score status writes stop after the login session changes', () => {
+  const start = bulk.indexOf('async function setWeeklyScoreEntryStatus(');
+  const end = bulk.indexOf('async function saveWeeklyScoreEntryScope(', start);
+  assert.ok(start >= 0 && end > start, 'status writer must exist');
+  const writer = bulk.slice(start, end);
+  const sessionCapture = writer.indexOf('const sessionGeneration = appSessionGeneration');
+  const userCapture = writer.indexOf('const sessionUserId = currentUser && currentUser.id');
+  const lookup = writer.indexOf('await db.from("weekly_score_entries").select("id")');
+  const firstGuard = writer.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;');
+  const write = writer.indexOf('await db.from("weekly_score_entries").update(payload)');
+  const secondGuard = writer.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', firstGuard + 1);
+  const insert = writer.indexOf('await db.from("weekly_score_entries").insert({');
+  assert.ok(sessionCapture >= 0 && userCapture > sessionCapture && userCapture < lookup);
+  assert.ok(lookup >= 0 && firstGuard > lookup && firstGuard < write);
+  assert.ok(write >= 0 && secondGuard > write);
+  assert.ok(insert >= 0 && secondGuard > insert);
+  assert.match(writer, /target && isCurrentAppSession\(sessionGeneration, sessionUserId\)/);
+});
