@@ -12,7 +12,8 @@ const ATTENDANCE_WEEKLY_SCHEDULE = [
   // 暫停週四國文課；保留原始課表設定，日後只需將 enabled 改回 true 或移除此欄位。
   { day: 4, time: "17:30", className: "國二班", subject: "國文", enabled: false },
   { day: 4, time: "19:00", className: "國一班", subject: "國文", enabled: false },
-  { day: 4, time: "19:00", className: "國三班", subject: "國文", enabled: false },
+  // 2026/12/10 起恢復國三週四國文課，固定時間調整為 17:30；歷史出席紀錄不受影響。
+  { day: 4, time: "17:30", className: "國三班", subject: "國文" },
   { day: 5, time: "17:00", className: "國二班", subject: "數學" },
   { day: 5, time: "19:00", className: "國三班", subject: "英文" },
   { day: 6, time: "09:00", className: "國一班", subject: "自然" },
