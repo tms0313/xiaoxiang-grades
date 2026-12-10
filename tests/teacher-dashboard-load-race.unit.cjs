@@ -80,7 +80,7 @@ test('teacher term exam selector options are deduplicated and sorted once per da
   const sandbox = { Map, Array, Intl };
   require('node:vm').runInNewContext(
     source.slice(helperStart, helperEnd) +
-    '\\nglobalThis.buildOptions = buildTeacherTermExamOptions;',
+    '\nglobalThis.buildOptions = buildTeacherTermExamOptions;',
     sandbox
   );
 
