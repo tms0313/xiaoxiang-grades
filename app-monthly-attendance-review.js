@@ -134,6 +134,19 @@
 
       button.addEventListener("click", async function () {
         if (button.disabled) return;
+        // 記錄按鈕操作前的視窗位置，避免操作後頁面跳回最上方。
+        const scrollX = window.scrollX;
+        const scrollY = window.scrollY;
+        const restoreScrollPosition = () => {
+          const html = document.documentElement;
+          const previousBehavior = html.style.scrollBehavior;
+          html.style.scrollBehavior = "auto";
+          window.scrollTo(scrollX, scrollY);
+          requestAnimationFrame(() => {
+            window.scrollTo(scrollX, scrollY);
+            html.style.scrollBehavior = previousBehavior;
+          });
+        };
         button.disabled = true;
         button.textContent = "正在儲存……";
         const sessionGeneration = appSessionGeneration;
@@ -152,10 +165,12 @@
           time.textContent = "檢閱時間：" + formatReviewedAt(new Date().toISOString());
           time.style.cssText = "color:#647487;font-size:12px";
           action.appendChild(time);
+          restoreScrollPosition();
         } catch (error) {
           if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           button.disabled = false;
           button.textContent = "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
+          restoreScrollPosition();
           alert("儲存每月出席檢閱紀錄失敗：" + (error.message || "請稍後重試。"));
         }
       });
