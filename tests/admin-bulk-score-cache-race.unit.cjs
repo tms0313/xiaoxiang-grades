@@ -95,14 +95,18 @@ test('admin score cache replacement rebuilds all indexes only when revision rema
 });
 
 
-test('partial batch success refreshes existing-score list but preserves bulk rows with failures', () => {
+test('partial batch success refreshes missing rows only after cache confirmation and preserves failed drafts', () => {
   const start = bulkSource.indexOf('async function saveBulkScores(');
   const end = bulkSource.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
   const handler = bulkSource.slice(start, end);
+  const refreshSuccess = handler.indexOf('scoreCacheRefreshSucceeded = true');
   const existingRefresh = handler.indexOf('if (saved) renderExistingWeeklyScores();');
-  const bulkRefresh = handler.indexOf('if (!failures.length) renderBulkScoreEntryRows();');
-  assert.ok(existingRefresh >= 0, 'successful rows must refresh the existing-score list');
-  assert.ok(bulkRefresh > existingRefresh, 'bulk inputs must only rerender when no rows failed');
+  const bulkRefresh = handler.indexOf('if (saved && scoreCacheRefreshSucceeded) renderBulkScoreEntryRows();');
+  assert.ok(refreshSuccess >= 0, 'cache refresh success must be explicitly recorded');
+  assert.ok(existingRefresh > refreshSuccess, 'existing-score list must refresh after cache confirmation');
+  assert.ok(bulkRefresh > existingRefresh, 'missing-score rows must be reconciled after confirmed cache refresh');
+  assert.match(handler, /失敗項目可修正後重新儲存/);
+  assert.match(bulkSource, /function readBulkScoreDraft\(\)[\s\S]*?return Object\.keys\(condition\)\.every/);
 });
 
 test('partial-save cache refresh rebuilds the duplicate index used by the next retry', () => {
