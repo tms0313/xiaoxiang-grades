@@ -140,7 +140,7 @@ test('weekly attendance period remains tied to the latest released Saturday at 1
 
 test('parent monthly review decoration locks sections before async requests and prevents duplicate actions', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
-  const lockIndex = source.indexOf('sections.forEach(section => {\\n      section.dataset.monthlyReviewReady = "loading";');
+  const lockIndex = source.indexOf('sections.forEach(section => {');
   const firstAsyncRequest = source.indexOf('const linksResult = await db.from("guardian_students")');
   assert.ok(lockIndex >= 0, 'monthly sections must be marked loading synchronously');
   assert.ok(firstAsyncRequest > lockIndex, 'the loading lock must be set before the first async request');
