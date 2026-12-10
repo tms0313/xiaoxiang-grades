@@ -133,3 +133,18 @@ test('successful completion clears only the active scope inputs and its local dr
   assert.match(bulk, /String\(saved\.scope \|\| ""\) === String\(condition\.scope \|\| ""\)/);
   assert.doesNotMatch(bulk.slice(bulk.indexOf('function resetWeeklyScoreEntryScopeInputsAfterCompletion'), completionStart), /db\.from\("weekly_score_entries"\).*delete/s);
 });
+
+
+test('weekly score status loading invalidates stale scope requests and guards the active session', () => {
+  const start = bulk.indexOf('async function loadWeeklyScoreEntryStatus()');
+  const end = bulk.indexOf('async function setWeeklyScoreEntryStatus(', start);
+  assert.ok(start >= 0 && end > start, 'status loader must exist');
+  const loader = bulk.slice(start, end);
+  assert.match(loader, /const requestId = \\+\\+weeklyScoreEntryStatusRequestId/);
+  assert.ok(loader.indexOf('const requestId = ++weeklyScoreEntryStatusRequestId;') <
+    loader.indexOf('if (!condition.exam_id'));
+  assert.match(loader, /sessionGeneration = appSessionGeneration/);
+  assert.match(loader, /isCurrentAppSession\\(sessionGeneration, sessionUserId\\)/);
+  assert.match(loader, /catch \\(error\\)/);
+  assert.match(loader, /target.dataset.entryStatus = ""/);
+});
