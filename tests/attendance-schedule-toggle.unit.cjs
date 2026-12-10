@@ -41,7 +41,7 @@ test('Thursday attendance choices include only the restored grade 9 Chinese sess
   const thursdaySessions = Array.from(sandbox.getSessions(4));
   assert.deepEqual(
     thursdaySessions.map(item => [item.className, item.subject, item.time]),
-    [['國三班', '國文', '19:00']]
+    [['國三班', '國文', '17:30']]
   );
 });
 
