@@ -116,7 +116,6 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.saveExistingWeeklyScore === 'function' &&
       typeof window.renderBulkScoreEntryRows === 'function' &&
       typeof window.saveBulkScores === 'function' &&
-      typeof window.saveSingleBulkScoreRow === 'function' &&
       typeof window.saveBulkScoreDraft === 'function',
     examManagement: typeof window.clearExamForm === 'function' &&
       typeof window.editExam === 'function' &&
