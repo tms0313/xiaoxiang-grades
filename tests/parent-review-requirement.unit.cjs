@@ -31,3 +31,14 @@ test('released exam always shows the parent review button when there are mixed s
 test('unreleased exam keeps the parent review button hidden', () => {
   assert.equal(sandbox.canParentReviewExam(false), false);
 });
+
+test('parent score rendering reuses the already retrieved score rows for each released exam', () => {
+  assert.match(source, /function buildParentScoreTable\(student, exam, scores\)/);
+  assert.doesNotMatch(
+    source.slice(source.indexOf('function buildParentScoreTable('), source.indexOf('const studentCards =')),
+    /getStudentScores\(student, exam\)/,
+    'score table builder must not fetch the same student/exam rows again'
+  );
+  assert.match(source, /const studentExamScores = released \? getStudentScores\(student, exam\) : \[\];/);
+  assert.match(source, /buildParentScoreTable\(student, exam, studentExamScores\)/);
+});
