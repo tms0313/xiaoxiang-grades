@@ -225,6 +225,6 @@ test("學生管理清單跨篩選重用自然排序，名冊筆數或來源更�
 });
 
 test("學生管理不保留未連接到介面的舊刪除學生處理函式", () => {
-  assert.doesNotMatch(source, /function deleteStudent\\s*\\(/);
+  assert.doesNotMatch(source, /function deleteStudent\s*\(/);
   assert.doesNotMatch(source, /data-delete-student/);
 });
