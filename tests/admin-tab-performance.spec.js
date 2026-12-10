@@ -136,7 +136,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
     expect(result.returnVisit.elapsedMs, result.tab + ' cached return visit should settle within 2 seconds').toBeLessThan(2000);
     if (result.tab === 'logs') {
       expect(
-        result.firstVisit.restRequests.some(request => request.includes('/rest/v1/profiles ')),
+        result.firstVisit.restRequests.some(request => request.path.includes('/rest/v1/profiles')),
         'login logs should reuse profiles loaded during admin initialization'
       ).toBe(false);
     }
