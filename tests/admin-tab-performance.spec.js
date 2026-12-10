@@ -82,7 +82,7 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   for (const tab of TARGET_TABS) {
     const firstVisit = await switchAndMeasure(tab);
     await page.locator('#adminTabs [data-tab="overview"]').click();
-    await expect(page).toHaveURL(/#admin\\/overview$/);
+    await expect(page).toHaveURL(/#admin\/overview$/);
     await expect(page.locator('#adminContent')).toBeVisible();
     await page.evaluate(() => new Promise(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(resolve))
