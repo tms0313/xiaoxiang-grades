@@ -1279,3 +1279,20 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   line-height:1.4;
   white-space:nowrap;
 }
+
+/* 家長綁定清單搜尋框：寬度比照上方家長帳號選單欄位。 */
+.guardian-filter-toolbar #guardianKeyword.guardian-keyword-input {
+  box-sizing: border-box;
+  flex: 0 1 32%;
+  width: 32%;
+  min-width: 190px;
+  max-width: 32%;
+}
+@media (max-width: 600px) {
+  .guardian-filter-toolbar #guardianKeyword.guardian-keyword-input {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}

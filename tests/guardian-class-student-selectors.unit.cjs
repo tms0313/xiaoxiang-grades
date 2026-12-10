@@ -49,3 +49,10 @@ test('rerender after guardian operations restores the previous scroll position',
   assert.match(source, /const previousScrollY = typeof window !== "undefined" \? window\.scrollY : 0/);
   assert.match(source, /window\.scrollTo\(0, previousScrollY\)/);
 });
+
+test('guardian binding search input matches parent selector width and stays full-width on mobile', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(source, /id='guardianKeyword' class='guardian-keyword-input'/);
+  assert.match(styles, /\.guardian-filter-toolbar #guardianKeyword\.guardian-keyword-input\s*\{[^}]*width:\s*32%/s);
+  assert.match(styles, /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.guardian-filter-toolbar #guardianKeyword\.guardian-keyword-input\s*\{[^}]*width:\s*100%/s);
+});
