@@ -76,3 +76,26 @@ test('teacher class index is cleared when permissions are empty or the session l
   const resetBlock = source.slice(resetStart);
   assert.match(resetBlock, /teacherStudentsByClass = new Map\(\);/);
 });
+
+test('teacher weekly score queries narrow roster scans by class and reuse the active subject index', () => {
+  assert.match(
+    source,
+    /const studentIds = \(teacherStudentsByClass\.get\(assignment\.class_name\) \|\| \[\]\)\s*\.filter\(function \(student\)/,
+    'weekly score queries should scan only the assigned class roster'
+  );
+  assert.match(
+    source,
+    /const activeSubjects = activeSubjectsByStudent\.get\(String\(student\.id\)\);[\s\S]*?teacherStudentsByClassSubject = new Map\(\);[\s\S]*?const activeSubjects = activeSubjectsByStudent\.get\(String\(student\.id\)\);/,
+    'the same active subject index should serve score queries and render indexes'
+  );
+  assert.equal(
+    (source.match(/const activeSubjectsByStudent = new Map\(\);/g) || []).length,
+    1,
+    'active student subjects should be indexed only once per dashboard load'
+  );
+  assert.doesNotMatch(
+    source,
+    /const teacherActiveSubjectsByStudent = new Map\(\);/,
+    'a duplicate active subject index should not be rebuilt'
+  );
+});
