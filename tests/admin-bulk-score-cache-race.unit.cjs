@@ -128,12 +128,13 @@ test('partial-save cache refresh rebuilds the duplicate index used by the next r
 });
 
 
+
 test('bulk save always reconciles remote scope after attempted writes, including all-error responses', () => {
   const start = bulkSource.indexOf('async function saveBulkScores(');
-  const end = bulkSource.indexOf('\\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
+  const end = bulkSource.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
   const handler = bulkSource.slice(start, end);
-  assert.match(handler, /if \(entries\.length\) \{[\\s\\S]*?await refreshScoreCacheForScope\(examId, subject, scope\)/);
+  assert.match(handler, /if \(entries\.length\) \{[\s\S]*?await refreshScoreCacheForScope\(examId, subject, scope\)/);
   assert.match(handler, /bulkEntryScoreContextKey = "__stale__";/);
-  assert.match(handler, /if \(scoreCacheRefreshSucceeded\) \{\\s*renderExistingWeeklyScores\(\);\\s*renderBulkScoreEntryRows\(\);/);
+  assert.match(handler, /if \(scoreCacheRefreshSucceeded\) \{\s*renderExistingWeeklyScores\(\);\s*renderBulkScoreEntryRows\(\);/);
   assert.match(handler, /即使所有請求都回報失敗，也可能是資料庫已寫入但回應在網路途中遺失/);
 });
