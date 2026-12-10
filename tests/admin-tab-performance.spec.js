@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
+const { performance } = require('node:perf_hooks');
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
@@ -30,10 +31,35 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
 
   await page.setViewportSize({ width: 2560, height: 1440 });
   const restRequests = [];
+  const restRequestRecords = new Map();
   page.on('request', request => {
     const url = new URL(request.url());
     if (url.pathname.includes('/rest/v1/')) {
-      restRequests.push({ path: url.pathname, method: request.method() });
+      const record = {
+        path: url.pathname,
+        method: request.method(),
+        durationMs: null,
+        status: null,
+        error: null,
+        startedAt: performance.now()
+      };
+      restRequests.push(record);
+      restRequestRecords.set(request, record);
+    }
+  });
+  page.on('response', response => {
+    const record = restRequestRecords.get(response.request());
+    if (record) record.status = response.status();
+  });
+  page.on('requestfinished', request => {
+    const record = restRequestRecords.get(request);
+    if (record) record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
+  });
+  page.on('requestfailed', request => {
+    const record = restRequestRecords.get(request);
+    if (record) {
+      record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
+      record.error = request.failure()?.errorText || 'request failed';
     }
   });
 
@@ -75,7 +101,9 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
       label: tab.label,
       elapsedMs: Number(elapsedMs.toFixed(2)),
       restRequestCount: restRequests.length - requestStart,
-      restRequests: restRequests.slice(requestStart).map(item => item.path + ' ' + item.method)
+      restRequests: restRequests.slice(requestStart).map(({ path, method, durationMs, status, error }) => ({
+        path, method, durationMs, status, error
+      }))
     };
   }
 
