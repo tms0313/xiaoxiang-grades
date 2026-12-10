@@ -108,3 +108,18 @@ test('guardian actions preserve the current page scroll position after rerender'
   assert.match(render, /requestAnimationFrame\(function \(\)/);
   assert.match(render, /window\.scrollTo\(preservedScrollX, preservedScrollY\)/);
 });
+
+
+test('parent account creation and existing binding select class before student', () => {
+  const renderStart = source.indexOf('function renderGuardians()');
+  const renderEnd = source.indexOf('\n}', renderStart) + 2;
+  const render = source.slice(renderStart, renderEnd);
+  assert.match(render, /id='newParentClass'/);
+  assert.match(render, /id='newParentStudent' required disabled/);
+  assert.match(render, /id='guardianStudentClass'/);
+  assert.match(render, /id='guardianStudent' required disabled/);
+  assert.match(render, /activeStudents\.filter\(function \(student\)/);
+  assert.match(render, /student\.class_name === selectedClass/);
+  assert.match(render, /updateStudentOptions\("newParentClass", "newParentStudent"\)/);
+  assert.match(render, /updateStudentOptions\("guardianStudentClass", "guardianStudent"\)/);
+});
