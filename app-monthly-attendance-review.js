@@ -88,7 +88,12 @@
         section.dataset.monthlyReviewReady = "";
         continue;
       }
-      if (section.querySelector(".parent-monthly-review-action")) {
+      const existingActions = section.querySelectorAll(".parent-monthly-review-action");
+      if (existingActions.length) {
+        // 舊版重複 observer 可能已留下多個操作列；保留第一個並清除其餘項目。
+        existingActions.forEach((item, index) => {
+          if (index > 0) item.remove();
+        });
         section.dataset.monthlyReviewReady = "true";
         continue;
       }
