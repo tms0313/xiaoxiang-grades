@@ -136,3 +136,16 @@ test('weekly attendance period remains tied to the latest released Saturday at 1
     end: '2026-12-05'
   });
 });
+
+
+test('parent monthly review decoration locks sections before async requests and prevents duplicate actions', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const lockIndex = source.indexOf('sections.forEach(section => {\\n      section.dataset.monthlyReviewReady = "loading";');
+  const firstAsyncRequest = source.indexOf('const linksResult = await db.from("guardian_students")');
+  assert.ok(lockIndex >= 0, 'monthly sections must be marked loading synchronously');
+  assert.ok(firstAsyncRequest > lockIndex, 'the loading lock must be set before the first async request');
+  assert.match(source, /section\.querySelector\("\.parent-monthly-review-action"\)/,
+    'existing monthly review actions must not be appended again');
+  assert.match(source, /const resetLoadingSections = \(\) =>/,
+    'failed lookups must release the loading lock so a later retry can run');
+});
