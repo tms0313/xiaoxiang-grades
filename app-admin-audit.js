@@ -322,6 +322,17 @@ function getSortedStudentReviewStudents(students) {
   return sorted;
 }
 
+function buildStudentReviewSubjectsIndex(subjectRows) {
+  const subjectsByStudent = new Map();
+  (Array.isArray(subjectRows) ? subjectRows : []).forEach(item => {
+    if (item.is_active !== true || !String(item.subject || "").trim()) return;
+    const studentId = String(item.student_id);
+    if (!subjectsByStudent.has(studentId)) subjectsByStudent.set(studentId, []);
+    subjectsByStudent.get(studentId).push(String(item.subject).trim());
+  });
+  return subjectsByStudent;
+}
+
 async function renderStudentReviewRecords(selectedExamId) {
   const content = $("adminContent");
   // 考試日期索引已於管理資料載入時排序，匯出頁直接共用，避免每次進入頁面重複複製與排序。
@@ -368,6 +379,8 @@ async function renderStudentReviewRecords(selectedExamId) {
     return;
   }
 
+  // 修課科目在本次管理頁載入期間不變；索引只建立一次，切換考試或班級時重用。
+  const subjectsByStudent = buildStudentReviewSubjectsIndex(studentSubjectsCache);
   let cachedReviewExamId = "";
   let cachedReviewMap = new Map();
   // 同一考試週期的課堂與出缺席資料只讀取一次；切換班級時完全使用記憶體篩選。
@@ -457,13 +470,6 @@ async function renderStudentReviewRecords(selectedExamId) {
         sessionsByClassSubject.get(key).push(String(session.id));
       });
       const attendanceByStudentSession = cachedAttendanceByStudentSession;
-      const subjectsByStudent = new Map();
-      (Array.isArray(studentSubjectsCache) ? studentSubjectsCache : []).forEach(item => {
-        if (item.is_active !== true || !String(item.subject || "").trim()) return;
-        const id = String(item.student_id);
-        if (!subjectsByStudent.has(id)) subjectsByStudent.set(id, []);
-        subjectsByStudent.get(id).push(String(item.subject).trim());
-      });
       let visibleCount = 0;
       let eligibleCount = 0;
       let reviewedCount = 0;
