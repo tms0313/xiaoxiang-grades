@@ -595,6 +595,7 @@ body.teacher-page .topbar { background:#23466b !important; }
 .parent-subject-result-label { color:#8491a0; font-size: 14px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size: 24px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
 .parent-subject-result-value .parent-score-number { font-size: 24px; font-weight:900; white-space:nowrap; }
+.parent-subject-result-value .parent-highest-score-text { display:inline-block; flex:0 0 auto; white-space:nowrap; }
 .parent-subject-result-value .grade-tag { display:inline-block; margin-top:3px; padding:4px 10px; font-size: 14px !important; line-height:1.4; vertical-align:middle; }
 .parent-subject-result-value .grade-absent { font-size: 16px; }
 .parent-score-crowned { display:inline-flex; flex-direction:column; align-items:flex-start; vertical-align:middle; line-height:1.15; }
