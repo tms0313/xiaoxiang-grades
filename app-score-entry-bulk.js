@@ -121,23 +121,34 @@ async function loadWeeklyScoreEntryStatus() {
   const condition = getWeeklyScoreEntryCondition();
   const target = $("weeklyScoreEntryStatus");
   if (!target) return;
+  // 每次呼叫都先遞增請求序號；條件變空時也必須使前一個範圍的請求失效。
+  const requestId = ++weeklyScoreEntryStatusRequestId;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
+    target.dataset.entryId = "";
+    target.dataset.entryStatus = "";
     target.textContent = "請先選擇考試週期、班級、科目及考試範圍。";
     return;
   }
-  const requestId = ++weeklyScoreEntryStatusRequestId;
-  const result = await db.from("weekly_score_entries")
-    .select("id,status")
-    .match(condition)
-    .maybeSingle();
-  if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected) return;
-  if (result.error) {
-    target.textContent = "登錄狀態讀取失敗：" + result.error.message;
-    return;
+  try {
+    const result = await db.from("weekly_score_entries")
+      .select("id,status")
+      .match(condition)
+      .maybeSingle();
+    if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
+        !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    if (result.error) throw result.error;
+    target.dataset.entryId = result.data ? result.data.id : "";
+    target.dataset.entryStatus = result.data ? result.data.status : "";
+    target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
+  } catch (error) {
+    if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
+        !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    target.dataset.entryId = "";
+    target.dataset.entryStatus = "";
+    target.textContent = "登錄狀態讀取失敗：" + error.message;
   }
-  target.dataset.entryId = result.data ? result.data.id : "";
-  target.dataset.entryStatus = result.data ? result.data.status : "";
-  target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
 }
 
 
