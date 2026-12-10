@@ -7,6 +7,18 @@ let loginLogsDataCache = null;
 let loginProfilesDataCache = new Map();
 const studentReviewDataCache = new Map();
 
+// 管理員初始載入已取得完整 profiles 清單；登入紀錄直接重用精簡欄位快取，避免再發一筆 REST 請求。
+function primeLoginProfilesDataCache(profiles) {
+  const rows = Array.isArray(profiles) ? profiles : [];
+  loginProfilesDataCache = new Map(rows
+    .filter(profile => profile && profile.id != null)
+    .map(profile => [String(profile.id), {
+      id: profile.id,
+      role: profile.role,
+      email: profile.email || ""
+    }]));
+}
+
 async function renderLoginLogs(forceReload) {
   const content = $("adminContent");
 
