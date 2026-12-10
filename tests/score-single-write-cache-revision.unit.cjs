@@ -27,7 +27,11 @@ test('existing weekly score update advances the cache revision before and after 
 });
 
 test('batch weekly score insert or overwrite advances the cache revision before and after writes', () => {
-  const handler = getFunction('saveBulkScores', 'resetBulkScoreEntrySessionStateAfterLogout');
+  const start = source.indexOf('async function saveBulkScores(');
+  const end = source.indexOf('\nfunction resetBulkScoreEntryState', start);
+  assert.ok(start >= 0, 'saveBulkScores must exist');
+  assert.ok(end > start, 'bulk score save handler must end before session reset helpers');
+  const handler = source.slice(start, end);
   const preWrite = handler.indexOf('markScoresCacheChanged();');
   const write = handler.indexOf('Promise.all(batch.map');
   const sessionGuard = handler.indexOf('isCurrentAppSession(sessionGeneration, sessionUserId)', write);
