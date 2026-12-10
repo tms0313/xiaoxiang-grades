@@ -168,3 +168,15 @@ test('weekly score status writes stop after the login session changes', () => {
   assert.ok(insert >= 0 && secondGuard > insert);
   assert.match(writer, /target && isCurrentAppSession\(sessionGeneration, sessionUserId\)/);
 });
+
+test('bulk save refreshes the missing-score list after partial success and preserves failed drafts', () => {
+  const start = bulk.indexOf('async function saveBulkScores()');
+  const end = bulk.indexOf('function resetBulkScoreEntrySessionStateAfterLogout()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  assert.match(handler, /scoreCacheRefreshSucceeded = true/);
+  assert.match(handler, /saved && scoreCacheRefreshSucceeded\) renderBulkScoreEntryRows\(\)/);
+  assert.match(handler, /if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+  assert.match(handler, /await setWeeklyScoreEntryStatus\("in_progress"\)[\s\S]*?if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+  assert.match(handler, /失敗項目可修正後重新儲存/);
+});
