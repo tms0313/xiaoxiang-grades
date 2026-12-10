@@ -5,7 +5,6 @@ const path = require("node:path");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app-admin-dashboard.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const scoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry.js"), "utf8");
 const attendanceSource = fs.readFileSync(path.join(__dirname, "..", "attendance.js"), "utf8");
 const overviewSourceForTest = fs.readFileSync(path.join(__dirname, "..", "app-overview.js"), "utf8");
 const bulkScoreEntrySource = fs.readFileSync(path.join(__dirname, "..", "app-score-entry-bulk.js"), "utf8");
@@ -24,13 +23,9 @@ test("restored select and search values refresh dependent results", () => {
   assert.match(source, /dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/);
   assert.match(source, /dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
 });
-test("legacy single-entry progress save safely skips the bulk-only score page", () => {
-  assert.match(scoreEntrySource, /requiredControls = \["scoreExam", "scoreClass", "scoreStudent", "scoreSubject", "scoreScope"\]/);
-  assert.match(scoreEntrySource, /if \(!requiredControls\.every\(id => \$\(id\)\)\) return/);
-});
-
 test("weekly score drafts flush before leaving score entry", () => {
-  assert.match(source, /if \(tab === "scores"\)[\s\S]*saveScoreEntryProgress\(\)[\s\S]*saveBulkScoreDraft\(true\)/);
+  assert.match(source, /if \(tab === "scores"\)[\s\S]*saveBulkScoreDraft\(true\)/);
+  assert.doesNotMatch(source, /saveScoreEntryProgress/);
 });
 
 test("bulk weekly score drafts retain each student row across tab navigation", () => {
