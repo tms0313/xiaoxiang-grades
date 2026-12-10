@@ -97,3 +97,18 @@ test('guardian renderer uses the cached active-student ordering helper', () => {
   assert.match(render, /getSortedGuardianActiveStudents\(activeStudentsCache\)/);
   assert.doesNotMatch(render, /activeStudentsCache\.slice\(\)\.sort/);
 });
+
+test('guardian rerender preserves the selected class and keyword filters', () => {
+  const renderStart = source.indexOf('function renderGuardians()');
+  const renderEnd = source.indexOf('\n// ==================================================', renderStart + 1);
+  const render = source.slice(renderStart, renderEnd > renderStart ? renderEnd : undefined);
+  assert.match(render, /const previousGuardianClass = content\.querySelector\("#guardianClass"\)/);
+  assert.match(render, /const previousGuardianKeyword = content\.querySelector\("#guardianKeyword"\)/);
+  assert.match(render, /\$\("guardianClass"\)\.value = previousGuardianClass/);
+  assert.match(render, /\$\("guardianKeyword"\)\.value = previousGuardianKeyword/);
+  assert.ok(
+    render.indexOf('$("guardianClass").value = previousGuardianClass') <
+      render.indexOf('refreshGuardianRows();'),
+    'filters must be restored before row visibility is recalculated'
+  );
+});
