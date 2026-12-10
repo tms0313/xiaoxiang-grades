@@ -647,16 +647,6 @@ body.teacher-page .topbar { background:#23466b !important; }
   gap:3px;
   min-width:42px;
 }
-.student-status-enable-icon {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:14px;
-  height:14px;
-  font-size: 18px !important;
-  font-weight:800;
-  line-height:1;
-}
 .student-status-active {
   background:#e7f6ec;
   color:#237344;
