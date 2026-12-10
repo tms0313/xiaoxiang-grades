@@ -235,6 +235,9 @@
     const resultBox = document.getElementById("monthlyReviewContent");
     let cachedMonth = "";
     let cachedReviewMap = new Map();
+    let cachedAttendanceMonth = "";
+    let cachedMonthlySessions = [];
+    let cachedMonthlyAttendanceRecords = [];
     let latestRequestId = 0;
 
     async function loadRecords(forceReload) {
@@ -244,23 +247,58 @@
       resultBox.innerHTML = "<div class='empty'>正在讀取檢閱紀錄……</div>";
       refreshButton.disabled = true;
       try {
-        if (forceReload || cachedMonth !== selectedMonth) {
-          const result = await db.from("monthly_attendance_review_records")
-            .select("student_id, reviewed_at")
-            .eq("report_month", selectedMonth + "-01");
-          if (result.error) throw result.error;
+        const shouldLoadMonthData = forceReload || cachedMonth !== selectedMonth ||
+          cachedAttendanceMonth !== selectedMonth;
+        if (shouldLoadMonthData) {
+          const [reviewResult, attendanceResult] = await Promise.all([
+            forceReload || cachedMonth !== selectedMonth
+              ? db.from("monthly_attendance_review_records")
+                  .select("student_id, reviewed_at")
+                  .eq("report_month", selectedMonth + "-01")
+              : Promise.resolve(null),
+            forceReload || cachedAttendanceMonth !== selectedMonth
+              ? (function () {
+                  const parts = selectedMonth.split("-").map(Number);
+                  const monthEnd = new Date(Date.UTC(parts[0], parts[1], 0)).toISOString().slice(0, 10);
+                  return db.from("attendance_sessions")
+                    .select("id, class_name, subject, attendance_records(student_id, attendance_status)")
+                    .gte("session_date", selectedMonth + "-01")
+                    .lte("session_date", monthEnd);
+                })()
+              : Promise.resolve(null)
+          ]);
+          if (reviewResult && reviewResult.error) throw reviewResult.error;
+          if (attendanceResult && attendanceResult.error) throw attendanceResult.error;
           if (requestId !== latestRequestId) return;
-          // 同一學生若有多位家長，任何一位完成檢閱即標記學生已檢閱；
-          // 同時保留最新檢閱時間，表格仍以學生為單位、不顯示家長帳號。
-          cachedReviewMap = new Map();
-          (result.data || []).forEach(record => {
-            const key = String(record.student_id);
-            const previous = cachedReviewMap.get(key);
-            if (!previous || new Date(record.reviewed_at) > new Date(previous.reviewed_at)) {
-              cachedReviewMap.set(key, record);
-            }
-          });
-          cachedMonth = selectedMonth;
+
+          if (reviewResult) {
+            // 同一學生若有多位家長，任何一位完成檢閱即標記學生已檢閱；
+            // 同時保留最新檢閱時間，表格仍以學生為單位、不顯示家長帳號。
+            cachedReviewMap = new Map();
+            (reviewResult.data || []).forEach(record => {
+              const key = String(record.student_id);
+              const previous = cachedReviewMap.get(key);
+              if (!previous || new Date(record.reviewed_at) > new Date(previous.reviewed_at)) {
+                cachedReviewMap.set(key, record);
+              }
+            });
+            cachedMonth = selectedMonth;
+          }
+          if (attendanceResult) {
+            cachedMonthlySessions = [];
+            cachedMonthlyAttendanceRecords = [];
+            (attendanceResult.data || []).forEach(session => {
+              cachedMonthlySessions.push(session);
+              (session.attendance_records || []).forEach(record => {
+                cachedMonthlyAttendanceRecords.push({
+                  session_id: session.id,
+                  student_id: record.student_id,
+                  attendance_status: record.attendance_status
+                });
+              });
+            });
+            cachedAttendanceMonth = selectedMonth;
+          }
         }
         if (requestId !== latestRequestId) return;
         // 每月出席檢閱名單以所有明確啟用的學生為準，
@@ -276,15 +314,36 @@
         );
         let visibleCount = 0;
         let reviewedCount = 0;
+        let leaveCount = 0;
         const rows = [];
         activeStudents.forEach(student => {
           if (selectedClass && student.class_name !== selectedClass) return;
           visibleCount++;
           const record = cachedReviewMap.get(String(student.id));
+          const enrolledSubjects = typeof getStudentActiveReviewSubjects === "function"
+            ? getStudentActiveReviewSubjects(student.id)
+            : [];
+          const allEnrolledSubjectsOnLeave = typeof isStudentAllEnrolledSubjectsOnLeave === "function" &&
+            isStudentAllEnrolledSubjectsOnLeave(
+              student.id,
+              student.class_name,
+              enrolledSubjects,
+              cachedMonthlySessions,
+              cachedMonthlyAttendanceRecords
+            );
           if (record) reviewedCount++;
-          const status = record
-            ? "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#e3f5e9;color:#20683d;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>已檢閱</span>"
-            : "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;background:#fde8e8;color:#a32626;font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>未檢閱</span>";
+          if (allEnrolledSubjectsOnLeave) leaveCount++;
+          const statusLabel = allEnrolledSubjectsOnLeave
+            ? (record ? "請假／已檢閱" : "請假／未檢閱")
+            : (record ? "已檢閱" : "未檢閱");
+          const statusStyle = record
+            ? "background:#e3f5e9;color:#20683d"
+            : (allEnrolledSubjectsOnLeave
+                ? "background:#f0edf8;color:#66518c"
+                : "background:#fde8e8;color:#a32626");
+          const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
+            statusStyle + ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+            escapeHtml(statusLabel) + "</span>";
           const reviewedAt = record ? formatReviewedAt(record.reviewed_at) : "—";
           rows.push("<tr>" +
             "<td>" + escapeHtml(student.class_name || "—") + "</td>" +
@@ -303,7 +362,7 @@
             "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
             "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
           "</div>" +
-          "<p class='muted'>符合條件的在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
+          "<p class='muted'>符合條件的在學學生共 " + visibleCount + " 人，其中整月請假 " + leaveCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
           "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
             "<th>班級</th><th>學生編號</th><th>學生姓名</th><th>檢閱狀態</th><th>檢閱時間</th>" +
           "</tr></thead><tbody>" +

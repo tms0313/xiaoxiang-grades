@@ -162,7 +162,10 @@ test('review page includes students without scores and counts leave students in 
   assert.doesNotMatch(reviewPage, /if \(!hasWeeklyScore\) return;/);
   assert.match(reviewPage, /visibleCount\+\+;/);
   assert.match(reviewPage, /eligibleCount\+\+;/);
-  assert.match(reviewPage, /if \(reviewStatusLabel === \"已檢閱\"\) reviewedCount\+\+;/);
+  assert.match(reviewPage, /if \(record\) reviewedCount\+\+;/);
+  assert.match(reviewPage, /if \(allEnrolledSubjectsOnLeave\) leaveCount\+\+;/);
+  assert.match(reviewPage, /"請假／未檢閱":/);
+  assert.match(reviewPage, /"請假／已檢閱":/);
   assert.match(reviewPage, /getStudentReviewStatusLabel\(record, false, allEnrolledSubjectsOnLeave\)/);
   assert.doesNotMatch(reviewPage, /無成績/);
   assert.match(reviewPage, /請假/);
