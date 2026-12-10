@@ -1022,10 +1022,12 @@ async function saveBulkScores() {
     }
 
     let cacheWarning = "";
+    let scoreCacheRefreshSucceeded = false;
     if (saved) {
       try {
         await refreshScoreCacheForScope(examId, subject, scope);
         if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+        scoreCacheRefreshSucceeded = true;
       } catch (refreshError) {
         if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
         console.warn(refreshError);
@@ -1037,12 +1039,15 @@ async function saveBulkScores() {
     if (saved) {
       try { await setWeeklyScoreEntryStatus("in_progress"); }
       catch (statusError) { cacheWarning += "；成績已儲存，但登錄狀態更新失敗：" + statusError.message; }
+      // 狀態更新也可能跨越登出／切換帳號；舊 Session 不得再操作新頁面的 DOM。
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     }
     message.textContent = "完成 " + saved + " 筆" + (failures.length ? "；失敗 " + failures.length + " 筆：" + failures.join("；") : "；全部成功。") +
       (failures.length ? " 失敗項目可修正後重新儲存。" : "") + cacheWarning;
     message.className = failures.length ? "system-message error" : "system-message success";
     if (saved) renderExistingWeeklyScores();
-    if (!failures.length) renderBulkScoreEntryRows();
+    // 只有快取已確認最新時才重繪：成功項目會從待補名單移除，失敗項目則由本機草稿保留。
+    if (saved && scoreCacheRefreshSucceeded) renderBulkScoreEntryRows();
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     message.textContent = "批次儲存中斷：已完成 " + saved + " 筆；" + error.message;
