@@ -93,6 +93,7 @@ jobs:
           node --check app-alumni-mock.js
           node --check tests/alumni-mock-filter.unit.cjs
           node --check app-admin-audit.js
+          node --check app-monthly-attendance-review.js
           node --check tests/login-log-order.unit.cjs
           node --check app-guardians.js
           node --check app-teachers.js
