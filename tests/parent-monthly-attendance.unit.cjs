@@ -169,3 +169,31 @@ test('monthly review button restores the original page scroll position after sav
   assert.match(source, /action\.appendChild\(time\);\s*restoreScrollPosition\(\);/,
     'the scroll position must be restored after the successful review action');
 });
+
+
+test('monthly review status is shared across guardian accounts linked to the same student', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const queryStart = source.indexOf('const existingResult = await db.from("monthly_attendance_review_records")');
+  const queryEnd = source.indexOf('if (existingResult.error)', queryStart);
+  assert.ok(queryStart >= 0 && queryEnd > queryStart, 'monthly review lookup must exist');
+  const query = source.slice(queryStart, queryEnd);
+  assert.match(query, /\.eq\("student_id", student\.id\)/);
+  assert.match(query, /\.eq\("report_month", reportMonth\)/);
+  assert.doesNotMatch(query, /\.eq\("guardian_id", currentUser\.id\)/,
+    'review status lookup must not be restricted to the current guardian account');
+  assert.match(query, /\.order\("reviewed_at", \{ ascending: true \}\)/);
+  assert.match(query, /\.limit\(1\)/,
+    'the earliest review should be used as the single shared status timestamp');
+});
+
+test('monthly review RLS allows linked guardians to read the shared student status only', () => {
+  const migration = fs.readFileSync(
+    path.join(__dirname, '..', 'supabase', 'migrations', '20261210120000_share_monthly_review_status_between_guardians.sql'),
+    'utf8'
+  );
+  assert.match(migration, /monthly_attendance_review_parent_select/);
+  assert.match(migration, /gs\.guardian_id = \(SELECT auth\.uid\(\)\)/);
+  assert.match(migration, /gs\.student_id = monthly_attendance_review_records\.student_id/);
+  assert.doesNotMatch(migration, /CREATE POLICY[\s\S]*?FOR INSERT/,
+    'this migration must not broaden parent insert permissions');
+});
