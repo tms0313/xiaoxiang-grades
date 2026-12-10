@@ -297,10 +297,11 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
 }
 
 function getStudentReviewStatusLabel(reviewRecord, hasWeeklyScore, allEnrolledSubjectsOnLeave) {
-  // 請假學生仍須由家長檢閱；已有檢閱紀錄時一律顯示已檢閱。
-  if (reviewRecord) return "已檢閱";
-  if (allEnrolledSubjectsOnLeave) return "請假";
-  return "未檢閱";
+  // 請假狀態與家長檢閱狀態分開呈現，避免請假掩蓋是否已完成檢閱。
+  if (allEnrolledSubjectsOnLeave) {
+    return reviewRecord ? "請假／已檢閱" : "請假／未檢閱";
+  }
+  return reviewRecord ? "已檢閱" : "未檢閱";
 }
 
 function getSortedStudentReviewStudents(students) {
@@ -488,14 +489,15 @@ async function renderStudentReviewRecords(selectedExamId) {
         const record = reviewMap.get(String(student.id));
         const reviewStatusLabel = getStudentReviewStatusLabel(record, false, allEnrolledSubjectsOnLeave);
         visibleCount++;
-        if (reviewStatusLabel === "已檢閱") reviewedCount++;
-        if (reviewStatusLabel === "請假") leaveCount++;
+        if (record) reviewedCount++;
+        if (allEnrolledSubjectsOnLeave) leaveCount++;
         eligibleCount++;
 
         const statusStyles = {
           "已檢閱": "background:#e3f5e9;color:#20683d",
           "未檢閱": "background:#fde8e8;color:#a32626",
-          "請假": "background:#f0edf8;color:#66518c"
+          "請假／未檢閱": "background:#f0edf8;color:#66518c",
+          "請假／已檢閱": "background:#e3f5e9;color:#20683d"
         };
         const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
           (statusStyles[reviewStatusLabel] || "background:#eef1f5;color:#526174") +
