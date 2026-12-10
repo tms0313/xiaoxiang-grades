@@ -219,7 +219,7 @@ function renderGuardians() {
           "<option value='國三班'>國三班</option>" +
         "</select>" +
         "<label for='guardianKeyword'><strong>搜尋：</strong></label>" +
-        "<input id='guardianKeyword' type='search' placeholder='姓名、學生編號或家長帳號' aria-label='搜尋家長或學生' style='min-width:220px;flex:1'>" +
+        "<input id='guardianKeyword' class='guardian-keyword-input' type='search' placeholder='姓名、學生編號或家長帳號' aria-label='搜尋家長或學生'>" +
         "<span id='guardianResultCount' class='muted' style='font-size: 14px'></span>" +
       "</div>" +
       "<div class='table-wrap'><table class='guardian-management-table'>" +
