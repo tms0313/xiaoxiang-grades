@@ -1023,7 +1023,9 @@ async function saveBulkScores() {
 
     let cacheWarning = "";
     let scoreCacheRefreshSucceeded = false;
-    if (saved) {
+    // 即使所有請求都回報失敗，也可能是資料庫已寫入但回應在網路途中遺失。
+    // 因此只要送出過寫入，就必須重新讀取該範圍，確認遠端最終狀態後才能允許重試。
+    if (entries.length) {
       try {
         await refreshScoreCacheForScope(examId, subject, scope);
         if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
@@ -1045,9 +1047,11 @@ async function saveBulkScores() {
     message.textContent = "完成 " + saved + " 筆" + (failures.length ? "；失敗 " + failures.length + " 筆：" + failures.join("；") : "；全部成功。") +
       (failures.length ? " 失敗項目可修正後重新儲存。" : "") + cacheWarning;
     message.className = failures.length ? "system-message error" : "system-message success";
-    if (saved) renderExistingWeeklyScores();
-    // 只有快取已確認最新時才重繪：成功項目會從待補名單移除，失敗項目則由本機草稿保留。
-    if (saved && scoreCacheRefreshSucceeded) renderBulkScoreEntryRows();
+    // 只有遠端快取確認成功後才重繪；可涵蓋「寫入成功但回應遺失」的情況。
+    if (scoreCacheRefreshSucceeded) {
+      renderExistingWeeklyScores();
+      renderBulkScoreEntryRows();
+    }
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     message.textContent = "批次儲存中斷：已完成 " + saved + " 筆；" + error.message;
