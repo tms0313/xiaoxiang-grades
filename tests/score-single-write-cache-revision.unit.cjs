@@ -14,7 +14,7 @@ function getFunction(name, nextName) {
 }
 
 test('existing weekly score update advances the cache revision before and after the write', () => {
-  const handler = getFunction('saveExistingWeeklyScore', 'saveSingleBulkScoreRow');
+  const handler = getFunction('saveExistingWeeklyScore', 'saveBulkScores');
   const preWrite = handler.indexOf('markScoresCacheChanged();');
   const write = handler.indexOf('await db.from("scores").update({');
   const sessionGuard = handler.indexOf('isCurrentAppSession(sessionGeneration, sessionUserId)');
@@ -26,15 +26,20 @@ test('existing weekly score update advances the cache revision before and after 
   assert.ok(postWrite < cacheMutation);
 });
 
-test('single-row weekly score insert or overwrite advances the cache revision before and after the write', () => {
-  const handler = getFunction('saveSingleBulkScoreRow', 'saveBulkScores');
+test('batch weekly score insert or overwrite advances the cache revision before and after writes', () => {
+  const start = source.indexOf('async function saveBulkScores(');
+  const end = source.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
+  assert.ok(start >= 0, 'saveBulkScores must exist');
+  assert.ok(end > start, 'bulk score save handler must end before session reset helpers');
+  const handler = source.slice(start, end);
   const preWrite = handler.indexOf('markScoresCacheChanged();');
-  const write = handler.indexOf('const result = duplicate');
-  const sessionGuard = handler.indexOf('isCurrentAppSession(sessionGeneration, sessionUserId)');
-  const postWrite = handler.indexOf('markScoresCacheChanged();', preWrite + 1);
-  const cacheMutation = handler.indexOf('if (duplicate) {');
+  const write = handler.indexOf('Promise.all(batch.map');
+  const sessionGuard = handler.indexOf('isCurrentAppSession(sessionGeneration, sessionUserId)', write);
+  const postWrite = handler.indexOf('if (batchSaved) markScoresCacheChanged();');
+  const refresh = handler.indexOf('await refreshScoreCacheForScope(examId, subject, scope)', postWrite + 1);
 
   assert.ok(preWrite >= 0 && preWrite < write);
   assert.ok(sessionGuard > write && sessionGuard < postWrite);
-  assert.ok(postWrite < cacheMutation);
+  assert.ok(postWrite < refresh);
+  assert.doesNotMatch(source, /saveSingleBulkScoreRow|data-save-bulk-row/);
 });

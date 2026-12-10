@@ -62,11 +62,15 @@ test('central cache rebuild and local upsert/remove operations advance the revis
   assert.match(appSource.slice(removeStart, removeEnd), /markScoresCacheChanged\(\);/);
 });
 
-test('in-place score edit and bulk single-row save advance the revision', () => {
+test('in-place score edit and bulk score save advance the revision', () => {
   assert.match(overviewSource, /Object\.assign\(score, result\.data\);\s*markScoresCacheChanged\(\);/);
-  const start = bulkSource.indexOf('async function saveSingleBulkScoreRow(');
-  const end = bulkSource.indexOf('\n}', start) + 2;
-  assert.match(bulkSource.slice(start, end), /markScoresCacheChanged\(\);/);
+  const start = bulkSource.indexOf('async function saveBulkScores() {');
+  const end = bulkSource.indexOf('\nfunction resetBulkScoreEntrySessionStateAfterLogout', start);
+  assert.ok(start >= 0 && end > start, 'bulk score save handler must exist');
+  const handler = bulkSource.slice(start, end);
+  assert.match(handler, /markScoresCacheChanged\(\);[\s\S]*?Promise\.all\(batch\.map/);
+  assert.match(handler, /if \(batchSaved\) markScoresCacheChanged\(\);/);
+  assert.doesNotMatch(bulkSource, /saveSingleBulkScoreRow|data-save-bulk-row/);
 });
 
 test('bulk scope refresh and existing-score edit rebuild the indexes after mutation', () => {

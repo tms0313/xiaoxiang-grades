@@ -157,7 +157,7 @@ test('score cache upsert and removal keep the ID and composite indexes consisten
 
 test('bulk score cache refresh rebuilds both lookup indexes after replacing a scope', () => {
   const start = bulkSource.indexOf('async function refreshScoreCacheForScope');
-  const end = bulkSource.indexOf('async function saveSingleBulkScoreRow', start);
+  const end = bulkSource.indexOf('async function saveBulkScores', start);
   assert.ok(start >= 0 && end > start, 'bulk score refresh helper must exist');
   const refresh = bulkSource.slice(start, end);
   assert.match(refresh, /scoresCache\.length = retainedCount/);
