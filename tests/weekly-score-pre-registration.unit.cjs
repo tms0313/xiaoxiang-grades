@@ -140,11 +140,11 @@ test('weekly score status loading invalidates stale scope requests and guards th
   const end = bulk.indexOf('async function setWeeklyScoreEntryStatus(', start);
   assert.ok(start >= 0 && end > start, 'status loader must exist');
   const loader = bulk.slice(start, end);
-  assert.match(loader, /const requestId = \\+\\+weeklyScoreEntryStatusRequestId/);
+  assert.match(loader, /const requestId = \+\+weeklyScoreEntryStatusRequestId/);
   assert.ok(loader.indexOf('const requestId = ++weeklyScoreEntryStatusRequestId;') <
     loader.indexOf('if (!condition.exam_id'));
   assert.match(loader, /sessionGeneration = appSessionGeneration/);
-  assert.match(loader, /isCurrentAppSession\\(sessionGeneration, sessionUserId\\)/);
-  assert.match(loader, /catch \\(error\\)/);
+  assert.match(loader, /isCurrentAppSession\(sessionGeneration, sessionUserId\)/);
+  assert.match(loader, /catch \(error\)/);
   assert.match(loader, /target.dataset.entryStatus = ""/);
 });
