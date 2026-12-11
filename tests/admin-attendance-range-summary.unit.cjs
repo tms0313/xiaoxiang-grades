@@ -71,7 +71,7 @@ test('attendance range filter uses the same two-click calendar range picker as w
 
 test('each student row always displays aligned late, leave, and unchecked metrics including zero', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /遲到 <strong" \+ \(summary\.lateTotal > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.lateTotal \+ "<\/strong> 分鐘/);
   assert.match(markup, /請假 <strong" \+ \(summary\.leaveCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.leaveCount \+ "<\/strong> 次/);
@@ -104,7 +104,7 @@ test('student detail rows include only late, unchecked, leave, or absent records
 
 test('student detail renderer filters normal on-time checked-in sessions', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /studentRecords\.filter\(isAttendanceExceptionRecord\)/);
   assert.match(markup, /exceptionRecords\.map\(record =>/);
@@ -124,7 +124,7 @@ test('attendance date calendar keeps its click inside while rerendering the firs
 
 test('student summary uses more generous metric spacing and highlights only non-zero values', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /summary\.lateTotal > 0 \? " class='is-alert'"/);
   assert.match(markup, /summary\.leaveCount > 0 \? " class='is-alert'"/);
@@ -138,10 +138,20 @@ test('student summary uses more generous metric spacing and highlights only non-
 
 test('student exception detail table shows date, subject, attendance, late, and check-in without time', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /<th>日期<\/th><th>科目<\/th><th>出勤<\/th><th>遲到<\/th><th>打卡<\/th>/);
   assert.doesNotMatch(markup, /<th>時間<\/th>/);
   assert.match(markup, /formatDate\(record\.session\.session_date\)[\s\S]*record\.session\.subject[\s\S]*status[\s\S]*late[\s\S]*checkin/);
   assert.doesNotMatch(markup, /record\.session\.start_time/);
+});
+
+test('attendance range student list omits the overall period and class-wide totals banner', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.doesNotMatch(source, /統計期間：/);
+  assert.doesNotMatch(source, /全班遲到合計/);
+  assert.doesNotMatch(source, /未打卡合計/);
+  assert.match(source, /host\.innerHTML =\s*\(summaries\.length \? cards/);
 });
