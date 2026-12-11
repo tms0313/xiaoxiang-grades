@@ -106,3 +106,12 @@ test('student detail renderer filters normal on-time checked-in sessions', () =>
   assert.match(markup, /沒有遲到、未打卡或請假紀錄/);
   assert.match(markup, /summary\.leaveCount > 0/);
 });
+
+test('attendance date calendar keeps its click inside while rerendering the first selected date', () => {
+  const handlerStart = source.indexOf('function handleAttendanceOverviewCalendarClick(event)');
+  const handlerEnd = source.indexOf('\nconst ATTENDANCE_OVERVIEW_CALENDAR_OUTSIDE_CLICK_BOUND', handlerStart);
+  const handler = source.slice(handlerStart, handlerEnd);
+  assert.match(handler, /const panel = event\.target\.closest\("#attendanceWeeklyDateCalendar"\);[\s\S]*?if \(!panel\) return;[\s\S]*?event\.stopPropagation\(\);/);
+  assert.match(handler, /attendanceWeeklyOverviewCalendarSelectingEnd = true/);
+  assert.match(handler, /attendanceWeeklyOverviewCalendarOpen = false/);
+});
