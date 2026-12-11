@@ -103,6 +103,7 @@ jobs:
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
           node --check tests/admin-tab-performance.spec.js
+          node --check tests/role-dashboard-performance.spec.js
           node --check tests/script-loading.spec.js
           node --check tests/font-audit.spec.js
           node --check tests/font-audit-mobile.spec.js
@@ -253,6 +254,13 @@ jobs:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
         run: npx playwright test tests/admin-tab-performance.spec.js
+      - name: Run teacher and parent dashboard performance baseline
+        env:
+          FONT_AUDIT_PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
+          FONT_AUDIT_PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
+          FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
+        run: npm run test:role-dashboard-performance
       - name: Verify typography audit secrets are available (names only)
         id: audit-secrets
         env:
