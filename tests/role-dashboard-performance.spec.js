@@ -142,7 +142,8 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
-          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();\n          expect(assignedSubjects).toContain(request.query.subject.slice(3));
+          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();
+          expect(assignedSubjects).toContain(request.query.subject.slice(3));
           expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\./);
         }
         const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
