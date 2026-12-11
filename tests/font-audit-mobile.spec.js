@@ -31,17 +31,19 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const loginControlRows = [];
   const pageErrors = [];
   const httpErrors = [];
+  let activeAuditRole = 'pre-login';
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') pageErrors.push(msg.text()); });
   page.on('response', response => {
     if (response.status() >= 400) {
       const request = response.request();
       const url = new URL(response.url());
-      httpErrors.push({ status: response.status(), method: request.method(), resource: url.origin + url.pathname });
+      httpErrors.push({ role: activeAuditRole, status: response.status(), method: request.method(), resource: url.origin + url.pathname });
     }
   });
 
   async function login(email, password) {
+    activeAuditRole = email === ADMIN_EMAIL ? 'admin' : email === PARENT_EMAIL ? 'parent' : email === TEACHER_EMAIL ? 'teacher' : 'unknown';
     await page.goto('/?automation-audit=1');
     await expect(page.locator('#loginForm')).toBeVisible();
     if (loginControlRows.length === 0) {
