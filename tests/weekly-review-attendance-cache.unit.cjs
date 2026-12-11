@@ -23,7 +23,7 @@ test("weekly review cache invalidator clears cached exam snapshots", () => {
 
 test("successful session upsert invalidates weekly review cache before attendance record write", () => {
   const saveStart = attendanceSource.indexOf("async function saveAttendanceSessionRecords()");
-  const saveEnd = attendanceSource.indexOf("\\nfunction confirmAttendanceSessionClear", saveStart);
+  const saveEnd = attendanceSource.indexOf("\nfunction confirmAttendanceSessionClear", saveStart);
   const saveBody = attendanceSource.slice(saveStart, saveEnd);
   const sessionSuccess = saveBody.indexOf("if (sessionResult.error) throw sessionResult.error;");
   const currentSessionGuard = saveBody.indexOf("if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;");
@@ -37,7 +37,7 @@ test("successful session upsert invalidates weekly review cache before attendanc
 
 test("attendance record write failure cannot prevent session cache invalidation", () => {
   const saveStart = attendanceSource.indexOf("async function saveAttendanceSessionRecords()");
-  const saveEnd = attendanceSource.indexOf("\\nfunction confirmAttendanceSessionClear", saveStart);
+  const saveEnd = attendanceSource.indexOf("\nfunction confirmAttendanceSessionClear", saveStart);
   const saveBody = attendanceSource.slice(saveStart, saveEnd);
   const invalidation = saveBody.indexOf("invalidateStudentReviewDataCache()");
   const recordWrite = saveBody.indexOf('.from("attendance_records")');
