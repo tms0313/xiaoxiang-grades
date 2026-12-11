@@ -273,3 +273,12 @@ input[type="number"]::-webkit-outer-spin-button {
 /* 家長頁可見的輔助文字至少維持 14px；出缺席數值沿用既有 20px 規格。 */
 body.parent-page small { font-size: 14px !important; }
 body.parent-page .parent-attendance-stat-value small { font-size: 20px !important; }
+
+/* 手機版每週出缺席明細：日期欄保留完整寬度，避免日期與科目文字相連。 */
+@media (max-width: 600px) {
+  #appRoot .attendance-weekly-detail-table th,
+  #appRoot .attendance-weekly-detail-table tbody td {
+    padding: 8px 10px !important;
+    font-size: 16px !important;
+  }
+}

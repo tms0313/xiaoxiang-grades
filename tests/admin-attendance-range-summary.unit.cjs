@@ -195,6 +195,10 @@ test('students with zero exceptions render a static non-clickable row with no em
 
 test('student exception detail table narrows date column and evenly spaces the other four columns', () => {
   assert.match(source, /attendance-weekly-detail-table\{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse\}/);
-  assert.match(source, /<colgroup><col style='width:16%'><col style='width:21%'><col style='width:21%'><col style='width:21%'><col style='width:21%'><\/colgroup>/);
+  assert.match(source, /<colgroup><col style='width:26%'><col style='width:18\.5%'><col style='width:18\.5%'><col style='width:18\.5%'><col style='width:18\.5%'><\/colgroup>/);
   assert.match(source, /<th>日期<\/th><th>科目<\/th><th>出勤<\/th><th>遲到<\/th><th>打卡<\/th>/);
+});
+
+test('mobile attendance detail table uses readable type and spacing', () => {
+  assert.match(source, /attendance-weekly-detail-table th,\.attendance-weekly-detail-table td\{padding:8px 10px;font-size:16px\}/);
 });
