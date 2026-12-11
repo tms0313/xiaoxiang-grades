@@ -7,7 +7,9 @@
 
 // 自動化字體稽核使用專用 URL 標記，仍正常驗證帳號與角色，但不污染正式登入紀錄。
 function isAutomatedAuditSession() {
-  return new URLSearchParams(window.location.search).get("automation-audit") === "1";
+  const params = new URLSearchParams(window.location.search);
+  return params.get("automation-audit") === "1" ||
+    params.get("automation-admin-tab-performance") === "1";
 }
 
 // 只在使用者明確輸入帳密並成功驗證後記錄登入；重新載入既有 Session 不算新登入。
