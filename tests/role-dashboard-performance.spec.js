@@ -53,6 +53,11 @@ function attachRestRecorder(page) {
   };
 }
 
+function parseInFilter(value, label) {
+  expect(typeof value === 'string' && value.startsWith('in.(') && value.endsWith(')'), label + ' must use a PostgREST in-filter').toBeTruthy();
+  return value.slice(4, -1).split(',').filter(Boolean).sort();
+}
+
 test('teacher and parent dashboard REST request baselines', async ({ browser }) => {
   test.setTimeout(180000);
   const missing = ROLES.filter(item => !item.email || !item.password).map(item => item.role);
@@ -133,18 +138,28 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         expect(assignedSubjects.length, 'teacher must have at least one assigned subject in the audit account').toBeGreaterThan(0);
         const studentQueries = requests.filter(request => request.path.endsWith('/students'));
         expect(studentQueries.length).toBeGreaterThan(0);
-        for (const request of studentQueries) {
-          expect(request.query.class_name, 'teacher student roster must be restricted to assigned classes').toMatch(/^in\./);
-        }
+        const queriedClasses = [...new Set(studentQueries.flatMap(request =>
+          parseInFilter(request.query.class_name, 'teacher student roster class filter')
+        ))].sort();
+        expect(queriedClasses, 'teacher student roster must exactly match assigned classes').toEqual(assignedClasses);
+        const rosterStudentIds = new Set(studentQueries.flatMap(request =>
+          Array.isArray(request.responseBody) ? request.responseBody.map(student => String(student.id)) : []
+        ));
+        expect(rosterStudentIds.size, 'teacher student roster response must contain scoped students').toBeGreaterThan(0);
+
         const subjectQueries = requests.filter(request => request.path.endsWith('/student_subjects'));
         expect(subjectQueries.length).toBe(1);
-        expect(subjectQueries[0].query.subject, 'teacher course roster must be restricted to assigned subjects').toMatch(/^in\./);
+        const queriedSubjects = parseInFilter(subjectQueries[0].query.subject, 'teacher course roster subject filter');
+        expect(queriedSubjects, 'teacher course roster must exactly match assigned subjects').toEqual(assignedSubjects);
+
         const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
-          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();
-          expect(assignedSubjects).toContain(request.query.subject.slice(3));
-          expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\./);
+          expect(assignedSubjects).toContain(request.query.subject,
+            'teacher weekly score subject must be one of the assigned subjects');
+          const scoreStudentIds = parseInFilter(request.query.student_id, 'teacher weekly score student filter');
+          expect(scoreStudentIds.every(id => rosterStudentIds.has(id)),
+            'teacher weekly score student IDs must all belong to the scoped roster').toBeTruthy();
         }
         const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
         expect(termQueries.length).toBeGreaterThan(0);
@@ -152,8 +167,10 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
           const payload = JSON.parse(request.postData || '{}');
           expect(Array.isArray(payload.p_student_ids) && payload.p_student_ids.length > 0,
             'teacher term score RPC must receive an explicit student ID scope').toBeTruthy();
-          expect(typeof payload.p_subject === 'string' && payload.p_subject.length > 0,
-            'teacher term score RPC must receive an explicit subject scope').toBeTruthy();
+          expect(assignedSubjects).toContain(payload.p_subject,
+            'teacher term score RPC subject must be one of the assigned subjects');
+          expect(payload.p_student_ids.every(id => rosterStudentIds.has(String(id))),
+            'teacher term score RPC student IDs must all belong to the scoped roster').toBeTruthy();
         }
       }
     }
