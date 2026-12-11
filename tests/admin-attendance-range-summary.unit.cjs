@@ -163,3 +163,11 @@ test('student exception detail labels leave records simply as 請假', () => {
   assert.match(markup, /attendance_status === "leave" \|\| record\.attendance_status === "absent" \? "請假" : "出席"/);
   assert.doesNotMatch(markup, /請假／缺席|請假\/缺席/);
 });
+
+test('attendance range filter label is 日期區間, not 考試日期區間', () => {
+  const renderStart = source.indexOf('function renderAttendanceWeeklyOverview');
+  const renderEnd = source.indexOf('function renderAttendanceManagement', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /<label for='attendanceWeeklyDateRangeDisplay'>日期區間<\/label>/);
+  assert.doesNotMatch(markup, /考試日期區間/);
+});
