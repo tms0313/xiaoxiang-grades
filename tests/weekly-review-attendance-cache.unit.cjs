@@ -59,3 +59,44 @@ test("successful attendance session deletion invalidates weekly review cache", (
 test("attendance module tolerates contexts where admin review module is not present", () => {
   assert.match(attendanceSource, /if \(typeof invalidateStudentReviewDataCache === "function"\) invalidateStudentReviewDataCache\(\);/g);
 });
+
+test("attendance calendar loads marked dates with one nested session-record query", async () => {
+  const sourceStart = attendanceSource.indexOf("async function loadAttendanceCalendarMarks()");
+  const sourceEnd = attendanceSource.indexOf("\n\n// =========================================================", sourceStart);
+  assert.ok(sourceStart >= 0 && sourceEnd > sourceStart, "attendance calendar loader must exist");
+  const calls = [];
+  const rendered = [];
+  const result = {
+    data: [
+      { id: "session-with-records", session_date: "2026-12-01", attendance_records: [{ id: "record-1" }] },
+      { id: "session-empty", session_date: "2026-12-02", attendance_records: [] },
+      { id: "session-with-multiple", session_date: "2026-12-03", attendance_records: [{ id: "record-2" }, { id: "record-3" }] }
+    ],
+    error: null
+  };
+  const query = {
+    select(value) { calls.push(["select", value]); return query; },
+    gte(column, value) { calls.push(["gte", column, value]); return query; },
+    lte(column, value) { calls.push(["lte", column, value]); return query; },
+    then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); }
+  };
+  const sandbox = {
+    attendanceCalendarRequestId: 0,
+    attendanceCalendarMonth: "2026-12",
+    attendanceCalendarMonthRange: () => ({ first: "2026-12-01", last: "2026-12-31" }),
+    attendanceCalendarMarkedDates: new Set(),
+    db: { from(table) { calls.push(["from", table]); return query; } },
+    renderAttendanceCalendar(message) { rendered.push(message || "render"); }
+  };
+  vm.runInNewContext(
+    attendanceSource.slice(sourceStart, sourceEnd) +
+      "\nglobalThis.load = loadAttendanceCalendarMarks;" +
+      "\nglobalThis.getMarkedDates = () => Array.from(attendanceCalendarMarkedDates).sort();",
+    sandbox
+  );
+  await sandbox.load();
+  assert.deepEqual(calls.filter(item => item[0] === "from"), [["from", "attendance_sessions"]]);
+  assert.ok(calls.some(item => item[0] === "select" && item[1] === "id,session_date,attendance_records(id)"));
+  assert.equal(JSON.stringify(sandbox.getMarkedDates()), JSON.stringify(["2026-12-01", "2026-12-03"]));
+  assert.deepEqual(rendered, ["render"]);
+});
