@@ -170,18 +170,27 @@ function attendanceInjectStyles() {
     ".attendance-weekly-filter label{margin:0 0 6px;font-weight:700}",
     ".attendance-weekly-filter select{width:100%;height:40px;min-height:40px;box-sizing:border-box;border-radius:7px}",
     ".attendance-weekly-filter input,.attendance-weekly-filter select{width:100%;height:40px;min-height:40px;box-sizing:border-box;border:1px solid #ccd4df;border-radius:7px;padding:6px 9px;font:inherit}",
-    ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:9px;margin:5px 0;overflow:hidden;background:#fff}",
+    ".attendance-weekly-date-range-control{position:relative;width:100%}",
+    ".attendance-weekly-date-range-control input{width:100%;height:40px;min-height:40px;padding:0 42px 0 11px;border:1px solid #ccd4df;border-radius:7px;background:#fff;color:#263445;cursor:pointer;font-size:18px}",
+    ".attendance-weekly-date-range-control>button{position:absolute;right:2px;top:2px;width:36px;height:36px;min-height:36px;margin:0;padding:0;border:0;border-radius:6px;background:#edf1f5;color:#315d86;font-size:20px}",
+    ".attendance-weekly-date-calendar{width:100%;max-width:400px;margin:6px 0 10px;padding:10px;border:1px solid #d7e0e9;border-radius:9px;background:#fff;box-sizing:border-box;position:relative;z-index:5}",
+    ".attendance-weekly-date-calendar .attendance-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}",
+    ".attendance-weekly-date-calendar button.attendance-calendar-day{appearance:none;-webkit-appearance:none;border-radius:6px;min-width:0;width:100%;min-height:44px;margin:0;padding:0}",
+    ".attendance-weekly-date-calendar .attendance-calendar-day.in-range{background:#e7eff8;color:#23466b}",
+    ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:8px;margin:2px 0;overflow:hidden;background:#fff}",
     ".attendance-weekly-student.has-alert{border-color:#e4b1b1}",
-    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 12px;cursor:pointer;list-style:none}",
+    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 8px;cursor:pointer;list-style:none;line-height:1.2}",
     ".attendance-weekly-student summary::-webkit-details-marker{display:none}",
-    ".attendance-weekly-student-name{font-weight:800;color:#23466b}",
-    ".attendance-weekly-student-summary{font-size: 14px;line-height:1.6;color:#4b5d70}",
+    ".attendance-weekly-student-name{font-weight:800;color:#23466b;line-height:1.2}",
+    ".attendance-weekly-student-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:18px;line-height:1.2;color:#4b5d70}",
+    ".attendance-weekly-stat{white-space:nowrap}",
+    ".attendance-weekly-stat strong{font-weight:700;color:#263445}",
     ".attendance-weekly-alert{color:#c62828;font-weight:400}",
     ".attendance-weekly-details{padding:0 10px 10px}",
     ".attendance-weekly-detail-table{width:100%;min-width:560px;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
     ".attendance-weekly-detail-table th{background:#f5f7fa;color:#526477}",
-    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:10px}.attendance-weekly-student-summary{font-size: 14px}}",
+    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:5px 8px;gap:6px}.attendance-weekly-student-summary{font-size:16px;gap:8px}.attendance-weekly-date-calendar{max-width:100%}}",
   ].join("");
   document.head.appendChild(style);
 }
@@ -277,6 +286,112 @@ let attendanceWeeklyOverviewRequestId = 0;
 let attendanceWeeklyOverviewStart = "";
 let attendanceWeeklyOverviewEnd = "";
 let attendanceWeeklyOverviewClass = "";
+let attendanceWeeklyOverviewCalendarMonth = new Date();
+let attendanceWeeklyOverviewCalendarOpen = false;
+let attendanceWeeklyOverviewCalendarSelectingEnd = false;
+
+function formatAttendanceOverviewDate(value) {
+  return value ? value.replace(/-/g, "/") : "";
+}
+
+function updateAttendanceOverviewDateRangeDisplay() {
+  const display = document.getElementById("attendanceWeeklyDateRangeDisplay");
+  if (!display) return;
+  display.value = attendanceWeeklyOverviewStart && attendanceWeeklyOverviewEnd
+    ? formatAttendanceOverviewDate(attendanceWeeklyOverviewStart) + " ～ " + formatAttendanceOverviewDate(attendanceWeeklyOverviewEnd)
+    : attendanceWeeklyOverviewStart
+      ? formatAttendanceOverviewDate(attendanceWeeklyOverviewStart) + " ～ 請選擇結束日期"
+      : "請選擇開始日期與結束日期";
+}
+
+function renderAttendanceOverviewDateCalendar() {
+  const panel = document.getElementById("attendanceWeeklyDateCalendar");
+  if (!panel) return;
+  const year = attendanceWeeklyOverviewCalendarMonth.getFullYear();
+  const month = attendanceWeeklyOverviewCalendarMonth.getMonth();
+  const offset = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push("<span class='attendance-calendar-empty'></span>");
+  for (let day = 1; day <= count; day++) {
+    const date = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    const selected = date === attendanceWeeklyOverviewStart || date === attendanceWeeklyOverviewEnd;
+    const inRange = attendanceWeeklyOverviewStart && attendanceWeeklyOverviewEnd &&
+      date > attendanceWeeklyOverviewStart && date < attendanceWeeklyOverviewEnd;
+    cells.push("<button type='button' class='attendance-calendar-day" + (selected ? " selected" : "") +
+      (inRange ? " in-range" : "") + "' data-attendance-range-date='" + date + "'>" + day + "</button>");
+  }
+  panel.innerHTML =
+    "<div class='attendance-calendar-heading'><button type='button' data-attendance-range-nav='-1' aria-label='上個月'>‹</button><strong>" +
+    year + " 年 " + (month + 1) + " 月</strong><button type='button' data-attendance-range-nav='1' aria-label='下個月'>›</button></div>" +
+    "<div class='attendance-calendar-weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>" +
+    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint'>" +
+    (attendanceWeeklyOverviewCalendarSelectingEnd ? "請選擇結束日期" : "請選擇開始日期") + "</p>";
+  panel.hidden = !attendanceWeeklyOverviewCalendarOpen;
+}
+
+function openAttendanceOverviewDateCalendar() {
+  attendanceWeeklyOverviewCalendarOpen = true;
+  const date = attendanceWeeklyOverviewStart || attendanceTaipeiDateISO();
+  const parts = date.split("-").map(Number);
+  attendanceWeeklyOverviewCalendarMonth = new Date(parts[0], parts[1] - 1, 1);
+  attendanceWeeklyOverviewCalendarSelectingEnd = Boolean(attendanceWeeklyOverviewStart && !attendanceWeeklyOverviewEnd);
+  renderAttendanceOverviewDateCalendar();
+}
+
+const ATTENDANCE_OVERVIEW_CALENDAR_BOUND_HOSTS = new WeakSet();
+
+function handleAttendanceOverviewCalendarClick(event) {
+  const trigger = event.target.closest("#attendanceWeeklyDateRangeDisplay, #attendanceWeeklyDateCalendarTrigger");
+  if (trigger) {
+    event.preventDefault();
+    event.stopPropagation();
+    openAttendanceOverviewDateCalendar();
+    return;
+  }
+  const panel = event.target.closest("#attendanceWeeklyDateCalendar");
+  if (!panel) return;
+  const nav = event.target.closest("[data-attendance-range-nav]");
+  const day = event.target.closest("[data-attendance-range-date]");
+  if (nav) {
+    event.preventDefault();
+    attendanceWeeklyOverviewCalendarMonth.setMonth(
+      attendanceWeeklyOverviewCalendarMonth.getMonth() + Number(nav.dataset.attendanceRangeNav)
+    );
+    renderAttendanceOverviewDateCalendar();
+    return;
+  }
+  if (!day) return;
+  event.preventDefault();
+  const selectedDate = day.dataset.attendanceRangeDate;
+  if (!attendanceWeeklyOverviewCalendarSelectingEnd) {
+    attendanceWeeklyOverviewStart = selectedDate;
+    attendanceWeeklyOverviewEnd = "";
+    attendanceWeeklyOverviewCalendarSelectingEnd = true;
+    const parts = selectedDate.split("-").map(Number);
+    attendanceWeeklyOverviewCalendarMonth = new Date(parts[0], parts[1] - 1, 1);
+  } else if (selectedDate < attendanceWeeklyOverviewStart) {
+    attendanceWeeklyOverviewStart = selectedDate;
+    attendanceWeeklyOverviewEnd = "";
+  } else {
+    attendanceWeeklyOverviewEnd = selectedDate;
+    attendanceWeeklyOverviewCalendarSelectingEnd = false;
+    attendanceWeeklyOverviewCalendarOpen = false;
+  }
+  updateAttendanceOverviewDateRangeDisplay();
+  renderAttendanceOverviewDateCalendar();
+  if (attendanceWeeklyOverviewStart && attendanceWeeklyOverviewEnd) loadAttendanceWeeklyOverview();
+}
+
+const ATTENDANCE_OVERVIEW_CALENDAR_OUTSIDE_CLICK_BOUND = (() => {
+  document.addEventListener("click", event => {
+    if (!attendanceWeeklyOverviewCalendarOpen) return;
+    if (event.target.closest("#attendanceWeeklyDateCalendar, #attendanceWeeklyDateRangeDisplay, #attendanceWeeklyDateCalendarTrigger")) return;
+    attendanceWeeklyOverviewCalendarOpen = false;
+    renderAttendanceOverviewDateCalendar();
+  });
+  return true;
+})();
 
 function attendanceWeeklyOverviewGetWeek(dateISO) {
   const d = new Date(dateISO + "T00:00:00Z");
@@ -324,10 +439,12 @@ function renderAttendanceWeeklyOverview() {
     "<div class='attendance-weekly-overview'>" +
       "<h3>遲到／未打卡統計</h3>" +
       "<div class='attendance-weekly-filters'>" +
-        "<div class='attendance-weekly-filter'><label for='attendanceWeeklyStartDate'>開始日期</label>" +
-          "<input id='attendanceWeeklyStartDate' type='date' value='" + attendanceEscape(attendanceWeeklyOverviewStart) + "'></div>" +
-        "<div class='attendance-weekly-filter'><label for='attendanceWeeklyEndDate'>結束日期</label>" +
-          "<input id='attendanceWeeklyEndDate' type='date' value='" + attendanceEscape(attendanceWeeklyOverviewEnd) + "'></div>" +
+        "<div class='attendance-weekly-filter attendance-weekly-date-filter'><label for='attendanceWeeklyDateRangeDisplay'>考試日期區間</label>" +
+          "<div class='attendance-weekly-date-range-control'>" +
+            "<input id='attendanceWeeklyDateRangeDisplay' type='text' readonly aria-label='選擇統計開始與結束日期' placeholder='請選擇日期區間'>" +
+            "<button type='button' id='attendanceWeeklyDateCalendarTrigger' aria-label='開啟日期日曆'>▦</button>" +
+            "<div id='attendanceWeeklyDateCalendar' class='attendance-calendar attendance-weekly-date-calendar' hidden></div>" +
+          "</div></div>" +
         "<div class='attendance-weekly-filter'><label for='attendanceWeeklyClassSelect'>選擇班級</label>" +
           "<select id='attendanceWeeklyClassSelect'><option value=''>請選擇班級</option>" +
             classOrder.map(name => "<option value='" + attendanceEscape(name) + "' " + (name === attendanceWeeklyOverviewClass ? "selected" : "") + ">" + attendanceEscape(name) + "</option>").join("") +
@@ -335,13 +452,15 @@ function renderAttendanceWeeklyOverview() {
       "</div>" +
       "<div id='attendanceWeeklyOverviewResults'><div class='empty'>請選擇日期範圍及班級，查看全班統計。</div></div>" +
     "</div>";
-  ["attendanceWeeklyStartDate", "attendanceWeeklyEndDate", "attendanceWeeklyClassSelect"].forEach(id => {
-    document.getElementById(id).addEventListener("change", function () {
-      attendanceWeeklyOverviewStart = document.getElementById("attendanceWeeklyStartDate").value;
-      attendanceWeeklyOverviewEnd = document.getElementById("attendanceWeeklyEndDate").value;
-      attendanceWeeklyOverviewClass = document.getElementById("attendanceWeeklyClassSelect").value;
-      loadAttendanceWeeklyOverview();
-    });
+  updateAttendanceOverviewDateRangeDisplay();
+  renderAttendanceOverviewDateCalendar();
+  if (!ATTENDANCE_OVERVIEW_CALENDAR_BOUND_HOSTS.has(host)) {
+    host.addEventListener("click", handleAttendanceOverviewCalendarClick);
+    ATTENDANCE_OVERVIEW_CALENDAR_BOUND_HOSTS.add(host);
+  }
+  document.getElementById("attendanceWeeklyClassSelect").addEventListener("change", function () {
+    attendanceWeeklyOverviewClass = this.value;
+    loadAttendanceWeeklyOverview();
   });
   if (attendanceWeeklyOverviewClass) loadAttendanceWeeklyOverview();
 }
@@ -399,7 +518,9 @@ async function loadAttendanceWeeklyOverview() {
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
       "<summary><span class='attendance-weekly-student-name'>" + attendanceEscape(summary.student.student_code) + "　" + attendanceEscape(summary.student.full_name) + "</span>" +
       "<span class='attendance-weekly-student-summary'>" +
-        buildAttendanceWeeklyOverviewSummary({ leaveCount: summary.leaveCount, lateTotal: summary.lateTotal, uncheckedCount: summary.uncheckedCount, checkedInSummary: summary.checkedInSummary }) +
+        "<span class='attendance-weekly-stat'>遲到 <strong>" + summary.lateTotal + "</strong> 分鐘</span>" +
+        "<span class='attendance-weekly-stat'>請假 <strong>" + summary.leaveCount + "</strong> 次</span>" +
+        "<span class='attendance-weekly-stat'>未打卡 <strong>" + summary.uncheckedCount + "</strong> 次</span>" +
       "</span></summary>" +
       "<div class='attendance-weekly-details'>" +
         (studentRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此日期範圍內沒有出缺席紀錄。</div>") +
@@ -891,4 +1012,6 @@ function resetAttendanceStateAfterLogout() {
   attendanceWeeklyOverviewStart = "";
   attendanceWeeklyOverviewEnd = "";
   attendanceWeeklyOverviewClass = "";
+  attendanceWeeklyOverviewCalendarOpen = false;
+  attendanceWeeklyOverviewCalendarSelectingEnd = false;
 }
