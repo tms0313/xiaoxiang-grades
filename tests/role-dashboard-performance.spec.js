@@ -12,7 +12,7 @@ function attachRestRecorder(page) {
   page.on('request', request => {
     const url = new URL(request.url());
     if (!url.pathname.includes('/rest/v1/')) return;
-    const record = { path: url.pathname, method: request.method(), startedAt: Date.now(), durationMs: null, status: null, error: null };
+    const record = { path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams.entries()), postData: request.postData(), startedAt: Date.now(), durationMs: null, status: null, error: null };
     records.push(record);
     byRequest.set(request, record);
     pending.add(request);
@@ -36,7 +36,7 @@ function attachRestRecorder(page) {
   });
   return {
     mark: () => records.length,
-    snapshot: start => records.slice(start).map(({ path, method, durationMs, status, error }) => ({ path, method, durationMs, status, error })),
+    snapshot: start => records.slice(start).map(({ path, method, query, postData, durationMs, status, error }) => ({ path, method, query, postData, durationMs, status, error })),
     waitForIdle: async (timeoutMs = 15000) => {
       const deadline = Date.now() + timeoutMs;
       while (pending.size && Date.now() < deadline) {
@@ -113,6 +113,35 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
           'parent ' + phase + ' render should query guardian bindings only once').toBe(1);
         expect(sample.requests.filter(request => request.path.endsWith('/students')).length,
           'parent ' + phase + ' render should query student roster only once').toBe(1);
+      }
+    } else {
+      for (const [phase, sample] of [['initial', result.initial], ['repeat', result.repeatRender]]) {
+        const requests = sample.requests;
+        expect(requests.filter(request => request.path.endsWith('/teacher_assignments')).length,
+          'teacher ' + phase + ' render must refresh the assignment scope').toBe(1);
+        const studentQueries = requests.filter(request => request.path.endsWith('/students'));
+        expect(studentQueries.length).toBeGreaterThan(0);
+        for (const request of studentQueries) {
+          expect(request.query.class_name, 'teacher student roster must be restricted to assigned classes').toMatch(/^in\\./);
+        }
+        const subjectQueries = requests.filter(request => request.path.endsWith('/student_subjects'));
+        expect(subjectQueries.length).toBe(1);
+        expect(subjectQueries[0].query.subject, 'teacher course roster must be restricted to assigned subjects').toMatch(/^in\\./);
+        const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
+        expect(scoreQueries.length).toBeGreaterThan(0);
+        for (const request of scoreQueries) {
+          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();
+          expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\\./);
+        }
+        const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
+        expect(termQueries.length).toBeGreaterThan(0);
+        for (const request of termQueries) {
+          const payload = JSON.parse(request.postData || '{}');
+          expect(Array.isArray(payload.p_student_ids) && payload.p_student_ids.length > 0,
+            'teacher term score RPC must receive an explicit student ID scope').toBeTruthy();
+          expect(typeof payload.p_subject === 'string' && payload.p_subject.length > 0,
+            'teacher term score RPC must receive an explicit subject scope').toBeTruthy();
+        }
       }
     }
   }
