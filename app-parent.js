@@ -632,9 +632,13 @@ async function renderParentDashboard() {
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
       const reviewRecord = findReviewRecord(student, exam);
+      const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
+        isStudentAutoReviewCompleted(student);
       const canReview = canParentReviewExam(released);
       const reviewButton = canReview
-        ? (
+        ? (autoCompleted
+            ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
+            : (
             "<div class='parent-review-action'>" +
               "<button type='button' class='parent-review-btn' " +
                 "data-review-student='" + escapeHtml(student.id) + "' " +
@@ -643,7 +647,7 @@ async function renderParentDashboard() {
                 (reviewRecord ? "已完成本週成績查閱" : "我已查閱本週成績") +
               "</button>" +
             "</div>"
-          )
+          ))
         : "";
 
       return (
