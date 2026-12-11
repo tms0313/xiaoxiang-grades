@@ -93,12 +93,12 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   }
 
   async function switchAndMeasure(tab) {
-    const link = page.locator(\`#adminTabs [data-tab="\${tab.key}"]\`);
+    const link = page.locator(`#adminTabs [data-tab="${tab.key}"]`);
     await expect(link).toBeVisible();
     const requestStart = restRequests.length;
     const startedAt = await page.evaluate(() => performance.now());
     await link.click();
-    await expect(page).toHaveURL(new RegExp(\`#admin/\${tab.key}$\`));
+    await expect(page).toHaveURL(new RegExp(`#admin/${tab.key}$`));
     await expect(page.locator('#adminContent')).toBeVisible();
     await waitForRestIdle();
     const contentLength = (await page.locator('#adminContent').innerText()).trim().length;
