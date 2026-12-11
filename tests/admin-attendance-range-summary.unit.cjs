@@ -73,11 +73,12 @@ test('each student row always displays aligned late, leave, and unchecked metric
   const renderStart = source.indexOf('const cards = summaries.map');
   const renderEnd = source.indexOf('const totalLate =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
-  assert.match(markup, /遲到 <strong>.*lateTotal.*<\/strong> 分鐘/);
-  assert.match(markup, /請假 <strong>.*leaveCount.*<\/strong> 次/);
-  assert.match(markup, /未打卡 <strong>.*uncheckedCount.*<\/strong> 次/);
-  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:10px 12px/);
-  assert.match(source, /attendance-weekly-student\{border:1px solid #dbe3eb;border-radius:8px;margin:6px 0/);
+  assert.match(markup, /遲到 <strong" \+ \(summary\.lateTotal > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.lateTotal \+ "<\/strong> 分鐘/);
+  assert.match(markup, /請假 <strong" \+ \(summary\.leaveCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.leaveCount \+ "<\/strong> 次/);
+  assert.match(markup, /未打卡 <strong" \+ \(summary\.uncheckedCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.uncheckedCount \+ "<\/strong> 次/);
+  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
+  assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
+  assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
   assert.match(source, /attendance-weekly-stat strong\{font-weight:600;color:#263445\}/);
   assert.match(source, /attendance-weekly-stat strong\.is-alert\{color:#c62828\}/);
   assert.match(source, /summary\.lateTotal > 0 \? " class='is-alert'"/);
