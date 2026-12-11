@@ -7,6 +7,11 @@ let loginLogsDataCache = null;
 let loginProfilesDataCache = new Map();
 const studentReviewDataCache = new Map();
 
+// 出缺席資料異動後，管理員週考檢閱頁必須重新讀取課堂與出缺席狀態。
+function invalidateStudentReviewDataCache() {
+  studentReviewDataCache.clear();
+}
+
 // 管理員初始載入已取得完整 profiles 清單；登入紀錄直接重用精簡欄位快取，避免再發一筆 REST 請求。
 function primeLoginProfilesDataCache(profiles) {
   const rows = Array.isArray(profiles) ? profiles : [];
