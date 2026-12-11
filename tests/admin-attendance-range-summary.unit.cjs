@@ -50,3 +50,12 @@ test('empty sessions and records still return zero-valued rows for the whole cla
     assert.equal(item.studentRecords.length, 0);
   }
 });
+
+test('date-range summary uses paginated reads for students, sessions, and attendance records', () => {
+  const overviewStart = source.indexOf('async function loadAttendanceWeeklyOverview()');
+  const overviewEnd = source.indexOf('// 在原有出缺席管理頁面', overviewStart);
+  const overview = source.slice(overviewStart, overviewEnd);
+  assert.match(overview, /fetchAllRows\(\(\) => db\.from\("students"\)/);
+  assert.match(overview, /fetchAllRows\(\(\) => db\.from\("attendance_sessions"\)/);
+  assert.match(overview, /fetchAllRows\(\(\) => db\.from\("attendance_records"\)/);
+});
