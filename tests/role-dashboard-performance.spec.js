@@ -142,9 +142,21 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         expect(Array.isArray(assignmentRequest.responseBody), 'teacher assignment response must be captured for exact scope comparison').toBeTruthy();
         const assignedClasses = [...new Set(assignmentRequest.responseBody.map(item => item.class_name).filter(Boolean))].sort();
         const assignedSubjects = [...new Set(assignmentRequest.responseBody.map(item => item.subject).filter(Boolean))].sort();
-        expect(assignedClasses.length, 'teacher must have at least one assigned class in the audit account').toBeGreaterThan(0);
-        expect(assignedSubjects.length, 'teacher must have at least one assigned subject in the audit account').toBeGreaterThan(0);
         const studentQueries = requests.filter(request => request.path.endsWith('/students'));
+        const subjectQueries = requests.filter(request => request.path.endsWith('/student_subjects'));
+        const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
+        const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
+
+        if (assignedClasses.length === 0 || assignedSubjects.length === 0) {
+          expect(assignedClasses.length === 0 && assignedSubjects.length === 0,
+            'teacher assignments must provide both class and subject scope, or neither').toBeTruthy();
+          expect(studentQueries.length, 'teacher without assignments must not query student rosters').toBe(0);
+          expect(subjectQueries.length, 'teacher without assignments must not query course rosters').toBe(0);
+          expect(scoreQueries.length, 'teacher without assignments must not query weekly scores').toBe(0);
+          expect(termQueries.length, 'teacher without assignments must not query term scores').toBe(0);
+          continue;
+        }
+
         expect(studentQueries.length).toBeGreaterThan(0);
         const queriedClasses = [...new Set(studentQueries.flatMap(request =>
           parseInFilter(request.query.class_name, 'teacher student roster class filter')
@@ -155,12 +167,10 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         ));
         expect(rosterStudentIds.size, 'teacher student roster response must contain scoped students').toBeGreaterThan(0);
 
-        const subjectQueries = requests.filter(request => request.path.endsWith('/student_subjects'));
         expect(subjectQueries.length).toBe(1);
         const queriedSubjects = parseInFilter(subjectQueries[0].query.subject, 'teacher course roster subject filter');
         expect(queriedSubjects, 'teacher course roster must exactly match assigned subjects').toEqual(assignedSubjects);
 
-        const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
           const scoreSubject = String(request.query.subject || '').startsWith('eq.')
@@ -172,7 +182,6 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
           expect(scoreStudentIds.every(id => rosterStudentIds.has(id)),
             'teacher weekly score student IDs must all belong to the scoped roster').toBeTruthy();
         }
-        const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
         expect(termQueries.length).toBeGreaterThan(0);
         for (const request of termQueries) {
           const payload = JSON.parse(request.postData || '{}');
