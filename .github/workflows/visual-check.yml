@@ -51,6 +51,7 @@ jobs:
           node --check tests/weekly-score-pre-registration.unit.cjs
           node --check tests/weekly-score-completion-reset.unit.cjs
           node --check tests/session-cache-reset.unit.cjs
+          node --check tests/weekly-review-attendance-cache.unit.cjs
           node --check tests/login-events.unit.cjs
           node --check tests/weekly-score-entry-sort.unit.cjs
           node --check tests/overview-default-exam.unit.cjs
@@ -245,6 +246,8 @@ jobs:
         run: npm run test:admin-tab-state
       - name: Run admin page data cache regression tests
         run: npm run test:admin-page-data-cache
+      - name: Run weekly review attendance cache invalidation tests
+        run: npm run test:weekly-review-attendance-cache
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test
