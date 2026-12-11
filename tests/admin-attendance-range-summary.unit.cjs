@@ -180,3 +180,13 @@ test('red attendance alerts use font weight 600 and only late-minute numerals ar
   assert.match(markup, /"<strong class='attendance-weekly-alert'>" \+ Number\(record\.late_minutes\) \+ "<\/strong> 分鐘"/);
   assert.doesNotMatch(markup, /Number\(record\.late_minutes\) \+ " 分鐘<\/strong>/);
 });
+
+test('students with zero exceptions render a static non-clickable row with no empty detail message', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /if \(!exceptionRecords\.length\)\s*\{\s*return "<div class='attendance-weekly-student"[\s\S]*?attendance-weekly-student-static-row/);
+  assert.match(markup, /if \(!exceptionRecords\.length\)[\s\S]*?return "<div class='attendance-weekly-student"[\s\S]*?\}\s*return "<details class='attendance-weekly-student/);
+  assert.doesNotMatch(markup, /此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄/);
+  assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row/);
+});
