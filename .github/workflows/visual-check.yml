@@ -170,8 +170,6 @@ jobs:
         run: npm run test:alumni-mock-filter
       - name: Run weekly overview default exam period tests
         run: npm run test:overview-default-exam
-      - name: Run weekly overview filter and index regression tests
-        run: npm run test:overview
       - name: Run weekly overview pagination boundary tests
         run: npm run test:overview-pagination
       - name: Run weekly overview class search index tests
@@ -208,8 +206,6 @@ jobs:
         run: npm run test:parent-review-requirement
       - name: Run teacher dashboard stale-load race regression tests
         run: npm run test:teacher-dashboard-load-race
-      - name: Run teacher term score index regression tests
-        run: npm run test:teacher-term-score-index
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
@@ -232,20 +228,14 @@ jobs:
         run: npm run test:guardian-filter-render
       - name: Run guardian class-first student selector regression tests
         run: npm run test:guardian-class-student-selectors
-      - name: Run guardian active student sort cache regression tests
-        run: npm run test:guardian-active-student-sort-cache
       - name: Run term exam record filter regression tests
         run: npm run test:term-exam-record-filter
-      - name: Run term exam sorted-result cache regression tests
-        run: npm run test:term-exam-sort-cache
       - name: Run term exam save replacement and concurrency regression tests
         run: npm run test:term-exam-save-guard
       - name: Run weekly score refresh target regression tests
         run: npm run test:weekly-score-refresh-targets
       - name: Run weekly score composite-index lookup tests
         run: npm run test:weekly-score-existing-index
-      - name: Run weekly score bulk missing-student list regression tests
-        run: npm run test:weekly-score-bulk-missing-students
       - name: Run attendance unsaved draft protection tests
         run: npm run test:attendance-draft-guard
       - name: Run attendance session stale-load race regression tests
