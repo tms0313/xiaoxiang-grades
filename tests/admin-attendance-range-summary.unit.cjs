@@ -71,12 +71,12 @@ test('attendance range filter uses the same two-click calendar range picker as w
 
 test('each student row always displays aligned late, leave, and unchecked metrics including zero', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /遲到 <strong" \+ \(summary\.lateTotal > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.lateTotal \+ "<\/strong> 分鐘/);
   assert.match(markup, /請假 <strong" \+ \(summary\.leaveCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.leaveCount \+ "<\/strong> 次/);
   assert.match(markup, /未打卡 <strong" \+ \(summary\.uncheckedCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.uncheckedCount \+ "<\/strong> 次/);
-  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
+  assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
   assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
   assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
   assert.match(source, /attendance-weekly-stat strong\{font-weight:600;color:#263445\}/);
@@ -104,12 +104,14 @@ test('student detail rows include only late, unchecked, leave, or absent records
 
 test('student detail renderer filters normal on-time checked-in sessions', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /studentRecords\.filter\(isAttendanceExceptionRecord\)/);
   assert.match(markup, /exceptionRecords\.map\(record =>/);
   assert.match(markup, /exceptionRecords\.length/);
-  assert.match(markup, /沒有遲到、未打卡或請假紀錄/);
+  assert.match(markup, /if \(!exceptionRecords\.length\)/);
+  assert.match(markup, /attendance-weekly-student-static-row/);
+  assert.doesNotMatch(markup, /沒有遲到、未打卡或請假紀錄/);
   assert.match(markup, /summary\.leaveCount > 0/);
 });
 
@@ -124,7 +126,7 @@ test('attendance date calendar keeps its click inside while rerendering the firs
 
 test('student summary uses more generous metric spacing and highlights only non-zero values', () => {
   const renderStart = source.indexOf('const cards = summaries.map');
-  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
   const markup = source.slice(renderStart, renderEnd);
   assert.match(markup, /summary\.lateTotal > 0 \? " class='is-alert'"/);
   assert.match(markup, /summary\.leaveCount > 0 \? " class='is-alert'"/);
@@ -134,4 +136,59 @@ test('student summary uses more generous metric spacing and highlights only non-
   assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
   assert.match(source, /font-weight:600;color:#263445/);
   assert.match(source, /strong\.is-alert\{color:#c62828\}/);
+});
+
+test('student exception detail table shows date, subject, attendance, late, and check-in without time', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /<th>日期<\/th><th>科目<\/th><th>出勤<\/th><th>遲到<\/th><th>打卡<\/th>/);
+  assert.doesNotMatch(markup, /<th>時間<\/th>/);
+  assert.match(markup, /formatDate\(record\.session\.session_date\)[\s\S]*record\.session\.subject[\s\S]*status[\s\S]*late[\s\S]*checkin/);
+  assert.doesNotMatch(markup, /record\.session\.start_time/);
+});
+
+test('attendance range student list omits the overall period and class-wide totals banner', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.doesNotMatch(source, /統計期間：/);
+  assert.doesNotMatch(source, /全班遲到合計/);
+  assert.doesNotMatch(source, /未打卡合計/);
+  assert.match(source, /host\.innerHTML =\s*\(summaries\.length \? cards/);
+});
+
+test('student exception detail labels leave records simply as 請假', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /attendance_status === "leave" \|\| record\.attendance_status === "absent" \? "請假" : "出席"/);
+  assert.doesNotMatch(markup, /請假／缺席|請假\/缺席/);
+});
+
+test('attendance range filter label is 日期區間, not 考試日期區間', () => {
+  const renderStart = source.indexOf('function renderAttendanceWeeklyOverview');
+  const renderEnd = source.indexOf('function renderAttendanceManagement', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /<label for='attendanceWeeklyDateRangeDisplay'>日期區間<\/label>/);
+  assert.doesNotMatch(markup, /考試日期區間/);
+});
+
+test('red attendance alerts use font weight 600 and only late-minute numerals are bold', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(source, /attendance-weekly-alert\{color:#c62828;font-weight:600\}/);
+  assert.match(markup, /"<strong class='attendance-weekly-alert'>" \+ Number\(record\.late_minutes\) \+ "<\/strong> 分鐘"/);
+  assert.doesNotMatch(markup, /Number\(record\.late_minutes\) \+ " 分鐘<\/strong>/);
+});
+
+test('students with zero exceptions render a static non-clickable row with no empty detail message', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /if \(!exceptionRecords\.length\)\s*\{\s*return "<div class='attendance-weekly-student"[\s\S]*?attendance-weekly-student-static-row/);
+  assert.match(markup, /if \(!exceptionRecords\.length\)[\s\S]*?return "<div class='attendance-weekly-student"[\s\S]*?\}\s*return "<details class='attendance-weekly-student/);
+  assert.doesNotMatch(markup, /此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄/);
+  assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row/);
 });
