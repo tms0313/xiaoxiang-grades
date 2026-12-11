@@ -1,0 +1,95 @@
+const { test, expect } = require('@playwright/test');
+
+const ROLES = [
+  { role: 'parent', email: process.env.FONT_AUDIT_PARENT_EMAIL, password: process.env.FONT_AUDIT_PARENT_PASSWORD, render: 'renderParentDashboard' },
+  { role: 'teacher', email: process.env.FONT_AUDIT_TEACHER_EMAIL, password: process.env.FONT_AUDIT_TEACHER_PASSWORD, render: 'renderTeacherDashboard' }
+];
+
+function attachRestRecorder(page) {
+  const records = [];
+  const byRequest = new Map();
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (!url.pathname.includes('/rest/v1/')) return;
+    const record = { path: url.pathname, method: request.method(), startedAt: Date.now(), durationMs: null, status: null, error: null };
+    records.push(record);
+    byRequest.set(request, record);
+  });
+  page.on('response', response => {
+    const record = byRequest.get(response.request());
+    if (record) record.status = response.status();
+  });
+  page.on('requestfinished', request => {
+    const record = byRequest.get(request);
+    if (record) record.durationMs = Date.now() - record.startedAt;
+  });
+  page.on('requestfailed', request => {
+    const record = byRequest.get(request);
+    if (record) {
+      record.durationMs = Date.now() - record.startedAt;
+      record.error = request.failure()?.errorText || 'request failed';
+    }
+  });
+  return {
+    mark: () => records.length,
+    snapshot: start => records.slice(start).map(({ path, method, durationMs, status, error }) => ({ path, method, durationMs, status, error }))
+  };
+}
+
+test('teacher and parent dashboard REST request baselines', async ({ browser }) => {
+  test.setTimeout(180000);
+  const missing = ROLES.filter(item => !item.email || !item.password).map(item => item.role);
+  expect(missing, 'Parent and teacher performance audit secrets must be configured').toEqual([]);
+
+  const results = [];
+  for (const item of ROLES) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const recorder = attachRestRecorder(page);
+    try {
+      await page.goto('/?automation-audit=1');
+      await expect(page.locator('#loginForm')).toBeVisible();
+      await page.locator('#email').fill(item.email);
+      await page.locator('#password').fill(item.password);
+      const initialStart = recorder.mark();
+      const initialStartedAt = Date.now();
+      await page.getByRole('button', { name: '登入系統' }).click();
+      await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
+      await expect(page.locator('body')).toHaveClass(new RegExp(item.role === 'parent' ? 'parent-page' : 'teacher-page'), { timeout: 30000 });
+      await expect(page.locator('#appRoot .topbar, #appRoot .dashboard').first()).toBeVisible({ timeout: 30000 });
+      await page.waitForTimeout(1200);
+      const initial = {
+        elapsedMs: Date.now() - initialStartedAt,
+        requests: recorder.snapshot(initialStart)
+      };
+
+      const repeatStart = recorder.mark();
+      const repeatStartedAt = Date.now();
+      await page.evaluate(async renderName => {
+        if (typeof window[renderName] !== 'function') throw new Error('Dashboard render function unavailable: ' + renderName);
+        await window[renderName]();
+      }, item.render);
+      await page.waitForTimeout(300);
+      const repeat = {
+        elapsedMs: Date.now() - repeatStartedAt,
+        requests: recorder.snapshot(repeatStart)
+      };
+
+      results.push({ role: item.role, initial, repeatRender: repeat });
+    } finally {
+      await context.close();
+    }
+  }
+
+  const report = { auditedAt: new Date().toISOString(), viewport: { width: 1440, height: 1000 }, results };
+  console.log('TEACHER AND PARENT DASHBOARD PERFORMANCE', JSON.stringify(report, null, 2));
+  expect(results).toHaveLength(2);
+  for (const result of results) {
+    expect(result.initial.elapsedMs, result.role + ' initial dashboard load should settle within 30 seconds').toBeLessThan(30000);
+    expect(result.initial.requests.every(request => request.status === 200 && !request.error),
+      result.role + ' initial dashboard REST requests should succeed').toBeTruthy();
+    expect(result.repeatRender.elapsedMs, result.role + ' repeated render should settle within 30 seconds').toBeLessThan(30000);
+    expect(result.repeatRender.requests.every(request => request.status === 200 && !request.error),
+      result.role + ' repeated dashboard REST requests should succeed').toBeTruthy();
+  }
+});
