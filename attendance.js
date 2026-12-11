@@ -538,11 +538,7 @@ async function loadAttendanceWeeklyOverview() {
         (exceptionRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄。</div>") +
       "</div></details>";
   }).join("");
-  const totalLate = summaries.reduce((sum, item) => sum + item.lateTotal, 0);
-  const totalUnchecked = summaries.reduce((sum, item) => sum + item.uncheckedCount, 0);
   host.innerHTML =
-    "<p class='muted'>統計期間：" + attendanceEscape(formatDate(startDate)) + " ～ " + attendanceEscape(formatDate(endDate)) +
-    "｜全班遲到合計 " + totalLate + " 分鐘｜未打卡合計 " + totalUnchecked + " 次</p>" +
     (summaries.length ? cards : "<div class='empty'>此班目前沒有啟用中的學生。</div>");
 }
 
