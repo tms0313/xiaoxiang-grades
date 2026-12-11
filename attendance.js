@@ -429,6 +429,14 @@ function summarizeAttendanceRangeByStudent(students, sessions, records) {
   });
 }
 
+function isAttendanceExceptionRecord(record) {
+  if (!record) return false;
+  if (record.attendance_status === "leave" || record.attendance_status === "absent") return true;
+  if (record.attendance_status !== "normal") return false;
+  return Math.max(0, Number(record.late_minutes) || 0) > 0 ||
+    record.checkin_status === "not_checked_in";
+}
+
 function renderAttendanceWeeklyOverview() {
   const host = document.getElementById("attendanceWeeklyOverview");
   if (!host) return;
@@ -506,7 +514,8 @@ async function loadAttendanceWeeklyOverview() {
   const summaries = summarizeAttendanceRangeByStudent(students, sessions, records);
   const cards = summaries.map(summary => {
     const studentRecords = summary.studentRecords;
-    const detailRows = studentRecords.map(record => {
+    const exceptionRecords = studentRecords.filter(isAttendanceExceptionRecord);
+    const detailRows = exceptionRecords.map(record => {
       const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假／缺席" : "出席";
       const late = record.attendance_status === "normal" && Number(record.late_minutes || 0) > 0
         ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + " 分鐘</strong>" : "0 分鐘";
@@ -514,7 +523,7 @@ async function loadAttendanceWeeklyOverview() {
         ? "<strong class='attendance-weekly-alert'>未打卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
       return "<tr><td>" + attendanceEscape(formatDate(record.session.session_date)) + "</td><td>" + attendanceEscape(record.session.start_time) + "</td><td>" + attendanceEscape(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
     }).join("");
-    const hasAlert = summary.lateTotal > 0 || summary.uncheckedCount > 0;
+    const hasAlert = summary.lateTotal > 0 || summary.uncheckedCount > 0 || summary.leaveCount > 0;
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
       "<summary><span class='attendance-weekly-student-name'>" + attendanceEscape(summary.student.student_code) + "　" + attendanceEscape(summary.student.full_name) + "</span>" +
       "<span class='attendance-weekly-student-summary'>" +
@@ -523,7 +532,7 @@ async function loadAttendanceWeeklyOverview() {
         "<span class='attendance-weekly-stat'>未打卡 <strong>" + summary.uncheckedCount + "</strong> 次</span>" +
       "</span></summary>" +
       "<div class='attendance-weekly-details'>" +
-        (studentRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此日期範圍內沒有出缺席紀錄。</div>") +
+        (exceptionRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄。</div>") +
       "</div></details>";
   }).join("");
   const totalLate = summaries.reduce((sum, item) => sum + item.lateTotal, 0);
