@@ -249,8 +249,10 @@ function renderAttendanceCalendar(errorText) {
 async function loadAttendanceCalendarMarks() {
   const requestId = ++attendanceCalendarRequestId;
   const range = attendanceCalendarMonthRange(attendanceCalendarMonth);
+  // 管理員可讀取課堂及其出缺席紀錄；透過 FK 巢狀查詢一次取得有紀錄的日期，
+  // 避免先查課堂、再依 session IDs 查紀錄的連續兩次網路往返。
   const sessionsResult = await db.from("attendance_sessions")
-    .select("id,session_date")
+    .select("id,session_date,attendance_records(id)")
     .gte("session_date", range.first)
     .lte("session_date", range.last);
   if (requestId !== attendanceCalendarRequestId) return;
@@ -259,22 +261,9 @@ async function loadAttendanceCalendarMarks() {
     return;
   }
   const sessions = sessionsResult.data || [];
-  if (!sessions.length) {
-    attendanceCalendarMarkedDates = new Set();
-    renderAttendanceCalendar();
-    return;
-  }
-  const recordsResult = await db.from("attendance_records")
-    .select("session_id")
-    .in("session_id", sessions.map(item => item.id));
-  if (requestId !== attendanceCalendarRequestId) return;
-  if (recordsResult.error) {
-    renderAttendanceCalendar("日期紀錄讀取失敗：" + recordsResult.error.message);
-    return;
-  }
-  const recordedSessionIds = new Set((recordsResult.data || []).map(item => String(item.session_id)));
   attendanceCalendarMarkedDates = new Set(
-    sessions.filter(item => recordedSessionIds.has(String(item.id))).map(item => item.session_date)
+    sessions.filter(item => Array.isArray(item.attendance_records) && item.attendance_records.length > 0)
+      .map(item => item.session_date)
   );
   renderAttendanceCalendar();
 }
