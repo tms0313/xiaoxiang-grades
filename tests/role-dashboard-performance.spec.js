@@ -9,17 +9,23 @@ function attachRestRecorder(page) {
   const records = [];
   const byRequest = new Map();
   const pending = new Set();
+  const responseParses = new Set();
   page.on('request', request => {
     const url = new URL(request.url());
     if (!url.pathname.includes('/rest/v1/')) return;
-    const record = { path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams.entries()), postData: request.postData(), startedAt: Date.now(), durationMs: null, status: null, error: null };
+    const record = { path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams.entries()), postData: request.postData(), responseBody: null, startedAt: Date.now(), durationMs: null, status: null, error: null };
     records.push(record);
     byRequest.set(request, record);
     pending.add(request);
   });
   page.on('response', response => {
     const record = byRequest.get(response.request());
-    if (record) record.status = response.status();
+    if (record) {
+      record.status = response.status();
+      const parse = response.json().then(body => { record.responseBody = body; }).catch(() => {});
+      responseParses.add(parse);
+      parse.finally(() => responseParses.delete(parse));
+    }
   });
   page.on('requestfinished', request => {
     const record = byRequest.get(request);
@@ -36,13 +42,13 @@ function attachRestRecorder(page) {
   });
   return {
     mark: () => records.length,
-    snapshot: start => records.slice(start).map(({ path, method, query, postData, durationMs, status, error }) => ({ path, method, query, postData, durationMs, status, error })),
+    snapshot: start => records.slice(start).map(({ path, method, query, postData, responseBody, durationMs, status, error }) => ({ path, method, query, postData, responseBody, durationMs, status, error })),
     waitForIdle: async (timeoutMs = 15000) => {
       const deadline = Date.now() + timeoutMs;
-      while (pending.size && Date.now() < deadline) {
+      while ((pending.size || responseParses.size) && Date.now() < deadline) {
         await new Promise(resolve => setTimeout(resolve, 50));
       }
-      return pending.size;
+      return pending.size + responseParses.size;
     }
   };
 }
@@ -119,6 +125,12 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         const requests = sample.requests;
         expect(requests.filter(request => request.path.endsWith('/teacher_assignments')).length,
           'teacher ' + phase + ' render must refresh the assignment scope').toBe(1);
+        const assignmentRequest = requests.find(request => request.path.endsWith('/teacher_assignments'));
+        expect(Array.isArray(assignmentRequest.responseBody), 'teacher assignment response must be captured for exact scope comparison').toBeTruthy();
+        const assignedClasses = [...new Set(assignmentRequest.responseBody.map(item => item.class_name).filter(Boolean))].sort();
+        const assignedSubjects = [...new Set(assignmentRequest.responseBody.map(item => item.subject).filter(Boolean))].sort();
+        expect(assignedClasses.length, 'teacher must have at least one assigned class in the audit account').toBeGreaterThan(0);
+        expect(assignedSubjects.length, 'teacher must have at least one assigned subject in the audit account').toBeGreaterThan(0);
         const studentQueries = requests.filter(request => request.path.endsWith('/students'));
         expect(studentQueries.length).toBeGreaterThan(0);
         for (const request of studentQueries) {
@@ -130,7 +142,7 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
-          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();
+          expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();\n          expect(assignedSubjects).toContain(request.query.subject.slice(3));
           expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\./);
         }
         const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
