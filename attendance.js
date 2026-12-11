@@ -186,7 +186,7 @@ function attendanceInjectStyles() {
     ".attendance-weekly-stat{white-space:nowrap}",
     ".attendance-weekly-stat strong{font-weight:600;color:#263445}" +
     ".attendance-weekly-stat strong.is-alert{color:#c62828}",
-    ".attendance-weekly-alert{color:#c62828;font-weight:400}",
+    ".attendance-weekly-alert{color:#c62828;font-weight:600}",
     ".attendance-weekly-details{padding:0 10px 10px}",
     ".attendance-weekly-detail-table{width:100%;min-width:560px;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
@@ -521,7 +521,7 @@ async function loadAttendanceWeeklyOverview() {
     const detailRows = exceptionRecords.map(record => {
       const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假" : "出席";
       const late = record.attendance_status === "normal" && Number(record.late_minutes || 0) > 0
-        ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + " 分鐘</strong>" : "0 分鐘";
+        ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + "</strong> 分鐘" : "0 分鐘";
       const checkin = record.attendance_status !== "normal" ? "—" : record.checkin_status === "not_checked_in"
         ? "<strong class='attendance-weekly-alert'>未打卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
       return "<tr><td>" + attendanceEscape(formatDate(record.session.session_date)) + "</td><td>" + attendanceEscape(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
