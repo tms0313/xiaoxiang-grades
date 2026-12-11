@@ -79,7 +79,6 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
       await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
       await expect(page.locator('body')).toHaveClass(new RegExp(item.role === 'parent' ? 'parent-page' : 'teacher-page'), { timeout: 30000 });
       await expect(page.locator('#appRoot .topbar, #appRoot .dashboard').first()).toBeVisible({ timeout: 30000 });
-      await page.waitForTimeout(1200);
       const initialPending = await recorder.waitForIdle();
       const initial = {
         pendingRequestsAtCapture: initialPending,
