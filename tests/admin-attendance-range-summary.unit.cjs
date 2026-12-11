@@ -135,3 +135,13 @@ test('student summary uses more generous metric spacing and highlights only non-
   assert.match(source, /font-weight:600;color:#263445/);
   assert.match(source, /strong\.is-alert\{color:#c62828\}/);
 });
+
+test('student exception detail table shows date, subject, attendance, late, and check-in without time', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /<th>日期<\/th><th>科目<\/th><th>出勤<\/th><th>遲到<\/th><th>打卡<\/th>/);
+  assert.doesNotMatch(markup, /<th>時間<\/th>/);
+  assert.match(markup, /formatDate\(record\.session\.session_date\)[\s\S]*record\.session\.subject[\s\S]*status[\s\S]*late[\s\S]*checkin/);
+  assert.doesNotMatch(markup, /record\.session\.start_time/);
+});
