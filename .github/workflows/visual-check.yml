@@ -213,6 +213,8 @@ jobs:
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
         run: npm run test:low-score-role-styles
+      - name: Run admin attendance date-range summary regression tests
+        run: npm run test:admin-attendance-range-summary
       - name: Run attendance record validation regression tests
         run: npm run test:attendance-record-validation
       - name: Run attendance schedule toggle regression tests
