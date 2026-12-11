@@ -51,27 +51,39 @@
       });
     };
 
-    const linksResult = await db.from("guardian_students")
-      .select("student_id").eq("guardian_id", currentUser.id);
-    if (linksResult.error) {
+    // 家長首頁已載入綁定學生與學生名冊時直接重用，避免重複 REST 查詢。
+    const dashboardCache = window.parentDashboardStudentCache;
+    let parentStudents = null;
+    if (dashboardCache && String(dashboardCache.guardianId) === String(currentUser.id)) {
+      parentStudents = dashboardCache.students || [];
+    } else {
+      const linksResult = await db.from("guardian_students")
+        .select("student_id").eq("guardian_id", currentUser.id);
+      if (linksResult.error) {
+        resetLoadingSections();
+        console.error("讀取每月出席檢閱綁定資料失敗：", linksResult.error);
+        return;
+      }
+      const ids = (linksResult.data || []).map(item => item.student_id);
+      if (!ids.length) {
+        resetLoadingSections();
+        return;
+      }
+      const studentsResult = await db.from("students")
+        .select("id, student_code, full_name, class_name")
+        .in("id", ids).order("student_code");
+      if (studentsResult.error) {
+        resetLoadingSections();
+        console.error("讀取每月出席檢閱學生資料失敗：", studentsResult.error);
+        return;
+      }
+      parentStudents = studentsResult.data || [];
+    }
+    if (!parentStudents.length) {
       resetLoadingSections();
-      console.error("讀取每月出席檢閱綁定資料失敗：", linksResult.error);
       return;
     }
-    const ids = (linksResult.data || []).map(item => item.student_id);
-    if (!ids.length) {
-      resetLoadingSections();
-      return;
-    }
-    const studentsResult = await db.from("students")
-      .select("id, student_code, full_name, class_name")
-      .in("id", ids).order("student_code");
-    if (studentsResult.error) {
-      resetLoadingSections();
-      console.error("讀取每月出席檢閱學生資料失敗：", studentsResult.error);
-      return;
-    }
-    const studentByKey = new Map((studentsResult.data || []).map(student => [
+    const studentByKey = new Map(parentStudents.map(student => [
       String(student.full_name) + "|" + String(student.class_name), student
     ]));
 
