@@ -519,7 +519,7 @@ async function loadAttendanceWeeklyOverview() {
     const studentRecords = summary.studentRecords;
     const exceptionRecords = studentRecords.filter(isAttendanceExceptionRecord);
     const detailRows = exceptionRecords.map(record => {
-      const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假／缺席" : "出席";
+      const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假" : "出席";
       const late = record.attendance_status === "normal" && Number(record.late_minutes || 0) > 0
         ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + " 分鐘</strong>" : "0 分鐘";
       const checkin = record.attendance_status !== "normal" ? "—" : record.checkin_status === "not_checked_in"
