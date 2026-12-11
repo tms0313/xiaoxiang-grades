@@ -450,7 +450,7 @@ function renderAttendanceWeeklyOverview() {
     "<div class='attendance-weekly-overview'>" +
       "<h3>遲到／未打卡統計</h3>" +
       "<div class='attendance-weekly-filters'>" +
-        "<div class='attendance-weekly-filter attendance-weekly-date-filter'><label for='attendanceWeeklyDateRangeDisplay'>考試日期區間</label>" +
+        "<div class='attendance-weekly-filter attendance-weekly-date-filter'><label for='attendanceWeeklyDateRangeDisplay'>日期區間</label>" +
           "<div class='attendance-weekly-date-range-control'>" +
             "<input id='attendanceWeeklyDateRangeDisplay' type='text' readonly aria-label='選擇統計開始與結束日期' placeholder='請選擇日期區間'>" +
             "<button type='button' id='attendanceWeeklyDateCalendarTrigger' aria-label='開啟日期日曆'>▦</button>" +
