@@ -93,95 +93,12 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   }
 
   async function switchAndMeasure(tab) {
-    const link = page.locator(`#adminTabs [data-tab="${tab.key}"]`);
+    const link = page.locator(\`#adminTabs [data-tab="\${tab.key}"]\`);
     await expect(link).toBeVisible();
     const requestStart = restRequests.length;
     const startedAt = await page.evaluate(() => performance.now());
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`#admin/${tab.key}const { test, expect } = require('@playwright/test');
-const fs = require('fs');
-const { performance } = require('node:perf_hooks');
-
-const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
-
-const TARGET_TABS = [
-  { key: 'scores', label: '週成績登錄' },
-  { key: 'termScores', label: '段考成績登錄' },
-  { key: 'reviews', label: '週考檢閱紀錄' },
-  { key: 'attendance', label: '出缺席管理' },
-  { key: 'students', label: '學生管理' },
-  { key: 'guardians', label: '家長帳號管理' },
-  { key: 'teachers', label: '教師管理' },
-  { key: 'alumni', label: '模考成績' },
-  { key: 'export', label: '成績匯出' },
-  { key: 'logs', label: '登入紀錄' }
-];
-
-test('desktop admin tab first-visit and return performance', async ({ page }) => {
-  test.setTimeout(180000);
-  expect(ADMIN_EMAIL && ADMIN_PASSWORD, 'FONT_AUDIT_ADMIN_EMAIL and FONT_AUDIT_ADMIN_PASSWORD must be configured').toBeTruthy();
-
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  const restRequests = [];
-  const restRequestRecords = new Map();
-  const pendingRestRequests = new Set();
-  page.on('request', request => {
-    const url = new URL(request.url());
-    if (url.pathname.includes('/rest/v1/')) {
-      const record = {
-        path: url.pathname,
-        method: request.method(),
-        durationMs: null,
-        status: null,
-        error: null,
-        startedAt: performance.now()
-      };
-      restRequests.push(record);
-      restRequestRecords.set(request, record);
-      pendingRestRequests.add(request);
-    }
-  });
-  page.on('response', response => {
-    const record = restRequestRecords.get(response.request());
-    if (record) record.status = response.status();
-  });
-  page.on('requestfinished', request => {
-    const record = restRequestRecords.get(request);
-    if (record) record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
-    pendingRestRequests.delete(request);
-  });
-  page.on('requestfailed', request => {
-    const record = restRequestRecords.get(request);
-    if (record) {
-      record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
-      record.error = request.failure()?.errorText || 'request failed';
-    }
-    pendingRestRequests.delete(request);
-  });
-
-  await page.goto('/?automation-admin-tab-performance=1');
-  await expect(page.locator('#loginForm')).toBeVisible();
-  await page.locator('#email').fill(ADMIN_EMAIL);
-  await page.locator('#password').fill(ADMIN_PASSWORD);
-  await page.getByRole('button', { name: '登入系統' }).click();
-  await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
-  await expect(page.locator('#adminTabs')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('#adminContent')).toBeVisible();
-
-  // 等待管理員初始資料載入完成，將九組平行查詢的實際耗時與資料筆數寫入報告。
-  await page.waitForFunction(() =>
-    typeof adminDataLoadMetrics !== 'undefined' &&
-    adminDataLoadMetrics &&
-    Array.isArray(adminDataLoadMetrics.queryBreakdown)
-  , null, { timeout: 30000 });
-  const initialAdminLoad = await page.evaluate(() =>
-    JSON.parse(JSON.stringify(adminDataLoadMetrics))
-  );
-
-  const results = [];
-
-));
+    await expect(page).toHaveURL(new RegExp(\`#admin/\${tab.key}$\`));
     await expect(page.locator('#adminContent')).toBeVisible();
     await waitForRestIdle();
     const contentLength = (await page.locator('#adminContent').innerText()).trim().length;
