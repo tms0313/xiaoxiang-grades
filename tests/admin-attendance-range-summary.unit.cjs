@@ -1,0 +1,52 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const start = source.indexOf('function summarizeAttendanceRangeByStudent(');
+const end = source.indexOf('\nfunction renderAttendanceWeeklyOverview()', start);
+assert.ok(start >= 0 && end > start, 'attendance range summary helper must exist');
+const sandbox = {};
+vm.runInNewContext(source.slice(start, end) + '\nglobalThis.summarize = summarizeAttendanceRangeByStudent;', sandbox);
+
+test('summarizes late minutes and unchecked check-ins for every class student', () => {
+  const students = [
+    { id: 's1', full_name: '甲' },
+    { id: 's2', full_name: '乙' },
+    { id: 's3', full_name: '丙' }
+  ];
+  const sessions = [
+    { id: 'a', session_date: '2026-12-01', start_time: '18:00' },
+    { id: 'b', session_date: '2026-12-03', start_time: '19:00' }
+  ];
+  const records = [
+    { session_id: 'a', student_id: 's1', attendance_status: 'normal', late_minutes: 8, checkin_status: 'not_checked_in' },
+    { session_id: 'b', student_id: 's1', attendance_status: 'normal', late_minutes: 5, checkin_status: 'checked_in' },
+    { session_id: 'a', student_id: 's2', attendance_status: 'leave', late_minutes: 0, checkin_status: null },
+    { session_id: 'b', student_id: 's2', attendance_status: 'absent', late_minutes: 0, checkin_status: null },
+    { session_id: 'a', student_id: 's3', attendance_status: 'normal', late_minutes: 0, checkin_status: 'checked_in' },
+    { session_id: 'missing', student_id: 's1', attendance_status: 'normal', late_minutes: 99, checkin_status: 'not_checked_in' }
+  ];
+  const result = sandbox.summarize(students, sessions, records);
+  assert.equal(result.length, 3);
+  assert.equal(result[0].lateTotal, 13);
+  assert.equal(result[0].uncheckedCount, 1);
+  assert.equal(result[1].lateTotal, 0);
+  assert.equal(result[1].uncheckedCount, 0);
+  assert.equal(result[1].leaveCount, 2);
+  assert.equal(result[2].lateTotal, 0);
+  assert.equal(result[2].uncheckedCount, 0);
+  assert.equal(result[2].studentRecords.length, 1);
+});
+
+test('empty sessions and records still return zero-valued rows for the whole class', () => {
+  const result = sandbox.summarize([{ id: 's1' }, { id: 's2' }], [], []);
+  assert.equal(result.length, 2);
+  for (const item of result) {
+    assert.equal(item.lateTotal, 0);
+    assert.equal(item.uncheckedCount, 0);
+    assert.equal(item.studentRecords.length, 0);
+  }
+});
