@@ -81,18 +81,30 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
 
   const results = [];
 
-  async function waitForRestIdle(timeoutMs = 20000) {
+  async function waitForRestIdle(timeoutMs = 20000, quietMs = 300) {
     const deadline = Date.now() + timeoutMs;
-    while (pendingRestRequests.size && Date.now() < deadline) {
+    let idleSince = pendingRestRequests.size ? 0 : Date.now();
+    while (Date.now() < deadline) {
+      if (pendingRestRequests.size) {
+        idleSince = 0;
+      } else if (!idleSince) {
+        idleSince = Date.now();
+      } else if (Date.now() - idleSince >= quietMs) {
+        break;
+      }
       await new Promise(resolve => setTimeout(resolve, 50));
     }
     expect(pendingRestRequests.size, 'REST requests should settle before recording tab timing').toBe(0);
+    expect(idleSince && Date.now() - idleSince >= quietMs,
+      'REST requests should remain idle long enough to include chained requests').toBeTruthy();
     await page.evaluate(() => new Promise(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(resolve))
     ));
   }
 
   async function switchAndMeasure(tab) {
+    // 先排空前一個頁籤可能延遲啟動的後續請求，避免把它算進下一頁的耗時。
+    await waitForRestIdle();
     const link = page.locator(`#adminTabs [data-tab="${tab.key}"]`);
     await expect(link).toBeVisible();
     const requestStart = restRequests.length;
