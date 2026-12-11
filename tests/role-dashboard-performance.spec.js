@@ -8,12 +8,14 @@ const ROLES = [
 function attachRestRecorder(page) {
   const records = [];
   const byRequest = new Map();
+  const pending = new Set();
   page.on('request', request => {
     const url = new URL(request.url());
     if (!url.pathname.includes('/rest/v1/')) return;
     const record = { path: url.pathname, method: request.method(), startedAt: Date.now(), durationMs: null, status: null, error: null };
     records.push(record);
     byRequest.set(request, record);
+    pending.add(request);
   });
   page.on('response', response => {
     const record = byRequest.get(response.request());
@@ -22,6 +24,7 @@ function attachRestRecorder(page) {
   page.on('requestfinished', request => {
     const record = byRequest.get(request);
     if (record) record.durationMs = Date.now() - record.startedAt;
+    pending.delete(request);
   });
   page.on('requestfailed', request => {
     const record = byRequest.get(request);
@@ -29,10 +32,18 @@ function attachRestRecorder(page) {
       record.durationMs = Date.now() - record.startedAt;
       record.error = request.failure()?.errorText || 'request failed';
     }
+    pending.delete(request);
   });
   return {
     mark: () => records.length,
-    snapshot: start => records.slice(start).map(({ path, method, durationMs, status, error }) => ({ path, method, durationMs, status, error }))
+    snapshot: start => records.slice(start).map(({ path, method, durationMs, status, error }) => ({ path, method, durationMs, status, error })),
+    waitForIdle: async (timeoutMs = 15000) => {
+      const deadline = Date.now() + timeoutMs;
+      while (pending.size && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      return pending.size;
+    }
   };
 }
 
@@ -58,7 +69,9 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
       await expect(page.locator('body')).toHaveClass(new RegExp(item.role === 'parent' ? 'parent-page' : 'teacher-page'), { timeout: 30000 });
       await expect(page.locator('#appRoot .topbar, #appRoot .dashboard').first()).toBeVisible({ timeout: 30000 });
       await page.waitForTimeout(1200);
+      const initialPending = await recorder.waitForIdle();
       const initial = {
+        pendingRequestsAtCapture: initialPending,
         elapsedMs: Date.now() - initialStartedAt,
         requests: recorder.snapshot(initialStart)
       };
@@ -69,8 +82,9 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         if (typeof window[renderName] !== 'function') throw new Error('Dashboard render function unavailable: ' + renderName);
         await window[renderName]();
       }, item.render);
-      await page.waitForTimeout(300);
+      const repeatPending = await recorder.waitForIdle();
       const repeat = {
+        pendingRequestsAtCapture: repeatPending,
         elapsedMs: Date.now() - repeatStartedAt,
         requests: recorder.snapshot(repeatStart)
       };
@@ -86,9 +100,11 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
   expect(results).toHaveLength(2);
   for (const result of results) {
     expect(result.initial.elapsedMs, result.role + ' initial dashboard load should settle within 30 seconds').toBeLessThan(30000);
+    expect(result.initial.pendingRequestsAtCapture, result.role + ' initial requests should settle before capture').toBe(0);
     expect(result.initial.requests.every(request => request.status === 200 && !request.error),
       result.role + ' initial dashboard REST requests should succeed').toBeTruthy();
     expect(result.repeatRender.elapsedMs, result.role + ' repeated render should settle within 30 seconds').toBeLessThan(30000);
+    expect(result.repeatRender.pendingRequestsAtCapture, result.role + ' repeated render requests should settle before capture').toBe(0);
     expect(result.repeatRender.requests.every(request => request.status === 200 && !request.error),
       result.role + ' repeated dashboard REST requests should succeed').toBeTruthy();
   }
