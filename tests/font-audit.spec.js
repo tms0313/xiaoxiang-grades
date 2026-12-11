@@ -29,8 +29,16 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const controlRows = [];
   const loginControlRows = [];
   const pageErrors = [];
+  const httpErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') pageErrors.push(msg.text()); });
+  page.on('response', response => {
+    if (response.status() >= 400) {
+      const request = response.request();
+      const url = new URL(response.url());
+      httpErrors.push({ status: response.status(), method: request.method(), resource: url.origin + url.pathname });
+    }
+  });
 
   async function login(email, password) {
     await page.goto('/?automation-audit=1');
@@ -388,5 +396,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
   expect(fontSizeViolations, 'Every visible text element must use 14, 16, 18, 20 or 24px').toEqual([]);
+  console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
+  expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
 });
