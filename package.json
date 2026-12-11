@@ -79,7 +79,8 @@
     "test:parent-monthly-review-button-width": "node --test tests/parent-monthly-review-button-width.unit.cjs",
     "test:parent-review-button-width": "node --test tests/parent-review-button-width.unit.cjs",
     "test:guardian-class-student-selectors": "node --test tests/guardian-class-student-selectors.unit.cjs",
-    "test:role-dashboard-performance": "playwright test tests/role-dashboard-performance.spec.js"
+    "test:role-dashboard-performance": "playwright test tests/role-dashboard-performance.spec.js",
+    "test:weekly-review-attendance-cache": "node --test tests/weekly-review-attendance-cache.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
