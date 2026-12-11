@@ -76,7 +76,7 @@ test('each student row always displays aligned late, leave, and unchecked metric
   assert.match(markup, /遲到 <strong" \+ \(summary\.lateTotal > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.lateTotal \+ "<\/strong> 分鐘/);
   assert.match(markup, /請假 <strong" \+ \(summary\.leaveCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.leaveCount \+ "<\/strong> 次/);
   assert.match(markup, /未打卡 <strong" \+ \(summary\.uncheckedCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.uncheckedCount \+ "<\/strong> 次/);
-  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
+  assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
   assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
   assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
   assert.match(source, /attendance-weekly-stat strong\{font-weight:600;color:#263445\}/);
@@ -109,7 +109,9 @@ test('student detail renderer filters normal on-time checked-in sessions', () =>
   assert.match(markup, /studentRecords\.filter\(isAttendanceExceptionRecord\)/);
   assert.match(markup, /exceptionRecords\.map\(record =>/);
   assert.match(markup, /exceptionRecords\.length/);
-  assert.match(markup, /沒有遲到、未打卡或請假紀錄/);
+  assert.match(markup, /if \(!exceptionRecords\.length\)/);
+  assert.match(markup, /attendance-weekly-student-static-row/);
+  assert.doesNotMatch(markup, /沒有遲到、未打卡或請假紀錄/);
   assert.match(markup, /summary\.leaveCount > 0/);
 });
 
