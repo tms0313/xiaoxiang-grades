@@ -246,6 +246,22 @@ function getDefaultStudentReviewExamId(examList, referenceDate) {
 const STUDENT_REVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
 const studentReviewSortedStudentsCache = new WeakMap();
 
+// 固定免家長檢閱名單：班級與姓名必須同時相符，避免同名學生誤套用。
+const AUTO_COMPLETED_REVIEW_STUDENTS = new Set([
+  "國一班|林佳璇",
+  "國二班|楊子逸",
+  "國二班|陳楀橖",
+  "國二班|王婷瑜",
+  "國二班|董志涵"
+]);
+
+function isStudentAutoReviewCompleted(student) {
+  if (!student) return false;
+  return AUTO_COMPLETED_REVIEW_STUDENTS.has(
+    String(student.class_name || "").trim() + "|" + String(student.full_name || "").trim()
+  );
+}
+
 function getStudentActiveReviewSubjects(studentId) {
   return (Array.isArray(studentSubjectsCache) ? studentSubjectsCache : [])
     .filter(item =>
@@ -492,7 +508,9 @@ async function renderStudentReviewRecords(selectedExamId) {
             attendanceByStudentSession.get(studentId + "\\u0000" + sessionId) === "leave"
           );
         });
-        const record = reviewMap.get(String(student.id));
+        const storedRecord = reviewMap.get(String(student.id));
+        const autoCompleted = isStudentAutoReviewCompleted(student);
+        const record = storedRecord || (autoCompleted ? { reviewed_at: null } : null);
         const reviewStatusLabel = getStudentReviewStatusLabel(record, false, allEnrolledSubjectsOnLeave);
         visibleCount++;
         if (record) reviewedCount++;
@@ -509,7 +527,9 @@ async function renderStudentReviewRecords(selectedExamId) {
           (statusStyles[reviewStatusLabel] || "background:#eef1f5;color:#526174") +
           ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
           escapeHtml(reviewStatusLabel) + "</span>";
-        const reviewedAt = record && record.reviewed_at
+        const reviewedAt = autoCompleted && !storedRecord
+          ? "系統自動完成"
+          : record && record.reviewed_at
           ? new Date(record.reviewed_at).toLocaleString("zh-TW", {
               timeZone: "Asia/Taipei",
               year: "numeric",
