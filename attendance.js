@@ -177,20 +177,21 @@ function attendanceInjectStyles() {
     ".attendance-weekly-date-calendar .attendance-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}",
     ".attendance-weekly-date-calendar button.attendance-calendar-day{appearance:none;-webkit-appearance:none;border-radius:6px;min-width:0;width:100%;min-height:44px;margin:0;padding:0}",
     ".attendance-weekly-date-calendar .attendance-calendar-day.in-range{background:#e7eff8;color:#23466b}",
-    ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:8px;margin:2px 0;overflow:hidden;background:#fff}",
+    ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:8px;margin:6px 0;overflow:hidden;background:#fff}",
     ".attendance-weekly-student.has-alert{border-color:#e4b1b1}",
-    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 8px;cursor:pointer;list-style:none;line-height:1.2}",
+    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:10px 12px;cursor:pointer;list-style:none;line-height:1.35;min-height:44px}",
     ".attendance-weekly-student summary::-webkit-details-marker{display:none}",
     ".attendance-weekly-student-name{font-weight:800;color:#23466b;line-height:1.2}",
-    ".attendance-weekly-student-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:18px;line-height:1.2;color:#4b5d70}",
+    ".attendance-weekly-student-summary{display:flex;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;font-size:18px;line-height:1.35;color:#4b5d70}",
     ".attendance-weekly-stat{white-space:nowrap}",
-    ".attendance-weekly-stat strong{font-weight:700;color:#263445}",
+    ".attendance-weekly-stat strong{font-weight:600;color:#263445}" +
+    ".attendance-weekly-stat strong.is-alert{color:#c62828}",
     ".attendance-weekly-alert{color:#c62828;font-weight:400}",
     ".attendance-weekly-details{padding:0 10px 10px}",
     ".attendance-weekly-detail-table{width:100%;min-width:560px;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
     ".attendance-weekly-detail-table th{background:#f5f7fa;color:#526477}",
-    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:5px 8px;gap:6px}.attendance-weekly-student-summary{font-size:16px;gap:8px}.attendance-weekly-date-calendar{max-width:100%}}",
+    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:9px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
   ].join("");
   document.head.appendChild(style);
 }
@@ -527,9 +528,9 @@ async function loadAttendanceWeeklyOverview() {
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
       "<summary><span class='attendance-weekly-student-name'>" + attendanceEscape(summary.student.student_code) + "　" + attendanceEscape(summary.student.full_name) + "</span>" +
       "<span class='attendance-weekly-student-summary'>" +
-        "<span class='attendance-weekly-stat'>遲到 <strong>" + summary.lateTotal + "</strong> 分鐘</span>" +
-        "<span class='attendance-weekly-stat'>請假 <strong>" + summary.leaveCount + "</strong> 次</span>" +
-        "<span class='attendance-weekly-stat'>未打卡 <strong>" + summary.uncheckedCount + "</strong> 次</span>" +
+        "<span class='attendance-weekly-stat'>遲到 <strong" + (summary.lateTotal > 0 ? " class='is-alert'" : "") + ">" + summary.lateTotal + "</strong> 分鐘</span>" +
+        "<span class='attendance-weekly-stat'>請假 <strong" + (summary.leaveCount > 0 ? " class='is-alert'" : "") + ">" + summary.leaveCount + "</strong> 次</span>" +
+        "<span class='attendance-weekly-stat'>未打卡 <strong" + (summary.uncheckedCount > 0 ? " class='is-alert'" : "") + ">" + summary.uncheckedCount + "</strong> 次</span>" +
       "</span></summary>" +
       "<div class='attendance-weekly-details'>" +
         (exceptionRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄。</div>") +
