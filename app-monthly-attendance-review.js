@@ -100,6 +100,17 @@
         section.dataset.monthlyReviewReady = "";
         continue;
       }
+      if (typeof isStudentAutoReviewCompleted === "function" &&
+          isStudentAutoReviewCompleted(student)) {
+        const completed = document.createElement("div");
+        completed.className = "parent-monthly-review-action";
+        completed.textContent = "已完成" + Number(reportMonth.slice(5, 7)) + "月出席統計檢閱";
+        completed.style.cssText = "margin-top:12px;color:#20683d;font-weight:800";
+        section.appendChild(completed);
+        section.dataset.monthlyReviewReady = "true";
+        continue;
+      }
+
       const existingActions = section.querySelectorAll(".parent-monthly-review-action");
       if (existingActions.length) {
         // 舊版重複 observer 可能已留下多個操作列；保留第一個並清除其餘項目。
@@ -296,7 +307,10 @@
         activeStudents.forEach(student => {
           if (selectedClass && student.class_name !== selectedClass) return;
           visibleCount++;
-          const record = cachedReviewMap.get(String(student.id));
+          const storedRecord = cachedReviewMap.get(String(student.id));
+          const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
+            isStudentAutoReviewCompleted(student);
+          const record = storedRecord || (autoCompleted ? { reviewed_at: null } : null);
           if (record) reviewedCount++;
           const statusLabel = record ? "已檢閱" : "尚未檢閱";
           const statusStyle = record
@@ -305,7 +319,9 @@
           const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
             statusStyle + ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
             escapeHtml(statusLabel) + "</span>";
-          const reviewedAt = record ? formatReviewedAt(record.reviewed_at) : "—";
+          const reviewedAt = autoCompleted && !storedRecord
+            ? "系統自動完成"
+            : record ? formatReviewedAt(record.reviewed_at) : "—";
           rows.push("<tr>" +
             "<td>" + escapeHtml(student.class_name || "—") + "</td>" +
             "<td>" + escapeHtml(student.student_code || "—") + "</td>" +
