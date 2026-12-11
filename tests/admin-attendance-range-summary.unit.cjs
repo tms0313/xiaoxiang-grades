@@ -192,3 +192,9 @@ test('students with zero exceptions render a static non-clickable row with no em
   assert.doesNotMatch(markup, /此學生在選定日期範圍內沒有遲到、未打卡或請假紀錄/);
   assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row/);
 });
+
+test('student exception detail table narrows date column and evenly spaces the other four columns', () => {
+  assert.match(source, /attendance-weekly-detail-table\{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse\}/);
+  assert.match(source, /<colgroup><col style='width:22%'><col style='width:19\.5%'><col style='width:19\.5%'><col style='width:19\.5%'><col style='width:19\.5%'><\/colgroup>/);
+  assert.match(source, /<th>日期<\/th><th>科目<\/th><th>出勤<\/th><th>遲到<\/th><th>打卡<\/th>/);
+});
