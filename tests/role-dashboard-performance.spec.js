@@ -122,16 +122,16 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         const studentQueries = requests.filter(request => request.path.endsWith('/students'));
         expect(studentQueries.length).toBeGreaterThan(0);
         for (const request of studentQueries) {
-          expect(request.query.class_name, 'teacher student roster must be restricted to assigned classes').toMatch(/^in\\./);
+          expect(request.query.class_name, 'teacher student roster must be restricted to assigned classes').toMatch(/^in\./);
         }
         const subjectQueries = requests.filter(request => request.path.endsWith('/student_subjects'));
         expect(subjectQueries.length).toBe(1);
-        expect(subjectQueries[0].query.subject, 'teacher course roster must be restricted to assigned subjects').toMatch(/^in\\./);
+        expect(subjectQueries[0].query.subject, 'teacher course roster must be restricted to assigned subjects').toMatch(/^in\./);
         const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
           expect(request.query.subject, 'teacher weekly scores must be filtered by subject').toBeTruthy();
-          expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\\./);
+          expect(request.query.student_id, 'teacher weekly scores must be filtered by permitted student IDs').toMatch(/^in\./);
         }
         const termQueries = requests.filter(request => request.path.endsWith('/rpc/get_teacher_term_exam_scores'));
         expect(termQueries.length).toBeGreaterThan(0);
