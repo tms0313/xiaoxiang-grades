@@ -129,7 +129,9 @@ test('student summary uses more generous metric spacing and highlights only non-
   assert.match(markup, /summary\.lateTotal > 0 \? " class='is-alert'"/);
   assert.match(markup, /summary\.leaveCount > 0 \? " class='is-alert'"/);
   assert.match(markup, /summary\.uncheckedCount > 0 \? " class='is-alert'"/);
-  assert.match(source, /column-gap:24px;row-gap:8px;padding:10px 12px/);
+  assert.match(source, /column-gap:24px;row-gap:8px;padding:8px 10px/);
+  assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
+  assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
   assert.match(source, /font-weight:600;color:#263445/);
   assert.match(source, /strong\.is-alert\{color:#c62828\}/);
 });
