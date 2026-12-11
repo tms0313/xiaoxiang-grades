@@ -155,7 +155,10 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
         const scoreQueries = requests.filter(request => request.path.endsWith('/scores'));
         expect(scoreQueries.length).toBeGreaterThan(0);
         for (const request of scoreQueries) {
-          expect(assignedSubjects).toContain(request.query.subject,
+          const scoreSubject = String(request.query.subject || '').startsWith('eq.')
+            ? String(request.query.subject).slice(3)
+            : request.query.subject;
+          expect(assignedSubjects).toContain(scoreSubject,
             'teacher weekly score subject must be one of the assigned subjects');
           const scoreStudentIds = parseInFilter(request.query.student_id, 'teacher weekly score student filter');
           expect(scoreStudentIds.every(id => rosterStudentIds.has(id)),
