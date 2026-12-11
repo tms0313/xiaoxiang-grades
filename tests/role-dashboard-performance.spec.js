@@ -120,10 +120,18 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
       result.role + ' repeated dashboard REST requests should succeed').toBeTruthy();
     if (result.role === 'parent') {
       for (const [phase, sample] of [['initial', result.initial], ['repeat', result.repeatRender]]) {
-        expect(sample.requests.filter(request => request.path.endsWith('/guardian_students')).length,
+        const bindingQueries = sample.requests.filter(request => request.path.endsWith('/guardian_students'));
+        expect(bindingQueries.length,
           'parent ' + phase + ' render should query guardian bindings only once').toBe(1);
-        expect(sample.requests.filter(request => request.path.endsWith('/students')).length,
-          'parent ' + phase + ' render should query student roster only once').toBe(1);
+        expect(Array.isArray(bindingQueries[0].responseBody),
+          'parent ' + phase + ' guardian binding response should be captured').toBeTruthy();
+        const hasBoundStudents = bindingQueries[0].responseBody.length > 0;
+        const rosterQueryCount = sample.requests.filter(request => request.path.endsWith('/students')).length;
+        expect(rosterQueryCount,
+          hasBoundStudents
+            ? 'parent ' + phase + ' render should query the bound student roster only once'
+            : 'parent ' + phase + ' render should skip the student roster query when no students are bound')
+          .toBe(hasBoundStudents ? 1 : 0);
       }
     } else {
       for (const [phase, sample] of [['initial', result.initial], ['repeat', result.repeatRender]]) {
