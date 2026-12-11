@@ -10,6 +10,8 @@ function resetSharedAppStateAfterLogout() {
 
   currentUser = null;
   currentProfile = null;
+  // 清除家長端跨模組學生快取，避免登出後保留前一個帳號的學生資料。
+  window.parentDashboardStudentCache = null;
   profileRolesCache = [];
   teacherRoleIdsCache = new Set();
 
