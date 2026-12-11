@@ -781,6 +781,9 @@ async function saveAttendanceSessionRecords() {
 
     if (sessionResult.error) throw sessionResult.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    // 課堂資料已成功建立或確認存在；即使後續學生紀錄儲存失敗，
+    // 新課堂也會改變週考檢閱的「本週是否有上課」判斷，因此必須立即失效快取。
+    if (typeof invalidateStudentReviewDataCache === "function") invalidateStudentReviewDataCache();
 
     const savedSessionId = sessionResult.data.id;
     const records = payload.map(item => ({
@@ -796,8 +799,6 @@ async function saveAttendanceSessionRecords() {
       .upsert(records, { onConflict: "session_id,student_id" });
 
     if (saveResult.error) throw saveResult.error;
-    // 出缺席異動會影響管理員週考檢閱狀態，成功寫入後清除跨頁籤快取。
-    if (typeof invalidateStudentReviewDataCache === "function") invalidateStudentReviewDataCache();
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
     // 只有仍停留在原課堂時，才更新目前畫面使用的既有課堂 ID。
