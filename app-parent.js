@@ -185,6 +185,11 @@ async function renderParentDashboard() {
   // 尚未綁定學生的家長畫面
   if (requestId !== parentDashboardRequestId) return;
   if (studentIds.length === 0) {
+    window.parentDashboardStudentCache = {
+      guardianId: String(currentUser.id),
+      studentIds: [],
+      students: []
+    };
     content.innerHTML =
       "<div class='topbar'>" +
         "<div class='parent-brand'><h1>小象文教機構 成績查詢系統</h1></div>" +
@@ -220,6 +225,12 @@ async function renderParentDashboard() {
   }
 
   const parentStudents = studentsResult.data || [];
+  // 供每月出席檢閱區塊重用本頁已載入的家長學生名冊，避免再次查詢綁定與學生資料。
+  window.parentDashboardStudentCache = {
+    guardianId: String(currentUser.id),
+    studentIds: studentIds.slice(),
+    students: parentStudents.slice()
+  };
   // 考試清單已由資料庫依日期排序並限制最近三場，避免載入完整歷史考試資料。
   const latestThreeExams = examsResult.data || [];
   const reviewExamIds = latestThreeExams.map(function (exam) {
