@@ -296,64 +296,40 @@ async function renderParentDashboard() {
   let parentAttendanceLoadError = null;
   let parentMonthlyAttendanceRecords = [];
   let parentMonthlyAttendanceLoadError = null;
-  // 週統計與月統計分別查詢，月統計依每月第一個週六 18:00 的發布週期計算。
-  const [parentDataRequests, attendanceSessionsResult, monthlyAttendanceSessionsResult] = await Promise.all([
+  // 週統計與月統計分別查詢；透過 attendance_sessions → attendance_records 外鍵一次取得課堂及學生紀錄，
+  // 避免先查 session IDs、再查 attendance_records 的連續網路往返。
+  const [parentDataRequests, weeklyAttendanceSessionsResult, monthlyAttendanceSessionsResult] = await Promise.all([
     parentDataRequestsPromise,
-    db.from("attendance_sessions")
-      .select("id")
+    fetchAllRows(() => db.from("attendance_sessions")
+      .select("id,attendance_records(id,student_id,attendance_status,late_minutes,checkin_status)")
       .gte("session_date", weekStartISO)
-      .lte("session_date", weekEndISO),
+      .lte("session_date", weekEndISO)
+      .in("attendance_records.student_id", studentIds)
+      .order("id", { ascending: true })),
     monthlyAttendancePeriod
-      ? db.from("attendance_sessions")
-          .select("id")
+      ? fetchAllRows(() => db.from("attendance_sessions")
+          .select("id,attendance_records(id,student_id,attendance_status,late_minutes,checkin_status)")
           .gte("session_date", monthlyAttendancePeriod.start)
           .lte("session_date", monthlyAttendancePeriod.end)
+          .in("attendance_records.student_id", studentIds)
+          .order("id", { ascending: true }))
       : Promise.resolve({ data: [], error: null }),
   ]);
 
   if (requestId !== parentDashboardRequestId) return;
-  if (attendanceSessionsResult.error) {
-    parentAttendanceLoadError = attendanceSessionsResult.error;
+  if (weeklyAttendanceSessionsResult.error) {
+    parentAttendanceLoadError = weeklyAttendanceSessionsResult.error;
+  } else {
+    parentAttendanceRecords = (weeklyAttendanceSessionsResult.data || [])
+      .flatMap(session => session.attendance_records || [])
+      .filter(record => studentIds.includes(record.student_id));
   }
   if (monthlyAttendanceSessionsResult.error) {
     parentMonthlyAttendanceLoadError = monthlyAttendanceSessionsResult.error;
-  }
-
-  const weeklySessionIds = attendanceSessionsResult.error
-    ? []
-    : (attendanceSessionsResult.data || []).map(item => item.id);
-  const monthlySessionIds = monthlyAttendanceSessionsResult.error
-    ? []
-    : (monthlyAttendanceSessionsResult.data || []).map(item => item.id);
-
-
-  const attendanceRecordRequests = await Promise.all([
-    weeklySessionIds.length
-      ? fetchAllRows(() => db.from("attendance_records")
-          .select("id,student_id,attendance_status,late_minutes,checkin_status")
-          .in("session_id", weeklySessionIds)
-          .in("student_id", studentIds)
-          .order("id", { ascending: true }))
-      : Promise.resolve({ data: [], error: null }),
-    monthlySessionIds.length
-      ? fetchAllRows(() => db.from("attendance_records")
-          .select("id,student_id,attendance_status,late_minutes,checkin_status")
-          .in("session_id", monthlySessionIds)
-          .in("student_id", studentIds)
-          .order("id", { ascending: true }))
-      : Promise.resolve({ data: [], error: null })
-  ]);
-  if (requestId !== parentDashboardRequestId) return;
-
-  if (attendanceRecordRequests[0].error) {
-    parentAttendanceLoadError = attendanceRecordRequests[0].error;
   } else {
-    parentAttendanceRecords = attendanceRecordRequests[0].data || [];
-  }
-  if (attendanceRecordRequests[1].error) {
-    parentMonthlyAttendanceLoadError = attendanceRecordRequests[1].error;
-  } else {
-    parentMonthlyAttendanceRecords = attendanceRecordRequests[1].data || [];
+    parentMonthlyAttendanceRecords = (monthlyAttendanceSessionsResult.data || [])
+      .flatMap(session => session.attendance_records || [])
+      .filter(record => studentIds.includes(record.student_id));
   }
 
   const scoresResult = parentDataRequests[0];
