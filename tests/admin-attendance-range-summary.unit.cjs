@@ -59,3 +59,23 @@ test('date-range summary uses paginated reads for students, sessions, and attend
   assert.match(overview, /fetchAllRows\(\(\) => db\.from\("attendance_sessions"\)/);
   assert.match(overview, /fetchAllRows\(\(\) => db\.from\("attendance_records"\)/);
 });
+
+test('attendance range filter uses the same two-click calendar range picker as weekly exam dates', () => {
+  assert.match(source, /attendanceWeeklyDateRangeDisplay/);
+  assert.match(source, /data-attendance-range-date/);
+  assert.match(source, /請選擇開始日期/);
+  assert.match(source, /請選擇結束日期/);
+  assert.match(source, /attendanceWeeklyOverviewCalendarSelectingEnd/);
+  assert.match(source, /attendanceWeeklyDateCalendarTrigger/);
+});
+
+test('each student row always displays aligned late, leave, and unchecked metrics including zero', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /遲到 <strong>.*lateTotal.*<\/strong> 分鐘/);
+  assert.match(markup, /請假 <strong>.*leaveCount.*<\/strong> 次/);
+  assert.match(markup, /未打卡 <strong>.*uncheckedCount.*<\/strong> 次/);
+  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 8px/);
+  assert.match(source, /attendance-weekly-student\{border:1px solid #dbe3eb;border-radius:8px;margin:2px 0/);
+});
