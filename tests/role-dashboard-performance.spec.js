@@ -107,5 +107,13 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
     expect(result.repeatRender.pendingRequestsAtCapture, result.role + ' repeated render requests should settle before capture').toBe(0);
     expect(result.repeatRender.requests.every(request => request.status === 200 && !request.error),
       result.role + ' repeated dashboard REST requests should succeed').toBeTruthy();
+    if (result.role === 'parent') {
+      for (const [phase, sample] of [['initial', result.initial], ['repeat', result.repeatRender]]) {
+        expect(sample.requests.filter(request => request.path.endsWith('/guardian_students')).length,
+          'parent ' + phase + ' render should query guardian bindings only once').toBe(1);
+        expect(sample.requests.filter(request => request.path.endsWith('/students')).length,
+          'parent ' + phase + ' render should query student roster only once').toBe(1);
+      }
+    }
   }
 });
