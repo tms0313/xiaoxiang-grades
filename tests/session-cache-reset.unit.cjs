@@ -108,7 +108,8 @@ function loadLogoutReset() {
     let attendanceSavedSessionId = 'old-session';
     let attendanceCalendarMonth = '2026-11';
     let attendanceCalendarMarkedDates = new Set(['2026-11-27']);
-    let attendanceWeeklyOverviewWeek = '2026-11-23';
+    let attendanceWeeklyOverviewStart = '2026-11-23';
+    let attendanceWeeklyOverviewEnd = '2026-11-29';
     let attendanceWeeklyOverviewClass = '國一班';
 
     function rebuildExamIndexes() {
@@ -173,7 +174,7 @@ function loadLogoutReset() {
         adminHighestPreviewExamId, adminHighestPreviewClassName, adminHighestPreviewSubject,
         adminDataLoadMetrics, activeTab, attendanceSelectedDate, attendanceSelectedSession,
         attendanceLoadedStudents, attendanceSavedSessionId, attendanceCalendarMonth,
-        attendanceCalendarMarkedDates, attendanceWeeklyOverviewWeek, attendanceWeeklyOverviewClass
+        attendanceCalendarMarkedDates, attendanceWeeklyOverviewStart, attendanceWeeklyOverviewEnd, attendanceWeeklyOverviewClass
       };
     `,
     sandbox
@@ -236,7 +237,8 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.attendanceSavedSessionId, '');
   assert.equal(state.attendanceCalendarMonth, '');
   assert.equal(state.attendanceCalendarMarkedDates.size, 0);
-  assert.equal(state.attendanceWeeklyOverviewWeek, '');
+  assert.equal(state.attendanceWeeklyOverviewStart, '');
+  assert.equal(state.attendanceWeeklyOverviewEnd, '');
   assert.equal(state.attendanceWeeklyOverviewClass, '');
 });
 

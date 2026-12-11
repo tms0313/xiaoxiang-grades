@@ -169,6 +169,7 @@ function attendanceInjectStyles() {
     ".attendance-weekly-filter{flex:1 1 220px;min-width:0}",
     ".attendance-weekly-filter label{margin:0 0 6px;font-weight:700}",
     ".attendance-weekly-filter select{width:100%;height:40px;min-height:40px;box-sizing:border-box;border-radius:7px}",
+    ".attendance-weekly-filter input,.attendance-weekly-filter select{width:100%;height:40px;min-height:40px;box-sizing:border-box;border:1px solid #ccd4df;border-radius:7px;padding:6px 9px;font:inherit}",
     ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:9px;margin:5px 0;overflow:hidden;background:#fff}",
     ".attendance-weekly-student.has-alert{border-color:#e4b1b1}",
     ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 12px;cursor:pointer;list-style:none}",
@@ -270,10 +271,11 @@ async function loadAttendanceCalendarMarks() {
 
 
 // =========================================================
-// 管理員：每週學生個別出缺席摘要（週次先選、班級後選）
+// 管理員：自訂日期範圍的班級遲到／未打卡統計
 // =========================================================
 let attendanceWeeklyOverviewRequestId = 0;
-let attendanceWeeklyOverviewWeek = "";
+let attendanceWeeklyOverviewStart = "";
+let attendanceWeeklyOverviewEnd = "";
 let attendanceWeeklyOverviewClass = "";
 
 function attendanceWeeklyOverviewGetWeek(dateISO) {
@@ -285,49 +287,61 @@ function attendanceWeeklyOverviewGetWeek(dateISO) {
   return { start, end: d.toISOString().slice(0, 10) };
 }
 
-function attendanceWeeklyOverviewWeekOptions() {
-  const current = attendanceWeeklyOverviewGetWeek(attendanceTaipeiDateISO());
-  const options = [];
-  const cursor = new Date(current.start + "T00:00:00Z");
-  for (let i = 0; i < 4; i++) {
-    const start = cursor.toISOString().slice(0, 10);
-    cursor.setUTCDate(cursor.getUTCDate() - 7);
-    const endDate = new Date(start + "T00:00:00Z");
-    endDate.setUTCDate(endDate.getUTCDate() + 6);
-    options.push({ start, end: endDate.toISOString().slice(0, 10), label: formatWeeklyExamDateRange({ start_date: start, end_date: endDate.toISOString().slice(0, 10) }) });
-  }
-  return options;
+function summarizeAttendanceRangeByStudent(students, sessions, records) {
+  const sessionsById = new Map((sessions || []).map(session => [String(session.id), session]));
+  const recordsByStudent = new Map();
+  (records || []).forEach(record => {
+    const session = sessionsById.get(String(record.session_id));
+    if (!session) return;
+    const studentId = String(record.student_id);
+    if (!recordsByStudent.has(studentId)) recordsByStudent.set(studentId, []);
+    recordsByStudent.get(studentId).push({ ...record, session });
+  });
+  return (students || []).map(student => {
+    const studentRecords = (recordsByStudent.get(String(student.id)) || []).sort((a, b) =>
+      String(a.session.session_date).localeCompare(String(b.session.session_date)) ||
+      String(a.session.start_time || "").localeCompare(String(b.session.start_time || ""))
+    );
+    const normalRecords = studentRecords.filter(record => record.attendance_status === "normal");
+    return {
+      student,
+      studentRecords,
+      lateTotal: normalRecords.reduce((sum, record) => sum + Math.max(0, Number(record.late_minutes) || 0), 0),
+      uncheckedCount: normalRecords.filter(record => record.checkin_status === "not_checked_in").length,
+      leaveCount: studentRecords.filter(record => record.attendance_status === "leave" || record.attendance_status === "absent").length,
+      checkedInSummary: normalRecords.length > 0 && normalRecords.every(record => record.checkin_status === "checked_in") ? "已打卡" : "—"
+    };
+  });
 }
 
 function renderAttendanceWeeklyOverview() {
   const host = document.getElementById("attendanceWeeklyOverview");
   if (!host) return;
-  const options = attendanceWeeklyOverviewWeekOptions();
-  if (!attendanceWeeklyOverviewWeek) attendanceWeeklyOverviewWeek = options[0].start;
-  const week = options.find(item => item.start === attendanceWeeklyOverviewWeek) || options[0];
-  attendanceWeeklyOverviewWeek = week.start;
+  const currentWeek = attendanceWeeklyOverviewGetWeek(attendanceTaipeiDateISO());
+  if (!attendanceWeeklyOverviewStart) attendanceWeeklyOverviewStart = currentWeek.start;
+  if (!attendanceWeeklyOverviewEnd) attendanceWeeklyOverviewEnd = currentWeek.end;
   host.innerHTML =
     "<div class='attendance-weekly-overview'>" +
-      "<h3>每週學生出缺席追蹤</h3>" +
+      "<h3>遲到／未打卡統計</h3>" +
       "<div class='attendance-weekly-filters'>" +
-        "<div class='attendance-weekly-filter'><label for='attendanceWeeklyWeekSelect'>選擇週次</label>" +
-          "<select id='attendanceWeeklyWeekSelect'>" + options.map(item =>
-            "<option value='" + item.start + "' " + (item.start === week.start ? "selected" : "") + ">" + item.label + "</option>"
-          ).join("") + "</select></div>" +
+        "<div class='attendance-weekly-filter'><label for='attendanceWeeklyStartDate'>開始日期</label>" +
+          "<input id='attendanceWeeklyStartDate' type='date' value='" + attendanceEscape(attendanceWeeklyOverviewStart) + "'></div>" +
+        "<div class='attendance-weekly-filter'><label for='attendanceWeeklyEndDate'>結束日期</label>" +
+          "<input id='attendanceWeeklyEndDate' type='date' value='" + attendanceEscape(attendanceWeeklyOverviewEnd) + "'></div>" +
         "<div class='attendance-weekly-filter'><label for='attendanceWeeklyClassSelect'>選擇班級</label>" +
           "<select id='attendanceWeeklyClassSelect'><option value=''>請選擇班級</option>" +
             classOrder.map(name => "<option value='" + attendanceEscape(name) + "' " + (name === attendanceWeeklyOverviewClass ? "selected" : "") + ">" + attendanceEscape(name) + "</option>").join("") +
           "</select></div>" +
       "</div>" +
-      "<div id='attendanceWeeklyOverviewResults'><div class='empty'></div></div>" +
+      "<div id='attendanceWeeklyOverviewResults'><div class='empty'>請選擇日期範圍及班級，查看全班統計。</div></div>" +
     "</div>";
-  document.getElementById("attendanceWeeklyWeekSelect").addEventListener("change", function () {
-    attendanceWeeklyOverviewWeek = this.value;
-    loadAttendanceWeeklyOverview();
-  });
-  document.getElementById("attendanceWeeklyClassSelect").addEventListener("change", function () {
-    attendanceWeeklyOverviewClass = this.value;
-    loadAttendanceWeeklyOverview();
+  ["attendanceWeeklyStartDate", "attendanceWeeklyEndDate", "attendanceWeeklyClassSelect"].forEach(id => {
+    document.getElementById(id).addEventListener("change", function () {
+      attendanceWeeklyOverviewStart = document.getElementById("attendanceWeeklyStartDate").value;
+      attendanceWeeklyOverviewEnd = document.getElementById("attendanceWeeklyEndDate").value;
+      attendanceWeeklyOverviewClass = document.getElementById("attendanceWeeklyClassSelect").value;
+      loadAttendanceWeeklyOverview();
+    });
   });
   if (attendanceWeeklyOverviewClass) loadAttendanceWeeklyOverview();
 }
@@ -336,72 +350,67 @@ async function loadAttendanceWeeklyOverview() {
   const host = document.getElementById("attendanceWeeklyOverviewResults");
   if (!host) return;
   const requestId = ++attendanceWeeklyOverviewRequestId;
-  const weekStart = attendanceWeeklyOverviewWeek;
+  const startDate = attendanceWeeklyOverviewStart;
+  const endDate = attendanceWeeklyOverviewEnd;
   const className = attendanceWeeklyOverviewClass;
   if (!className) {
-    host.innerHTML = "<div class='empty'>請先選擇班級，查看該班學生本週個別紀錄。</div>";
+    host.innerHTML = "<div class='empty'>請先選擇班級，查看該班學生遲到及未打卡統計。</div>";
     return;
   }
-  const week = attendanceWeeklyOverviewGetWeek(weekStart);
-  host.innerHTML = "<div class='empty'>正在載入本週學生紀錄……</div>";
+  if (!startDate || !endDate || startDate > endDate) {
+    host.innerHTML = "<div class='attendance-status-message error'>請確認開始日期及結束日期，且開始日期不可晚於結束日期。</div>";
+    return;
+  }
+  host.innerHTML = "<div class='empty'>正在載入日期範圍內的全班紀錄……</div>";
+  // 使用共用分頁讀取，避免長日期區間超過 PostgREST 單次回傳筆數上限而漏算。
   const [studentsResult, sessionsResult] = await Promise.all([
-    db.from("students").select("id,student_code,full_name,class_name").eq("class_name", className).eq("is_active", true).order("student_code", { ascending: true }),
-    db.from("attendance_sessions").select("id,session_date,class_name,subject,start_time").eq("class_name", className).gte("session_date", week.start).lte("session_date", week.end).order("session_date", { ascending: true }).order("start_time", { ascending: true })
+    fetchAllRows(() => db.from("students").select("id,student_code,full_name,class_name").eq("class_name", className).eq("is_active", true).order("student_code", { ascending: true })),
+    fetchAllRows(() => db.from("attendance_sessions").select("id,session_date,class_name,subject,start_time").eq("class_name", className).gte("session_date", startDate).lte("session_date", endDate).order("session_date", { ascending: true }).order("start_time", { ascending: true }))
   ]);
   if (requestId !== attendanceWeeklyOverviewRequestId) return;
   if (studentsResult.error || sessionsResult.error) {
-    host.innerHTML = "<div class='attendance-status-message error'>讀取每週出缺席摘要失敗：" + attendanceEscape((studentsResult.error || sessionsResult.error).message) + "</div>";
+    host.innerHTML = "<div class='attendance-status-message error'>讀取班級出缺席統計失敗：" + attendanceEscape((studentsResult.error || sessionsResult.error).message) + "</div>";
     return;
   }
   const students = studentsResult.data || [];
   const sessions = sessionsResult.data || [];
   let records = [];
   if (sessions.length) {
-    const recordsResult = await db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id));
+    const recordsResult = await fetchAllRows(() => db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id)));
     if (requestId !== attendanceWeeklyOverviewRequestId) return;
     if (recordsResult.error) {
-      host.innerHTML = "<div class='attendance-status-message error'>讀取學生每週紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
+      host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未打卡紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
       return;
     }
     records = recordsResult.data || [];
   }
-  const sessionsById = new Map(sessions.map(session => [String(session.id), session]));
-  const recordsByStudent = new Map();
-  records.forEach(record => {
-    const session = sessionsById.get(String(record.session_id));
-    if (!session) return;
-    const sid = String(record.student_id);
-    if (!recordsByStudent.has(sid)) recordsByStudent.set(sid, []);
-    recordsByStudent.get(sid).push({ ...record, session });
-  });
-  const cards = students.map(student => {
-    const studentRecords = (recordsByStudent.get(String(student.id)) || []).sort((a,b) =>
-      String(a.session.session_date).localeCompare(String(b.session.session_date)) || String(a.session.start_time).localeCompare(String(b.session.start_time))
-    );
-    const lateTotal = studentRecords.reduce((sum, record) => sum + (record.attendance_status === "normal" ? Number(record.late_minutes || 0) : 0), 0);
-    const normalRecords = studentRecords.filter(record => record.attendance_status === "normal");
-    const uncheckedCount = normalRecords.filter(record => record.checkin_status === "not_checked_in").length;
-    const checkedInSummary = normalRecords.length > 0 && normalRecords.every(record => record.checkin_status === "checked_in") ? "已打卡" : "—";
-    const leaveCount = studentRecords.filter(record => record.attendance_status === "leave" || record.attendance_status === "absent").length;
+  const summaries = summarizeAttendanceRangeByStudent(students, sessions, records);
+  const cards = summaries.map(summary => {
+    const studentRecords = summary.studentRecords;
     const detailRows = studentRecords.map(record => {
-      const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假" : "出席";
+      const status = record.attendance_status === "leave" || record.attendance_status === "absent" ? "請假／缺席" : "出席";
       const late = record.attendance_status === "normal" && Number(record.late_minutes || 0) > 0
         ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + " 分鐘</strong>" : "0 分鐘";
       const checkin = record.attendance_status !== "normal" ? "—" : record.checkin_status === "not_checked_in"
         ? "<strong class='attendance-weekly-alert'>未打卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
       return "<tr><td>" + attendanceEscape(formatDate(record.session.session_date)) + "</td><td>" + attendanceEscape(record.session.start_time) + "</td><td>" + attendanceEscape(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
     }).join("");
-    const hasAlert = lateTotal > 0 || uncheckedCount > 0 || leaveCount > 0;
+    const hasAlert = summary.lateTotal > 0 || summary.uncheckedCount > 0;
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
-      "<summary><span class='attendance-weekly-student-name'>" + attendanceEscape(student.student_code) + "　" + attendanceEscape(student.full_name) + "</span>" +
+      "<summary><span class='attendance-weekly-student-name'>" + attendanceEscape(summary.student.student_code) + "　" + attendanceEscape(summary.student.full_name) + "</span>" +
       "<span class='attendance-weekly-student-summary'>" +
-        buildAttendanceWeeklyOverviewSummary({ leaveCount, lateTotal, uncheckedCount, checkedInSummary }) +
+        buildAttendanceWeeklyOverviewSummary({ leaveCount: summary.leaveCount, lateTotal: summary.lateTotal, uncheckedCount: summary.uncheckedCount, checkedInSummary: summary.checkedInSummary }) +
       "</span></summary>" +
       "<div class='attendance-weekly-details'>" +
-        (studentRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>本週尚無出缺席紀錄。</div>") +
+        (studentRecords.length ? "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>時間</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" : "<div class='empty'>此日期範圍內沒有出缺席紀錄。</div>") +
       "</div></details>";
   }).join("");
-  host.innerHTML = students.length ? cards : "<div class='empty'>此班目前沒有啟用中的學生。</div>";
+  const totalLate = summaries.reduce((sum, item) => sum + item.lateTotal, 0);
+  const totalUnchecked = summaries.reduce((sum, item) => sum + item.uncheckedCount, 0);
+  host.innerHTML =
+    "<p class='muted'>統計期間：" + attendanceEscape(formatDate(startDate)) + " ～ " + attendanceEscape(formatDate(endDate)) +
+    "｜全班遲到合計 " + totalLate + " 分鐘｜未打卡合計 " + totalUnchecked + " 次</p>" +
+    (summaries.length ? cards : "<div class='empty'>此班目前沒有啟用中的學生。</div>");
 }
 
 // 在原有出缺席管理頁面上方加入週次／班級篩選與學生個別週摘要。
@@ -879,6 +888,7 @@ function resetAttendanceStateAfterLogout() {
   attendanceInitialDraftRows = [];
   attendanceCalendarMonth = "";
   attendanceCalendarMarkedDates = new Set();
-  attendanceWeeklyOverviewWeek = "";
+  attendanceWeeklyOverviewStart = "";
+  attendanceWeeklyOverviewEnd = "";
   attendanceWeeklyOverviewClass = "";
 }

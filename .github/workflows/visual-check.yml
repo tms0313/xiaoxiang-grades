@@ -101,6 +101,7 @@ jobs:
           node --check app-guardians.js
           node --check app-teachers.js
           node --check attendance.js
+          node --check tests/admin-attendance-range-summary.unit.cjs
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
           node --check tests/admin-tab-performance.spec.js
@@ -212,6 +213,8 @@ jobs:
         run: npm run test:asset-cache-version
       - name: Run role-specific low-score style regression test
         run: npm run test:low-score-role-styles
+      - name: Run admin attendance date-range summary regression tests
+        run: npm run test:admin-attendance-range-summary
       - name: Run attendance record validation regression tests
         run: npm run test:attendance-record-validation
       - name: Run attendance schedule toggle regression tests
