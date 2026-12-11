@@ -177,12 +177,12 @@ function attendanceInjectStyles() {
     ".attendance-weekly-date-calendar .attendance-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}",
     ".attendance-weekly-date-calendar button.attendance-calendar-day{appearance:none;-webkit-appearance:none;border-radius:6px;min-width:0;width:100%;min-height:44px;margin:0;padding:0}",
     ".attendance-weekly-date-calendar .attendance-calendar-day.in-range{background:#e7eff8;color:#23466b}",
-    ".attendance-weekly-student{border:1px solid #dbe3eb;border-radius:8px;margin:6px 0;overflow:hidden;background:#fff}",
-    ".attendance-weekly-student.has-alert{border-color:#e4b1b1}",
-    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:10px 12px;cursor:pointer;list-style:none;line-height:1.35;min-height:44px}",
+    ".attendance-weekly-student{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0;overflow:visible;background:transparent}",
+    ".attendance-weekly-student.has-alert{border-color:#e7edf3}",
+    ".attendance-weekly-student summary{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px;cursor:pointer;list-style:none;line-height:1.35;min-height:44px;border:0;border-radius:0}",
     ".attendance-weekly-student summary::-webkit-details-marker{display:none}",
-    ".attendance-weekly-student-name{font-weight:800;color:#23466b;line-height:1.2}",
-    ".attendance-weekly-student-summary{display:flex;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;font-size:18px;line-height:1.35;color:#4b5d70}",
+    ".attendance-weekly-student-name{font-size:18px;font-weight:400;color:#33485d;line-height:1.35}",
+    ".attendance-weekly-student-summary{display:flex;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;font-size:18px;font-weight:400;line-height:1.35;color:#4b5d70}",
     ".attendance-weekly-stat{white-space:nowrap}",
     ".attendance-weekly-stat strong{font-weight:600;color:#263445}" +
     ".attendance-weekly-stat strong.is-alert{color:#c62828}",
@@ -191,7 +191,7 @@ function attendanceInjectStyles() {
     ".attendance-weekly-detail-table{width:100%;min-width:560px;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
     ".attendance-weekly-detail-table th{background:#f5f7fa;color:#526477}",
-    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:9px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
+    "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary{padding:8px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-name{font-size:16px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
   ].join("");
   document.head.appendChild(style);
 }
