@@ -541,7 +541,7 @@ async function loadAttendanceWeeklyOverview() {
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
       "<summary>" + summaryContent + "</summary>" +
       "<div class='attendance-weekly-details'>" +
-        "<div class='table-wrap'><table class='attendance-weekly-detail-table'><colgroup><col style='width:22%'><col style='width:19.5%'><col style='width:19.5%'><col style='width:19.5%'><col style='width:19.5%'></colgroup><thead><tr><th>日期</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" +
+        "<div class='table-wrap'><table class='attendance-weekly-detail-table'><colgroup><col style='width:16%'><col style='width:21%'><col style='width:21%'><col style='width:21%'><col style='width:21%'></colgroup><thead><tr><th>日期</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" +
       "</div></details>";
   }).join("");
   host.innerHTML =
