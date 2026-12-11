@@ -298,16 +298,3 @@ jobs:
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:font-audit
-      - name: Upload screenshots, inventory and report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: visual-check-results
-          path: |
-            screenshots/
-            font-audit/
-            font-audit-mobile/
-            admin-tab-performance/
-            playwright-report/
-            test-results/
-          retention-days: 14
