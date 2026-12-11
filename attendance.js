@@ -189,7 +189,7 @@ function attendanceInjectStyles() {
     ".attendance-weekly-stat strong.is-alert{color:#c62828}",
     ".attendance-weekly-alert{color:#c62828;font-weight:600}",
     ".attendance-weekly-details{padding:0 10px 10px}",
-    ".attendance-weekly-detail-table{width:100%;min-width:560px;border-collapse:collapse}",
+    ".attendance-weekly-detail-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
     ".attendance-weekly-detail-table th{background:#f5f7fa;color:#526477}",
     "@media(max-width:600px){.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary,.attendance-weekly-student .attendance-weekly-student-static-row{padding:8px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-name{font-size:16px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
@@ -541,7 +541,7 @@ async function loadAttendanceWeeklyOverview() {
     return "<details class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'>" +
       "<summary>" + summaryContent + "</summary>" +
       "<div class='attendance-weekly-details'>" +
-        "<div class='table-wrap'><table class='attendance-weekly-detail-table'><thead><tr><th>日期</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" +
+        "<div class='table-wrap'><table class='attendance-weekly-detail-table'><colgroup><col style='width:22%'><col style='width:19.5%'><col style='width:19.5%'><col style='width:19.5%'><col style='width:19.5%'></colgroup><thead><tr><th>日期</th><th>科目</th><th>出勤</th><th>遲到</th><th>打卡</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>" +
       "</div></details>";
   }).join("");
   host.innerHTML =
