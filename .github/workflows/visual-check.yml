@@ -101,6 +101,7 @@ jobs:
           node --check app-guardians.js
           node --check app-teachers.js
           node --check attendance.js
+          node --check tests/admin-attendance-range-summary.unit.cjs
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
           node --check tests/admin-tab-performance.spec.js
