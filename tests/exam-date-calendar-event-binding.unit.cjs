@@ -55,3 +55,11 @@ test('renderScoreEntry uses the guarded delegated handler instead of an anonymou
   assert.match(renderer, /bindExamDateCalendarEvents\(content\)/);
   assert.doesNotMatch(renderer, /content\.addEventListener\(["']click["'],\s*function/);
 });
+
+test('calendar-internal clicks stop bubbling before the outside-click handler', () => {
+  const handlerStart = source.indexOf('function handleExamDateCalendarClick(event)');
+  const handlerEnd = source.indexOf('\nfunction bindExamDateCalendarEvents', handlerStart);
+  const handler = source.slice(handlerStart, handlerEnd);
+  assert.match(handler, /const calendar = event\.target\.closest\("#examDateCalendar"\);[\s\S]*?if \(!calendar\) return;[\s\S]*?event\.stopPropagation\(\);/);
+  assert.match(source, /document\.addEventListener\("click"[\s\S]*?examCalendarOpen/);
+});
