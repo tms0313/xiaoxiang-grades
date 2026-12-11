@@ -171,3 +171,12 @@ test('attendance range filter label is 日期區間, not 考試日期區間', ()
   assert.match(markup, /<label for='attendanceWeeklyDateRangeDisplay'>日期區間<\/label>/);
   assert.doesNotMatch(markup, /考試日期區間/);
 });
+
+test('red attendance alerts use font weight 600 and only late-minute numerals are bold', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(source, /attendance-weekly-alert\{color:#c62828;font-weight:600\}/);
+  assert.match(markup, /"<strong class='attendance-weekly-alert'>" \+ Number\(record\.late_minutes\) \+ "<\/strong> 分鐘"/);
+  assert.doesNotMatch(markup, /Number\(record\.late_minutes\) \+ " 分鐘<\/strong>/);
+});
