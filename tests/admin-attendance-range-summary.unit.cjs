@@ -155,3 +155,11 @@ test('attendance range student list omits the overall period and class-wide tota
   assert.doesNotMatch(source, /未打卡合計/);
   assert.match(source, /host\.innerHTML =\s*\(summaries\.length \? cards/);
 });
+
+test('student exception detail labels leave records simply as 請假', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('  host.innerHTML =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /attendance_status === "leave" \|\| record\.attendance_status === "absent" \? "請假" : "出席"/);
+  assert.doesNotMatch(markup, /請假／缺席|請假\/缺席/);
+});
