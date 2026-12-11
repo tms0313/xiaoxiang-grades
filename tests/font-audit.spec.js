@@ -33,11 +33,21 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   let activeAuditRole = 'pre-login';
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') pageErrors.push(msg.text()); });
-  page.on('response', response => {
+  page.on('response', async response => {
     if (response.status() >= 400) {
       const request = response.request();
       const url = new URL(response.url());
-      httpErrors.push({ role: activeAuditRole, status: response.status(), method: request.method(), resource: url.origin + url.pathname });
+      const error = { role: activeAuditRole, status: response.status(), method: request.method(), resource: url.origin + url.pathname };
+      if (url.pathname === '/auth/v1/token') {
+        try {
+          const body = await response.json();
+          error.authError = body.error || body.code || null;
+          error.authMessage = String(body.msg || body.message || body.error_description || '').slice(0, 160);
+        } catch {
+          error.authMessage = 'Unable to read authentication error response';
+        }
+      }
+      httpErrors.push(error);
     }
   });
 
