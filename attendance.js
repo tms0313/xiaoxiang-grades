@@ -351,6 +351,8 @@ function handleAttendanceOverviewCalendarClick(event) {
   }
   const panel = event.target.closest("#attendanceWeeklyDateCalendar");
   if (!panel) return;
+  // 保留兩段式日期選擇：開始日期 render 後，避免 detached target 觸發外部點擊關閉。
+  event.stopPropagation();
   const nav = event.target.closest("[data-attendance-range-nav]");
   const day = event.target.closest("[data-attendance-range-date]");
   if (nav) {

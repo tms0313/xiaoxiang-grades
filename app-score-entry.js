@@ -87,6 +87,9 @@ function handleExamDateCalendarClick(event) {
   }
   const calendar = event.target.closest("#examDateCalendar");
   if (!calendar) return;
+  // 日期日曆內的點擊不可冒泡到 document outside-click handler；
+  // 選完開始日期後會重新 render，原按鈕脫離 DOM，否則會被誤判為點擊日曆外。
+  event.stopPropagation();
   const nav = event.target.closest("[data-exam-calendar-nav]");
   const day = event.target.closest("[data-exam-calendar-date]");
   if (nav) {
