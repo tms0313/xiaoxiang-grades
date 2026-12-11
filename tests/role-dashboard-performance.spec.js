@@ -10,7 +10,9 @@ function attachRestRecorder(page) {
   const byRequest = new Map();
   const pending = new Set();
   const responseParses = new Set();
+  let lastActivityAt = Date.now();
   page.on('request', request => {
+    lastActivityAt = Date.now();
     const url = new URL(request.url());
     if (!url.pathname.includes('/rest/v1/')) return;
     const record = { path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams.entries()), postData: request.postData(), responseBody: null, startedAt: Date.now(), durationMs: null, status: null, error: null };
@@ -19,20 +21,26 @@ function attachRestRecorder(page) {
     pending.add(request);
   });
   page.on('response', response => {
+    lastActivityAt = Date.now();
     const record = byRequest.get(response.request());
     if (record) {
       record.status = response.status();
       const parse = response.json().then(body => { record.responseBody = body; }).catch(() => {});
       responseParses.add(parse);
-      parse.finally(() => responseParses.delete(parse));
+      parse.finally(() => {
+        responseParses.delete(parse);
+        lastActivityAt = Date.now();
+      });
     }
   });
   page.on('requestfinished', request => {
+    lastActivityAt = Date.now();
     const record = byRequest.get(request);
     if (record) record.durationMs = Date.now() - record.startedAt;
     pending.delete(request);
   });
   page.on('requestfailed', request => {
+    lastActivityAt = Date.now();
     const record = byRequest.get(request);
     if (record) {
       record.durationMs = Date.now() - record.startedAt;
@@ -43,9 +51,11 @@ function attachRestRecorder(page) {
   return {
     mark: () => records.length,
     snapshot: start => records.slice(start).map(({ path, method, query, postData, responseBody, durationMs, status, error }) => ({ path, method, query, postData, responseBody, durationMs, status, error })),
-    waitForIdle: async (timeoutMs = 15000) => {
+    waitForIdle: async (timeoutMs = 15000, quietMs = 300) => {
       const deadline = Date.now() + timeoutMs;
-      while ((pending.size || responseParses.size) && Date.now() < deadline) {
+      while (Date.now() < deadline) {
+        const hasPendingWork = pending.size || responseParses.size;
+        if (!hasPendingWork && Date.now() - lastActivityAt >= quietMs) break;
         await new Promise(resolve => setTimeout(resolve, 50));
       }
       return pending.size + responseParses.size;
