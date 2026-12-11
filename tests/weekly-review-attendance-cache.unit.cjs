@@ -62,7 +62,7 @@ test("attendance module tolerates contexts where admin review module is not pres
 
 test("attendance calendar loads marked dates with one nested session-record query", async () => {
   const sourceStart = attendanceSource.indexOf("async function loadAttendanceCalendarMarks()");
-  const sourceEnd = attendanceSource.indexOf("\\n\\n// =========================================================", sourceStart);
+  const sourceEnd = attendanceSource.indexOf("\n\n// =========================================================", sourceStart);
   assert.ok(sourceStart >= 0 && sourceEnd > sourceStart, "attendance calendar loader must exist");
   const calls = [];
   const rendered = [];
@@ -90,8 +90,8 @@ test("attendance calendar loads marked dates with one nested session-record quer
   };
   vm.runInNewContext(
     attendanceSource.slice(sourceStart, sourceEnd) +
-      "\\nglobalThis.load = loadAttendanceCalendarMarks;" +
-      "\\nglobalThis.getMarkedDates = () => Array.from(attendanceCalendarMarkedDates).sort();",
+      "\nglobalThis.load = loadAttendanceCalendarMarks;" +
+      "\nglobalThis.getMarkedDates = () => Array.from(attendanceCalendarMarkedDates).sort();",
     sandbox
   );
   await sandbox.load();
