@@ -97,6 +97,6 @@ test("attendance calendar loads marked dates with one nested session-record quer
   await sandbox.load();
   assert.deepEqual(calls.filter(item => item[0] === "from"), [["from", "attendance_sessions"]]);
   assert.ok(calls.some(item => item[0] === "select" && item[1] === "id,session_date,attendance_records(id)"));
-  assert.deepEqual(sandbox.getMarkedDates(), ["2026-12-01", "2026-12-03"]);
+  assert.equal(JSON.stringify(sandbox.getMarkedDates()), JSON.stringify(["2026-12-01", "2026-12-03"]));
   assert.deepEqual(rendered, ["render"]);
 });
