@@ -362,9 +362,10 @@ async function loadAttendanceWeeklyOverview() {
     return;
   }
   host.innerHTML = "<div class='empty'>正在載入日期範圍內的全班紀錄……</div>";
+  // 使用共用分頁讀取，避免長日期區間超過 PostgREST 單次回傳筆數上限而漏算。
   const [studentsResult, sessionsResult] = await Promise.all([
-    db.from("students").select("id,student_code,full_name,class_name").eq("class_name", className).eq("is_active", true).order("student_code", { ascending: true }),
-    db.from("attendance_sessions").select("id,session_date,class_name,subject,start_time").eq("class_name", className).gte("session_date", startDate).lte("session_date", endDate).order("session_date", { ascending: true }).order("start_time", { ascending: true })
+    fetchAllRows(() => db.from("students").select("id,student_code,full_name,class_name").eq("class_name", className).eq("is_active", true).order("student_code", { ascending: true })),
+    fetchAllRows(() => db.from("attendance_sessions").select("id,session_date,class_name,subject,start_time").eq("class_name", className).gte("session_date", startDate).lte("session_date", endDate).order("session_date", { ascending: true }).order("start_time", { ascending: true }))
   ]);
   if (requestId !== attendanceWeeklyOverviewRequestId) return;
   if (studentsResult.error || sessionsResult.error) {
@@ -375,7 +376,7 @@ async function loadAttendanceWeeklyOverview() {
   const sessions = sessionsResult.data || [];
   let records = [];
   if (sessions.length) {
-    const recordsResult = await db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id));
+    const recordsResult = await fetchAllRows(() => db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id)));
     if (requestId !== attendanceWeeklyOverviewRequestId) return;
     if (recordsResult.error) {
       host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未打卡紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
