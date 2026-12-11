@@ -33,7 +33,7 @@ function loadLogoutReset() {
   const sandbox = {
     clearedIntervals,
     clearedTimeouts,
-    window: { clearTimeout(value) { clearedTimeouts.push(value); } },
+    window: { parentDashboardStudentCache: { guardianId: 'old-parent', students: [{ id: 'old-student' }] }, clearTimeout(value) { clearedTimeouts.push(value); } },
     clearInterval(value) { clearedIntervals.push(value); },
     clearTimeout(value) { clearedTimeouts.push(value); }
   };
@@ -155,7 +155,7 @@ function loadLogoutReset() {
     `
       resetSessionStateAfterLogout();
       globalThis.snapshot = {
-        appSessionGeneration, dashboardRenderRequestId, parentDashboardRequestId,
+        appSessionGeneration, dashboardRenderRequestId, parentDashboardRequestId, parentDashboardStudentCache: window.parentDashboardStudentCache,
         teacherDashboardRequestId, attendanceLoadRequestId, attendanceCalendarRequestId,
         attendanceWeeklyOverviewRequestId, overviewAutoRefreshTimer, parentExamReleaseRefreshTimer,
         overviewAutoRefreshBusy, overviewAutoRefreshGeneration, overviewSearchTimer, overviewSearchGeneration, currentUser, pendingLoginEventUserId, currentProfile, profileRolesCache, teacherRoleIdsCache,
@@ -204,6 +204,7 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.overviewSearchGeneration, 1);
 
   assert.equal(state.currentUser, null);
+  assert.equal(state.parentDashboardStudentCache, null, 'logout must clear the parent dashboard student cache');
   assert.equal(state.pendingLoginEventUserId, '');
   assert.equal(state.currentProfile, null);
   assert.equal(state.profileRolesCache.length, 0);
