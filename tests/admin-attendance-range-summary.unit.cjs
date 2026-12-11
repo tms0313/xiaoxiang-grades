@@ -76,8 +76,13 @@ test('each student row always displays aligned late, leave, and unchecked metric
   assert.match(markup, /遲到 <strong>.*lateTotal.*<\/strong> 分鐘/);
   assert.match(markup, /請假 <strong>.*leaveCount.*<\/strong> 次/);
   assert.match(markup, /未打卡 <strong>.*uncheckedCount.*<\/strong> 次/);
-  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 8px/);
-  assert.match(source, /attendance-weekly-student\{border:1px solid #dbe3eb;border-radius:8px;margin:2px 0/);
+  assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:10px 12px/);
+  assert.match(source, /attendance-weekly-student\{border:1px solid #dbe3eb;border-radius:8px;margin:6px 0/);
+  assert.match(source, /attendance-weekly-stat strong\{font-weight:600;color:#263445\}/);
+  assert.match(source, /attendance-weekly-stat strong\.is-alert\{color:#c62828\}/);
+  assert.match(source, /summary\.lateTotal > 0 \? " class='is-alert'"/);
+  assert.match(source, /summary\.leaveCount > 0 \? " class='is-alert'"/);
+  assert.match(source, /summary\.uncheckedCount > 0 \? " class='is-alert'"/);
 });
 
 test('student detail rows include only late, unchecked, leave, or absent records', () => {
@@ -114,4 +119,16 @@ test('attendance date calendar keeps its click inside while rerendering the firs
   assert.match(handler, /const panel = event\.target\.closest\("#attendanceWeeklyDateCalendar"\);[\s\S]*?if \(!panel\) return;[\s\S]*?event\.stopPropagation\(\);/);
   assert.match(handler, /attendanceWeeklyOverviewCalendarSelectingEnd = true/);
   assert.match(handler, /attendanceWeeklyOverviewCalendarOpen = false/);
+});
+
+test('student summary uses more generous metric spacing and highlights only non-zero values', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /summary\.lateTotal > 0 \? " class='is-alert'"/);
+  assert.match(markup, /summary\.leaveCount > 0 \? " class='is-alert'"/);
+  assert.match(markup, /summary\.uncheckedCount > 0 \? " class='is-alert'"/);
+  assert.match(source, /column-gap:24px;row-gap:8px;padding:10px 12px/);
+  assert.match(source, /font-weight:600;color:#263445/);
+  assert.match(source, /strong\.is-alert\{color:#c62828\}/);
 });
