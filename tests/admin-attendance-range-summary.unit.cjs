@@ -79,3 +79,30 @@ test('each student row always displays aligned late, leave, and unchecked metric
   assert.match(source, /attendance-weekly-student summary\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 8px/);
   assert.match(source, /attendance-weekly-student\{border:1px solid #dbe3eb;border-radius:8px;margin:2px 0/);
 });
+
+test('student detail rows include only late, unchecked, leave, or absent records', () => {
+  const helperStart = source.indexOf('function isAttendanceExceptionRecord(');
+  const helperEnd = source.indexOf('\nfunction renderAttendanceWeeklyOverview()', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'attendance exception predicate must exist');
+  const sandbox = {};
+  vm.runInNewContext(source.slice(helperStart, helperEnd) + '\nglobalThis.isException = isAttendanceExceptionRecord;', sandbox);
+  const records = [
+    { attendance_status: 'normal', late_minutes: 0, checkin_status: 'checked_in' },
+    { attendance_status: 'normal', late_minutes: 12, checkin_status: 'checked_in' },
+    { attendance_status: 'normal', late_minutes: 0, checkin_status: 'not_checked_in' },
+    { attendance_status: 'leave', late_minutes: 0, checkin_status: null },
+    { attendance_status: 'absent', late_minutes: 0, checkin_status: null }
+  ];
+  assert.deepEqual(records.map(record => sandbox.isException(record)), [false, true, true, true, true]);
+});
+
+test('student detail renderer filters normal on-time checked-in sessions', () => {
+  const renderStart = source.indexOf('const cards = summaries.map');
+  const renderEnd = source.indexOf('const totalLate =', renderStart);
+  const markup = source.slice(renderStart, renderEnd);
+  assert.match(markup, /studentRecords\.filter\(isAttendanceExceptionRecord\)/);
+  assert.match(markup, /exceptionRecords\.map\(record =>/);
+  assert.match(markup, /exceptionRecords\.length/);
+  assert.match(markup, /沒有遲到、未打卡或請假紀錄/);
+  assert.match(markup, /summary\.leaveCount > 0/);
+});
