@@ -187,6 +187,7 @@ async function loadCurrentProfile() {
 
 
   if (["teacher", "parent"].includes(currentProfile.role) && currentUser.app_metadata && currentUser.app_metadata.must_change_password === true) {
+    startActivityTracking();
     renderFirstLoginPasswordChange();
     return;
   }
