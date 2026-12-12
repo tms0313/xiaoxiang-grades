@@ -1295,3 +1295,32 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     max-width: 100%;
   }
 }
+
+
+/* 管理員登入紀錄：明確配置四欄寬度，避免固定表格版型將中間欄壓縮成零寬。 */
+#appRoot .login-log-table {
+  width:100% !important;
+  min-width:900px !important;
+  table-layout:fixed !important;
+  border-collapse:collapse !important;
+}
+#appRoot .login-log-table th:nth-child(1),
+#appRoot .login-log-table td:nth-child(1) { width:28% !important; }
+#appRoot .login-log-table th:nth-child(2),
+#appRoot .login-log-table td:nth-child(2) { width:25% !important; }
+#appRoot .login-log-table th:nth-child(3),
+#appRoot .login-log-table td:nth-child(3) { width:27% !important; }
+#appRoot .login-log-table th:nth-child(4),
+#appRoot .login-log-table td:nth-child(4) { width:20% !important; }
+#appRoot .login-log-table th,
+#appRoot .login-log-table td {
+  box-sizing:border-box !important;
+  padding:10px 12px !important;
+  line-height:1.4 !important;
+  vertical-align:middle !important;
+  white-space:nowrap !important;
+}
+#appRoot .login-log-table td:nth-child(1) {
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+}
