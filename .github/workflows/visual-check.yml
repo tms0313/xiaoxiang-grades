@@ -22,6 +22,8 @@ jobs:
         run: npm install
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Install WebKit for iPhone Safari-engine regression checks
+        run: npx playwright install --with-deps webkit
       - name: Check JavaScript syntax
         run: |
           node --check app.js
@@ -263,6 +265,8 @@ jobs:
         run: npm run test:script-loading
       - name: Run visual smoke test
         run: npx playwright test tests/visual-check.spec.js
+      - name: Run WebKit visual and DOM geometry audit
+        run: npm run test:visual-webkit
       - name: Run desktop admin tab performance audit
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
@@ -310,3 +314,14 @@ jobs:
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:font-audit
+
+      - name: Upload visual regression audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: v159-visual-regression-audit
+          path: |
+            artifacts/visual-regression/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
