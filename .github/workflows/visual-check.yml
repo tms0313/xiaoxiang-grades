@@ -108,6 +108,7 @@ jobs:
           node --check tests/admin-attendance-range-summary.unit.cjs
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
+          node --check tests/visual-regression-roles.spec.js
           node --check tests/admin-tab-performance.spec.js
           node --check tests/role-dashboard-performance.spec.js
           node --check tests/script-loading.spec.js
@@ -267,6 +268,15 @@ jobs:
         run: npx playwright test tests/visual-check.spec.js
       - name: Run WebKit visual and DOM geometry audit
         run: npm run test:visual-webkit
+      - name: Run WebKit visual audit across admin tabs and roles
+        env:
+          FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
+          FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
+          FONT_AUDIT_PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
+          FONT_AUDIT_PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
+          FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
+        run: npm run test:visual-webkit-roles
       - name: Run desktop admin tab performance audit
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
