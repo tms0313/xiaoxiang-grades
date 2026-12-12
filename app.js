@@ -64,7 +64,6 @@ function isCurrentAppSession(sessionGeneration, userId) {
 }
 
 let profileRolesCache = [];
-let teacherRoleIdsCache = new Set();
 let studentsCache = [];
 let examsCache = [];
 let examsByIdCache = new Map();
