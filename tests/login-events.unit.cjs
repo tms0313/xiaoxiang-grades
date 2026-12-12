@@ -49,7 +49,7 @@ test("first-login password completion can finish the pending login record", () =
 });
 
 test("logout clears a pending login event", () => {
-  const reset = section("function resetSessionStateAfterLogout()", "async function handleLogout()");
+  const reset = section("function resetSessionStateAfterLogout()", "async function handleLogout(options)");
   assert.match(reset, /pendingLoginEventUserId = ""/);
 });
 
