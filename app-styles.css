@@ -287,12 +287,39 @@ button { cursor:pointer; }
 .score-entry-fields { display:grid; grid-template-columns:repeat(6,minmax(130px,1fr)); gap:12px; min-width:852px; }
 .score-entry-fields .field { margin-bottom:0; }
 :root {
+  /* 管理端共用版面尺度：外層容器、面板與區塊間距集中管理。 */
+  --admin-content-max-width:1440px;
+  --admin-content-gutter:24px;
+  --admin-content-top-gap:24px;
+  --admin-content-padding:24px;
+  --admin-panel-background:#ffffff;
   --admin-panel-border:#e2e8ef;
   --admin-panel-radius:12px;
   --admin-panel-padding:18px;
   --admin-panel-gap:18px;
 }
-.panel { border:1px solid var(--admin-panel-border); border-radius:var(--admin-panel-radius); padding:var(--admin-panel-padding); margin-bottom:var(--admin-panel-gap); }
+.panel {
+  box-sizing:border-box;
+  background:var(--admin-panel-background);
+  border:1px solid var(--admin-panel-border);
+  border-radius:var(--admin-panel-radius);
+  padding:var(--admin-panel-padding);
+  margin-bottom:var(--admin-panel-gap);
+}
+/* 管理端所有頁籤共用同一個內容容器，不再各頁分別設定左右邊距。 */
+.dashboard.admin-dashboard {
+  width:min(var(--admin-content-max-width),calc(100% - 2 * var(--admin-content-gutter)));
+  max-width:var(--admin-content-max-width);
+  margin:var(--admin-content-top-gap) auto;
+  padding:var(--admin-content-padding);
+}
+.dashboard.admin-dashboard #adminContent > .panel {
+  background:var(--admin-panel-background);
+  border-color:var(--admin-panel-border);
+  border-radius:var(--admin-panel-radius);
+  padding:var(--admin-panel-padding);
+  margin-bottom:var(--admin-panel-gap);
+}
 .parent-page .panel { padding:20px 22px; margin:0 0 18px; border-radius:13px; }
 .parent-page .panel h3 { margin:0 0 17px; color:#315d86; font-size: 20px !important; font-weight:850; line-height:1.45; }
 .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
@@ -938,6 +965,12 @@ option[value='請假'] { color:#8a5a00; font-weight:900; }
 .hidden { display:none !important; }
 @media(max-width:600px) {
 .dashboard { width:96%; padding:15px; margin:15px auto; }
+.dashboard.admin-dashboard {
+  width:calc(100% - 2 * var(--admin-content-gutter-mobile, 12px));
+  max-width:none;
+  padding:var(--admin-content-padding-mobile, 14px);
+  margin:var(--admin-content-top-gap-mobile, 12px) auto;
+}
 .parent-page .dashboard { max-width:none; padding:14px 12px; }
 .student-card { padding:18px 15px; margin:16px 0; border-radius:13px; }
 .student-card .student-heading { gap:8px 10px; margin-bottom:16px; padding-bottom:13px; }
