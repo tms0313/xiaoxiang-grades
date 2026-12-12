@@ -1367,3 +1367,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 /* 管理員各頁面已由左側導覽標示目前位置，隱藏內容區重複的頁面名稱標題。 */
 #adminContent > .section-title { display:none !important; }
+
+/* 管理員各表單面板的第一個標題，統一貼近面板上緣，與出缺席管理一致。 */
+#adminContent .panel > h3:first-child { margin-top:0; }
