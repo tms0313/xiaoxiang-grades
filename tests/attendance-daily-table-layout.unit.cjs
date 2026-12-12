@@ -30,6 +30,10 @@ test('daily attendance roster table fills its panel without fixed-width horizont
   assert.doesNotMatch(styles, /\.attendance-record-table[^"]*min-width:160px/);
 });
 
+test('mobile daily attendance roster keeps readable column widths with horizontal scrolling', () => {
+  assert.match(styles, /@media\\(max-width:760px\\)\\{\\.attendance-session-content-panel \\.table-wrap\\{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch\\}\\.attendance-session-content-panel \\.table-wrap \\.attendance-record-table\\{width:760px;min-width:760px;max-width:none;table-layout:fixed\\}\\}/);
+});
+
 test('daily attendance roster columns share the available width and controls can shrink', () => {
   for (const width of ['16%', '19%', '20%', '22.5%']) {
     assert.ok(styles.includes('width:' + width), 'expected proportional column width ' + width);
