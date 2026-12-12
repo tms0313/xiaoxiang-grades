@@ -591,6 +591,7 @@ function renderAttendanceManagement() {
             ).join("") + "</div>"
           : "<div class='empty'>當日沒有排定課程。</div>") +
     "</div>" +
+    "</div>" +
     "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
       (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇上方課程，載入學生名單。</div>") +
     "</div>";
