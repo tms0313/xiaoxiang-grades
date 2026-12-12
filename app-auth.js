@@ -107,17 +107,17 @@ function resetSessionStateAfterLogout() {
 }
 
 async function handleLogout() {
-  await stopActivityTracking();
   try {
     const result = await db.auth.signOut();
     if (result && result.error) throw result.error;
   } catch (error) {
-    // 登出未獲 Supabase 確認時，保留目前 Session 與頁面狀態，避免畫面顯示已登出但實際仍登入。
+    // 登出未獲 Supabase 確認時，保留 Session 與活動追蹤，避免使用者仍登入卻停止閒置保護。
     console.error("登出錯誤", error);
     showMessage("登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後再試一次。", "error");
     return;
   }
 
+  await stopActivityTracking();
   resetSessionStateAfterLogout();
   loginPage();
 }
