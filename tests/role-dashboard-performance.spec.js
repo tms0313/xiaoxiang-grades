@@ -121,11 +121,11 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
   for (const result of results) {
     expect(result.initial.elapsedMs, result.role + ' initial dashboard load should settle within 30 seconds').toBeLessThan(30000);
     expect(result.initial.pendingRequestsAtCapture, result.role + ' initial requests should settle before capture').toBe(0);
-    expect(result.initial.requests.every(request => request.status === 200 && !request.error),
+    expect(result.initial.requests.every(request => request.status >= 200 && request.status < 300 && !request.error),
       result.role + ' initial dashboard REST requests should succeed').toBeTruthy();
     expect(result.repeatRender.elapsedMs, result.role + ' repeated render should settle within 30 seconds').toBeLessThan(30000);
     expect(result.repeatRender.pendingRequestsAtCapture, result.role + ' repeated render requests should settle before capture').toBe(0);
-    expect(result.repeatRender.requests.every(request => request.status === 200 && !request.error),
+    expect(result.repeatRender.requests.every(request => request.status >= 200 && request.status < 300 && !request.error),
       result.role + ' repeated dashboard REST requests should succeed').toBeTruthy();
     if (result.role === 'parent') {
       for (const [phase, sample] of [['initial', result.initial], ['repeat', result.repeatRender]]) {

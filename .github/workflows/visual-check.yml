@@ -161,6 +161,8 @@ jobs:
         run: npm run test:login-events
       - name: Run login log ordering regression tests
         run: npm run test:login-log-order
+      - name: Verify per-session login activity tracking
+        run: npm run test:login-activity-tracking
       - name: Run weekly score entry sorting tests
         run: npm run test:weekly-score-entry-sort
       - name: Run weekly score entry default exam period tests

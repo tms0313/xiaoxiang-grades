@@ -25,7 +25,7 @@ function extractFunction(source, name) {
 
 function loadLogoutReset() {
   const start = authSource.indexOf('function resetSessionStateAfterLogout()');
-  const end = authSource.indexOf('async function handleLogout()', start);
+  const end = authSource.indexOf('async function handleLogout(options)', start);
   assert.ok(start >= 0 && end > start, 'logout reset helper must exist');
 
   const clearedIntervals = [];
@@ -309,8 +309,8 @@ test('admin and overview requests discard results started under an earlier sessi
 });
 
 test('both manual logout and auth sign-out events use the shared cache reset', () => {
-  assert.match(authSource, /async function handleLogout\(\)[\s\S]*?resetSessionStateAfterLogout\(\);/);
-  assert.match(authSource, /if \(event === "SIGNED_OUT"\) \{\s*resetSessionStateAfterLogout\(\);/);
+  assert.match(authSource, /async function handleLogout\(options\)[\s\S]*?resetSessionStateAfterLogout\(\);/);
+  assert.match(authSource, /if \(event === "SIGNED_OUT"\) \{\s*stopActivityTracking\(true\);\s*resetSessionStateAfterLogout\(\);/);
 });
 
 test('session guard accepts only the same active user and generation', () => {

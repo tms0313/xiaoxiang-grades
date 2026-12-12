@@ -80,6 +80,7 @@ async function handleLogin(event) {
     if (result.error) throw result.error;
 
     currentUser = result.data.user;
+    setActivitySession(result.data.session);
     pendingLoginEventUserId = !isAutomatedAuditSession() && currentUser && currentUser.id
       ? String(currentUser.id)
       : "";
@@ -105,17 +106,24 @@ function resetSessionStateAfterLogout() {
   resetAdminDashboardStateAfterLogout();
 }
 
-async function handleLogout() {
+async function handleLogout(options) {
+  await markActivitySessionInactive();
   try {
-    const result = await db.auth.signOut();
+    const signOutOptions = options && options.scope ? { scope: options.scope } : undefined;
+    const result = await db.auth.signOut(signOutOptions);
     if (result && result.error) throw result.error;
   } catch (error) {
-    // 登出未獲 Supabase 確認時，保留目前 Session 與頁面狀態，避免畫面顯示已登出但實際仍登入。
+    // 登出失敗時恢復活動狀態，並保留原本的閒置計時與 Session。
+    registerUserActivity();
+    lastActivityWriteAt = Date.now();
+    recordCurrentSessionActivity(true);
+    idleLogoutTriggered = false;
     console.error("登出錯誤", error);
     showMessage("登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後再試一次。", "error");
     return;
   }
 
+  await stopActivityTracking(true);
   resetSessionStateAfterLogout();
   loginPage();
 }
@@ -185,6 +193,7 @@ async function loadCurrentProfile() {
 
 
   if (["teacher", "parent"].includes(currentProfile.role) && currentUser.app_metadata && currentUser.app_metadata.must_change_password === true) {
+    startActivityTracking();
     renderFirstLoginPasswordChange();
     return;
   }
@@ -205,6 +214,7 @@ async function loadCurrentProfile() {
       String(currentUser.id) !== String(profileUserId)
     ) return;
   }
+  startActivityTracking();
   await renderDashboard();
 }
 
@@ -337,6 +347,7 @@ async function initializeApp() {
   // 先啟動登出監聽，再讀取既有 Session，避免初始化載入期間漏接 SIGNED_OUT。
   db.auth.onAuthStateChange(function (event, session) {
     if (event === "SIGNED_OUT") {
+      stopActivityTracking(true);
       resetSessionStateAfterLogout();
       if ($("appRoot")) loginPage();
     }
@@ -351,6 +362,7 @@ async function initializeApp() {
 
     if (session && session.user) {
       currentUser = session.user;
+      setActivitySession(session);
       await loadCurrentProfile();
     }
 

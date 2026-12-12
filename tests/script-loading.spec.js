@@ -23,6 +23,7 @@ const EXPECTED_LOCAL_SCRIPTS = [
   'app-parent.js',
   'app-teacher-dashboard.js',
   'app-admin-dashboard.js',
+  'app-activity.js',
   'app-auth.js',
   'app-admin-data.js',
   'app-state.js',
