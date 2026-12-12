@@ -14,14 +14,13 @@ test("activity is tracked per Supabase session rather than only per user", () =>
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
 });
 
-test("idle time is refreshed only by real user interaction, not visible-tab heartbeats", () => {
-  assert.match(activity, /pointerdown/);
-  assert.match(activity, /keydown/);
-  assert.match(activity, /touchstart/);
-  assert.match(activity, /scroll/);
-  assert.match(activity, /function registerUserActivity\(\)/);
-  assert.match(activity, /setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
-  assert.doesNotMatch(activity, /recordCurrentSessionActivity\(true\);\s*\},\s*60000/);
+test("fixed session deadline is not extended by user interaction", () => {
+  assert.ok(activity.includes("function registerUserActivity()"));
+  assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
+  assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
+  assert.ok(activity.includes("Date.now() - sessionStartedAt >= timeout"));
+  assert.ok(activity.includes('handleLogout({ scope: "local" })'));
+  assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
 
 test("logout marks the current session inactive and clears its heartbeat", () => {
@@ -64,10 +63,12 @@ test("teacher and parent idle limits are two hours and one hour; admins are exem
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
-test("stored activity time survives page reload for the same session", () => {
-  assert.match(activity, /localStorage\.getItem\(getActivityStorageKey\(sessionId\)\)/);
-  assert.match(activity, /localStorage\.setItem\(getActivityStorageKey\(sessionId\), String\(timestamp\)\)/);
-  assert.match(activity, /lastUserActivityAt = storedActivityAt \|\| Date\.now\(\)/);
+test("stored activity and fixed session start survive page reload", () => {
+  assert.ok(activity.includes("localStorage.getItem(getActivityStorageKey(sessionId))"));
+  assert.ok(activity.includes("localStorage.setItem(getActivityStorageKey(sessionId), String(timestamp))"));
+  assert.ok(activity.includes("lastUserActivityAt = storedActivityAt || sessionStartedAt"));
+  assert.ok(activity.includes("readStoredSessionStart(sessionId)"));
+  assert.ok(activity.includes("saveStoredSessionStart(currentActivitySessionId, sessionStartedAt)"));
 });
 
 test("first-login password setup is also covered by idle logout", () => {
