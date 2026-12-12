@@ -137,18 +137,9 @@ function startActivityTracking() {
   activityCheckTimer = setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS);
 }
 
-async function stopActivityTracking() {
-  if (activityCheckTimer !== null) {
-    clearInterval(activityCheckTimer);
-    activityCheckTimer = null;
-  }
+async function markActivitySessionInactive() {
   const sessionId = currentActivitySessionId;
   const userId = currentUser && currentUser.id;
-  currentActivitySessionId = "";
-  lastUserActivityAt = 0;
-  lastActivityWriteAt = 0;
-  idleLogoutTriggered = false;
-
   if (!sessionId || !userId) return;
   try {
     const result = await db.from("user_activity").upsert({
@@ -161,4 +152,16 @@ async function stopActivityTracking() {
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
   }
+}
+
+async function stopActivityTracking(skipDatabaseUpdate) {
+  if (activityCheckTimer !== null) {
+    clearInterval(activityCheckTimer);
+    activityCheckTimer = null;
+  }
+  if (!skipDatabaseUpdate) await markActivitySessionInactive();
+  currentActivitySessionId = "";
+  lastUserActivityAt = 0;
+  lastActivityWriteAt = 0;
+  idleLogoutTriggered = false;
 }
