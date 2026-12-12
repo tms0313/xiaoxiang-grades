@@ -14,17 +14,22 @@ test("activity is tracked per Supabase session rather than only per user", () =>
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
 });
 
-test("activity heartbeat pauses in hidden tabs and resumes when visible", () => {
-  assert.match(activity, /document\.visibilityState !== "hidden"/);
-  assert.match(activity, /setInterval\([\s\S]*?60000\)/);
-  assert.match(activity, /document\.addEventListener\("visibilitychange"/);
+test("idle time is refreshed only by real user interaction, not visible-tab heartbeats", () => {
+  assert.match(activity, /pointerdown/);
+  assert.match(activity, /keydown/);
+  assert.match(activity, /touchstart/);
+  assert.match(activity, /scroll/);
+  assert.match(activity, /function registerUserActivity\(\)/);
+  assert.match(activity, /setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+  assert.doesNotMatch(activity, /recordCurrentSessionActivity\(true\);\s*\},\s*60000/);
 });
 
 test("logout marks the current session inactive and clears its heartbeat", () => {
   assert.match(activity, /async function stopActivityTracking\(\)/);
   assert.match(activity, /recordCurrentSessionActivity\(false\)/);
   assert.match(activity, /clearInterval\(activityHeartbeatTimer\)/);
-  assert.match(auth, /async function handleLogout\(\) \{\s*await stopActivityTracking\(\);/);
+  assert.match(auth, /async function handleLogout\(\) \{[\s\S]*?await db\.auth\.signOut\(\)[\s\S]*?await stopActivityTracking\(\);/);
+  assert.ok(auth.indexOf("await db.auth.signOut()") < auth.indexOf("await stopActivityTracking();", auth.indexOf("async function handleLogout()")));
 });
 
 test("manual login and restored sessions both initialize activity tracking", () => {
@@ -50,4 +55,20 @@ test("admin login records show recent activity and derived session status", () =
 test("activity module is loaded before the authentication module", () => {
   assert.ok(index.indexOf("app-activity.js") >= 0);
   assert.ok(index.indexOf("app-activity.js") < index.indexOf("app-auth.js"));
+});
+
+test("teacher and parent idle limits are two hours and one hour; admins are exempt", () => {
+  assert.match(activity, /role === "parent"\) return 60 \* 60 \* 1000/);
+  assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);
+  assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
+});
+
+test("stored activity time survives page reload for the same session", () => {
+  assert.match(activity, /localStorage\.getItem\(getActivityStorageKey\(sessionId\)\)/);
+  assert.match(activity, /localStorage\.setItem\(getActivityStorageKey\(sessionId\), String\(timestamp\)\)/);
+  assert.match(activity, /lastUserActivityAt = storedActivityAt \|\| Date\.now\(\)/);
+});
+
+test("first-login password setup is also covered by idle logout", () => {
+  assert.match(auth, /startActivityTracking\(\);\s*renderFirstLoginPasswordChange\(\)/);
 });
