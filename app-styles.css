@@ -312,7 +312,6 @@ button { cursor:pointer; }
 /* 管理端所有頁籤共用同一個內容容器，不再各頁分別設定左右邊距。 */
 .dashboard.admin-dashboard {
   width:min(var(--admin-content-max-width),calc(100% - 2 * var(--admin-content-gutter)));
-  max-width:var(--admin-content-max-width);
   margin:var(--admin-content-top-gap) auto;
   padding:var(--admin-content-padding);
 }
