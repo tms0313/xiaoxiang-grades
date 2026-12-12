@@ -106,7 +106,7 @@ function checkIdleTimeout() {
     idleLogoutTriggered = true;
     const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
     alert(roleLabel + "帳號已超過閒置時間，系統將自動登出，請重新登入。");
-    handleLogout();
+    handleLogout({ scope: "local" });
   }
 }
 
