@@ -67,7 +67,7 @@ function saveStoredActivityTime(sessionId, timestamp) {
   }
 }
 
-async function recordCurrentSessionActivity(isActive) {
+async function recordCurrentSessionActivity(isActive, activityTimestamp) {
   const sessionId = currentActivitySessionId;
   const userId = currentUser && currentUser.id;
   if (!sessionId || !userId) return;
@@ -75,7 +75,7 @@ async function recordCurrentSessionActivity(isActive) {
     const result = await db.from("user_activity").upsert({
       session_id: sessionId,
       user_id: userId,
-      last_activity_at: new Date().toISOString(),
+      last_activity_at: new Date(activityTimestamp || Date.now()).toISOString(),
       is_active: isActive !== false
     }, { onConflict: "session_id" });
     if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
@@ -122,7 +122,10 @@ function startActivityTracking() {
   if (!storedActivityAt) saveStoredActivityTime(currentActivitySessionId, lastUserActivityAt);
   lastActivityWriteAt = 0;
   idleLogoutTriggered = false;
-  recordCurrentSessionActivity(true);
+  checkIdleTimeout();
+  if (idleLogoutTriggered) return;
+  // Session 還原不是使用者操作；保留原始活動時間，避免刷新頁面延長閒置期限。
+  recordCurrentSessionActivity(true, lastUserActivityAt);
 
   if (!activityListenersRegistered) {
     ["pointerdown", "keydown", "touchstart", "click", "scroll", "input", "change"].forEach(function (eventName) {
