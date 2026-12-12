@@ -152,8 +152,17 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      if (role === 'parent') {
+        // 家長首頁會先非同步讀取綁定學生、成績與出缺席資料；必須等到真正的內容區完成渲染。
+        await expect(page.locator('.student-card, .system-message').first()).toBeVisible({ timeout: 60000 });
+        await expect(page.locator('.parent-bottom-nav')).toBeVisible({ timeout: 60000 });
+      } else {
+        // 教師首頁會先顯示載入提示，再依授課權限載入名冊與成績；不可在 loading 狀態截圖。
+        await expect(page.locator('.teacher-dashboard, .system-message').first()).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText('正在載入教師授課資料', { exact: false })).toHaveCount(0, { timeout: 60000 });
+        await expect(page.locator('.parent-bottom-nav')).toBeVisible({ timeout: 60000 });
+      }
       await settleLayout(page);
-      await page.waitForTimeout(500);
       const pageLabel = role + '-home';
       records.push(await collectGeometry(page, role, pageLabel, viewport));
       await page.screenshot({
