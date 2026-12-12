@@ -1350,3 +1350,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   padding-bottom:2px !important;
   line-height:1.25 !important;
 }
+
+
+/* 登入紀錄每筆資料列高，精確比照「每月出席統計檢閱紀錄」學生清單。 */
+#appRoot .login-log-table tbody td {
+  padding:5px 8px !important;
+  line-height:1.3 !important;
+}
+#appRoot .login-log-table tbody .login-role-badge {
+  box-sizing:border-box !important;
+  min-height:30px !important;
+  padding:0 8px !important;
+  line-height:30px !important;
+}
