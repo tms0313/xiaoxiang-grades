@@ -209,7 +209,6 @@ test('logout clears role caches, stops timers and invalidates pending requests',
   assert.equal(state.pendingLoginEventUserId, '');
   assert.equal(state.currentProfile, null);
   assert.equal(state.profileRolesCache.length, 0);
-  assert.equal(state.teacherRoleIdsCache.size, 0);
   assert.equal(state.studentsCache.length, 0);
   assert.equal(state.examsCache.length, 0);
   assert.equal(state.profilesCache.length, 0);

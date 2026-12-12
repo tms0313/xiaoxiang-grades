@@ -131,7 +131,6 @@ function renderTeacherManagement() {
 async function removeAdditionalTeacherRole(userId) {
   const profile = teacherProfilesByIdCache.get(String(userId));
   if (!profile || !profile.isAdditionalTeacherRole) return;
-  if (!profile) return;
   if (!confirm(
     "確定移除此帳號的教師身分？\n\n" +
     "帳號：" + (profile.email || profile.display_name || userId) +

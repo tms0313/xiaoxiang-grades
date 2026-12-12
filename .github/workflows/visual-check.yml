@@ -83,6 +83,7 @@ jobs:
           node --check tests/guardian-filter-render.unit.cjs
           node --check tests/guardian-class-student-selectors.unit.cjs
           node --check tests/foreign-key-indexes.unit.cjs
+          node --check tests/teacher-role-cache-cleanup.unit.cjs
           node --check app-export.js
           node --check app-students.js
           node --check tests/student-management-sort.unit.cjs
@@ -254,6 +255,8 @@ jobs:
         run: npm run test:weekly-review-attendance-cache
       - name: Run foreign key index migration regression tests
         run: npm run test:foreign-key-indexes
+      - name: Run teacher role cache cleanup regression tests
+        run: npm run test:teacher-role-cache-cleanup
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test
