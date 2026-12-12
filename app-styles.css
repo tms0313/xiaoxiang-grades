@@ -1379,6 +1379,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 /* 管理端七個主要資料表：統一表頭列高，保留各表格原有欄寬與文字對齊。 */
 #adminContent .overview-table thead th,
 #adminContent .bulk-score-entry-table thead th,
+#adminContent .existing-weekly-scores-table thead th,
 #adminContent .review-record-table thead th,
 #adminContent .attendance-record-table thead th,
 #adminContent .alumni-score-table thead th,
