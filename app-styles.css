@@ -316,13 +316,6 @@ button { cursor:pointer; }
   margin:var(--admin-content-top-gap) auto;
   padding:var(--admin-content-padding);
 }
-.dashboard.admin-dashboard #adminContent > .panel {
-  background:var(--admin-panel-background);
-  border-color:var(--admin-panel-border);
-  border-radius:var(--admin-panel-radius);
-  padding:var(--admin-panel-padding);
-  margin-bottom:var(--admin-panel-gap);
-}
 .parent-page .panel { padding:20px 22px; margin:0 0 18px; border-radius:13px; }
 .parent-page .panel h3 { margin:0 0 17px; color:#315d86; font-size: 20px !important; font-weight:850; line-height:1.45; }
 .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
