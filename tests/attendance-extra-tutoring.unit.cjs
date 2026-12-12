@@ -29,3 +29,7 @@ test('extra tutoring bypasses regular subject enrollment filtering and keeps its
   assert.match(source, /start_time: selectedSession\.dbTime \|\| selectedSession\.time/);
   assert.match(source, /"儲存加強紀錄"/);
 });
+
+test('selected attendance course heading has no extra default top margin', () => {
+  assert.match(source, /\.attendance-session-content-panel>h3\{margin-top:0\}/);
+});
