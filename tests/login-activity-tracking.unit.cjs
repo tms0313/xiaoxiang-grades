@@ -14,14 +14,13 @@ test("activity is tracked per Supabase session rather than only per user", () =>
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
 });
 
-test("idle time is refreshed only by real user interaction, not visible-tab heartbeats", () => {
-  assert.match(activity, /pointerdown/);
-  assert.match(activity, /keydown/);
-  assert.match(activity, /touchstart/);
-  assert.match(activity, /scroll/);
-  assert.match(activity, /function registerUserActivity\(\)/);
-  assert.match(activity, /setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
-  assert.doesNotMatch(activity, /recordCurrentSessionActivity\(true\);\s*\},\s*60000/);
+test("fixed session deadline is not extended by user interaction", () => {
+  assert.match(activity, /function registerUserActivity\\(\\)/);
+  assert.match(activity, /saveStoredActivityTime\\(currentActivitySessionId, now\\)/);
+  assert.match(activity, /readStoredSessionStart\\(currentActivitySessionId\\)/);
+  assert.match(activity, /Date\\.now\\(\\) - sessionStartedAt >= timeout/);
+  assert.match(activity, /handleLogout\\(\\{ scope: "local" \\}\\)/);
+  assert.match(activity, /setInterval\\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\\)/);
 });
 
 test("logout marks the current session inactive and clears its heartbeat", () => {
@@ -64,12 +63,12 @@ test("teacher and parent idle limits are two hours and one hour; admins are exem
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
-test("stored activity time survives page reload without treating restore as new activity", () => {
+test("stored activity and fixed session start survive page reload", () => {
   assert.match(activity, /localStorage\\.getItem\\(getActivityStorageKey\\(sessionId\\)\\)/);
   assert.match(activity, /localStorage\\.setItem\\(getActivityStorageKey\\(sessionId\\), String\\(timestamp\\)\\)/);
-  assert.match(activity, /lastUserActivityAt = storedActivityAt \\|\\| Date\\.now\\(\\)/);
-  assert.match(activity, /checkIdleTimeout\\(\\);\\s*if \\(idleLogoutTriggered\\) return;[\\s\\S]*?recordCurrentSessionActivity\\(true, lastUserActivityAt\\)/);
-  assert.match(activity, /new Date\\(activityTimestamp \\|\\| Date\\.now\\(\\)\\)\\.toISOString\\(\\)/);
+  assert.match(activity, /lastUserActivityAt = storedActivityAt \\|\\| sessionStartedAt/);
+  assert.match(activity, /readStoredSessionStart\\(sessionId\\)/);
+  assert.match(activity, /saveStoredSessionStart\\(currentActivitySessionId, sessionStartedAt\\)/);
 });
 
 test("first-login password setup is also covered by idle logout", () => {
