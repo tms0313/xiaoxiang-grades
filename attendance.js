@@ -659,6 +659,7 @@ function renderAttendanceManagement() {
         className: className,
         subject: subject,
         time: "到班加強",
+        dbTime: "23:59",
         customStudentId: String(student.id)
       };
       content.querySelectorAll(".attendance-session-btn").forEach(item => item.classList.remove("active"));
@@ -691,7 +692,7 @@ async function loadAttendanceSessionStudents() {
       .eq("session_date", selectedDate)
       .eq("class_name", selectedSession.className)
       .eq("subject", selectedSession.subject)
-      .eq("start_time", selectedSession.time)
+      .eq("start_time", selectedSession.dbTime || selectedSession.time)
       .maybeSingle(),
     (() => {
       let query = db
@@ -960,7 +961,7 @@ async function saveAttendanceSessionRecords() {
         session_date: selectedDate,
         class_name: selectedSession.className,
         subject: selectedSession.subject,
-        start_time: selectedSession.time
+        start_time: selectedSession.dbTime || selectedSession.time
       }, {
         onConflict: "session_date,class_name,subject,start_time"
       })
