@@ -231,10 +231,16 @@ async function renderAlumniMockScores() {
       .order("exam_scope", { ascending: true })
       .order("total_grade", { ascending: false })
       .order("student_name", { ascending: true });
+    // 頁籤切換後，舊請求不得再操作已卸載的模考頁面 DOM。
+    if (!content.isConnected || $("adminContent") !== content ||
+        !$("alumniYearFilter") || !$("alumniYearFilter").isConnected) return;
     if (result.error) {
-      $("alumniScoreTableArea").innerHTML =
-        "<div class='system-message error' style='display:block'>讀取歷屆成績失敗：" +
-        escapeHtml(result.error.message) + "</div>";
+      const tableArea = $("alumniScoreTableArea");
+      if (tableArea && tableArea.isConnected) {
+        tableArea.innerHTML =
+          "<div class='system-message error' style='display:block'>讀取歷屆成績失敗：" +
+          escapeHtml(result.error.message) + "</div>";
+      }
       return;
     }
     records = result.data || [];
@@ -275,6 +281,8 @@ async function renderAlumniMockScores() {
       );
     });
     const yearSelect = $("alumniYearFilter");
+    const rangeSelect = $("alumniRangeFilter");
+    if (!yearSelect || !yearSelect.isConnected || !rangeSelect || !rangeSelect.isConnected) return;
     const selectedYear = yearSelect.value;
     const years = Array.from(new Set(records.map(function (record) {
       return String(record.academic_year || "").trim();
@@ -286,7 +294,6 @@ async function renderAlumniMockScores() {
         return "<option value='" + escapeHtml(year) + "'>" + escapeHtml(year) + "</option>";
       }).join("");
     if (years.includes(selectedYear)) yearSelect.value = selectedYear;
-    const rangeSelect = $("alumniRangeFilter");
     const selectedRange = rangeSelect.value;
     const ranges = Array.from(new Set(records.filter(function (record) {
       return record.exam_scope !== "會考";
