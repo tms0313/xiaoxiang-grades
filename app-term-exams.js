@@ -314,7 +314,10 @@ async function renderTermExamEntry() {
   $("termSemester").value=saved.semester||"";$("termExamNumber").value=saved.exam||"";$("termClass").value=available(saved.year||"").includes(saved.className)?saved.className:"";
   for(const id of ["termAcademicYear","termSemester","termExamNumber","termClass"]){$(id).addEventListener(id==="termAcademicYear"?"input":"change",()=>{if(id==="termAcademicYear")updateClasses();write(prefKey,criteria());renderRoster();});}
   try{
-    await loadRecords();renderRoster();
+    const initialRecordsRoot = $("termExamRecords");
+    await loadRecords(initialRecordsRoot, false);
+    if (!content.isConnected || !initialRecordsRoot || !initialRecordsRoot.isConnected || $("termExamRecords") !== initialRecordsRoot) return;
+    renderRoster();
     $("termExamRefreshButton").addEventListener("click", async () => {
       const button = $("termExamRefreshButton");
       button.disabled = true;
@@ -386,5 +389,10 @@ async function renderTermExamEntry() {
         if(currentRecordsRoot?.isConnected)setTermExamDeleteUiLocked(currentRecordsRoot,false);
       }
     });
-  }catch(error){$("termExamRecords").innerHTML="<div class='system-message error' style='display:block'>讀取段考成績失敗："+escapeHtml(error.message)+"</div>";}
+  }catch(error){
+    const currentRecordsRoot = $("termExamRecords");
+    if (currentRecordsRoot && currentRecordsRoot.isConnected && content.isConnected) {
+      currentRecordsRoot.innerHTML = "<div class='system-message error' style='display:block'>讀取段考成績失敗："+escapeHtml(error.message)+"</div>";
+    }
+  }
 }
