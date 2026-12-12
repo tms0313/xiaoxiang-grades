@@ -348,14 +348,14 @@ tr:hover td { background:#fafbfd; }
 .login-log-legend-parent { background:#fff4e5; }
 .login-log-legend-teacher { background:#e9f7ef; }
 .overview-table { min-width:1050px; table-layout:fixed; }
-.overview-table th:nth-child(1),.overview-table td:nth-child(1) { width:18%; white-space:nowrap; }
+.overview-table th:nth-child(1),.overview-table td:nth-child(1) { width:23%; min-width:240px; white-space:nowrap; }
 .overview-table th:nth-child(2),.overview-table td:nth-child(2) { width:9%; }
 .overview-table th:nth-child(3),.overview-table td:nth-child(3) { width:8%; }
 .overview-table th:nth-child(4),.overview-table td:nth-child(4) { width:11%; }
 .overview-table th:nth-child(5),.overview-table td:nth-child(5) { width:8%; }
-.overview-table th:nth-child(6),.overview-table td:nth-child(6) { width:14%; }
-.overview-table th:nth-child(7),.overview-table td:nth-child(7) { width:13%; }
-.overview-table th:nth-child(8),.overview-table td:nth-child(8) { width:19%; }
+.overview-table th:nth-child(6),.overview-table td:nth-child(6) { width:12%; }
+.overview-table th:nth-child(7),.overview-table td:nth-child(7) { width:11%; }
+.overview-table th:nth-child(8),.overview-table td:nth-child(8) { width:18%; }
 .overview-table .action-cell { min-width:100px; }
 .overview-table .action-buttons { gap:3px; }
 .overview-table .overview-status-button {
