@@ -222,22 +222,43 @@ async function clearAllLoginLogs() {
 function getDefaultStudentReviewExamId(examList, referenceDate) {
   if (!Array.isArray(examList) || !examList.length) return "";
 
-  // 以台灣本地日期計算本週星期一，再定位上一週星期一的考試週期。
-  const today = referenceDate instanceof Date ? referenceDate : new Date();
-  const currentWeekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const daysSinceMonday = (currentWeekStart.getDay() + 6) % 7;
-  currentWeekStart.setDate(currentWeekStart.getDate() - daysSinceMonday - 7);
+  // 一律以 Asia/Taipei 判斷週六 18:00 開放時間，不受瀏覽器裝置時區設定影響。
+  const now = referenceDate instanceof Date ? referenceDate : new Date();
+  const taipeiParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "short",
+    hour: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(now);
+  const part = type => taipeiParts.find(item => item.type === type)?.value || "";
+  const year = Number(part("year"));
+  const month = Number(part("month"));
+  const day = Number(part("day"));
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(part("weekday"));
+  const hour = Number(part("hour"));
+
+  // 週六 18:00 起及週日，預設切換到本週已開放成績的考試週期；
+  // 其餘時間仍顯示前一週，週一開始則重新等待新一週開放。
+  const currentWeekReleased = weekday === 0 || (weekday === 6 && hour >= 18);
+  const currentWeekStart = new Date(Date.UTC(year, month - 1, day));
+  const daysSinceMonday = (currentWeekStart.getUTCDay() + 6) % 7;
+  currentWeekStart.setUTCDate(
+    currentWeekStart.getUTCDate() - daysSinceMonday - (currentWeekReleased ? 0 : 7)
+  );
   const targetStartDate = [
-    currentWeekStart.getFullYear(),
-    String(currentWeekStart.getMonth() + 1).padStart(2, "0"),
-    String(currentWeekStart.getDate()).padStart(2, "0")
+    currentWeekStart.getUTCFullYear(),
+    String(currentWeekStart.getUTCMonth() + 1).padStart(2, "0"),
+    String(currentWeekStart.getUTCDate()).padStart(2, "0")
   ].join("-");
 
   const datedExams = examList.filter(exam => exam && exam.start_date);
-  const exactPreviousWeek = datedExams.find(exam => String(exam.start_date).slice(0, 10) === targetStartDate);
-  if (exactPreviousWeek && exactPreviousWeek.id != null) return String(exactPreviousWeek.id);
+  const exactTargetWeek = datedExams.find(exam => String(exam.start_date).slice(0, 10) === targetStartDate);
+  if (exactTargetWeek && exactTargetWeek.id != null) return String(exactTargetWeek.id);
 
-  // 若上一週沒有完全相符的週期，退回選取該日期以前最近的一個週期，避免跳過最近一週。
+  // 若目標週沒有完全相符的週期，退回該日期以前最近的一個週期，避免跳過最近一週。
   const precedingExams = datedExams
     .filter(exam => String(exam.start_date).slice(0, 10) <= targetStartDate)
     .sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
