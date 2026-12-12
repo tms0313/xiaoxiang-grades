@@ -1374,3 +1374,19 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 /* 管理員各表單面板的第一個標題，統一貼近面板上緣，與出缺席管理一致。 */
 #adminContent .panel > h3:first-child { margin-top:0; }
+
+
+/* 管理端七個主要資料表：統一表頭列高，保留各表格原有欄寬與文字對齊。 */
+#adminContent .overview-table thead th,
+#adminContent .bulk-score-entry-table thead th,
+#adminContent .review-record-table thead th,
+#adminContent .attendance-record-table thead th,
+#adminContent .alumni-score-table thead th,
+#adminContent .login-log-table thead th {
+  box-sizing:border-box !important;
+  height:48px !important;
+  padding-top:8px !important;
+  padding-bottom:8px !important;
+  line-height:1.4 !important;
+  vertical-align:middle !important;
+}
