@@ -9,6 +9,11 @@ const stylesEnd = source.indexOf('function attendanceCalendarMonthRange(', style
 assert.ok(stylesStart >= 0 && stylesEnd > stylesStart, 'attendance styles must be defined');
 const styles = source.slice(stylesStart, stylesEnd);
 
+
+test('daily attendance roster panel is outside the two-column calendar and session grid', () => {
+  assert.match(source, /<div class='attendance-day-layout'>[\\s\\S]*?<\\/div>' \\+\\s*'<\\/div>' \\+\\s*'<div class='panel attendance-session-content-panel'/);
+});
+
 test('expanded daily attendance roster panel fills the available content width', () => {
   assert.match(styles, /\.attendance-session-content-panel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px\}/);
 });
