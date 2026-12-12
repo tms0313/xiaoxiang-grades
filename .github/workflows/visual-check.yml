@@ -74,6 +74,7 @@ jobs:
           node --check tests/parent-review-requirement.unit.cjs
           node --check tests/teacher-dashboard-load-race.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
+          node --check tests/admin-layout-css-contracts.unit.cjs
           node --check tests/low-score-role-styles.unit.cjs
           node --check tests/attendance-record-validation.unit.cjs
           node --check tests/attendance-schedule-toggle.unit.cjs
@@ -218,6 +219,8 @@ jobs:
         run: npm run test:teacher-dashboard-load-race
       - name: Run static asset cache version test
         run: npm run test:asset-cache-version
+      - name: Run admin shared layout CSS contract tests
+        run: npm run test:admin-layout-css
       - name: Run role-specific low-score style regression test
         run: npm run test:low-score-role-styles
       - name: Run admin attendance date-range summary regression tests
