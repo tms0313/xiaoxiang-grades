@@ -80,6 +80,7 @@ async function handleLogin(event) {
     if (result.error) throw result.error;
 
     currentUser = result.data.user;
+    setActivitySession(result.data.session);
     pendingLoginEventUserId = !isAutomatedAuditSession() && currentUser && currentUser.id
       ? String(currentUser.id)
       : "";
@@ -106,6 +107,7 @@ function resetSessionStateAfterLogout() {
 }
 
 async function handleLogout() {
+  await stopActivityTracking();
   try {
     const result = await db.auth.signOut();
     if (result && result.error) throw result.error;
@@ -205,6 +207,7 @@ async function loadCurrentProfile() {
       String(currentUser.id) !== String(profileUserId)
     ) return;
   }
+  startActivityTracking();
   await renderDashboard();
 }
 
@@ -337,6 +340,7 @@ async function initializeApp() {
   // 先啟動登出監聽，再讀取既有 Session，避免初始化載入期間漏接 SIGNED_OUT。
   db.auth.onAuthStateChange(function (event, session) {
     if (event === "SIGNED_OUT") {
+      stopActivityTracking();
       resetSessionStateAfterLogout();
       if ($("appRoot")) loginPage();
     }
@@ -351,6 +355,7 @@ async function initializeApp() {
 
     if (session && session.user) {
       currentUser = session.user;
+      setActivitySession(session);
       await loadCurrentProfile();
     }
 
