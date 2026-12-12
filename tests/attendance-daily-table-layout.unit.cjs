@@ -10,7 +10,7 @@ assert.ok(stylesStart >= 0 && stylesEnd > stylesStart, 'attendance styles must b
 const styles = source.slice(stylesStart, stylesEnd);
 
 test('expanded daily attendance roster panel fills the available content width', () => {
-  assert.match(styles, /\\.attendance-session-content-panel\\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px\\}/);
+  assert.match(styles, /\.attendance-session-content-panel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px\}/);
 });
 
 test('daily attendance roster table fills its panel without fixed-width horizontal scrolling', () => {
