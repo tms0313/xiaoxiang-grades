@@ -1337,3 +1337,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 #appRoot .login-log-table td:nth-child(2) { width:62% !important; }
 #appRoot .login-log-table th:nth-child(n+3),
 #appRoot .login-log-table td:nth-child(n+3) { display:none !important; }
+
+
+/* 登入紀錄列高比照一般學生資料表，縮小身分標籤上下留白。 */
+#appRoot .login-log-table tbody td {
+  padding-top:6px !important;
+  padding-bottom:6px !important;
+  line-height:1.25 !important;
+}
+#appRoot .login-log-table tbody .login-role-badge {
+  padding-top:2px !important;
+  padding-bottom:2px !important;
+  line-height:1.25 !important;
+}
