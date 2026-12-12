@@ -110,7 +110,7 @@ function attendanceInjectStyles() {
   style.textContent = [
     ".attendance-day-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(0,1fr);gap:16px;align-items:start;margin-top:0}",
     ".attendance-day-layout>.panel{margin:0;min-width:0}",
-    ".attendance-calendar{width:100%;max-width:435px;margin:0;padding:18px;border:1px solid #d7e0e9;border-radius:9px;background:#fff;box-sizing:border-box}",
+    ".attendance-calendar{width:100%;max-width:435px;margin:0;box-sizing:border-box}",
     ".attendance-session-panel h3{margin-top:0}",
     ".attendance-session-content-panel{margin-top:16px}",
     ".attendance-session-content-panel>h3{margin-top:0}",
@@ -165,7 +165,7 @@ function attendanceInjectStyles() {
     ".attendance-parent-summary{display:flex;flex-direction:column;gap:5px;margin:0 0 15px;padding:10px 12px;border-radius:9px;background:#f5f7fa;font-size: 14px;line-height:1.55}",
     ".attendance-parent-summary .attendance-alert{color:#bd3030;font-weight:800}",
     "@media(max-width:600px){.attendance-session-grid{grid-template-columns:1fr}.attendance-session-btn{padding:12px}.attendance-parent-summary{font-size: 14px}}",
-    ".attendance-weekly-overview{margin:0 0 18px;padding:18px;border:1px solid #d7e0e9;border-radius:10px;background:#fff}",
+    ".attendance-weekly-overview{margin:0 0 var(--admin-panel-gap)}",
     ".attendance-weekly-overview h3{margin:0 0 24px;color:#23466b}",
     ".attendance-weekly-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}",
     ".attendance-weekly-filter{flex:1 1 220px;min-width:0}",
@@ -194,7 +194,7 @@ function attendanceInjectStyles() {
     ".attendance-weekly-detail-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse}",
     ".attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:7px 8px;text-align:left;border-bottom:1px solid #e7edf3;font-size: 16px}",
     ".attendance-weekly-detail-table th{background:#f5f7fa;color:#526477}",
-    "@media(max-width:600px){.attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:8px 10px;font-size:16px}.attendance-weekly-overview{padding:10px}.attendance-weekly-student summary,.attendance-weekly-student .attendance-weekly-student-static-row{padding:8px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-name{font-size:16px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
+    "@media(max-width:600px){.attendance-weekly-detail-table th,.attendance-weekly-detail-table td{padding:8px 10px;font-size:16px}.attendance-weekly-student summary,.attendance-weekly-student .attendance-weekly-student-static-row{padding:8px 10px;column-gap:14px;row-gap:7px}.attendance-weekly-student-name{font-size:16px}.attendance-weekly-student-summary{font-size:16px;column-gap:14px;row-gap:7px}.attendance-weekly-date-calendar{max-width:100%}}",
   ].join("");
   document.head.appendChild(style);
 }
@@ -579,9 +579,9 @@ function renderAttendanceManagement() {
   content.innerHTML =
     "<h2 class='section-title'>出缺席管理</h2>" +
     
-    "<div id='attendanceWeeklyOverview'></div>" +
+    "<div id='attendanceWeeklyOverview' class='panel attendance-weekly-overview'></div>" +
     "<div class='attendance-day-layout'>" +
-      "<div id='attendanceCalendar' class='attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
+      "<div id='attendanceCalendar' class='panel attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
       "<div class='panel attendance-session-panel'>" +
         "<h3>當日課程</h3>" +
         (sessions.length
