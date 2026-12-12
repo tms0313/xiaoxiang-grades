@@ -25,5 +25,7 @@ test('extra tutoring bypasses regular subject enrollment filtering and keeps its
   assert.match(source, /classStudents\.length && !selectedSession\.customStudentId/);
   assert.match(source, /selectedSession\.customStudentId\s*\?\s*classStudents/);
   assert.match(source, /time: "到班加強"/);
+  assert.match(source, /dbTime: "23:59"/);
+  assert.match(source, /start_time: selectedSession\.dbTime \|\| selectedSession\.time/);
   assert.match(source, /"儲存加強紀錄"/);
 });
