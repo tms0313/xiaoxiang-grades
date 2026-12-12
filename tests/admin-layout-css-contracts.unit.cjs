@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'
 function ruleBlocks(selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // A selector can follow either a completed rule or an @media block opener.
-  const pattern = new RegExp(escaped + '\\s*\\{([^{}]*)\\}', 'g');
+  const pattern = new RegExp('(?:^|\\n)\\s*' + escaped + '\\s*\\{([^{}]*)\\}', 'g');
   return [...css.matchAll(pattern)].map(match => match[1]);
 }
 
