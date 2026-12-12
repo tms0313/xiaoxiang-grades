@@ -310,7 +310,7 @@ test('admin and overview requests discard results started under an earlier sessi
 
 test('both manual logout and auth sign-out events use the shared cache reset', () => {
   assert.match(authSource, /async function handleLogout\(\)[\s\S]*?resetSessionStateAfterLogout\(\);/);
-  assert.match(authSource, /if \(event === "SIGNED_OUT"\) \{\s*resetSessionStateAfterLogout\(\);/);
+  assert.match(authSource, /if \(event === "SIGNED_OUT"\) \{\s*stopActivityTracking\(\);\s*resetSessionStateAfterLogout\(\);/);
 });
 
 test('session guard accepts only the same active user and generation', () => {
