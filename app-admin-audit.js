@@ -134,7 +134,7 @@ async function renderLoginLogs(forceReload) {
         ? logDateDisplayFormatter.format(activityDate) + "　　" + logTimeDisplayFormatter.format(activityDate)
         : "尚無活動資料";
       const activityFresh = activityDate && (Date.now() - activityDate.getTime()) <= 5 * 60 * 1000;
-      const activityStatus = activity && activity.is_active && activityFresh ? "近期活動中" : "已離線／逾時";
+      const activityStatus = activity && activity.is_active && activityFresh ? "近期活動中" : "無近期活動";
       const logDate = log.created_at ? new Date(log.created_at) : null;
       const dateKey = logDate ? logDateKeyFormatter.format(logDate) : "";
       const displayTime = logDate
