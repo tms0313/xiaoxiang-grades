@@ -114,12 +114,6 @@ function attendanceInjectStyles() {
     ".attendance-session-panel h3{margin-top:0}",
     ".attendance-session-content-panel{margin-top:16px}",
     ".attendance-session-content-panel>h3{margin-top:0}",
-    ".attendance-extra-panel{margin-top:14px;padding-top:12px;border-top:1px solid #e3e9ef}",
-    ".attendance-extra-panel h3{margin:0 0 10px;color:#23466b}",
-    ".attendance-extra-fields{display:flex;flex-wrap:wrap;align-items:end;gap:10px}",
-    ".attendance-extra-fields label{display:flex;flex-direction:column;gap:5px;flex:1 1 150px;min-width:0;font-weight:600}",
-    ".attendance-extra-fields select{width:100%;height:40px;min-height:40px;box-sizing:border-box;border:1px solid #ccd4df;border-radius:7px;padding:6px 9px;background:#fff;font:inherit}",
-    ".attendance-extra-fields button{min-height:40px;margin:0;white-space:nowrap}",
     "@media(max-width:760px){.attendance-day-layout{grid-template-columns:minmax(0,1fr);gap:12px}.attendance-calendar{max-width:100%}.attendance-session-content-panel{margin-top:12px}}",
     ".attendance-calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}",
     ".attendance-calendar-heading strong{color:#23466b;font-size:20px}",
@@ -163,6 +157,7 @@ function attendanceInjectStyles() {
     ".attendance-record-table .attendance-checkin-select.is-unchecked{color:#d32626;font-weight:800}",
     ".attendance-record-table tbody td{padding:2px 8px!important;line-height:1.2!important;vertical-align:middle}",
     ".attendance-record-table tbody td:nth-child(2) strong{font-weight:400!important}",
+    "@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible!important;width:100%;max-width:100%}.attendance-record-table{display:block;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:auto!important}.attendance-record-table thead{display:none}.attendance-record-table tbody{display:block;width:100%}.attendance-record-table tbody tr{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 10px;border:1px solid #dce4ec;border-radius:9px;background:#fff}.attendance-record-table tbody td,.attendance-record-table tbody td:nth-child(n){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;padding:6px 0!important;border:0!important;line-height:1.35!important;text-align:left}.attendance-record-table tbody td::before{content:attr(data-label);flex:0 0 34%;min-width:0;color:#53677b;font-size:14px;font-weight:700}.attendance-record-table tbody td:nth-child(1),.attendance-record-table tbody td:nth-child(2){font-size:15px}.attendance-record-table tbody td:nth-child(2) strong{font-weight:700!important}.attendance-record-table select,.attendance-record-table input,.attendance-record-table .attendance-status-select,.attendance-record-table .attendance-late-input,.attendance-record-table .attendance-checkin-select{flex:0 1 62%;width:62%!important;min-width:0!important;max-width:62%!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}.attendance-record-table .attendance-late-input{text-align:center}.attendance-record-table tbody td+td{border-top:1px solid #f0f3f6!important}}",
     ".attendance-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}",
     ".attendance-actions button{width:auto;min-height:36px;margin:0;padding:6px 12px;font-size: 14px;line-height:1.3}",
     ".attendance-status-message{margin:12px 0;padding:11px 13px;border-radius:8px;background:#edf4fa;color:#315d86}",
@@ -571,7 +566,7 @@ function renderAttendanceManagement() {
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
   const sessions = getAttendanceScheduledSessions(day);
-  if (attendanceSelectedSession && !attendanceSelectedSession.customStudentId) {
+  if (attendanceSelectedSession) {
     attendanceSelectedSession = sessions.find(item =>
       item.className === attendanceSelectedSession.className &&
       item.subject === attendanceSelectedSession.subject &&
@@ -598,16 +593,6 @@ function renderAttendanceManagement() {
               "</button>"
             ).join("") + "</div>"
           : "<div class='empty'>當日沒有排定課程。</div>") +
-        "<div class='attendance-extra-panel'>" +
-          "<h3>到班加強</h3>" +
-          "<div class='attendance-extra-fields'>" +
-            "<label>班級<select id='attendanceExtraClass'><option value=''>請選擇班級</option>" + Array.from(new Set((studentsCache || []).filter(student => student.is_active !== false).map(student => student.class_name).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'zh-Hant')).map(name => "<option value='" + attendanceEscape(name) + "'>" + attendanceEscape(name) + "</option>").join("") + "</select></label>" +
-            "<label>學生<select id='attendanceExtraStudent' disabled><option value=''>請先選擇班級</option></select></label>" +
-            "<label>科目<select id='attendanceExtraSubject'><option value=''>請選擇科目</option><option value='國文'>國文</option><option value='英文'>英文</option><option value='數學'>數學</option><option value='自然'>自然</option></select></label>" +
-            "<button type='button' class='btn btn-primary' id='attendanceExtraAddButton'>新增到班加強</button>" +
-          "</div>" +
-        "</div>" +
-
     "</div>" +
     "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
       (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇上方課程，載入學生名單。</div>") +
@@ -630,43 +615,6 @@ function renderAttendanceManagement() {
       await loadAttendanceSessionStudents();
     });
   });
-
-  const extraClassSelect = $("attendanceExtraClass");
-  const extraStudentSelect = $("attendanceExtraStudent");
-  const extraSubjectSelect = $("attendanceExtraSubject");
-  if (extraClassSelect && extraStudentSelect) {
-    extraClassSelect.addEventListener("change", function () {
-      const className = this.value;
-      const choices = (studentsCache || []).filter(student =>
-        student.is_active !== false && student.class_name === className
-      );
-      extraStudentSelect.innerHTML = "<option value=''>請選擇學生</option>" +
-        choices.map(student => "<option value='" + attendanceEscape(student.id) + "'>" +
-          attendanceEscape(student.full_name) + "</option>").join("");
-      extraStudentSelect.disabled = !className;
-    });
-    $("attendanceExtraAddButton").addEventListener("click", async function () {
-      if (blockAttendanceNavigationDuringSave()) return;
-      if (!confirmAttendanceDraftDiscard("切換到班加強")) return;
-      const className = extraClassSelect.value;
-      const studentId = extraStudentSelect.value;
-      const subject = extraSubjectSelect.value;
-      const student = (studentsCache || []).find(item => String(item.id) === String(studentId));
-      if (!className || !student || !subject) {
-        alert("請完整選擇班級、學生及科目。");
-        return;
-      }
-      attendanceSelectedSession = {
-        className: className,
-        subject: subject,
-        time: "到班加強",
-        dbTime: "23:59",
-        customStudentId: String(student.id)
-      };
-      content.querySelectorAll(".attendance-session-btn").forEach(item => item.classList.remove("active"));
-      await loadAttendanceSessionStudents();
-    });
-  }
 
   // 返回出缺席頁時，若原本已有選取課堂，自動重新載入學生名單及資料庫紀錄。
   if (attendanceSelectedSession) loadAttendanceSessionStudents();
@@ -693,7 +641,7 @@ async function loadAttendanceSessionStudents() {
       .eq("session_date", selectedDate)
       .eq("class_name", selectedSession.className)
       .eq("subject", selectedSession.subject)
-      .eq("start_time", selectedSession.dbTime || selectedSession.time)
+      .eq("start_time", selectedSession.time)
       .maybeSingle(),
     (() => {
       let query = db
@@ -701,7 +649,6 @@ async function loadAttendanceSessionStudents() {
         .select("id,student_code,full_name,class_name")
         .eq("class_name", selectedSession.className)
         .eq("is_active", true);
-      if (selectedSession.customStudentId) query = query.eq("id", selectedSession.customStudentId);
       return query.order("student_code", { ascending: true });
     })()
   ]);
@@ -725,7 +672,7 @@ async function loadAttendanceSessionStudents() {
 
   // 修課名單與既有紀錄互不依賴，第二階段也平行讀取。
   const followUpQueries = [];
-  if (classStudents.length && !selectedSession.customStudentId) {
+  if (classStudents.length) {
     followUpQueries.push(
       db
         .from("student_subjects")
@@ -749,7 +696,7 @@ async function loadAttendanceSessionStudents() {
 
   let resultIndex = 0;
   let enrolledStudentIds = new Set();
-  if (classStudents.length && !selectedSession.customStudentId) {
+  if (classStudents.length) {
     const subjectEnrollmentsResult = followUpResults[resultIndex++];
     if (subjectEnrollmentsResult.error) {
       panel.innerHTML = "<div class='attendance-status-message error'>讀取學生修課科目失敗：" +
@@ -761,9 +708,7 @@ async function loadAttendanceSessionStudents() {
     );
   }
 
-  attendanceLoadedStudents = selectedSession.customStudentId
-    ? classStudents
-    : classStudents.filter(student => enrolledStudentIds.has(String(student.id)));
+  attendanceLoadedStudents = classStudents.filter(student => enrolledStudentIds.has(String(student.id)));
 
   let existingRecords = [];
   if (savedSessionId) {
@@ -783,16 +728,16 @@ async function loadAttendanceSessionStudents() {
     const checkin = record.checkin_status || "";
     const inactiveCheckin = status !== "normal" ? "disabled" : "";
     return "<tr data-attendance-row data-student-id='" + attendanceEscape(student.id) + "'>" +
-      "<td>" + attendanceEscape(student.student_code) + "</td>" +
-      "<td><strong>" + attendanceEscape(student.full_name) + "</strong></td>" +
-      "<td><select class='attendance-status-select' aria-label='出席狀態'>" +
+      "<td data-label='學生編號'>" + attendanceEscape(student.student_code) + "</td>" +
+      "<td data-label='學生姓名'><strong>" + attendanceEscape(student.full_name) + "</strong></td>" +
+      "<td data-label='出缺席'><select class='attendance-status-select' aria-label='出席狀態'>" +
         "<option value='normal' " + (status === "normal" ? "selected" : "") + ">出席</option>" +
         "<option value='leave' " + (status === "leave" ? "selected" : "") + ">請假</option>" +
       "</select></td>" +
-      "<td><input class='attendance-late-input' type='number' min='0' step='1' value='" +
+      "<td data-label='遲到分鐘'><input class='attendance-late-input' type='number' min='0' step='1' value='" +
         (status === "normal" ? attendanceEscape(record.late_minutes == null ? 0 : record.late_minutes) : "0") +
         "' aria-label='遲到分鐘' " + (status !== "normal" ? "disabled" : "") + "></td>" +
-      "<td><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
+      "<td data-label='打卡狀態'><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
         "<option value=''>請選擇</option>" +
         "<option value='checked_in' " + (checkin === "checked_in" ? "selected" : "") + ">打卡</option>" +
         "<option value='not_checked_in' " + (checkin === "not_checked_in" ? "selected" : "") + ">未打卡</option>" +
@@ -809,11 +754,11 @@ async function loadAttendanceSessionStudents() {
       ? "<p class='muted'>已找到本堂既有紀錄；儲存時會更新原紀錄，不會重複新增。</p>"
       : "<p class='muted'>這堂課尚未儲存紀錄，完成登錄後可一次儲存全班。</p>") +
     (attendanceLoadedStudents.length
-      ? "<div class='table-wrap'><table class='attendance-record-table'>" +
+      ? "<div class='table-wrap attendance-record-table-wrap'><table class='attendance-record-table'>" +
           "<thead><tr><th>學生編號</th><th>學生姓名</th><th>出缺席</th><th>遲到分鐘</th><th>打卡狀態</th></tr></thead>" +
           "<tbody>" + rows + "</tbody></table></div>" +
         "<div class='attendance-actions'>" +
-          "<button type='button' class='btn btn-success' id='attendanceSaveButton' " + (attendanceSaveInProgress ? "disabled" : "") + ">" + (attendanceSaveInProgress ? "前一堂儲存中……" : (selectedSession.customStudentId ? "儲存加強紀錄" : "儲存全班紀錄")) + "</button>" +
+          "<button type='button' class='btn btn-success' id='attendanceSaveButton' " + (attendanceSaveInProgress ? "disabled" : "") + ">" + (attendanceSaveInProgress ? "前一堂儲存中……" : "儲存全班紀錄") + "</button>" +
           "<button type='button' class='btn btn-secondary' id='attendanceReloadButton' " + (attendanceSaveInProgress ? "disabled" : "") + ">重新載入</button>" +
           (attendanceSavedSessionId && existingRecords.length ? "<button type='button' class='btn attendance-clear-session' id='attendanceClearSessionButton' " + (attendanceSaveInProgress ? "disabled" : "") + ">清除整堂紀錄</button>" : "") +
         "</div>" +
@@ -962,7 +907,7 @@ async function saveAttendanceSessionRecords() {
         session_date: selectedDate,
         class_name: selectedSession.className,
         subject: selectedSession.subject,
-        start_time: selectedSession.dbTime || selectedSession.time
+        start_time: selectedSession.time
       }, {
         onConflict: "session_date,class_name,subject,start_time"
       })
@@ -1016,7 +961,7 @@ async function saveAttendanceSessionRecords() {
     // 舊畫面可能已因切換日期／課堂而卸載；只更新仍在畫面上的按鈕。
     const currentButton = $("attendanceSaveButton");
     if (currentButton) {
-      currentButton.textContent = attendanceSelectedSession && attendanceSelectedSession.customStudentId ? "儲存加強紀錄" : "儲存全班紀錄";
+      currentButton.textContent = "儲存全班紀錄";
       currentButton.disabled = false;
     }
     const currentReloadButton = $("attendanceReloadButton");
