@@ -114,7 +114,7 @@ function attendanceInjectStyles() {
     ".attendance-session-panel h3{margin-top:0}",
     ".attendance-session-content-panel{margin-top:16px}",
     ".attendance-session-content-panel>h3{margin-top:0}",
-    ".attendance-extra-panel{margin-top:18px;padding-top:14px;border-top:1px solid #e3e9ef}",
+    ".attendance-extra-panel{margin-top:14px;padding-top:12px;border-top:1px solid #e3e9ef}",
     ".attendance-extra-panel h3{margin:0 0 10px;color:#23466b}",
     ".attendance-extra-fields{display:flex;flex-wrap:wrap;align-items:end;gap:10px}",
     ".attendance-extra-fields label{display:flex;flex-direction:column;gap:5px;flex:1 1 150px;min-width:0;font-weight:600}",
@@ -135,7 +135,8 @@ function attendanceInjectStyles() {
     ".attendance-calendar-empty{height:44px}",
     ".attendance-calendar-legend{margin:7px 0 0;color:#64748b;font-size:14px}",
     ".attendance-calendar-error{margin:8px 0;color:#b32626;font-size:14px}",
-    ".attendance-session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:10px 0 16px}",
+    ".attendance-session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}",
+    "@media(max-width:480px){.attendance-session-grid{grid-template-columns:minmax(0,1fr)}}",
     ".attendance-session-btn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;width:100%;min-width:0;padding:8px 10px;border:1px solid #d7e0e9;border-radius:8px;background:#fff;color:#263445;text-align:left;white-space:nowrap}",
     ".attendance-session-btn strong{font-size:13px;line-height:1.35;color:#23466b;white-space:nowrap}",
     ".attendance-session-btn span{font-size:12px;line-height:1.35;color:#526477;white-space:nowrap}",
@@ -597,7 +598,6 @@ function renderAttendanceManagement() {
               "</button>"
             ).join("") + "</div>"
           : "<div class='empty'>當日沒有排定課程。</div>") +
-      "</div>" +
         "<div class='attendance-extra-panel'>" +
           "<h3>到班加強</h3>" +
           "<div class='attendance-extra-fields'>" +
@@ -607,7 +607,7 @@ function renderAttendanceManagement() {
             "<button type='button' class='btn btn-primary' id='attendanceExtraAddButton'>新增到班加強</button>" +
           "</div>" +
         "</div>" +
-      "</div>" +
+
     "</div>" +
     "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
       (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇上方課程，載入學生名單。</div>") +
