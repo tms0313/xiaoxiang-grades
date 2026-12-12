@@ -1,0 +1,24 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const stylesStart = source.indexOf('function attendanceInjectStyles()');
+const stylesEnd = source.indexOf('function attendanceCalendarMonthRange(', stylesStart);
+assert.ok(stylesStart >= 0 && stylesEnd > stylesStart, 'attendance styles must be defined');
+const styles = source.slice(stylesStart, stylesEnd);
+
+test('daily attendance roster table fills its panel without fixed-width horizontal scrolling', () => {
+  assert.match(styles, /\.attendance-record-table\{width:100%;min-width:0;max-width:100%;table-layout:fixed\}/);
+  assert.doesNotMatch(styles, /\.attendance-record-table[^"]*width:max-content/);
+  assert.doesNotMatch(styles, /\.attendance-record-table[^"]*min-width:160px/);
+});
+
+test('daily attendance roster columns share the available width and controls can shrink', () => {
+  for (const width of ['16%', '19%', '20%', '22.5%']) {
+    assert.ok(styles.includes('width:' + width), 'expected proportional column width ' + width);
+  }
+  assert.match(styles, /\.attendance-record-table select,\.attendance-record-table input\{width:100%;min-width:0;max-width:100px/);
+  assert.match(styles, /\.attendance-record-table \.attendance-status-select,\.attendance-record-table \.attendance-late-input,\.attendance-record-table \.attendance-checkin-select\{width:100%;min-width:0;max-width:100px/);
+});
