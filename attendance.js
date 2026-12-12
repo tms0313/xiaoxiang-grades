@@ -172,7 +172,7 @@ function attendanceInjectStyles() {
     ".attendance-parent-summary .attendance-alert{color:#bd3030;font-weight:800}",
     "@media(max-width:600px){.attendance-session-grid{grid-template-columns:1fr}.attendance-session-btn{padding:12px}.attendance-parent-summary{font-size: 14px}}",
     ".attendance-weekly-overview{margin:0 0 18px;padding:14px;border:1px solid #d7e0e9;border-radius:10px;background:#fff}",
-    ".attendance-weekly-overview h3{margin:0 0 12px;color:#23466b}",
+    ".attendance-weekly-overview h3{margin:0 0 24px;color:#23466b}",
     ".attendance-weekly-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}",
     ".attendance-weekly-filter{flex:1 1 220px;min-width:0}",
     ".attendance-weekly-filter label{margin:0 0 6px;font-weight:700}",
