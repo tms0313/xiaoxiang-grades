@@ -1407,3 +1407,24 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     font-weight:700 !important;
   }
 }
+
+
+/* 手機版週成績總覽：日期與班級欄使用固定實際寬度，避免日期欄被比例放大。 */
+@media(max-width:600px) {
+  .overview-table {
+    table-layout:fixed !important;
+  }
+  .overview-table th:first-child,
+  .overview-table td:first-child {
+    width:205px !important;
+    min-width:205px !important;
+    max-width:205px !important;
+    white-space:nowrap !important;
+  }
+  .overview-table th:nth-child(2),
+  .overview-table td:nth-child(2) {
+    width:110px !important;
+    min-width:110px !important;
+    max-width:110px !important;
+  }
+}
