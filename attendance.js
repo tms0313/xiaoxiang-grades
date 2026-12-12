@@ -113,6 +113,7 @@ function attendanceInjectStyles() {
     ".attendance-calendar{width:100%;max-width:435px;margin:0;padding:10px;border:1px solid #d7e0e9;border-radius:9px;background:#fff;box-sizing:border-box}",
     ".attendance-session-panel h3{margin-top:0}",
     ".attendance-session-content-panel{margin-top:16px}",
+    ".attendance-session-content-panel>h3{margin-top:0}",
     ".attendance-extra-panel{margin-top:18px;padding-top:14px;border-top:1px solid #e3e9ef}",
     ".attendance-extra-panel h3{margin:0 0 10px;color:#23466b}",
     ".attendance-extra-fields{display:flex;flex-wrap:wrap;align-items:end;gap:10px}",
