@@ -1,0 +1,84 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const css = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+
+function ruleBlocks(selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A selector can follow either a completed rule or an @media block opener.
+  const pattern = new RegExp('(?:^|\\n)\\s*' + escaped + '\\s*\\{([^{}]*)\\}', 'g');
+  return [...css.matchAll(pattern)].map(match => match[1]);
+}
+
+test('admin layout and panel tokens are declared once at the root', () => {
+  const rootBlocks = ruleBlocks(':root');
+  assert.equal(rootBlocks.length, 1, 'app-styles.css must have one root token block');
+
+  const expected = [
+    '--admin-content-max-width',
+    '--admin-content-gutter',
+    '--admin-content-top-gap',
+    '--admin-content-padding',
+    '--admin-content-gutter-mobile',
+    '--admin-content-padding-mobile',
+    '--admin-content-top-gap-mobile',
+    '--admin-panel-background',
+    '--admin-panel-border',
+    '--admin-panel-radius',
+    '--admin-panel-padding',
+    '--admin-panel-gap'
+  ];
+
+  for (const token of expected) {
+    const matches = rootBlocks[0].match(new RegExp('(?:^|;)\\s*' + token + '\\s*:', 'g')) || [];
+    assert.equal(matches.length, 1, token + ' must be declared exactly once');
+  }
+});
+
+test('shared panel styling consumes the shared panel tokens', () => {
+  const blocks = ruleBlocks('.panel');
+  assert.equal(blocks.length, 1, 'the shared .panel base rule must be unique');
+
+  for (const token of [
+    '--admin-panel-background',
+    '--admin-panel-border',
+    '--admin-panel-radius',
+    '--admin-panel-padding',
+    '--admin-panel-gap'
+  ]) {
+    assert.ok(blocks[0].includes('var(' + token + ')'), '.panel must use ' + token);
+  }
+});
+
+test('admin dashboard desktop and mobile containers use the shared layout tokens', () => {
+  const blocks = ruleBlocks('.dashboard.admin-dashboard');
+  assert.equal(blocks.length, 2, 'admin dashboard should have one base rule and one mobile override');
+
+  for (const token of [
+    '--admin-content-max-width',
+    '--admin-content-gutter',
+    '--admin-content-top-gap',
+    '--admin-content-padding'
+  ]) {
+    assert.ok(blocks[0].includes('var(' + token + ')'), 'desktop admin container must use ' + token);
+  }
+  for (const token of [
+    '--admin-content-gutter-mobile',
+    '--admin-content-padding-mobile',
+    '--admin-content-top-gap-mobile'
+  ]) {
+    assert.ok(blocks[1].includes('var(' + token + ')'), 'mobile admin container must use ' + token);
+  }
+});
+
+test('parent and teacher presentation overrides remain role-scoped', () => {
+  assert.equal(ruleBlocks('.parent-page .panel').length, 2,
+    'parent panel override should remain explicitly parent-scoped');
+  assert.equal(ruleBlocks('.teacher-page .teacher-class-panel').length, 1,
+    'teacher class panel override must remain explicitly teacher-scoped');
+  assert.equal(ruleBlocks('.teacher-page .panel').length, 0,
+    'do not add a broad teacher panel override that changes all teacher panels');
+});
