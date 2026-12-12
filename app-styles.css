@@ -1363,3 +1363,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   padding:0 8px !important;
   line-height:30px !important;
 }
+
+
+/* 管理員各頁面已由左側導覽標示目前位置，隱藏內容區重複的頁面名稱標題。 */
+#adminContent > .section-title { display:none !important; }
