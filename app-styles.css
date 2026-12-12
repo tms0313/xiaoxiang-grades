@@ -1376,15 +1376,8 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 #adminContent .panel > h3:first-child { margin-top:0; }
 
 
-/* 管理端七個主要資料表：統一表頭列高，保留各表格原有欄寬與文字對齊。 */
-#adminContent .overview-table thead th,
-#adminContent .bulk-score-entry-table thead th,
-#adminContent .term-bulk-table thead th,
-#adminContent .existing-weekly-scores-table thead th,
-#adminContent .review-record-table thead th,
-#adminContent .attendance-record-table thead th,
-#adminContent .alumni-score-table thead th,
-#adminContent .login-log-table thead th {
+/* 管理端全頁面資料表：使用單一共用規則統一表頭高度與垂直對齊，不干涉各表欄寬。 */
+#adminContent table thead th {
   box-sizing:border-box !important;
   height:48px !important;
   padding-top:8px !important;
@@ -1393,16 +1386,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   vertical-align:middle !important;
 }
 
-/* 手機版管理端主要資料表：統一表頭文字大小與字重，避免各表沿用不同預設值。 */
+/* 管理端所有頁面的手機版表頭統一字級與字重；教師端、家長端不受影響。 */
 @media(max-width:600px) {
-  #adminContent .overview-table thead th,
-  #adminContent .bulk-score-entry-table thead th,
-  #adminContent .term-bulk-table thead th,
-  #adminContent .existing-weekly-scores-table thead th,
-  #adminContent .review-record-table thead th,
-  #adminContent .attendance-record-table thead th,
-  #adminContent .alumni-score-table thead th,
-  #adminContent .login-log-table thead th {
+  #adminContent table thead th {
     font-size:18px !important;
     font-weight:700 !important;
   }
