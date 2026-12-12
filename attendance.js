@@ -138,6 +138,7 @@ function attendanceInjectStyles() {
     ".attendance-session-btn:hover strong,.attendance-session-btn:hover span,.attendance-session-btn:focus-visible strong,.attendance-session-btn:focus-visible span,.attendance-session-btn.active strong,.attendance-session-btn.active span{color:#fff}",
     ".attendance-session-btn:disabled{opacity:.6;cursor:not-allowed}",
     ".attendance-record-table{width:100%;min-width:0;max-width:100%;table-layout:fixed}",
+    "@media(max-width:760px){.attendance-session-content-panel .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.attendance-session-content-panel .table-wrap .attendance-record-table{width:760px;min-width:760px;max-width:none;table-layout:fixed}}",
     ".attendance-record-table th:nth-child(1),.attendance-record-table td:nth-child(1){width:16%}",
     ".attendance-record-table th:nth-child(2),.attendance-record-table td:nth-child(2){width:19%}",
     ".attendance-record-table th:nth-child(3),.attendance-record-table td:nth-child(3){width:20%}",
