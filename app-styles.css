@@ -286,7 +286,13 @@ button { cursor:pointer; }
 .score-entry-fields-wrap { width:100%; overflow-x:auto; padding-bottom:4px; }
 .score-entry-fields { display:grid; grid-template-columns:repeat(6,minmax(130px,1fr)); gap:12px; min-width:852px; }
 .score-entry-fields .field { margin-bottom:0; }
-.panel { border:1px solid #e2e8ef; border-radius:12px; padding:18px; margin-bottom:18px; }
+:root {
+  --admin-panel-border:#e2e8ef;
+  --admin-panel-radius:12px;
+  --admin-panel-padding:18px;
+  --admin-panel-gap:18px;
+}
+.panel { border:1px solid var(--admin-panel-border); border-radius:var(--admin-panel-radius); padding:var(--admin-panel-padding); margin-bottom:var(--admin-panel-gap); }
 .parent-page .panel { padding:20px 22px; margin:0 0 18px; border-radius:13px; }
 .parent-page .panel h3 { margin:0 0 17px; color:#315d86; font-size: 20px !important; font-weight:850; line-height:1.45; }
 .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
