@@ -64,10 +64,12 @@ test("teacher and parent idle limits are two hours and one hour; admins are exem
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
-test("stored activity time survives page reload for the same session", () => {
-  assert.match(activity, /localStorage\.getItem\(getActivityStorageKey\(sessionId\)\)/);
-  assert.match(activity, /localStorage\.setItem\(getActivityStorageKey\(sessionId\), String\(timestamp\)\)/);
-  assert.match(activity, /lastUserActivityAt = storedActivityAt \|\| Date\.now\(\)/);
+test("stored activity time survives page reload without treating restore as new activity", () => {
+  assert.match(activity, /localStorage\\.getItem\\(getActivityStorageKey\\(sessionId\\)\\)/);
+  assert.match(activity, /localStorage\\.setItem\\(getActivityStorageKey\\(sessionId\\), String\\(timestamp\\)\\)/);
+  assert.match(activity, /lastUserActivityAt = storedActivityAt \\|\\| Date\\.now\\(\\)/);
+  assert.match(activity, /checkIdleTimeout\\(\\);\\s*if \\(idleLogoutTriggered\\) return;[\\s\\S]*?recordCurrentSessionActivity\\(true, lastUserActivityAt\\)/);
+  assert.match(activity, /new Date\\(activityTimestamp \\|\\| Date\\.now\\(\\)\\)\\.toISOString\\(\\)/);
 });
 
 test("first-login password setup is also covered by idle logout", () => {
