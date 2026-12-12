@@ -1,0 +1,178 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ACCOUNTS = {
+  admin: [process.env.FONT_AUDIT_ADMIN_EMAIL, process.env.FONT_AUDIT_ADMIN_PASSWORD],
+  parent: [process.env.FONT_AUDIT_PARENT_EMAIL, process.env.FONT_AUDIT_PARENT_PASSWORD],
+  teacher: [process.env.FONT_AUDIT_TEACHER_EMAIL, process.env.FONT_AUDIT_TEACHER_PASSWORD]
+};
+
+const VIEWPORTS = [
+  { label: 'desktop-1440x900', width: 1440, height: 900 },
+  { label: 'mobile-390x844', width: 390, height: 844 }
+];
+
+const ADMIN_TABS = [
+  ['overview', '週成績總覽'],
+  ['reviews', '週考檢閱紀錄'],
+  ['scores', '週成績登錄'],
+  ['termScores', '段考成績登錄'],
+  ['students', '學生管理'],
+  ['attendance', '出缺席管理'],
+  ['guardians', '家長帳號管理'],
+  ['teachers', '教師管理'],
+  ['alumni', '模考成績'],
+  ['export', '成績匯出'],
+  ['logs', '登入紀錄']
+];
+
+const outputDir = path.join('artifacts', 'visual-regression', 'roles');
+fs.mkdirSync(outputDir, { recursive: true });
+
+async function login(page, role) {
+  const [email, password] = ACCOUNTS[role] || [];
+  expect(email && password, role + ' audit credentials must be configured').toBeTruthy();
+
+  await page.goto('/?automation-visual-audit=1');
+  await expect(page.locator('#loginForm')).toBeVisible();
+  await page.locator('#email').fill(email);
+  await page.locator('#password').fill(password);
+  await page.getByRole('button', { name: '登入系統' }).click();
+  await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
+  await page.locator('.topbar, .dashboard').first().waitFor({ state: 'visible', timeout: 30000 });
+}
+
+async function settleLayout(page) {
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  ));
+}
+
+async function collectGeometry(page, role, pageLabel, viewport) {
+  return page.evaluate(({ role, pageLabel, viewport }) => {
+    const visible = element => {
+      const style = getComputedStyle(element);
+      return element.getClientRects().length > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden' &&
+        Number(style.opacity) !== 0;
+    };
+    const inspect = element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id || '',
+        className: typeof element.className === 'string' ? element.className : '',
+        x: Number(rect.x.toFixed(2)),
+        y: Number(rect.y.toFixed(2)),
+        width: Number(rect.width.toFixed(2)),
+        height: Number(rect.height.toFixed(2)),
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        lineHeight: style.lineHeight,
+        padding: style.padding,
+        margin: style.margin,
+        display: style.display,
+        visibility: style.visibility,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth
+      };
+    };
+    const content = document.querySelector('#adminContent') ||
+      document.querySelector('.dashboard') || document.querySelector('main');
+    const keyElements = [
+      '#adminTabs', '#adminContent', '.topbar', '.dashboard',
+      '.overview-table', '.student-record-table', '.bulk-score-entry-table',
+      '.term-bulk-table', '.alumni-score-table', 'table'
+    ];
+    const elements = {};
+    for (const selector of keyElements) {
+      const element = document.querySelector(selector);
+      elements[selector] = element && visible(element) ? inspect(element) : null;
+    }
+    const controls = [...document.querySelectorAll('input, select, textarea, button')]
+      .filter(visible)
+      .slice(0, 250)
+      .map(inspect);
+    return {
+      role,
+      page: pageLabel,
+      viewport,
+      userAgent: navigator.userAgent,
+      document: {
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        hasHorizontalOverflow: document.documentElement.scrollWidth > innerWidth
+      },
+      mainContent: content ? inspect(content) : null,
+      elements,
+      visibleControls: controls
+    };
+  }, { role, pageLabel, viewport });
+}
+
+test('WebKit screenshots and DOM geometry across admin tabs and user roles', async ({ page }) => {
+  test.setTimeout(240000);
+  expect(Object.values(ACCOUNTS).every(([email, password]) => Boolean(email && password)),
+    'All six FONT_AUDIT role credentials must be configured').toBeTruthy();
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  const records = [];
+
+  await login(page, 'admin');
+  await expect(page.locator('#adminTabs')).toBeVisible();
+
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await settleLayout(page);
+
+    for (const [tab, label] of ADMIN_TABS) {
+      const tabLink = page.locator('#adminTabs [data-tab="' + tab + '"]');
+      await expect(tabLink, 'Admin tab should be available: ' + tab).toBeVisible();
+      await tabLink.click();
+      await expect(page.locator('#adminContent')).toBeVisible();
+      await settleLayout(page);
+      await page.waitForTimeout(350);
+
+      const record = await collectGeometry(page, 'admin', tab, viewport);
+      records.push(record);
+      await page.screenshot({
+        path: path.join(outputDir, 'admin-' + tab + '-' + viewport.label + '.png'),
+        fullPage: true
+      });
+    }
+  }
+
+  for (const role of ['parent', 'teacher']) {
+    await page.getByRole('button', { name: '登出' }).click();
+    await login(page, role);
+
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await settleLayout(page);
+      await page.waitForTimeout(500);
+      const pageLabel = role + '-home';
+      records.push(await collectGeometry(page, role, pageLabel, viewport));
+      await page.screenshot({
+        path: path.join(outputDir, role + '-home-' + viewport.label + '.png'),
+        fullPage: true
+      });
+    }
+  }
+
+  expect(pageErrors, 'WebKit role visual audit must not emit page errors').toEqual([]);
+  fs.writeFileSync(
+    path.join(outputDir, 'role-layout-geometry.json'),
+    JSON.stringify({
+      auditedAt: new Date().toISOString(),
+      engine: 'WebKit',
+      viewports: VIEWPORTS,
+      pagesAudited: records.map(record => ({ role: record.role, page: record.page, viewport: record.viewport })),
+      records,
+      pageErrors
+    }, null, 2)
+  );
+});
