@@ -25,7 +25,7 @@ function extractFunction(source, name) {
 
 function loadLogoutReset() {
   const start = authSource.indexOf('function resetSessionStateAfterLogout()');
-  const end = authSource.indexOf('async function handleLogout()', start);
+  const end = authSource.indexOf('async function handleLogout(options)', start);
   assert.ok(start >= 0 && end > start, 'logout reset helper must exist');
 
   const clearedIntervals = [];
