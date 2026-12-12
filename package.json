@@ -85,7 +85,8 @@
     "test:weekly-review-attendance-cache": "node --test tests/weekly-review-attendance-cache.unit.cjs",
     "test:foreign-key-indexes": "node --test tests/foreign-key-indexes.unit.cjs",
     "test:teacher-role-cache-cleanup": "node --test tests/teacher-role-cache-cleanup.unit.cjs",
-    "test:login-activity-tracking": "node --test tests/login-activity-tracking.unit.cjs"
+    "test:login-activity-tracking": "node --test tests/login-activity-tracking.unit.cjs",
+    "test:visual-webkit-roles": "playwright test --config=playwright.webkit.config.js tests/visual-regression-roles.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
