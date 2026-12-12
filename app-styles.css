@@ -1392,3 +1392,18 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   line-height:1.4 !important;
   vertical-align:middle !important;
 }
+
+/* 手機版管理端主要資料表：統一表頭文字大小與字重，避免各表沿用不同預設值。 */
+@media(max-width:600px) {
+  #adminContent .overview-table thead th,
+  #adminContent .bulk-score-entry-table thead th,
+  #adminContent .term-bulk-table thead th,
+  #adminContent .existing-weekly-scores-table thead th,
+  #adminContent .review-record-table thead th,
+  #adminContent .attendance-record-table thead th,
+  #adminContent .alumni-score-table thead th,
+  #adminContent .login-log-table thead th {
+    font-size:18px !important;
+    font-weight:700 !important;
+  }
+}
