@@ -88,7 +88,6 @@ async function loadAdminData() {
   rebuildActiveSubjectsByStudentCache();
   teacherAssignmentsCache = results[6].data || [];
   profileRolesCache = results[7].data || [];
-  teacherRoleIdsCache = new Set(profileRolesCache.filter(item => item.role === "teacher").map(item => String(item.user_id)));
   missingExclusionsCache = results[8].data || [];
 
   // 一次走訪帳號資料，同時建立家長清單與教師索引，避免重複 filter 全表。
