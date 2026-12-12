@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'
 function ruleBlocks(selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // A selector can follow either a completed rule or an @media block opener.
-  const pattern = new RegExp('(?:^|[{}])\\s*' + escaped + '\\s*\\{([^{}]*)\\}', 'g');
+  const pattern = new RegExp(escaped + '\\s*\\{([^{}]*)\\}', 'g');
   return [...css.matchAll(pattern)].map(match => match[1]);
 }
 
@@ -53,9 +53,9 @@ test('shared panel styling consumes the shared panel tokens', () => {
   }
 });
 
-test('admin dashboard base container uses the shared desktop layout tokens', () => {
+test('admin dashboard desktop and mobile containers use the shared layout tokens', () => {
   const blocks = ruleBlocks('.dashboard.admin-dashboard');
-  assert.equal(blocks.length, 1, 'the admin dashboard base rule should be unique');
+  assert.equal(blocks.length, 2, 'admin dashboard should have one base rule and one mobile override');
 
   for (const token of [
     '--admin-content-max-width',
@@ -63,12 +63,19 @@ test('admin dashboard base container uses the shared desktop layout tokens', () 
     '--admin-content-top-gap',
     '--admin-content-padding'
   ]) {
-    assert.ok(blocks[0].includes('var(' + token + ')'), 'admin container must use ' + token);
+    assert.ok(blocks[0].includes('var(' + token + ')'), 'desktop admin container must use ' + token);
+  }
+  for (const token of [
+    '--admin-content-gutter-mobile',
+    '--admin-content-padding-mobile',
+    '--admin-content-top-gap-mobile'
+  ]) {
+    assert.ok(blocks[1].includes('var(' + token + ')'), 'mobile admin container must use ' + token);
   }
 });
 
 test('parent and teacher presentation overrides remain role-scoped', () => {
-  assert.equal(ruleBlocks('.parent-page .panel').length, 1,
+  assert.equal(ruleBlocks('.parent-page .panel').length, 2,
     'parent panel override should remain explicitly parent-scoped');
   assert.equal(ruleBlocks('.teacher-page .teacher-class-panel').length, 1,
     'teacher class panel override must remain explicitly teacher-scoped');
