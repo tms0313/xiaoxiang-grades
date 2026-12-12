@@ -1,11 +1,18 @@
 /* ==================================================
-   小象文教機構｜登入 Session 活動追蹤
-   每個 Supabase session 各自記錄，避免多裝置互相覆蓋。
+   小象文教機構｜登入 Session 活動追蹤與閒置登出
+   每個 Supabase session 各自記錄，依實際使用者操作計算閒置時間。
    ================================================== */
 
 let currentActivitySessionId = "";
-let activityHeartbeatTimer = null;
-let activityVisibilityListenerRegistered = false;
+let activityCheckTimer = null;
+let activityListenersRegistered = false;
+let lastUserActivityAt = 0;
+let lastActivityWriteAt = 0;
+let idleLogoutTriggered = false;
+
+const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
+const ACTIVITY_WRITE_THROTTLE_MS = 10000;
+const ACTIVITY_CHECK_INTERVAL_MS = 15000;
 
 function getActivitySessionId(accessToken) {
   if (!accessToken || typeof accessToken !== "string") return "";
@@ -23,7 +30,41 @@ function getActivitySessionId(accessToken) {
 }
 
 function setActivitySession(session) {
-  currentActivitySessionId = getActivitySessionId(session && session.access_token);
+  const nextSessionId = getActivitySessionId(session && session.access_token);
+  if (nextSessionId !== currentActivitySessionId) {
+    currentActivitySessionId = nextSessionId;
+    lastUserActivityAt = 0;
+    lastActivityWriteAt = 0;
+    idleLogoutTriggered = false;
+  }
+}
+
+function getIdleTimeoutForCurrentRole() {
+  const role = currentProfile && currentProfile.role;
+  if (role === "parent") return 60 * 60 * 1000;
+  if (role === "teacher") return 2 * 60 * 60 * 1000;
+  return 0; // 管理員不套用閒置自動登出
+}
+
+function getActivityStorageKey(sessionId) {
+  return ACTIVITY_STORAGE_PREFIX + sessionId;
+}
+
+function readStoredActivityTime(sessionId) {
+  try {
+    const stored = Number(localStorage.getItem(getActivityStorageKey(sessionId)));
+    return Number.isFinite(stored) && stored > 0 ? stored : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function saveStoredActivityTime(sessionId, timestamp) {
+  try {
+    localStorage.setItem(getActivityStorageKey(sessionId), String(timestamp));
+  } catch (error) {
+    // 儲存空間不可用時仍以目前分頁的記憶體時間計算。
+  }
 }
 
 async function recordCurrentSessionActivity(isActive) {
@@ -43,28 +84,81 @@ async function recordCurrentSessionActivity(isActive) {
   }
 }
 
-function startActivityTracking() {
-  if (activityHeartbeatTimer !== null) clearInterval(activityHeartbeatTimer);
+function registerUserActivity() {
   if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+  const now = Date.now();
+  lastUserActivityAt = now;
+  saveStoredActivityTime(currentActivitySessionId, now);
 
-  recordCurrentSessionActivity(true);
-  activityHeartbeatTimer = setInterval(function () {
-    if (document.visibilityState !== "hidden") recordCurrentSessionActivity(true);
-  }, 60000);
-
-  if (!activityVisibilityListenerRegistered) {
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState !== "hidden") recordCurrentSessionActivity(true);
-    });
-    activityVisibilityListenerRegistered = true;
+  if (now - lastActivityWriteAt >= ACTIVITY_WRITE_THROTTLE_MS) {
+    lastActivityWriteAt = now;
+    recordCurrentSessionActivity(true);
   }
 }
 
-async function stopActivityTracking() {
-  if (activityHeartbeatTimer !== null) {
-    clearInterval(activityHeartbeatTimer);
-    activityHeartbeatTimer = null;
+function checkIdleTimeout() {
+  if (!currentActivitySessionId || !currentUser || !currentUser.id || idleLogoutTriggered) return;
+  const timeout = getIdleTimeoutForCurrentRole();
+  if (!timeout) return;
+
+  const elapsed = Date.now() - lastUserActivityAt;
+  if (lastUserActivityAt && elapsed >= timeout) {
+    idleLogoutTriggered = true;
+    const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
+    alert(roleLabel + "帳號已超過閒置時間，系統將自動登出，請重新登入。");
+    handleLogout();
   }
-  await recordCurrentSessionActivity(false);
+}
+
+function startActivityTracking() {
+  if (activityCheckTimer !== null) {
+    clearInterval(activityCheckTimer);
+    activityCheckTimer = null;
+  }
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+
+  const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
+  lastUserActivityAt = storedActivityAt || Date.now();
+  if (!storedActivityAt) saveStoredActivityTime(currentActivitySessionId, lastUserActivityAt);
+  lastActivityWriteAt = 0;
+  idleLogoutTriggered = false;
+  recordCurrentSessionActivity(true);
+
+  if (!activityListenersRegistered) {
+    ["pointerdown", "keydown", "touchstart", "click", "scroll", "input", "change"].forEach(function (eventName) {
+      document.addEventListener(eventName, registerUserActivity, { passive: true, capture: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "hidden") checkIdleTimeout();
+    });
+    activityListenersRegistered = true;
+  }
+
+  activityCheckTimer = setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS);
+}
+
+async function stopActivityTracking() {
+  if (activityCheckTimer !== null) {
+    clearInterval(activityCheckTimer);
+    activityCheckTimer = null;
+  }
+  const sessionId = currentActivitySessionId;
+  const userId = currentUser && currentUser.id;
   currentActivitySessionId = "";
+  lastUserActivityAt = 0;
+  lastActivityWriteAt = 0;
+  idleLogoutTriggered = false;
+
+  if (!sessionId || !userId) return;
+  try {
+    const result = await db.from("user_activity").upsert({
+      session_id: sessionId,
+      user_id: userId,
+      last_activity_at: new Date().toISOString(),
+      is_active: false
+    }, { onConflict: "session_id" });
+    if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
+  } catch (error) {
+    console.warn("使用活動紀錄更新失敗", error);
+  }
 }
