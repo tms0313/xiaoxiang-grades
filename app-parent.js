@@ -195,7 +195,7 @@ async function renderParentDashboard() {
         "<div class='parent-brand'><h1>小象文教機構 成績查詢系統</h1></div>" +
       "</div>" +
       "<main class='dashboard'>" +
-        "<div class='system-message'>目前尚未綁定學生，請聯絡管理員協助處理。</div>" +
+        "<div class='system-message' style='display:block'>目前尚未綁定學生，請聯絡管理員協助處理。</div>" +
       "</main>" +
       buildParentBottomNav();
 
