@@ -28,8 +28,9 @@ test("logout marks the current session inactive and clears its heartbeat", () =>
   assert.match(activity, /async function stopActivityTracking\(\)/);
   assert.match(activity, /is_active: false/);
   assert.match(activity, /clearInterval\(activityCheckTimer\)/);
-  assert.match(auth, /async function handleLogout\(\) \{[\s\S]*?await db\.auth\.signOut\(\)[\s\S]*?await stopActivityTracking\(\);/);
-  assert.ok(auth.indexOf("await db.auth.signOut()") < auth.indexOf("await stopActivityTracking();", auth.indexOf("async function handleLogout()")));
+  assert.match(auth, /async function handleLogout\(\) \{[\s\S]*?await db\.auth\.signOut\(\)[\s\S]*?await stopActivityTracking\(true\);/);
+  assert.ok(auth.indexOf("await markActivitySessionInactive();", auth.indexOf("async function handleLogout")) < auth.indexOf("await db.auth.signOut(signOutOptions)", auth.indexOf("async function handleLogout")));
+  assert.match(auth, /registerUserActivity\(\);[\s\S]*?recordCurrentSessionActivity\(true\);[\s\S]*?idleLogoutTriggered = false;/);
 });
 
 test("manual login and restored sessions both initialize activity tracking", () => {
