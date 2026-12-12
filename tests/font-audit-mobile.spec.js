@@ -147,6 +147,57 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   }
 
   async function collect(role, pageLabel) {
+    // 管理端手機版表頭以瀏覽器實際計算樣式及像素幾何驗收，不依賴人工目測。
+    if (role === 'admin') {
+      const headerAudit = await page.evaluate(() => {
+        const visible = element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return element.getClientRects().length > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) !== 0 && rect.width > 0 && rect.height > 0;
+        };
+        return [...document.querySelectorAll('#adminContent table thead th')]
+          .filter(visible)
+          .map(element => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            return {
+              text: (element.innerText || element.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 80),
+              fontSize: style.fontSize,
+              fontWeight: style.fontWeight,
+              lineHeight: style.lineHeight,
+              height: Number(rect.height.toFixed(2)),
+              fontFamily: style.fontFamily
+            };
+          });
+      });
+      console.log('ADMIN MOBILE TABLE HEADER METRICS', JSON.stringify({
+        page: pageLabel,
+        viewport: { width: 375, height: 812 },
+        headerCount: headerAudit.length,
+        headers: headerAudit
+      }));
+      // Some admin tabs (for example attendance) render controls/cards rather than HTML tables.
+      // An empty header set is therefore not a typography failure; record it as not applicable.
+      if (headerAudit.length === 0) {
+        console.log('ADMIN MOBILE TABLE HEADER AUDIT NOT APPLICABLE', JSON.stringify({
+          page: pageLabel,
+          reason: 'No visible HTML table header cells on this tab'
+        }));
+      } else {
+        expect(
+          headerAudit.filter(item => item.fontSize !== '18px' || item.fontWeight !== '700' ||
+            Math.abs(item.height - 48) > 0.5),
+          pageLabel + ' all visible admin table headers must be 18px / 700 weight / 48px high'
+        ).toEqual([]);
+        expect(
+          headerAudit.map(item => item.fontSize + '/' + item.fontWeight + '/' + item.height),
+          pageLabel + ' table header typography and height must be consistent'
+        ).toEqual(headerAudit.map(() => '18px/700/48'));
+      }
+    }
+
     const rows = await page.evaluate(({ role, pageLabel }) => {
       const visible = el => {
         const style = getComputedStyle(el);
