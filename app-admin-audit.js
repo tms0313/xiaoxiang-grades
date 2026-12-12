@@ -59,6 +59,16 @@ async function renderLoginLogs(forceReload) {
         loginProfilesDataCache.set(String(profile.id), profile);
       });
     }
+    const activityResult = await db.from("user_activity")
+      .select("user_id, last_activity_at, is_active")
+      .order("last_activity_at", { ascending: false })
+      .limit(500);
+    if (activityResult.error) throw activityResult.error;
+    const latestActivityByUser = new Map();
+    (activityResult.data || []).forEach(activity => {
+      const userId = String(activity.user_id);
+      if (!latestActivityByUser.has(userId)) latestActivityByUser.set(userId, activity);
+    });
     const profilesById = new Map(loggedUserIds
       .filter(id => loginProfilesDataCache.has(id))
       .map(id => [id, loginProfilesDataCache.get(id)]));
@@ -118,6 +128,13 @@ async function renderLoginLogs(forceReload) {
         loginIdentity = linkedStudentNamesByGuardian.get(String(log.user_id)) || "尚未綁定學生";
       }
 
+      const activity = latestActivityByUser.get(String(log.user_id));
+      const activityDate = activity && activity.last_activity_at ? new Date(activity.last_activity_at) : null;
+      const activityTime = activityDate
+        ? logDateDisplayFormatter.format(activityDate) + "　　" + logTimeDisplayFormatter.format(activityDate)
+        : "尚無活動資料";
+      const activityFresh = activityDate && (Date.now() - activityDate.getTime()) <= 5 * 60 * 1000;
+      const activityStatus = activity && activity.is_active && activityFresh ? "近期活動中" : "已離線／逾時";
       const logDate = log.created_at ? new Date(log.created_at) : null;
       const dateKey = logDate ? logDateKeyFormatter.format(logDate) : "";
       const displayTime = logDate
@@ -129,7 +146,8 @@ async function renderLoginLogs(forceReload) {
 
       return "<tr data-log-search='" + escapeHtml(searchText) + "' data-log-date='" + escapeHtml(dateKey) + "'><td><span class=\"login-role-badge " + loginRoleBadgeClass + "\">" + escapeHtml(loginRoleLabel) + "</span>" +
         (loginIdentity ? " " + escapeHtml(loginIdentity) : "") + "</td><td>" +
-        escapeHtml(displayTime) + "</td></tr>";
+        escapeHtml(displayTime) + "</td><td>" +
+        escapeHtml(activityTime) + "</td><td>" + escapeHtml(activityStatus) + "</td></tr>";
     }).join("");
 
     content.innerHTML =
@@ -150,7 +168,7 @@ async function renderLoginLogs(forceReload) {
         "<input id='loginLogKeyword' type='search' class='form-control' placeholder='搜尋家長／教師' style='flex:1;min-width:160px' autocomplete='off'>" +
         "<span id='loginLogResultCount' class='muted' style='white-space:nowrap'></span>" +
       "</div>" +
-      "<div class='table-wrap'><table class='login-log-table'><thead><tr><th>登入身分</th><th>登入時間</th></tr></thead>" +
+      "<div class='table-wrap'><table class='login-log-table'><thead><tr><th>登入身分</th><th>登入時間</th><th>最近活動</th><th>Session 狀態</th></tr></thead>" +
       "<tbody id='loginLogRows'>" + (rows || "<tr><td colspan='2' class='empty'>目前沒有登入紀錄</td></tr>") +
       "</tbody></table></div>";
 
