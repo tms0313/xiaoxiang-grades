@@ -108,7 +108,7 @@ function attendanceInjectStyles() {
   const style = document.createElement("style");
   style.id = "attendanceFeatureStyles";
   style.textContent = [
-    ".attendance-day-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(0,1fr);gap:16px;align-items:start;margin-top:6px}",
+    ".attendance-day-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(0,1fr);gap:16px;align-items:start;margin-top:0}",
     ".attendance-day-layout>.panel{margin:0;min-width:0}",
     ".attendance-calendar{width:100%;max-width:435px;margin:0;padding:10px;border:1px solid #d7e0e9;border-radius:9px;background:#fff;box-sizing:border-box}",
     ".attendance-session-panel h3{margin-top:0}",
