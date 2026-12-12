@@ -44,12 +44,12 @@ test("activity starts only after the user's profile role is validated", () => {
   assert.ok(roleCheck >= 0 && start > roleCheck);
 });
 
-test("admin login records show recent activity and derived session status", () => {
-  assert.match(audit, /from\("user_activity"\)/);
-  assert.match(audit, /last_activity_at/);
-  assert.match(audit, /近期活動中/);
-  assert.match(audit, /無近期活動/);
-  assert.match(audit, /<th>最近活動<\/th><th>Session 狀態<\/th>/);
+test("admin login records show only identity and login time", () => {
+  assert.doesNotMatch(audit, /from\("user_activity"\)/);
+  assert.doesNotMatch(audit, /last_activity_at/);
+  assert.doesNotMatch(audit, /近期活動中|無近期活動|Session 狀態/);
+  assert.match(audit, /<th>登入身分<\/th><th>登入時間<\/th>/);
+  assert.doesNotMatch(audit, /<th>最近活動<\/th>|<th>Session 狀態<\/th>/);
 });
 
 test("activity module is loaded before the authentication module", () => {
