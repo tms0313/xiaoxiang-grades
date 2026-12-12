@@ -569,7 +569,7 @@ function renderAttendanceManagement() {
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
   const sessions = getAttendanceScheduledSessions(day);
-  if (attendanceSelectedSession) {
+  if (attendanceSelectedSession && !attendanceSelectedSession.customStudentId) {
     attendanceSelectedSession = sessions.find(item =>
       item.className === attendanceSelectedSession.className &&
       item.subject === attendanceSelectedSession.subject &&
