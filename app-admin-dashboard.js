@@ -185,7 +185,7 @@ function renderAdminDashboard() {
       "<div><h1>小象文教機構｜成績管理系統</h1><small>管理員後台</small></div>" +
       "<div><button class='tab-btn logout-action' id='logoutButton'>登出</button></div>" +
     "</div>" +
-    "<main class='dashboard'>" +
+    "<main class='dashboard admin-dashboard'>" +
       "<div id='systemMessage' class='system-message'></div>" +
       "<div class='tabs' id='adminTabs'>" +
         "<a class='tab-btn' href='#admin/overview' data-tab='overview'>週成績總覽</a>" +
