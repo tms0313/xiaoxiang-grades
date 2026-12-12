@@ -292,6 +292,9 @@ button { cursor:pointer; }
   --admin-content-gutter:24px;
   --admin-content-top-gap:24px;
   --admin-content-padding:24px;
+  --admin-content-gutter-mobile:12px;
+  --admin-content-padding-mobile:14px;
+  --admin-content-top-gap-mobile:12px;
   --admin-panel-background:#ffffff;
   --admin-panel-border:#e2e8ef;
   --admin-panel-radius:12px;
@@ -966,10 +969,10 @@ option[value='請假'] { color:#8a5a00; font-weight:900; }
 @media(max-width:600px) {
 .dashboard { width:96%; padding:15px; margin:15px auto; }
 .dashboard.admin-dashboard {
-  width:calc(100% - 2 * var(--admin-content-gutter-mobile, 12px));
+  width:calc(100% - 2 * var(--admin-content-gutter-mobile));
   max-width:none;
-  padding:var(--admin-content-padding-mobile, 14px);
-  margin:var(--admin-content-top-gap-mobile, 12px) auto;
+  padding:var(--admin-content-padding-mobile);
+  margin:var(--admin-content-top-gap-mobile) auto;
 }
 .parent-page .dashboard { max-width:none; padding:14px 12px; }
 .student-card { padding:18px 15px; margin:16px 0; border-radius:13px; }
