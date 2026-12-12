@@ -59,7 +59,6 @@ test('switches to the current exam week exactly at Saturday 18:00 Taiwan time', 
 
 test('keeps the released exam week selected on Sunday, then returns to the previous week on Monday', () => {
   const exams = [
-    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
     { id: '2026-12-07', start_date: '2026-12-07', end_date: '2026-12-12' },
     { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
     { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' }
