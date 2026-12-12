@@ -107,18 +107,23 @@ function resetSessionStateAfterLogout() {
 }
 
 async function handleLogout(options) {
+  await markActivitySessionInactive();
   try {
     const signOutOptions = options && options.scope ? { scope: options.scope } : undefined;
     const result = await db.auth.signOut(signOutOptions);
     if (result && result.error) throw result.error;
   } catch (error) {
-    // 登出未獲 Supabase 確認時，保留 Session 與活動追蹤，避免使用者仍登入卻停止閒置保護。
+    // 登出失敗時恢復活動狀態，並保留原本的閒置計時與 Session。
+    registerUserActivity();
+    lastActivityWriteAt = Date.now();
+    recordCurrentSessionActivity(true);
+    idleLogoutTriggered = false;
     console.error("登出錯誤", error);
     showMessage("登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後再試一次。", "error");
     return;
   }
 
-  await stopActivityTracking();
+  await stopActivityTracking(true);
   resetSessionStateAfterLogout();
   loginPage();
 }
@@ -342,7 +347,7 @@ async function initializeApp() {
   // 先啟動登出監聽，再讀取既有 Session，避免初始化載入期間漏接 SIGNED_OUT。
   db.auth.onAuthStateChange(function (event, session) {
     if (event === "SIGNED_OUT") {
-      stopActivityTracking();
+      stopActivityTracking(true);
       resetSessionStateAfterLogout();
       if ($("appRoot")) loginPage();
     }
