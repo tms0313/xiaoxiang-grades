@@ -894,12 +894,22 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
   const statusRowsCache = new Map();
 
   function filterRows() {
+    // 搜尋 debounce 可能與頁籤切換同時發生；只允許目前仍掛載的總覽頁執行篩選。
+    if (activeTab !== "overview") return;
+    const searchInput = $("overviewSearch");
+    const examSelect = $("overviewExam");
+    const classSelect = $("overviewClass");
+    const subjectSelect = $("overviewSubject");
+    const statusSelect = $("overviewStatus");
+    if (![searchInput, examSelect, classSelect, subjectSelect, statusSelect].every(
+      element => element && element.isConnected
+    )) return;
     const filterStartedAt = performance.now();
-    const search = $("overviewSearch").value.trim().toLowerCase();
-    const examId = $("overviewExam").value;
-    const className = $("overviewClass").value;
-    const subject = $("overviewSubject").value;
-    const status = $("overviewStatus").value;
+    const search = searchInput.value.trim().toLowerCase();
+    const examId = examSelect.value;
+    const className = classSelect.value;
+    const subject = subjectSelect.value;
+    const status = statusSelect.value;
     const filterSignature = JSON.stringify([search, examId, className, subject, status]);
     if (filterSignature === lastOverviewFilterSignature) return;
     lastOverviewFilterSignature = filterSignature;
