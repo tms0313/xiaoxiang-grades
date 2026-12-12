@@ -5,29 +5,15 @@ const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
 
-test('extra tutoring selector is placed below the daily scheduled courses', () => {
-  const daily = source.indexOf("<h3>當日課程</h3>");
-  const extra = source.indexOf("<h3>到班加強</h3>");
-  const content = source.indexOf("id='attendanceSessionContent'");
-  assert.ok(daily >= 0 && extra > daily && content > extra);
+test('attendance page contains only scheduled courses and no extra tutoring controls', () => {
+  assert.match(source, /<h3>當日課程<\/h3>/);
+  assert.doesNotMatch(source, /到班加強|attendanceExtra|attendance-extra|customStudentId|23:59|dbTime/);
 });
 
-test('extra tutoring requires class, student and subject before loading a single-student session', () => {
-  assert.match(source, /attendanceExtraClass/);
-  assert.match(source, /attendanceExtraStudent/);
-  assert.match(source, /attendanceExtraSubject/);
-  assert.match(source, /if \(!className \|\| !student \|\| !subject\)/);
-  assert.match(source, /customStudentId: String\(student\.id\)/);
-  assert.match(source, /if \(selectedSession\.customStudentId\) query = query\.eq\("id", selectedSession\.customStudentId\)/);
-});
-
-test('extra tutoring bypasses regular subject enrollment filtering and keeps its own session label', () => {
-  assert.match(source, /classStudents\.length && !selectedSession\.customStudentId/);
-  assert.match(source, /selectedSession\.customStudentId\s*\?\s*classStudents/);
-  assert.match(source, /time: "到班加強"/);
-  assert.match(source, /dbTime: "23:59"/);
-  assert.match(source, /start_time: selectedSession\.dbTime \|\| selectedSession\.time/);
-  assert.match(source, /"儲存加強紀錄"/);
+test('attendance records continue to load the full enrolled class for the selected subject', () => {
+  assert.match(source, /\.from\("student_subjects"\)/);
+  assert.match(source, /\.eq\("subject", selectedSession\.subject\)/);
+  assert.match(source, /attendanceLoadedStudents = classStudents\.filter\(student => enrolledStudentIds\.has\(String\(student\.id\)\)\)/);
 });
 
 test('selected attendance course heading has no extra default top margin', () => {
