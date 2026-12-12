@@ -72,3 +72,9 @@ test("stored activity time survives page reload for the same session", () => {
 test("first-login password setup is also covered by idle logout", () => {
   assert.match(auth, /startActivityTracking\(\);\s*renderFirstLoginPasswordChange\(\)/);
 });
+
+test("idle logout revokes only the current Supabase session", () => {
+  assert.match(activity, /handleLogout\(\{ scope: "local" \}\)/);
+  assert.match(auth, /const signOutOptions = options && options\.scope \? \{ scope: options\.scope \} : undefined/);
+  assert.match(auth, /db\.auth\.signOut\(signOutOptions\)/);
+});
