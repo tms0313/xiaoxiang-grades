@@ -1,6 +1,6 @@
 /* ==================================================
-   小象文教機構｜登入 Session 活動追蹤與閒置登出
-   每個 Supabase session 各自記錄，依實際使用者操作計算閒置時間。
+   小象文教機構｜登入 Session 活動追蹤與固定期限登出
+   每個 Supabase session 獨立計時，到期不因操作而延長。
    ================================================== */
 
 let currentActivitySessionId = "";
@@ -10,6 +10,7 @@ let lastUserActivityAt = 0;
 let lastActivityWriteAt = 0;
 let idleLogoutTriggered = false;
 
+const SESSION_START_STORAGE_PREFIX = "xiaoxiang:session-start:";
 const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
 const ACTIVITY_WRITE_THROTTLE_MS = 10000;
 const ACTIVITY_CHECK_INTERVAL_MS = 15000;
@@ -44,6 +45,27 @@ function getIdleTimeoutForCurrentRole() {
   if (role === "parent") return 60 * 60 * 1000;
   if (role === "teacher") return 2 * 60 * 60 * 1000;
   return 0; // 管理員不套用閒置自動登出
+}
+
+function getSessionStartStorageKey(sessionId) {
+  return SESSION_START_STORAGE_PREFIX + sessionId;
+}
+
+function readStoredSessionStart(sessionId) {
+  try {
+    const stored = Number(localStorage.getItem(getSessionStartStorageKey(sessionId)));
+    return Number.isFinite(stored) && stored > 0 ? stored : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function saveStoredSessionStart(sessionId, timestamp) {
+  try {
+    localStorage.setItem(getSessionStartStorageKey(sessionId), String(timestamp));
+  } catch (error) {
+    // 無法使用 localStorage 時，退回目前分頁的記憶體計時。
+  }
 }
 
 function getActivityStorageKey(sessionId) {
@@ -101,11 +123,11 @@ function checkIdleTimeout() {
   const timeout = getIdleTimeoutForCurrentRole();
   if (!timeout) return;
 
-  const elapsed = Date.now() - lastUserActivityAt;
-  if (lastUserActivityAt && elapsed >= timeout) {
+  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  if (sessionStartedAt && Date.now() - sessionStartedAt >= timeout) {
     idleLogoutTriggered = true;
     const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
-    alert(roleLabel + "帳號已超過閒置時間，系統將自動登出，請重新登入。");
+    alert(roleLabel + "帳號已達登入期限，系統將自動登出，請重新登入。");
     handleLogout({ scope: "local" });
   }
 }
@@ -117,14 +139,20 @@ function startActivityTracking() {
   }
   if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
 
+  const now = Date.now();
+  let sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  if (!sessionStartedAt) {
+    sessionStartedAt = now;
+    saveStoredSessionStart(currentActivitySessionId, sessionStartedAt);
+  }
   const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
-  lastUserActivityAt = storedActivityAt || Date.now();
+  lastUserActivityAt = storedActivityAt || sessionStartedAt;
   if (!storedActivityAt) saveStoredActivityTime(currentActivitySessionId, lastUserActivityAt);
   lastActivityWriteAt = 0;
   idleLogoutTriggered = false;
   checkIdleTimeout();
   if (idleLogoutTriggered) return;
-  // Session 還原不是使用者操作；保留原始活動時間，避免刷新頁面延長閒置期限。
+  // 還原 Session 不會重設固定登入期限，也不會偽裝成新的使用者操作。
   recordCurrentSessionActivity(true, lastUserActivityAt);
 
   if (!activityListenersRegistered) {
