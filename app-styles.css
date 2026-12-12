@@ -1324,3 +1324,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   white-space:normal !important;
   overflow-wrap:anywhere;
 }
+
+
+/* 登入紀錄精簡為登入身分與登入時間兩欄。 */
+#appRoot .login-log-table {
+  min-width:720px !important;
+  table-layout:fixed !important;
+}
+#appRoot .login-log-table th:nth-child(1),
+#appRoot .login-log-table td:nth-child(1) { width:38% !important; }
+#appRoot .login-log-table th:nth-child(2),
+#appRoot .login-log-table td:nth-child(2) { width:62% !important; }
+#appRoot .login-log-table th:nth-child(n+3),
+#appRoot .login-log-table td:nth-child(n+3) { display:none !important; }
