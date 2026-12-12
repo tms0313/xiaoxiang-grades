@@ -43,7 +43,7 @@ test("admin login records show recent activity and derived session status", () =
   assert.match(audit, /from\("user_activity"\)/);
   assert.match(audit, /last_activity_at/);
   assert.match(audit, /近期活動中/);
-  assert.match(audit, /已離線／逾時/);
+  assert.match(audit, /無近期活動/);
   assert.match(audit, /<th>最近活動<\/th><th>Session 狀態<\/th>/);
 });
 
