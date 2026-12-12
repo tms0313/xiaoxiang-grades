@@ -39,6 +39,44 @@ test('selects last week when the current week exam period is also present', () =
   assert.equal(selectDefaultExam(exams, new Date(2026, 11, 4)), '2026-11-23');
 });
 
+
+test('keeps the previous week before Saturday 18:00 Taiwan time', () => {
+  const exams = [
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' }
+  ];
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-05T17:59:00+08:00')), '2026-11-23');
+});
+
+test('switches to the current exam week exactly at Saturday 18:00 Taiwan time', () => {
+  const exams = [
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' }
+  ];
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-05T18:00:00+08:00')), '2026-11-30');
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-05T18:30:00+08:00')), '2026-11-30');
+});
+
+test('keeps the released exam week selected on Sunday, then returns to the previous week on Monday', () => {
+  const exams = [
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-12-07', start_date: '2026-12-07', end_date: '2026-12-12' },
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' }
+  ];
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-06T12:00:00+08:00')), '2026-11-30');
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-07T09:00:00+08:00')), '2026-11-30');
+});
+
+test('uses Taiwan wall-clock time even when the runtime timezone is different', () => {
+  const exams = [
+    { id: '2026-11-30', start_date: '2026-11-30', end_date: '2026-12-05' },
+    { id: '2026-11-23', start_date: '2026-11-23', end_date: '2026-11-28' }
+  ];
+  // 2026-12-05 10:00 UTC is exactly 18:00 in Taipei.
+  assert.equal(selectDefaultExam(exams, new Date('2026-12-05T10:00:00.000Z')), '2026-11-30');
+});
+
 test('falls back to the nearest earlier exam period when the exact previous week is absent', () => {
   const exams = [
     { id: '2026-11-16', start_date: '2026-11-16', end_date: '2026-11-21' },
