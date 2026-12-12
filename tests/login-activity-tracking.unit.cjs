@@ -26,8 +26,8 @@ test("idle time is refreshed only by real user interaction, not visible-tab hear
 
 test("logout marks the current session inactive and clears its heartbeat", () => {
   assert.match(activity, /async function stopActivityTracking\(\)/);
-  assert.match(activity, /recordCurrentSessionActivity\(false\)/);
-  assert.match(activity, /clearInterval\(activityHeartbeatTimer\)/);
+  assert.match(activity, /is_active: false/);
+  assert.match(activity, /clearInterval\(activityCheckTimer\)/);
   assert.match(auth, /async function handleLogout\(\) \{[\s\S]*?await db\.auth\.signOut\(\)[\s\S]*?await stopActivityTracking\(\);/);
   assert.ok(auth.indexOf("await db.auth.signOut()") < auth.indexOf("await stopActivityTracking();", auth.indexOf("async function handleLogout()")));
 });
