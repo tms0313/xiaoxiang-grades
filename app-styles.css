@@ -161,8 +161,6 @@ button { cursor:pointer; }
 .alumni-score-table th {
   text-align:center;
   white-space:nowrap;
-}
-.alumni-score-table th {
   padding:8px 9px;
 }
 .alumni-score-table td {
