@@ -106,9 +106,10 @@ function resetSessionStateAfterLogout() {
   resetAdminDashboardStateAfterLogout();
 }
 
-async function handleLogout() {
+async function handleLogout(options) {
   try {
-    const result = await db.auth.signOut();
+    const signOutOptions = options && options.scope ? { scope: options.scope } : undefined;
+    const result = await db.auth.signOut(signOutOptions);
     if (result && result.error) throw result.error;
   } catch (error) {
     // 登出未獲 Supabase 確認時，保留 Session 與活動追蹤，避免使用者仍登入卻停止閒置保護。
