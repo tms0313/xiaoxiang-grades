@@ -82,6 +82,7 @@ jobs:
           node --check tests/teacher-score-pagination.unit.cjs
           node --check tests/guardian-filter-render.unit.cjs
           node --check tests/guardian-class-student-selectors.unit.cjs
+          node --check tests/foreign-key-indexes.unit.cjs
           node --check app-export.js
           node --check app-students.js
           node --check tests/student-management-sort.unit.cjs
@@ -251,6 +252,8 @@ jobs:
         run: npm run test:admin-page-data-cache
       - name: Run weekly review attendance cache invalidation tests
         run: npm run test:weekly-review-attendance-cache
+      - name: Run foreign key index migration regression tests
+        run: npm run test:foreign-key-indexes
       - name: Run application script-loading integration test
         run: npm run test:script-loading
       - name: Run visual smoke test
