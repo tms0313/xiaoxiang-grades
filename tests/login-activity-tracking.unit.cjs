@@ -32,6 +32,14 @@ test("logout marks the current session inactive and clears its heartbeat", () =>
   assert.match(auth, /registerUserActivity\(\);[\s\S]*?recordCurrentSessionActivity\(true\);[\s\S]*?idleLogoutTriggered = false;/);
 });
 
+test("visual role audits do not create production login events", () => {
+  assert.match(auth, /params\.get\("automation-audit"\) === "1"/);
+  assert.match(auth, /params\.get\("automation-admin-tab-performance"\) === "1"/);
+  assert.match(auth, /params\.get\("automation-visual-audit"\) === "1"/);
+  assert.match(auth, /pendingLoginEventUserId = !isAutomatedAuditSession\(\)/);
+  assert.match(auth, /if \(pendingLoginEventUserId === String\(profileUserId\)\) \{[\s\S]*?recordSuccessfulLogin\(profileUserId\)/);
+});
+
 test("manual login and restored sessions both initialize activity tracking", () => {
   assert.match(auth, /setActivitySession\(result\.data\.session\)/);
   assert.match(auth, /setActivitySession\(session\)/);
