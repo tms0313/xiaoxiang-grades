@@ -9,7 +9,8 @@
 function isAutomatedAuditSession() {
   const params = new URLSearchParams(window.location.search);
   return params.get("automation-audit") === "1" ||
-    params.get("automation-admin-tab-performance") === "1";
+    params.get("automation-admin-tab-performance") === "1" ||
+    params.get("automation-visual-audit") === "1";
 }
 
 // 只在使用者明確輸入帳密並成功驗證後記錄登入；重新載入既有 Session 不算新登入。
