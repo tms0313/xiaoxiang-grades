@@ -138,7 +138,7 @@ function attendanceInjectStyles() {
     ".attendance-session-btn:hover strong,.attendance-session-btn:hover span,.attendance-session-btn:focus-visible strong,.attendance-session-btn:focus-visible span,.attendance-session-btn.active strong,.attendance-session-btn.active span{color:#fff}",
     ".attendance-session-btn:disabled{opacity:.6;cursor:not-allowed}",
     ".attendance-record-table{width:100%;min-width:0;max-width:100%;table-layout:fixed}",
-    "@media(max-width:760px){.attendance-session-content-panel .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.attendance-session-content-panel .table-wrap .attendance-record-table{width:760px;min-width:760px;max-width:none;table-layout:fixed}}",
+    "@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible!important;width:100%;max-width:100%}.attendance-record-table{display:block;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:auto!important}.attendance-record-table thead{display:none}.attendance-record-table tbody{display:block;width:100%}.attendance-record-table tbody tr{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 10px;border:1px solid #dce4ec;border-radius:9px;background:#fff}.attendance-record-table tbody td,.attendance-record-table tbody td:nth-child(n){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;padding:6px 0!important;border:0!important;line-height:1.35!important;text-align:left}.attendance-record-table tbody td::before{content:attr(data-label);flex:0 0 34%;min-width:0;color:#53677b;font-size:14px;font-weight:700}.attendance-record-table tbody td:nth-child(1),.attendance-record-table tbody td:nth-child(2){font-size:15px}.attendance-record-table tbody td:nth-child(2) strong{font-weight:700!important}.attendance-record-table select,.attendance-record-table input,.attendance-record-table .attendance-status-select,.attendance-record-table .attendance-late-input,.attendance-record-table .attendance-checkin-select{flex:0 1 62%;width:62%!important;min-width:0!important;max-width:62%!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}.attendance-record-table .attendance-late-input{text-align:center}.attendance-record-table tbody td+td{border-top:1px solid #f0f3f6!important}}",
     ".attendance-record-table th:nth-child(1),.attendance-record-table td:nth-child(1){width:16%}",
     ".attendance-record-table th:nth-child(2),.attendance-record-table td:nth-child(2){width:19%}",
     ".attendance-record-table th:nth-child(3),.attendance-record-table td:nth-child(3){width:20%}",
@@ -727,16 +727,16 @@ async function loadAttendanceSessionStudents() {
     const checkin = record.checkin_status || "";
     const inactiveCheckin = status !== "normal" ? "disabled" : "";
     return "<tr data-attendance-row data-student-id='" + attendanceEscape(student.id) + "'>" +
-      "<td>" + attendanceEscape(student.student_code) + "</td>" +
-      "<td><strong>" + attendanceEscape(student.full_name) + "</strong></td>" +
-      "<td><select class='attendance-status-select' aria-label='出席狀態'>" +
+      "<td data-label='學生編號'>" + attendanceEscape(student.student_code) + "</td>" +
+      "<td data-label='學生姓名'><strong>" + attendanceEscape(student.full_name) + "</strong></td>" +
+      "<td data-label='出缺席'><select class='attendance-status-select' aria-label='出席狀態'>" +
         "<option value='normal' " + (status === "normal" ? "selected" : "") + ">出席</option>" +
         "<option value='leave' " + (status === "leave" ? "selected" : "") + ">請假</option>" +
       "</select></td>" +
-      "<td><input class='attendance-late-input' type='number' min='0' step='1' value='" +
+      "<td data-label='遲到分鐘'><input class='attendance-late-input' type='number' min='0' step='1' value='" +
         (status === "normal" ? attendanceEscape(record.late_minutes == null ? 0 : record.late_minutes) : "0") +
         "' aria-label='遲到分鐘' " + (status !== "normal" ? "disabled" : "") + "></td>" +
-      "<td><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
+      "<td data-label='打卡狀態'><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
         "<option value=''>請選擇</option>" +
         "<option value='checked_in' " + (checkin === "checked_in" ? "selected" : "") + ">打卡</option>" +
         "<option value='not_checked_in' " + (checkin === "not_checked_in" ? "selected" : "") + ">未打卡</option>" +
@@ -753,7 +753,7 @@ async function loadAttendanceSessionStudents() {
       ? "<p class='muted'>已找到本堂既有紀錄；儲存時會更新原紀錄，不會重複新增。</p>"
       : "<p class='muted'>這堂課尚未儲存紀錄，完成登錄後可一次儲存全班。</p>") +
     (attendanceLoadedStudents.length
-      ? "<div class='table-wrap'><table class='attendance-record-table'>" +
+      ? "<div class='table-wrap attendance-record-table-wrap'><table class='attendance-record-table'>" +
           "<thead><tr><th>學生編號</th><th>學生姓名</th><th>出缺席</th><th>遲到分鐘</th><th>打卡狀態</th></tr></thead>" +
           "<tbody>" + rows + "</tbody></table></div>" +
         "<div class='attendance-actions'>" +
