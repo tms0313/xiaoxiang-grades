@@ -174,6 +174,7 @@ test('three independent admin login and login-log load samples', async ({ browse
     const page = await context.newPage();
     const requestRecords = new Map();
     const restRequests = [];
+    const pendingRequests = new Set();
 
     page.on('request', request => {
       const url = new URL(request.url());
@@ -188,6 +189,7 @@ test('three independent admin login and login-log load samples', async ({ browse
       };
       restRequests.push(record);
       requestRecords.set(request, record);
+      pendingRequests.add(request);
     });
     page.on('response', response => {
       const record = requestRecords.get(response.request());
@@ -196,12 +198,15 @@ test('three independent admin login and login-log load samples', async ({ browse
     page.on('requestfinished', request => {
       const record = requestRecords.get(request);
       if (record) record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
+      pendingRequests.delete(request);
     });
     page.on('requestfailed', request => {
       const record = requestRecords.get(request);
-      if (!record) return;
-      record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
-      record.error = request.failure()?.errorText || 'request failed';
+      if (record) {
+        record.durationMs = Number((performance.now() - record.startedAt).toFixed(2));
+        record.error = request.failure()?.errorText || 'request failed';
+      }
+      pendingRequests.delete(request);
     });
 
     try {
@@ -230,6 +235,22 @@ test('three independent admin login and login-log load samples', async ({ browse
       await page.evaluate(() => new Promise(resolve =>
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       ));
+      // DOM 顯示不代表 REST 請求已收到 response；等請求完成並維持短暫安靜，避免把尚未回應的 status:null 誤判為 API 失敗。
+      const settleDeadline = Date.now() + 10000;
+      let idleSince = 0;
+      while (Date.now() < settleDeadline) {
+        if (pendingRequests.size) {
+          idleSince = 0;
+        } else if (!idleSince) {
+          idleSince = Date.now();
+        } else if (Date.now() - idleSince >= 200) {
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+      expect(pendingRequests.size, 'login-log REST requests should settle before status validation').toBe(0);
+      expect(idleSince && Date.now() - idleSince >= 200,
+        'login-log REST requests should remain idle long enough to include chained requests').toBeTruthy();
       const loginLogsElapsedMs = Number((performance.now() - tabStartedAt).toFixed(2));
       const loginLogRequests = restRequests.slice(requestStart).map(({ path, method, durationMs, status, error }) => ({
         path, method, durationMs, status, error
