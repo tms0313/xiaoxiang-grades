@@ -30,8 +30,17 @@ test('daily attendance roster table fills its panel without fixed-width horizont
   assert.doesNotMatch(styles, /\.attendance-record-table[^"]*min-width:160px/);
 });
 
-test('mobile daily attendance roster keeps readable column widths with horizontal scrolling', () => {
-  assert.ok(styles.includes('@media(max-width:760px){.attendance-session-content-panel .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.attendance-session-content-panel .table-wrap .attendance-record-table{width:760px;min-width:760px;max-width:none;table-layout:fixed}}'));
+test('mobile daily attendance roster renders each student as a complete card without horizontal scrolling', () => {
+  assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible!important;width:100%;max-width:100%}'));
+  assert.match(styles, /\.attendance-record-table thead\{display:none\}/);
+  assert.match(styles, /\.attendance-record-table tbody tr\{display:block/);
+  assert.match(styles, /\.attendance-record-table tbody td::before\{content:attr\(data-label\)/);
+  assert.doesNotMatch(styles, /\.attendance-record-table\{width:760px/);
+});
+test('mobile attendance cards label every student and attendance field', () => {
+  for (const label of ["學生編號", "學生姓名", "出缺席", "遲到分鐘", "打卡狀態"]) {
+    assert.ok(source.includes("data-label='" + label + "'"), 'missing mobile card label: ' + label);
+  }
 });
 test('daily attendance roster columns share the available width and controls can shrink', () => {
   for (const width of ['16%', '19%', '20%', '22.5%']) {
