@@ -345,7 +345,7 @@ tr:hover td { background:#fafbfd; }
 .login-log-legend-parent { background:#fff4e5; }
 .login-log-legend-teacher { background:#e9f7ef; }
 .overview-table { min-width:1050px; table-layout:fixed; }
-.overview-table th:nth-child(1),.overview-table td:nth-child(1) { width:23%; min-width:240px; white-space:nowrap; }
+.overview-table th:nth-child(1),.overview-table td:nth-child(1) { width:16%; min-width:190px; white-space:nowrap; }
 .overview-table th:nth-child(2),.overview-table td:nth-child(2) { width:9%; }
 .overview-table th:nth-child(3),.overview-table td:nth-child(3) { width:8%; }
 .overview-table th:nth-child(4),.overview-table td:nth-child(4) { width:11%; }
