@@ -53,15 +53,27 @@ test("logout clears a pending login event", () => {
   assert.match(reset, /pendingLoginEventUserId = ""/);
 });
 
-test("automated typography and admin performance audits opt out of production login-event recording", () => {
-  assert.match(source, /function isAutomatedAuditSession\(\)[\s\S]*?get\("automation-audit"\) === "1"/);
-  assert.match(source, /get\("automation-admin-tab-performance"\) === "1"/);
+test("all automated browser audits that sign in opt out of production login-event recording", () => {
+  const auditMarkers = [
+    "automation-audit",
+    "automation-admin-tab-performance",
+    "automation-visual-audit"
+  ];
+  const detector = source.slice(source.indexOf("function isAutomatedAuditSession()"), source.indexOf("// 只在使用者明確輸入帳密"));
+  for (const marker of auditMarkers) {
+    assert.match(detector, new RegExp('get\\("' + marker + '"\\) === "1"'));
+  }
+
   const handle = section("async function handleLogin(event)", "function resetSessionStateAfterLogout()");
-  assert.match(handle, /!isAutomatedAuditSession\(\) && currentUser && currentUser\.id/);
+  assert.match(handle, /!isAutomatedAuditSession\\(\\) && currentUser && currentUser\\.id/);
+
   for (const file of ["font-audit.spec.js", "font-audit-mobile.spec.js"]) {
     const auditSource = fs.readFileSync(path.join(__dirname, file), "utf8");
-    assert.match(auditSource, /page\.goto\('\/\?automation-audit=1'\)/);
+    assert.match(auditSource, /page\\.goto\\('\\/\\?automation-audit=1'\\)/);
   }
   const performanceAudit = fs.readFileSync(path.join(__dirname, "admin-tab-performance.spec.js"), "utf8");
-  assert.match(performanceAudit, /page\.goto\('\/\?automation-admin-tab-performance=1'\)/);
+  assert.match(performanceAudit, /page\\.goto\\('\\/\\?automation-admin-tab-performance=1'\\)/);
+
+  const roleAudit = fs.readFileSync(path.join(__dirname, "visual-regression-roles.spec.js"), "utf8");
+  assert.match(roleAudit, /page\\.goto\\('\\/\\?automation-visual-audit=1'\\)/);
 });
