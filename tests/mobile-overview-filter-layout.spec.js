@@ -84,8 +84,11 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
       }
     }
     expect(Math.abs(metrics.controls.overviewSearch.left - metrics.toolbar.left)).toBeLessThanOrEqual(1);
-    expect(metrics.controls.overviewExam.top).toBeCloseTo(metrics.controls.overviewClass.top, 0);
-    expect(metrics.controls.overviewSubject.top).toBeGreaterThan(metrics.controls.overviewClass.bottom);
+    expect(Math.abs(metrics.controls.overviewExam.left - metrics.toolbar.left)).toBeLessThanOrEqual(1);
+    expect(metrics.controls.overviewExam.width).toBeCloseTo(metrics.toolbar.width, 0);
+    expect(metrics.controls.overviewExam.bottom).toBeLessThanOrEqual(metrics.controls.overviewClass.top + 0.5);
+    expect(metrics.controls.overviewSubject.top).toBeCloseTo(metrics.controls.overviewClass.top, 0);
+    expect(metrics.controls.overviewSubject.left).toBeGreaterThan(metrics.controls.overviewClass.right);
     expect(metrics.controls.overviewStatus.top).toBeGreaterThan(metrics.controls.overviewSubject.bottom);
     expect(metrics.hint.top).toBeGreaterThan(metrics.status.bottom);
   }
