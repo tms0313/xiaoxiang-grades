@@ -1480,54 +1480,48 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 手機版週成績總覽篩選列：控制項獨立換行，避免狀態選單與更新提示互相擠壓。 */
+/* 手機版週成績總覽篩選列：使用 Grid 明確分配欄位，避免 Flex 換行受原生 select 寬度影響。 */
 @media (max-width: 600px) {
   .overview-filter-toolbar {
-    display:flex !important;
-    flex-wrap:wrap !important;
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
     align-items:stretch !important;
     gap:10px !important;
-    width:100%;
-    min-width:0;
+    width:100% !important;
+    min-width:0 !important;
   }
-  .overview-filter-toolbar > #overviewSearch {
-    flex:1 1 100% !important;
+  .overview-filter-toolbar > #overviewSearch,
+  .overview-filter-toolbar > .overview-status-filters,
+  .overview-filter-toolbar > .muted {
+    grid-column:1 / -1 !important;
     width:100% !important;
     min-width:0 !important;
     max-width:100% !important;
-    box-sizing:border-box !important;
   }
+  .overview-filter-toolbar > #overviewSearch,
   .overview-filter-toolbar > #overviewExam,
   .overview-filter-toolbar > #overviewClass,
   .overview-filter-toolbar > #overviewSubject {
-    flex:1 1 145px !important;
-    width:auto !important;
-    min-width:0 !important;
-    max-width:100% !important;
     box-sizing:border-box !important;
-  }
-  .overview-filter-toolbar > .overview-status-filters {
-    display:flex !important;
-    flex:1 1 100% !important;
-    flex-wrap:wrap !important;
-    align-items:stretch !important;
-    gap:10px !important;
     width:100% !important;
     min-width:0 !important;
+    max-width:100% !important;
+  }
+  .overview-filter-toolbar > .overview-status-filters {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important;
   }
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
-    flex:1 1 145px !important;
-    width:auto !important;
+    box-sizing:border-box !important;
+    width:100% !important;
     min-width:0 !important;
     max-width:100% !important;
-    box-sizing:border-box !important;
   }
   .overview-filter-toolbar > .muted {
-    flex:1 1 100% !important;
-    width:100%;
     white-space:normal !important;
-    line-height:1.5;
-    margin:0;
+    line-height:1.5 !important;
+    margin:0 !important;
   }
 }
