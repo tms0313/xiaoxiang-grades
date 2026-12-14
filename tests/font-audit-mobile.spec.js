@@ -252,6 +252,11 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             className: typeof el.className === 'string' ? el.className : '',
             label: el.labels ? [...el.labels].map(x => x.textContent.trim()).join(' ').slice(0,100) : '',
             renderedHeight: Number(r.height.toFixed(2)),
+            fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+            placeholderFontSize: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+              ? getComputedStyle(el, '::placeholder').fontSize : null,
+            optionFontSizes: el instanceof HTMLSelectElement
+              ? [...el.options].map(option => ({ text: option.textContent.trim(), fontSize: getComputedStyle(option).fontSize })) : [],
             cssHeight: s.height, minHeight: s.minHeight, maxHeight: s.maxHeight,
             boxSizing: s.boxSizing, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom,
             borderTopWidth: s.borderTopWidth, borderBottomWidth: s.borderBottomWidth,
