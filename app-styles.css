@@ -1448,3 +1448,33 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 #appRoot .admin-footer {
   font-size:14px !important;
 }
+
+
+/* 管理端手機版與桌面版採用相同字級：一般內容 18px，提示與輔助資訊 14px。 */
+@media(max-width:600px) {
+  #appRoot .admin-dashboard,
+  #appRoot .admin-dashboard *,
+  #appRoot #adminTabs,
+  #appRoot #adminTabs *,
+  #appRoot #adminContent,
+  #appRoot #adminContent *,
+  #appRoot #systemMessage,
+  #appRoot #systemMessage *,
+  #appRoot .admin-topbar,
+  #appRoot .admin-topbar * {
+    font-size:18px !important;
+  }
+  #appRoot .admin-dashboard small,
+  #appRoot #adminContent small,
+  #appRoot #adminContent .score-edit-header p,
+  #appRoot #adminContent .score-edit-note,
+  #appRoot #adminContent .exam-calendar-hint,
+  #appRoot #adminContent .login-log-legend,
+  #appRoot #adminContent .term-roster-toolbar,
+  #appRoot #adminContent .muted,
+  #appRoot #adminContent .export-summary,
+  #appRoot .admin-topbar small,
+  #appRoot .admin-footer {
+    font-size:14px !important;
+  }
+}
