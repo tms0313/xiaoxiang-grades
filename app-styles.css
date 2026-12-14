@@ -1420,17 +1420,24 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   --admin-hint-font-size:14px;
 }
 #appRoot .admin-dashboard,
-#appRoot .admin-dashboard * {
+#appRoot .admin-dashboard *,
+#appRoot #adminTabs,
+#appRoot #adminTabs *,
+#appRoot #adminContent,
+#appRoot #adminContent *,
+#appRoot #systemMessage,
+#appRoot #systemMessage * {
   font-size:var(--admin-font-size) !important;
 }
 #appRoot .admin-dashboard small,
-#appRoot .admin-dashboard .score-edit-header p,
-#appRoot .admin-dashboard .score-edit-note,
-#appRoot .admin-dashboard .exam-calendar-hint,
-#appRoot .admin-dashboard .login-log-legend,
-#appRoot .admin-dashboard .term-roster-toolbar,
-#appRoot .admin-dashboard .muted,
-#appRoot .admin-dashboard .export-summary {
+#appRoot #adminContent small,
+#appRoot #adminContent .score-edit-header p,
+#appRoot #adminContent .score-edit-note,
+#appRoot #adminContent .exam-calendar-hint,
+#appRoot #adminContent .login-log-legend,
+#appRoot #adminContent .term-roster-toolbar,
+#appRoot #adminContent .muted,
+#appRoot #adminContent .export-summary {
   font-size:var(--admin-hint-font-size) !important;
 }
 #appRoot .admin-topbar,
