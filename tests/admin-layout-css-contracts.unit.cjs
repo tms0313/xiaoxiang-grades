@@ -93,7 +93,7 @@ test('admin weekly overview keeps exam period column compact beside class column
 });
 
 
-test('mobile weekly overview filters wrap without overlapping controls or update hint', () => {
+test('mobile weekly overview filters use bounded two-column grid tracks', () => {
   const overview = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
   assert.match(overview, /class='toolbar overview-filter-toolbar'/);
   assert.match(overview, /class='overview-status-filters'/);
@@ -101,15 +101,9 @@ test('mobile weekly overview filters wrap without overlapping controls or update
   const mobileStart = css.lastIndexOf('@media (max-width: 600px)');
   assert.notEqual(mobileStart, -1, 'mobile overview filter rules must be scoped to the mobile breakpoint');
   const mobileRules = css.slice(mobileStart);
-  for (const selector of [
-    '.overview-filter-toolbar',
-    '.overview-filter-toolbar > #overviewSearch',
-    '.overview-filter-toolbar > .overview-status-filters',
-    '.overview-filter-toolbar > .muted'
-  ]) {
-    assert.ok(mobileRules.includes(selector), 'missing mobile filter layout rule: ' + selector);
-  }
-  assert.match(mobileRules, /\.overview-filter-toolbar\s*\{[^}]*flex-wrap:\s*wrap\s*!important/s);
-  assert.match(mobileRules, /\.overview-status-filters\s*\{[^}]*flex-wrap:\s*wrap\s*!important/s);
-  assert.match(mobileRules, /\.overview-filter-toolbar\s*>\s*\.muted\s*\{[^}]*white-space:\s*normal\s*!important/s);
+  assert.match(mobileRules, /\.overview-filter-toolbar\s*\{[^}]*display:grid\s*!important/s);
+  assert.match(mobileRules, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*!important/);
+  assert.match(mobileRules, /#overviewSearch,\s*\.overview-status-filters,\s*\.muted\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
+  assert.match(mobileRules, /\.overview-status-filters\s*\{[^}]*display:grid\s*!important/s);
+  assert.match(mobileRules, /#overviewStatus,\s*#toggleExcludedReminders\s*\{[^}]*width:\s*100%\s*!important/s);
 });
