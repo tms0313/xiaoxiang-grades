@@ -45,3 +45,15 @@ test('admin content and navigation use ID-scoped overrides to outrank legacy sel
   assert.match(contract, /#appRoot #adminTabs/);
   assert.match(contract, /#appRoot #systemMessage/);
 });
+
+test('admin mobile typography explicitly keeps only 18px content and 14px annotations', () => {
+  const mobileStart = contract.indexOf('/* 管理端手機版與桌面版採用相同字級');
+  assert.ok(mobileStart >= 0, 'mobile typography contract must exist');
+  const mobile = contract.slice(mobileStart);
+  assert.match(mobile, /@media\s*\(max-width:\s*600px\)/);
+  assert.ok(mobile.includes('#appRoot #adminContent *'));
+  assert.ok(mobile.includes('font-size:18px !important;'));
+  assert.ok(mobile.includes('font-size:14px !important;'));
+  assert.ok(mobile.includes('#appRoot .admin-topbar'));
+  assert.ok(mobile.includes('#appRoot .admin-footer'));
+});
