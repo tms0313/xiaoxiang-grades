@@ -66,6 +66,11 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
             id: el.id || '', name: el.name || '',
             label: el.labels ? [...el.labels].map(x => x.textContent.trim()).join(' ') : '',
             renderedHeight: Number(r.height.toFixed(2)),
+            fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+            placeholderFontSize: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+              ? getComputedStyle(el, '::placeholder').fontSize : null,
+            optionFontSizes: el instanceof HTMLSelectElement
+              ? [...el.options].map(option => ({ text: option.textContent.trim(), fontSize: getComputedStyle(option).fontSize })) : [],
             cssHeight: s.height, minHeight: s.minHeight, maxHeight: s.maxHeight,
             boxSizing: s.boxSizing, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom,
             borderTopWidth: s.borderTopWidth, borderBottomWidth: s.borderBottomWidth,
@@ -132,6 +137,11 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
             className: typeof el.className === 'string' ? el.className : '',
             label: el.labels ? [...el.labels].map(x => x.textContent.trim()).join(' ').slice(0,100) : '',
             renderedHeight: Number(r.height.toFixed(2)),
+            fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+            placeholderFontSize: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+              ? getComputedStyle(el, '::placeholder').fontSize : null,
+            optionFontSizes: el instanceof HTMLSelectElement
+              ? [...el.options].map(option => ({ text: option.textContent.trim(), fontSize: getComputedStyle(option).fontSize })) : [],
             cssHeight: s.height, minHeight: s.minHeight, maxHeight: s.maxHeight,
             boxSizing: s.boxSizing, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom,
             borderTopWidth: s.borderTopWidth, borderBottomWidth: s.borderBottomWidth,
@@ -368,7 +378,14 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   }
   controlRows.push(...loginControlRows);
   const singleLineControls = controlRows.filter(row => !row.multiline);
-  const controlViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
+  const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
+  const controlFontSizeViolations = controlRows.filter(row => {
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    return !allowedSizes.has(row.fontSize) ||
+      (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
+      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
+  });
+  const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
@@ -411,6 +428,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
+  console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
+  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(fontSizeViolations, 'Admin pages must use only 14px or 18px; teacher, parent and public login typography remains independently audited without modification').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);

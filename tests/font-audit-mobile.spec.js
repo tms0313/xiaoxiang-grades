@@ -67,6 +67,11 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             id: el.id || '', name: el.name || '',
             label: el.labels ? [...el.labels].map(x => x.textContent.trim()).join(' ') : '',
             renderedHeight: Number(r.height.toFixed(2)),
+            fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+            placeholderFontSize: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+              ? getComputedStyle(el, '::placeholder').fontSize : null,
+            optionFontSizes: el instanceof HTMLSelectElement
+              ? [...el.options].map(option => ({ text: option.textContent.trim(), fontSize: getComputedStyle(option).fontSize })) : [],
             cssHeight: s.height, minHeight: s.minHeight, maxHeight: s.maxHeight,
             boxSizing: s.boxSizing, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom,
             borderTopWidth: s.borderTopWidth, borderBottomWidth: s.borderBottomWidth,
@@ -247,6 +252,11 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             className: typeof el.className === 'string' ? el.className : '',
             label: el.labels ? [...el.labels].map(x => x.textContent.trim()).join(' ').slice(0,100) : '',
             renderedHeight: Number(r.height.toFixed(2)),
+            fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+            placeholderFontSize: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+              ? getComputedStyle(el, '::placeholder').fontSize : null,
+            optionFontSizes: el instanceof HTMLSelectElement
+              ? [...el.options].map(option => ({ text: option.textContent.trim(), fontSize: getComputedStyle(option).fontSize })) : [],
             cssHeight: s.height, minHeight: s.minHeight, maxHeight: s.maxHeight,
             boxSizing: s.boxSizing, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom,
             borderTopWidth: s.borderTopWidth, borderBottomWidth: s.borderBottomWidth,
@@ -378,13 +388,18 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     row.role === 'admin' && row.page === 'overview' && row.tag === 'select' &&
     overviewSelectIds.has(row.id)
   );
-  const controlViolations = singleLineControls.filter(row => {
+  const controlHeightViolations = singleLineControls.filter(row => {
     const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
       row.tag === 'select' && overviewSelectIds.has(row.id);
-    return isIntentionalOverviewSelect
-      ? row.renderedHeight !== 48
-      : row.renderedHeight !== 40;
+    return isIntentionalOverviewSelect ? row.renderedHeight !== 48 : row.renderedHeight !== 40;
   });
+  const controlFontSizeViolations = controlRows.filter(row => {
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    return !allowedSizes.has(row.fontSize) ||
+      (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
+      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
+  });
+  const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
@@ -429,6 +444,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters at 48px').toEqual([]);
+  console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
+  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
   expect(fontSizeViolations, 'Admin pages must use only 14px or 18px; teacher, parent and public login typography remains independently audited without modification').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
