@@ -278,6 +278,8 @@ jobs:
         run: npm run test:script-loading
       - name: Run visual smoke test
         run: npx playwright test tests/visual-check.spec.js
+      - name: Run WebKit mobile weekly overview filter geometry regression test
+        run: npx playwright test --config=playwright.webkit.config.js tests/mobile-overview-filter-layout.spec.js
       - name: Run WebKit visual and DOM geometry audit
         run: npm run test:visual-webkit
       - name: Run WebKit visual audit across admin tabs and roles
