@@ -86,8 +86,8 @@ test('parent and teacher presentation overrides remain role-scoped', () => {
 test('admin weekly overview keeps exam period column compact beside class column', () => {
   const desktopBlocks = ruleBlocks('.overview-table th:nth-child(1),.overview-table td:nth-child(1)');
   assert.equal(desktopBlocks.length, 1, 'desktop exam-period column rule must be unique');
-  assert.match(desktopBlocks[0], /width:\\s*16%/);
-  assert.match(desktopBlocks[0], /min-width:\\s*190px/);
-  assert.match(desktopBlocks[0], /white-space:\\s*nowrap/);
+  assert.match(desktopBlocks[0], /width:\s*16%/);
+  assert.match(desktopBlocks[0], /min-width:\s*190px/);
+  assert.match(desktopBlocks[0], /white-space:\s*nowrap/);
 
 });
