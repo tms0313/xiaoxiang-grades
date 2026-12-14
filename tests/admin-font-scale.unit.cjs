@@ -37,3 +37,9 @@ test('the admin font regression test runs in Visual Smoke Check CI', () => {
   assert.match(workflow, /node --check tests\/admin-font-scale\.unit\.cjs/);
   assert.match(workflow, /npm run test:admin-font-scale/);
 });
+
+test('admin content and navigation use ID-scoped overrides to outrank legacy selectors', () => {
+  assert.match(contract, /#appRoot #adminContent/);
+  assert.match(contract, /#appRoot #adminTabs/);
+  assert.match(contract, /#appRoot #systemMessage/);
+});
