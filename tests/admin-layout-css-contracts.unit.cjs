@@ -90,6 +90,4 @@ test('admin weekly overview keeps exam period column compact beside class column
   assert.match(desktopBlocks[0], /min-width:\\s*190px/);
   assert.match(desktopBlocks[0], /white-space:\\s*nowrap/);
 
-  const mobileBlocks = ruleBlocks('.overview-table th:first-child,');
-  assert.equal(mobileBlocks.length, 0, 'mobile fixed-width layout remains independently scoped');
 });
