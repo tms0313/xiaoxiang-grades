@@ -181,7 +181,7 @@ function handleAdminTabHashChange() {
 
 function renderAdminDashboard() {
   appRoot.innerHTML =
-    "<div class='topbar'>" +
+    "<div class='topbar admin-topbar'>" +
       "<div><h1>小象文教機構｜成績管理系統</h1><small>管理員後台</small></div>" +
       "<div><button class='tab-btn logout-action' id='logoutButton'>登出</button></div>" +
     "</div>" +
@@ -202,7 +202,7 @@ function renderAdminDashboard() {
       "</div>" +
       "<section id='adminContent'></section>" +
     "</main>" +
-    "<div class='footer'>© 小象文教機構</div>";
+    "<div class='footer admin-footer'>© 小象文教機構</div>";
 
   $("logoutButton").addEventListener("click", handleLogout);
 

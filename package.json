@@ -89,7 +89,8 @@
     "test:visual-webkit-roles": "playwright test --config=playwright.webkit.config.js tests/visual-regression-roles.spec.js",
     "test:admin-layout-css": "node --test tests/admin-layout-css-contracts.unit.cjs",
     "test:attendance-daily-table-layout": "node --test tests/attendance-daily-table-layout.unit.cjs",
-    "test:attendance-extra-tutoring": "node --test tests/attendance-extra-tutoring.unit.cjs"
+    "test:attendance-extra-tutoring": "node --test tests/attendance-extra-tutoring.unit.cjs",
+    "test:admin-font-scale": "node --test tests/admin-font-scale.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
