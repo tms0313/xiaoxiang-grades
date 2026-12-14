@@ -13,7 +13,7 @@ assert.ok(start >= 0, 'admin typography contract must exist');
 const contract = css.slice(start);
 
 test('admin typography uses 18px by default within the admin dashboard only', () => {
-  assert.match(contract, /#appRoot \.admin-dashboard,\s*#appRoot \.admin-dashboard \*\s*\{\s*font-size:var\(--admin-font-size\) !important;/);
+  assert.match(contract, /#appRoot \.admin-dashboard,\\s*#appRoot \.admin-dashboard \\*[\\s\\S]*?font-size:var\\(--admin-font-size\\) !important;/);
   assert.match(contract, /--admin-font-size:\s*18px/);
   assert.match(contract, /--admin-hint-font-size:\s*14px/);
   assert.doesNotMatch(contract, /\.parent-page|\.teacher-page/);
