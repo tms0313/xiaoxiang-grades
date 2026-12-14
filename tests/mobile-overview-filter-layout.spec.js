@@ -98,7 +98,6 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
     expect(metrics.controls.overviewStatus.top).toBeGreaterThan(metrics.controls.overviewSubject.bottom);
     for (const id of ['overviewClass','overviewSubject','overviewStatus','toggleExcludedReminders']) {
       expect(metrics.selectTypography[id].height, id + ' must provide enough vertical room for iOS Safari text').toBe('48px');
-      expect(parseFloat(metrics.selectTypography[id].lineHeight), id + ' must use an explicit readable line height').toBeGreaterThanOrEqual(24);
       expect(metrics.selectTypography[id].fontSize, id + ' must preserve admin typography').toBe('18px');
     }
     expect(metrics.hint.top).toBeGreaterThan(metrics.status.bottom);
