@@ -1490,6 +1490,10 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     width:100% !important;
     min-width:0 !important;
   }
+  /* 考試週期文字包含完整起訖日期，手機上獨占一列，避免原生 select 截字。 */
+  .overview-filter-toolbar > #overviewExam {
+    grid-column:1 / -1 !important;
+  }
   .overview-filter-toolbar > #overviewSearch,
   .overview-filter-toolbar > .overview-status-filters,
   .overview-filter-toolbar > .muted {
