@@ -370,10 +370,25 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   }
   controlRows.push(...loginControlRows);
   const singleLineControls = controlRows.filter(row => !row.multiline);
-  const controlViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
+  const overviewSelectIds = new Set([
+    'overviewClass', 'overviewSubject', 'overviewStatus', 'toggleExcludedReminders'
+  ]);
+  const intentional48pxOverviewSelects = singleLineControls.filter(row =>
+    row.role === 'admin' && row.page === 'overview' && row.tag === 'select' &&
+    overviewSelectIds.has(row.id)
+  );
+  const controlViolations = singleLineControls.filter(row => {
+    const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
+      row.tag === 'select' && overviewSelectIds.has(row.id);
+    return isIntentionalOverviewSelect
+      ? row.renderedHeight !== 48
+      : row.renderedHeight !== 40;
+  });
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
+    intentionalOverviewSelectHeight: 48,
+    intentionalOverviewSelectCount: intentional48pxOverviewSelects.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlRows.filter(row => row.multiline).length,
@@ -409,7 +424,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
+  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters at 48px').toEqual([]);
+  expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
   expect(fontSizeViolations, 'Every visible text element must use 14, 16, 18, 20 or 24px').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);

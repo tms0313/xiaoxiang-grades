@@ -1529,3 +1529,22 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     margin:0 !important;
   }
 }
+
+
+/* iPhone Safari：週成績總覽四個篩選選單文字下緣曾被 40px 原生控制項裁切。
+   僅提高這四個選單的可用高度，保留兩欄排列及 18px 管理端字級。 */
+@media (max-width:600px) {
+  .overview-filter-toolbar > #overviewClass,
+  .overview-filter-toolbar > #overviewSubject,
+  .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
+  .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
+    box-sizing:border-box !important;
+    height:48px !important;
+    min-height:48px !important;
+    max-height:48px !important;
+    padding:0 10px !important;
+    font-size:18px !important;
+    line-height:1.35 !important;
+    vertical-align:middle !important;
+  }
+}
