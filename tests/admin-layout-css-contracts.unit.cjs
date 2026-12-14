@@ -103,7 +103,7 @@ test('mobile weekly overview filters use bounded two-column grid tracks', () => 
   const mobileRules = css.slice(mobileStart);
   assert.match(mobileRules, /\.overview-filter-toolbar\s*\{[^}]*display:grid\s*!important/s);
   assert.match(mobileRules, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*!important/);
-  assert.match(mobileRules, /#overviewSearch,\\s*\\.overview-filter-toolbar\\s*>\\s*\\.overview-status-filters,\\s*\\.overview-filter-toolbar\\s*>\\s*\\.muted\\s*\\{[^}]*grid-column:\\s*1\\s*\\/\\s*-1/s);
+  assert.match(mobileRules, /#overviewSearch,\s*\.overview-filter-toolbar\s*>\s*\.overview-status-filters,\s*\.overview-filter-toolbar\s*>\s*\.muted\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
   assert.match(mobileRules, /\.overview-status-filters\s*\{[^}]*display:grid\s*!important/s);
   assert.match(mobileRules, /#overviewStatus,\s*#toggleExcludedReminders\s*\{[^}]*width:\s*100%\s*!important/s);
 });
