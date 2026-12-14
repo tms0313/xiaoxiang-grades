@@ -15,6 +15,10 @@ const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
 const ACTIVITY_WRITE_THROTTLE_MS = 10000;
 const ACTIVITY_CHECK_INTERVAL_MS = 15000;
 
+function shouldRecordActivitySession() {
+  return typeof isAutomatedAuditSession !== "function" || !isAutomatedAuditSession();
+}
+
 function getActivitySessionId(accessToken) {
   if (!accessToken || typeof accessToken !== "string") return "";
   try {
@@ -90,6 +94,7 @@ function saveStoredActivityTime(sessionId, timestamp) {
 }
 
 async function recordCurrentSessionActivity(isActive, activityTimestamp) {
+  if (!shouldRecordActivitySession()) return;
   const sessionId = currentActivitySessionId;
   const userId = currentUser && currentUser.id;
   if (!sessionId || !userId) return;
@@ -169,6 +174,7 @@ function startActivityTracking() {
 }
 
 async function markActivitySessionInactive() {
+  if (!shouldRecordActivitySession()) return;
   const sessionId = currentActivitySessionId;
   const userId = currentUser && currentUser.id;
   if (!sessionId || !userId) return;
