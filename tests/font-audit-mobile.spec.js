@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 
 const ALLOWED_FONT_SIZES = new Set(['14px', '16px', '18px', '20px', '24px']);
+const ADMIN_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
@@ -420,13 +421,16 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     fontSizes: Object.fromEntries(Object.entries(grouped).map(([size, value]) => [size, value.count])),
     pages: summary.pages, pageErrors
   }, null, 2));
-  const fontSizeViolations = allRows.filter(row => !ALLOWED_FONT_SIZES.has(row.fontSize));
+  const fontSizeViolations = allRows.filter(row => {
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    return !allowedSizes.has(row.fontSize);
+  });
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters at 48px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
-  expect(fontSizeViolations, 'Every visible text element must use 14, 16, 18, 20 or 24px').toEqual([]);
+  expect(fontSizeViolations, 'Admin pages must use only 14px or 18px; teacher, parent and public login typography remains independently audited without modification').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
