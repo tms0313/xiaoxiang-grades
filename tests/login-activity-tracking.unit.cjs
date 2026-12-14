@@ -88,3 +88,10 @@ test("idle logout revokes only the current Supabase session", () => {
   assert.match(auth, /const signOutOptions = options && options\.scope \? \{ scope: options\.scope \} : undefined/);
   assert.match(auth, /db\.auth\.signOut\(signOutOptions\)/);
 });
+
+test("automated browser audits do not write user activity records", () => {
+  assert.match(activity, /function shouldRecordActivitySession\(\)[\s\S]*?return typeof isAutomatedAuditSession !== "function" \|\| !isAutomatedAuditSession\(\)/);
+  assert.match(activity, /async function recordCurrentSessionActivity\(isActive, activityTimestamp\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
+  assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
+  assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+});
