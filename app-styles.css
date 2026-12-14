@@ -1478,3 +1478,56 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     font-size:14px !important;
   }
 }
+
+
+/* 手機版週成績總覽篩選列：控制項獨立換行，避免狀態選單與更新提示互相擠壓。 */
+@media (max-width: 600px) {
+  .overview-filter-toolbar {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-items:stretch !important;
+    gap:10px !important;
+    width:100%;
+    min-width:0;
+  }
+  .overview-filter-toolbar > #overviewSearch {
+    flex:1 1 100% !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  .overview-filter-toolbar > #overviewExam,
+  .overview-filter-toolbar > #overviewClass,
+  .overview-filter-toolbar > #overviewSubject {
+    flex:1 1 145px !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  .overview-filter-toolbar > .overview-status-filters {
+    display:flex !important;
+    flex:1 1 100% !important;
+    flex-wrap:wrap !important;
+    align-items:stretch !important;
+    gap:10px !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
+  .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
+    flex:1 1 145px !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  .overview-filter-toolbar > .muted {
+    flex:1 1 100% !important;
+    width:100%;
+    white-space:normal !important;
+    line-height:1.5;
+    margin:0;
+  }
+}
