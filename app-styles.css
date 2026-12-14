@@ -1411,3 +1411,33 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     max-width:110px !important;
   }
 }
+
+
+/* 管理端字級規範：一般內容固定 18px，僅提示與輔助標註使用 14px。
+   使用獨立管理端容器與標記，不影響家長、教師及登入頁面。 */
+#appRoot .admin-dashboard {
+  --admin-font-size:18px;
+  --admin-hint-font-size:14px;
+}
+#appRoot .admin-dashboard,
+#appRoot .admin-dashboard * {
+  font-size:var(--admin-font-size) !important;
+}
+#appRoot .admin-dashboard small,
+#appRoot .admin-dashboard .score-edit-header p,
+#appRoot .admin-dashboard .score-edit-note,
+#appRoot .admin-dashboard .exam-calendar-hint,
+#appRoot .admin-dashboard .login-log-legend,
+#appRoot .admin-dashboard .term-roster-toolbar,
+#appRoot .admin-dashboard .muted,
+#appRoot .admin-dashboard .export-summary {
+  font-size:var(--admin-hint-font-size) !important;
+}
+#appRoot .admin-topbar,
+#appRoot .admin-topbar * {
+  font-size:18px !important;
+}
+#appRoot .admin-topbar small,
+#appRoot .admin-footer {
+  font-size:14px !important;
+}
