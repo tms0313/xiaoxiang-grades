@@ -9,6 +9,8 @@ let activityListenersRegistered = false;
 let lastUserActivityAt = 0;
 let lastActivityWriteAt = 0;
 let idleLogoutTriggered = false;
+let idleLogoutRetryTimer = null;
+let idleLogoutPending = false;
 
 const SESSION_START_STORAGE_PREFIX = "xiaoxiang:session-start:";
 const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
@@ -118,7 +120,7 @@ async function recordCurrentSessionActivity(isActive, activityTimestamp) {
 }
 
 function registerUserActivity() {
-  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+  if (idleLogoutTriggered || !currentActivitySessionId || !currentUser || !currentUser.id) return;
   const now = Date.now();
   lastUserActivityAt = now;
   saveStoredActivityTime(currentActivitySessionId, now);
@@ -134,12 +136,35 @@ function checkIdleTimeout() {
   const timeout = getIdleTimeoutForCurrentRole();
   if (!timeout) return;
 
+  // 讀取共用 localStorage，讓同一瀏覽器的其他分頁操作也能延續閒置時間。
+  const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId);
+  if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt;
+
   if (lastUserActivityAt && Date.now() - lastUserActivityAt >= timeout) {
     idleLogoutTriggered = true;
+    idleLogoutPending = true;
     const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
-    alert(roleLabel + "帳號已達登入期限，系統將自動登出，請重新登入。");
-    handleLogout({ scope: "local" });
+    alert(roleLabel + "帳號已達閒置期限，系統將撤銷本裝置登入並自動登出，請重新登入。");
+    enforceIdleLogout();
   }
+}
+
+async function enforceIdleLogout() {
+  if (!idleLogoutPending || idleLogoutRetryTimer !== null) return;
+  const signedOut = await handleLogout({ scope: "local", preserveActivityOnFailure: true });
+  if (signedOut) {
+    idleLogoutPending = false;
+    return;
+  }
+
+  // 登出 API 暫時失敗時鎖住頁面，不恢復活動時間，也不允許繼續使用受保護資料。
+  if (typeof appRoot !== "undefined" && appRoot) {
+    appRoot.innerHTML = "<section style='max-width:560px;margin:15vh auto;padding:28px;text-align:center'><h2>登入期限已到</h2><p>系統正在撤銷本裝置的登入狀態。請保持網路連線，完成後重新登入。</p><p>目前已暫停系統操作。</p></section>";
+  }
+  idleLogoutRetryTimer = setTimeout(function () {
+    idleLogoutRetryTimer = null;
+    enforceIdleLogout();
+  }, 10000);
 }
 
 function startActivityTracking() {
@@ -154,7 +179,8 @@ function startActivityTracking() {
   if (!sessionStartedAt) {
     // 還原舊 Session 若沒有可信的本機登入時間，不可把現在當成新登入時間。
     idleLogoutTriggered = true;
-    handleLogout({ scope: "local" });
+    idleLogoutPending = true;
+    enforceIdleLogout();
     return;
   }
   const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
@@ -199,6 +225,11 @@ async function markActivitySessionInactive() {
 }
 
 async function stopActivityTracking(skipDatabaseUpdate) {
+  if (idleLogoutRetryTimer !== null) {
+    clearTimeout(idleLogoutRetryTimer);
+    idleLogoutRetryTimer = null;
+  }
+  idleLogoutPending = false;
   if (activityCheckTimer !== null) {
     clearInterval(activityCheckTimer);
     activityCheckTimer = null;
