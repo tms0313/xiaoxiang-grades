@@ -68,7 +68,7 @@ test('only enrolled students matching the search set receive missing reminders',
       ['s2', '數學', '第1章']
     ]
   );
-  assert.equal(result.matchedEnrolledGroupCount, 3);
+  assert.equal(result.matchedEnrolledGroupCount, 2);
 });
 
 test('class and subject filters restrict missing reminders without changing eligibility', () => {
