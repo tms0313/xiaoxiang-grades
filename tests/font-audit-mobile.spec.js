@@ -393,13 +393,14 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     row.id === 'guardianClass'
   );
   const controlHeightViolations = singleLineControls.filter(row => {
+    // 48px exceptions belong only to the admin filters; parent pages may reuse
+    // the same element IDs but must follow their own independent 40px contract.
     const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
       row.tag === 'select' && overviewSelectIds.has(row.id);
     const isIntentionalGuardianSelect = row.role === 'admin' && row.page === 'guardians' &&
       row.tag === 'select' && row.id === 'guardianClass';
-    return isIntentionalOverviewSelect || isIntentionalGuardianSelect
-      ? row.renderedHeight !== 48
-      : row.renderedHeight !== 40;
+    const expectedHeight = isIntentionalOverviewSelect || isIntentionalGuardianSelect ? 48 : 40;
+    return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = controlRows.filter(row => {
     const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
