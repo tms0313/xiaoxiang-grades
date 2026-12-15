@@ -610,54 +610,54 @@ function removeOverviewMissingExclusion(cache, exclusionId) {
 // ==================================================
 
 function buildOverviewRow(score, student, exam, showExamRange) {
-    if (!student || !exam) return "";
+  if (!student || !exam) return "";
 
-    const grade3 = isGrade3Class(student.class_name);
-    const grade3Math = isGrade3Math(student.class_name, score.subject);
+  const grade3 = isGrade3Class(student.class_name);
+  const grade3Math = isGrade3Math(student.class_name, score.subject);
 
-    const resultText = score.grade_level === "請假"
-      ? "<span class='grade-tag grade-leave overview-status-button overview-status-leave'>請假</span>"
-      : grade3Math
+  const resultText = score.grade_level === "請假"
+    ? "<span class='grade-tag grade-leave overview-status-button overview-status-leave'>請假</span>"
+    : grade3Math
+    ? (
+        score.grade_level === "缺考"
+          ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + gradeTag("缺考")
+          : "<span class='" +
+            scoreClass(score.score, student.class_name, score.subject) +
+            "'>" +
+            escapeHtml(score.score == null ? "—" : score.score) +
+            " 分</span>　" +
+            gradeTag(score.grade_level)
+      )
+    : grade3
       ? (
           score.grade_level === "缺考"
-            ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + gradeTag("缺考")
-            : "<span class='" +
-              scoreClass(score.score, student.class_name, score.subject) +
-              "'>" +
-              escapeHtml(score.score == null ? "—" : score.score) +
-              " 分</span>　" +
-              gradeTag(score.grade_level)
+            ? "0 題　" + gradeTag("缺考")
+            : escapeHtml(score.correct_count == null ? "—" : score.correct_count) +
+              " 題　" + gradeTag(score.grade_level)
         )
-      : grade3
-        ? (
-            score.grade_level === "缺考"
-              ? "0 題　" + gradeTag("缺考")
-              : escapeHtml(score.correct_count == null ? "—" : score.correct_count) +
-                " 題　" + gradeTag(score.grade_level)
-          )
-        : score.grade_level === "缺考"
-          ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + gradeTag("缺考")
-          : "<span class='" + scoreClass(score.score, student.class_name, score.subject) + "'>" +
-            escapeHtml(score.score == null ? "—" : score.score) + "</span>";
+      : score.grade_level === "缺考"
+        ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + gradeTag("缺考")
+        : "<span class='" + scoreClass(score.score, student.class_name, score.subject) + "'>" +
+          escapeHtml(score.score == null ? "—" : score.score) + "</span>";
 
-    return (
-      "<tr>" +
-        "<td>" + (showExamRange ? escapeHtml(formatWeeklyExamDateRange(exam)) : "") + "</td>" +
-        "<td>" + escapeHtml(student.class_name) + "</td>" +
-        "<td>" + escapeHtml(student.student_code) + "</td>" +
-        "<td>" + escapeHtml(student.full_name) + "</td>" +
-        "<td>" + escapeHtml(score.subject) + "</td>" +
-        "<td>" + escapeHtml(score.scope || "—") + "</td>" +
-        "<td>" + resultText + "</td>" +
-        "<td class='action-cell'>" +
-          "<div class='action-buttons'>" +
-            "<button class='btn btn-small' data-edit-score='" + escapeHtml(score.id) + "'>修改</button>" +
-            "<button class='btn btn-danger btn-small' data-delete-score='" + escapeHtml(score.id) + "'>刪除</button>" +
-          "</div>" +
-        "</td>" +
-      "</tr>"
-    );
-  }
+  return (
+    "<tr>" +
+      "<td>" + (showExamRange ? escapeHtml(formatWeeklyExamDateRange(exam)) : "") + "</td>" +
+      "<td>" + escapeHtml(student.class_name) + "</td>" +
+      "<td>" + escapeHtml(student.student_code) + "</td>" +
+      "<td>" + escapeHtml(student.full_name) + "</td>" +
+      "<td>" + escapeHtml(score.subject) + "</td>" +
+      "<td>" + escapeHtml(score.scope || "—") + "</td>" +
+      "<td>" + resultText + "</td>" +
+      "<td class='action-cell'>" +
+        "<div class='action-buttons'>" +
+          "<button class='btn btn-small' data-edit-score='" + escapeHtml(score.id) + "'>修改</button>" +
+          "<button class='btn btn-danger btn-small' data-delete-score='" + escapeHtml(score.id) + "'>刪除</button>" +
+        "</div>" +
+      "</td>" +
+    "</tr>"
+  );
+}
 
 function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) {
   // 重建總覽畫面前，先使上一輪尚未執行的搜尋回呼失效。
