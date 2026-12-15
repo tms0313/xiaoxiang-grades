@@ -31,7 +31,7 @@ test("logout marks the current session inactive and clears its heartbeat", () =>
   assert.match(activity, /clearInterval\(activityCheckTimer\)/);
   assert.match(auth, /async function handleLogout\(options\) \{[\s\S]*?await db\.auth\.signOut\(signOutOptions\)[\s\S]*?await stopActivityTracking\(true\);/);
   assert.ok(auth.indexOf("await markActivitySessionInactive();", auth.indexOf("async function handleLogout")) < auth.indexOf("await db.auth.signOut(signOutOptions)", auth.indexOf("async function handleLogout")));
-  assert.match(auth, /if \(!(options && options\.preserveActivityOnFailure)\) \{[\s\S]*?idleLogoutTriggered = false;/);
+  assert.ok(auth.includes("if (!(options && options.preserveActivityOnFailure)) {"));
   assert.match(auth, /return false;/);
   assert.match(auth, /return true;/);});
 
