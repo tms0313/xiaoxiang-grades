@@ -257,7 +257,9 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
         await expect(page.locator('.parent-bottom-nav')).toBeVisible({ timeout: 60000 });
       }
       await settleLayout(page);
-      await redactVisualAuditPersonalData(page, role);
+      if (role === 'parent') {
+        await redactVisualAuditPersonalData(page, role);
+      }
       const pageLabel = role + '-home';
       records.push(await collectGeometry(page, role, pageLabel, viewport));
       await page.screenshot({
