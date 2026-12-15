@@ -9,6 +9,7 @@ const audit = fs.readFileSync(path.join(__dirname, "..", "app-admin-audit.js"), 
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const idleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215153000_enforce_role_idle_session_timeout.sql"), "utf8");
 const shorterIdleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215160000_shorten_role_idle_session_timeouts.sql"), "utf8");
+const trackedSessionTimeoutMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215170000_remove_account_wide_idle_timeout_exemptions.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
   assert.match(activity, /db\.rpc\("record_session_activity"/);
@@ -116,4 +117,13 @@ test("database records activity with server time and revokes expired role sessio
   assert.match(idleMigration, /cron\.schedule/i);
   assert.match(shorterIdleMigration, /p\.role = 'parent'[\s\S]*?interval '30 minutes'/i);
   assert.match(shorterIdleMigration, /p\.role = 'teacher'[\s\S]*?interval '1 hour'/i);
+});
+
+
+test("server-side idle timeout applies to tracked sessions without exempting whole guardian accounts", () => {
+  assert.match(trackedSessionTimeoutMigration, /p\.role = 'parent'[\s\S]*?interval '30 minutes'/i);
+  assert.match(trackedSessionTimeoutMigration, /p\.role = 'teacher'[\s\S]*?interval '1 hour'/i);
+  assert.doesNotMatch(trackedSessionTimeoutMigration, /abc12345@yahoo\.com|abc1234@yahoo\.com/i);
+  assert.doesNotMatch(trackedSessionTimeoutMigration, /join auth\.users/i);
+  assert.match(trackedSessionTimeoutMigration, /join public\.user_activity ua[\s\S]*?ua\.is_active is true/i);
 });
