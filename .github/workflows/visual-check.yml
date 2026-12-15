@@ -60,6 +60,7 @@ jobs:
           node --check tests/overview-pagination.unit.cjs
           node --check tests/overview-class-search-index.unit.cjs
           node --check tests/overview-status-filter-cache.unit.cjs
+          node --check tests/overview-row-renderer.unit.cjs
           node --check tests/overview-date-sort.unit.cjs
           node --check tests/overview-missing-selection.unit.cjs
           node --check tests/overview-batch-exclusion-dedupe.unit.cjs
@@ -192,6 +193,8 @@ jobs:
         run: npm run test:overview-status-filter-cache
       - name: Run weekly overview render index reuse tests
         run: npm run test:overview-render-index-reuse
+      - name: Run weekly overview row renderer tests
+        run: npm run test:overview-row-renderer
       - name: Run weekly overview missing reminder matching tests
         run: npm run test:overview-missing-rows
       - name: Run weekly overview date sort tests

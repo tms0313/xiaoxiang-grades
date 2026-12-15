@@ -18,7 +18,7 @@ test('weekly overview score rows reuse student and exam objects already attached
   );
 
   const rowBuilderStart = source.indexOf('function buildOverviewRow(');
-  const rowBuilderEnd = source.indexOf('\n  }', rowBuilderStart) + 4;
+  const rowBuilderEnd = source.indexOf('\n}\n\nfunction renderOverview(', rowBuilderStart) + 2;
   assert.ok(rowBuilderStart >= 0 && rowBuilderEnd > rowBuilderStart, 'score row builder must exist');
   const rowBuilder = source.slice(rowBuilderStart, rowBuilderEnd);
 

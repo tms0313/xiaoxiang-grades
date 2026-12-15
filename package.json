@@ -32,6 +32,7 @@
     "test:overview-class-search-index": "node --test tests/overview-class-search-index.unit.cjs",
     "test:overview-status-filter-cache": "node --test tests/overview-status-filter-cache.unit.cjs",
     "test:overview-render-index-reuse": "node --test tests/overview-render-index-reuse.unit.cjs",
+    "test:overview-row-renderer": "node --test tests/overview-row-renderer.unit.cjs",
     "test:overview-missing-rows": "node --test tests/overview-missing-rows.unit.cjs",
     "test:overview-date-sort": "node --test tests/overview-date-sort.unit.cjs",
     "test:teacher-score-pagination": "node --test tests/teacher-score-pagination.unit.cjs",
