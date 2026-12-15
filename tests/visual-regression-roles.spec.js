@@ -192,7 +192,6 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
       await page.waitForTimeout(350);
 
       const record = await collectGeometry(page, 'admin', tab, viewport);
-      await redactVisualAuditPersonalData(page, 'admin');
       records.push(record);
       await page.screenshot({
         path: path.join(outputDir, 'admin-' + tab + '-' + viewport.label + '.png'),
