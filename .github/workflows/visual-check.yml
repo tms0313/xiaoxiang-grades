@@ -114,6 +114,8 @@ jobs:
           node --check playwright.config.js
           node --check tests/visual-check.spec.js
           node --check tests/visual-regression-roles.spec.js
+          node --check tests/helpers/visual-pixel-diff.cjs
+          node --check tests/visual-pixel-diff.spec.js
           node --check tests/admin-tab-performance.spec.js
           node --check tests/role-dashboard-performance.spec.js
           node --check tests/script-loading.spec.js
