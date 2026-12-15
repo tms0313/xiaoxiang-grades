@@ -31,8 +31,9 @@ test("logout marks the current session inactive and clears its heartbeat", () =>
   assert.match(activity, /clearInterval\(activityCheckTimer\)/);
   assert.match(auth, /async function handleLogout\(options\) \{[\s\S]*?await db\.auth\.signOut\(signOutOptions\)[\s\S]*?await stopActivityTracking\(true\);/);
   assert.ok(auth.indexOf("await markActivitySessionInactive();", auth.indexOf("async function handleLogout")) < auth.indexOf("await db.auth.signOut(signOutOptions)", auth.indexOf("async function handleLogout")));
-  assert.match(auth, /registerUserActivity\(\);[\s\S]*?recordCurrentSessionActivity\(true\);[\s\S]*?idleLogoutTriggered = false;/);
-});
+  assert.match(auth, /if \(!(options && options\.preserveActivityOnFailure)\) \{[\s\S]*?idleLogoutTriggered = false;/);
+  assert.match(auth, /return false;/);
+  assert.match(auth, /return true;/);});
 
 test("visual role audits do not create production login events", () => {
   assert.match(auth, /params\.get\("automation-audit"\) === "1"/);
@@ -87,7 +88,9 @@ test("first-login password setup is also covered by idle logout", () => {
 });
 
 test("idle logout revokes only the current Supabase session", () => {
-  assert.match(activity, /handleLogout\(\{ scope: "local" \}\)/);
+   assert.match(activity, /idleLogoutPending = true/);
+  assert.match(activity, /系統正在撤銷本裝置的登入狀態/);
+ assert.match(activity, /handleLogout\(\{ scope: "local", preserveActivityOnFailure: true \}\)/);
   assert.match(auth, /const signOutOptions = options && options\.scope \? \{ scope: options\.scope \} : undefined/);
   assert.match(auth, /db\.auth\.signOut\(signOutOptions\)/);
 });
