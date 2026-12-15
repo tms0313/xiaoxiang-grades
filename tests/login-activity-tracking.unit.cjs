@@ -14,10 +14,12 @@ test("activity is tracked per Supabase session rather than only per user", () =>
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
 });
 
-test("fixed session deadline is not extended by user interaction", () => {
+test("idle timeout follows the latest real activity and observes other tabs", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
   assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
+  assert.ok(activity.includes("const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId)"));
+  assert.ok(activity.includes("if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt"));
   assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
   assert.ok(activity.includes('handleLogout({ scope: "local", preserveActivityOnFailure: true })'));
   assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
@@ -76,7 +78,7 @@ test("stored activity and fixed session start survive page reload", () => {
   assert.ok(activity.includes("localStorage.setItem(getActivityStorageKey(sessionId), String(timestamp))"));
   assert.ok(activity.includes("lastUserActivityAt = storedActivityAt || sessionStartedAt"));
   assert.ok(activity.includes("readStoredSessionStart(sessionId)"));
-  assert.ok(activity.includes("saveStoredSessionStart(currentActivitySessionId, sessionStartedAt)"));
+  assert.ok(activity.includes("saveStoredSessionStart(currentActivitySessionId, now)"));
 });
 
 test("first-login password setup is also covered by idle logout", () => {
