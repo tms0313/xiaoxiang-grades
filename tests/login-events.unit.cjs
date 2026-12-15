@@ -83,5 +83,5 @@ test("login audit history cannot be bulk-deleted from the admin UI or authentica
   const adminAudit = fs.readFileSync(path.join(__dirname, "..", "app-admin-audit.js"), "utf8");
   assert.doesNotMatch(adminAudit, /clearLoginLogsButton|clearAllLoginLogs|清除全部登入紀錄/);
   const migration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215120000_make_login_events_append_only.sql"), "utf8");
-  assert.match(migration, /drop policy if exists login_admin_delete on public\\.login_events/i);
+  assert.match(migration, /drop policy if exists login_admin_delete on public\.login_events/i);
 });
