@@ -1528,6 +1528,24 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     line-height:1.5 !important;
     margin:0 !important;
   }
+
+  /* iPhone Safari：家長綁定清單班級篩選選單 18px 文字下緣裁切修正。 */
+  #adminContent .guardian-filter-toolbar > #guardianClass {
+    box-sizing: border-box !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 0 10px !important;
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+    vertical-align: middle !important;
+  }
+  #adminContent .guardian-filter-toolbar > label {
+    line-height: 1.5 !important;
+    min-height: 27px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
 }
 
 

@@ -107,3 +107,17 @@ test('mobile weekly overview filters use bounded two-column grid tracks', () => 
   assert.match(mobileRules, /\.overview-status-filters\s*\{[^}]*display:grid\s*!important/s);
   assert.match(mobileRules, /\.overview-filter-toolbar\s*>\s*\.overview-status-filters\s*>\s*#overviewStatus,\s*\.overview-filter-toolbar\s*>\s*\.overview-status-filters\s*>\s*#toggleExcludedReminders\s*\{[^}]*width:\s*100%\s*!important/s);
 });
+
+// The guardian selector shares the existing mobile breakpoint to preserve legacy layout contracts.
+test('mobile guardian class filter keeps 18px select text inside a 48px control', () => {
+  const guardians = fs.readFileSync(path.join(__dirname, '..', 'app-guardians.js'), 'utf8');
+  assert.match(guardians, /class='toolbar guardian-filter-toolbar'/);
+  assert.match(guardians, /<select id='guardianClass'>/);
+
+  const mobileStart = css.lastIndexOf('@media (max-width: 600px)');
+  const mobileRules = css.slice(mobileStart);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*48px\s*!important/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*48px\s*!important/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*font-size:\s*18px\s*!important/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*label\s*\{[^}]*align-items:\s*center\s*!important/s);
+});

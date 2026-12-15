@@ -388,10 +388,18 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     row.role === 'admin' && row.page === 'overview' && row.tag === 'select' &&
     overviewSelectIds.has(row.id)
   );
+  const intentional48pxGuardianSelects = singleLineControls.filter(row =>
+    row.role === 'admin' && row.page === 'guardians' && row.tag === 'select' &&
+    row.id === 'guardianClass'
+  );
   const controlHeightViolations = singleLineControls.filter(row => {
     const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
       row.tag === 'select' && overviewSelectIds.has(row.id);
-    return isIntentionalOverviewSelect ? row.renderedHeight !== 48 : row.renderedHeight !== 40;
+    const isIntentionalGuardianSelect = row.role === 'admin' && row.page === 'guardians' &&
+      row.tag === 'select' && row.id === 'guardianClass';
+    return isIntentionalOverviewSelect || isIntentionalGuardianSelect
+      ? row.renderedHeight !== 48
+      : row.renderedHeight !== 40;
   });
   const controlFontSizeViolations = controlRows.filter(row => {
     const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
@@ -405,6 +413,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     standardHeight: 40,
     intentionalOverviewSelectHeight: 48,
     intentionalOverviewSelectCount: intentional48pxOverviewSelects.length,
+    intentionalGuardianClassSelectHeight: 48,
+    intentionalGuardianClassSelectCount: intentional48pxGuardianSelects.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlRows.filter(row => row.multiline).length,
@@ -443,7 +453,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters at 48px').toEqual([]);
+  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
+  expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
