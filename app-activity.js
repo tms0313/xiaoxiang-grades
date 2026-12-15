@@ -34,13 +34,19 @@ function getActivitySessionId(accessToken) {
   }
 }
 
-function setActivitySession(session) {
+function setActivitySession(session, isFreshLogin) {
   const nextSessionId = getActivitySessionId(session && session.access_token);
   if (nextSessionId !== currentActivitySessionId) {
     currentActivitySessionId = nextSessionId;
     lastUserActivityAt = 0;
     lastActivityWriteAt = 0;
     idleLogoutTriggered = false;
+    if (isFreshLogin && currentActivitySessionId) {
+      const now = Date.now();
+      saveStoredSessionStart(currentActivitySessionId, now);
+      saveStoredActivityTime(currentActivitySessionId, now);
+      lastUserActivityAt = now;
+    }
   }
 }
 
@@ -128,8 +134,7 @@ function checkIdleTimeout() {
   const timeout = getIdleTimeoutForCurrentRole();
   if (!timeout) return;
 
-  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
-  if (sessionStartedAt && Date.now() - sessionStartedAt >= timeout) {
+  if (lastUserActivityAt && Date.now() - lastUserActivityAt >= timeout) {
     idleLogoutTriggered = true;
     const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
     alert(roleLabel + "帳號已達登入期限，系統將自動登出，請重新登入。");
@@ -145,10 +150,12 @@ function startActivityTracking() {
   if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
 
   const now = Date.now();
-  let sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
   if (!sessionStartedAt) {
-    sessionStartedAt = now;
-    saveStoredSessionStart(currentActivitySessionId, sessionStartedAt);
+    // 還原舊 Session 若沒有可信的本機登入時間，不可把現在當成新登入時間。
+    idleLogoutTriggered = true;
+    handleLogout({ scope: "local" });
+    return;
   }
   const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
   lastUserActivityAt = storedActivityAt || sessionStartedAt;
