@@ -7,19 +7,22 @@ const activity = fs.readFileSync(path.join(__dirname, "..", "app-activity.js"), 
 const auth = fs.readFileSync(path.join(__dirname, "..", "app-auth.js"), "utf8");
 const audit = fs.readFileSync(path.join(__dirname, "..", "app-admin-audit.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const idleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215153000_enforce_role_idle_session_timeout.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
-  assert.match(activity, /session_id: sessionId/);
-  assert.match(activity, /onConflict: "session_id"/);
+  assert.match(activity, /db\.rpc\("record_session_activity"/);
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
+  assert.doesNotMatch(activity, /from\("user_activity"\)\.upsert/);
 });
 
-test("fixed session deadline is not extended by user interaction", () => {
+test("idle timeout follows the latest real activity and observes other tabs", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
   assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
-  assert.ok(activity.includes("Date.now() - sessionStartedAt >= timeout"));
-  assert.ok(activity.includes('handleLogout({ scope: "local" })'));
+  assert.ok(activity.includes("const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId)"));
+  assert.ok(activity.includes("if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt"));
+  assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
+  assert.ok(activity.includes('handleLogout({ scope: "local", preserveActivityOnFailure: true })'));
   assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
 
@@ -29,8 +32,9 @@ test("logout marks the current session inactive and clears its heartbeat", () =>
   assert.match(activity, /clearInterval\(activityCheckTimer\)/);
   assert.match(auth, /async function handleLogout\(options\) \{[\s\S]*?await db\.auth\.signOut\(signOutOptions\)[\s\S]*?await stopActivityTracking\(true\);/);
   assert.ok(auth.indexOf("await markActivitySessionInactive();", auth.indexOf("async function handleLogout")) < auth.indexOf("await db.auth.signOut(signOutOptions)", auth.indexOf("async function handleLogout")));
-  assert.match(auth, /registerUserActivity\(\);[\s\S]*?recordCurrentSessionActivity\(true\);[\s\S]*?idleLogoutTriggered = false;/);
-});
+  assert.ok(auth.includes("if (!(options && options.preserveActivityOnFailure)) {"));
+  assert.match(auth, /return false;/);
+  assert.match(auth, /return true;/);});
 
 test("visual role audits do not create production login events", () => {
   assert.match(auth, /params\.get\("automation-audit"\) === "1"/);
@@ -41,7 +45,7 @@ test("visual role audits do not create production login events", () => {
 });
 
 test("manual login and restored sessions both initialize activity tracking", () => {
-  assert.match(auth, /setActivitySession\(result\.data\.session\)/);
+  assert.match(auth, /setActivitySession\(result\.data\.session, true\)/);
   assert.match(auth, /setActivitySession\(session\)/);
   assert.match(auth, /startActivityTracking\(\);\s*await renderDashboard\(\)/);
 });
@@ -68,6 +72,7 @@ test("activity module is loaded before the authentication module", () => {
 test("teacher and parent idle limits are two hours and one hour; admins are exempt", () => {
   assert.match(activity, /role === "parent"\) return 60 \* 60 \* 1000/);
   assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);
+  assert.match(activity, /Date\.now\(\) - lastUserActivityAt >= timeout/);
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
@@ -76,7 +81,7 @@ test("stored activity and fixed session start survive page reload", () => {
   assert.ok(activity.includes("localStorage.setItem(getActivityStorageKey(sessionId), String(timestamp))"));
   assert.ok(activity.includes("lastUserActivityAt = storedActivityAt || sessionStartedAt"));
   assert.ok(activity.includes("readStoredSessionStart(sessionId)"));
-  assert.ok(activity.includes("saveStoredSessionStart(currentActivitySessionId, sessionStartedAt)"));
+  assert.ok(activity.includes("saveStoredSessionStart(currentActivitySessionId, now)"));
 });
 
 test("first-login password setup is also covered by idle logout", () => {
@@ -84,7 +89,9 @@ test("first-login password setup is also covered by idle logout", () => {
 });
 
 test("idle logout revokes only the current Supabase session", () => {
-  assert.match(activity, /handleLogout\(\{ scope: "local" \}\)/);
+   assert.match(activity, /idleLogoutPending = true/);
+  assert.match(activity, /系統正在撤銷本裝置的登入狀態/);
+ assert.match(activity, /handleLogout\(\{ scope: "local", preserveActivityOnFailure: true \}\)/);
   assert.match(auth, /const signOutOptions = options && options\.scope \? \{ scope: options\.scope \} : undefined/);
   assert.match(auth, /db\.auth\.signOut\(signOutOptions\)/);
 });
@@ -94,4 +101,16 @@ test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /async function recordCurrentSessionActivity\(isActive, activityTimestamp\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
   assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+});
+
+
+test("database records activity with server time and revokes expired role sessions", () => {
+  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.match(idleMigration, /create extension if not exists pg_cron/i);
+  assert.match(idleMigration, /auth\.sessions/i);
+  assert.match(idleMigration, /p\.role = 'parent'[\s\S]*?interval '1 hour'/i);
+  assert.match(idleMigration, /p\.role = 'teacher'[\s\S]*?interval '2 hours'/i);
+  assert.match(idleMigration, /abc12345@yahoo\.com/i);
+  assert.match(idleMigration, /abc1234@yahoo\.com/i);
+  assert.match(idleMigration, /cron\.schedule/i);
 });

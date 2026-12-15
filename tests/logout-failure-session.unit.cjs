@@ -27,7 +27,7 @@ test('failed logout restores activity tracking and returns without clearing sess
   const catchIndex = body.indexOf('} catch (error) {');
   const resumeIndex = body.indexOf('registerUserActivity();', catchIndex);
   const recordActiveIndex = body.indexOf('recordCurrentSessionActivity(true);', catchIndex);
-  const returnIndex = body.indexOf('return;', catchIndex);
+  const returnIndex = body.indexOf('return false;', catchIndex);
   const resetIndex = body.indexOf('resetSessionStateAfterLogout()', catchIndex);
   const loginIndex = body.indexOf('loginPage()', catchIndex);
 

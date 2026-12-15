@@ -9,6 +9,8 @@ let activityListenersRegistered = false;
 let lastUserActivityAt = 0;
 let lastActivityWriteAt = 0;
 let idleLogoutTriggered = false;
+let idleLogoutRetryTimer = null;
+let idleLogoutPending = false;
 
 const SESSION_START_STORAGE_PREFIX = "xiaoxiang:session-start:";
 const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
@@ -34,13 +36,19 @@ function getActivitySessionId(accessToken) {
   }
 }
 
-function setActivitySession(session) {
+function setActivitySession(session, isFreshLogin) {
   const nextSessionId = getActivitySessionId(session && session.access_token);
   if (nextSessionId !== currentActivitySessionId) {
     currentActivitySessionId = nextSessionId;
     lastUserActivityAt = 0;
     lastActivityWriteAt = 0;
     idleLogoutTriggered = false;
+    if (isFreshLogin && currentActivitySessionId) {
+      const now = Date.now();
+      saveStoredSessionStart(currentActivitySessionId, now);
+      saveStoredActivityTime(currentActivitySessionId, now);
+      lastUserActivityAt = now;
+    }
   }
 }
 
@@ -95,16 +103,12 @@ function saveStoredActivityTime(sessionId, timestamp) {
 
 async function recordCurrentSessionActivity(isActive, activityTimestamp) {
   if (!shouldRecordActivitySession()) return;
-  const sessionId = currentActivitySessionId;
-  const userId = currentUser && currentUser.id;
-  if (!sessionId || !userId) return;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
   try {
-    const result = await db.from("user_activity").upsert({
-      session_id: sessionId,
-      user_id: userId,
-      last_activity_at: new Date(activityTimestamp || Date.now()).toISOString(),
-      is_active: isActive !== false
-    }, { onConflict: "session_id" });
+    const result = await db.rpc("record_session_activity", {
+      p_is_active: isActive !== false,
+      p_activity_at: activityTimestamp ? new Date(activityTimestamp).toISOString() : null
+    });
     if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
@@ -112,7 +116,7 @@ async function recordCurrentSessionActivity(isActive, activityTimestamp) {
 }
 
 function registerUserActivity() {
-  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+  if (idleLogoutTriggered || !currentActivitySessionId || !currentUser || !currentUser.id) return;
   const now = Date.now();
   lastUserActivityAt = now;
   saveStoredActivityTime(currentActivitySessionId, now);
@@ -128,13 +132,35 @@ function checkIdleTimeout() {
   const timeout = getIdleTimeoutForCurrentRole();
   if (!timeout) return;
 
-  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
-  if (sessionStartedAt && Date.now() - sessionStartedAt >= timeout) {
+  // 讀取共用 localStorage，讓同一瀏覽器的其他分頁操作也能延續閒置時間。
+  const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId);
+  if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt;
+
+  if (lastUserActivityAt && Date.now() - lastUserActivityAt >= timeout) {
     idleLogoutTriggered = true;
+    idleLogoutPending = true;
     const roleLabel = currentProfile.role === "parent" ? "家長" : "教師";
-    alert(roleLabel + "帳號已達登入期限，系統將自動登出，請重新登入。");
-    handleLogout({ scope: "local" });
+    alert(roleLabel + "帳號已達閒置期限，系統將撤銷本裝置登入並自動登出，請重新登入。");
+    enforceIdleLogout();
   }
+}
+
+async function enforceIdleLogout() {
+  if (!idleLogoutPending || idleLogoutRetryTimer !== null) return;
+  const signedOut = await handleLogout({ scope: "local", preserveActivityOnFailure: true });
+  if (signedOut) {
+    idleLogoutPending = false;
+    return;
+  }
+
+  // 登出 API 暫時失敗時鎖住頁面，不恢復活動時間，也不允許繼續使用受保護資料。
+  if (typeof appRoot !== "undefined" && appRoot) {
+    appRoot.innerHTML = "<section style='max-width:560px;margin:15vh auto;padding:28px;text-align:center'><h2>登入期限已到</h2><p>系統正在撤銷本裝置的登入狀態。請保持網路連線，完成後重新登入。</p><p>目前已暫停系統操作。</p></section>";
+  }
+  idleLogoutRetryTimer = setTimeout(function () {
+    idleLogoutRetryTimer = null;
+    enforceIdleLogout();
+  }, 10000);
 }
 
 function startActivityTracking() {
@@ -145,10 +171,13 @@ function startActivityTracking() {
   if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
 
   const now = Date.now();
-  let sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
   if (!sessionStartedAt) {
-    sessionStartedAt = now;
-    saveStoredSessionStart(currentActivitySessionId, sessionStartedAt);
+    // 還原舊 Session 若沒有可信的本機登入時間，不可把現在當成新登入時間。
+    idleLogoutTriggered = true;
+    idleLogoutPending = true;
+    enforceIdleLogout();
+    return;
   }
   const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
   lastUserActivityAt = storedActivityAt || sessionStartedAt;
@@ -175,16 +204,12 @@ function startActivityTracking() {
 
 async function markActivitySessionInactive() {
   if (!shouldRecordActivitySession()) return;
-  const sessionId = currentActivitySessionId;
-  const userId = currentUser && currentUser.id;
-  if (!sessionId || !userId) return;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
   try {
-    const result = await db.from("user_activity").upsert({
-      session_id: sessionId,
-      user_id: userId,
-      last_activity_at: new Date().toISOString(),
-      is_active: false
-    }, { onConflict: "session_id" });
+    const result = await db.rpc("record_session_activity", {
+      p_is_active: false,
+      p_activity_at: null
+    });
     if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
@@ -192,6 +217,11 @@ async function markActivitySessionInactive() {
 }
 
 async function stopActivityTracking(skipDatabaseUpdate) {
+  if (idleLogoutRetryTimer !== null) {
+    clearTimeout(idleLogoutRetryTimer);
+    idleLogoutRetryTimer = null;
+  }
+  idleLogoutPending = false;
   if (activityCheckTimer !== null) {
     clearInterval(activityCheckTimer);
     activityCheckTimer = null;
