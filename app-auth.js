@@ -81,7 +81,7 @@ async function handleLogin(event) {
     if (result.error) throw result.error;
 
     currentUser = result.data.user;
-    setActivitySession(result.data.session);
+    setActivitySession(result.data.session, true);
     pendingLoginEventUserId = !isAutomatedAuditSession() && currentUser && currentUser.id
       ? String(currentUser.id)
       : "";
