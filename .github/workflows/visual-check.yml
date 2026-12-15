@@ -348,9 +348,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: v159-visual-regression-audit
+          name: v185-visual-and-typography-audit
           path: |
             artifacts/visual-regression/
+            font-audit/
+            font-audit-mobile/
             test-results/
           if-no-files-found: warn
           retention-days: 14
