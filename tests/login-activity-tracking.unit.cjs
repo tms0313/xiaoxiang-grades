@@ -114,4 +114,6 @@ test("database records activity with server time and revokes expired role sessio
   assert.match(idleMigration, /abc12345@yahoo\.com/i);
   assert.match(idleMigration, /abc1234@yahoo\.com/i);
   assert.match(idleMigration, /cron\.schedule/i);
+  assert.match(shorterIdleMigration, /p\.role = 'parent'[\s\S]*?interval '30 minutes'/i);
+  assert.match(shorterIdleMigration, /p\.role = 'teacher'[\s\S]*?interval '1 hour'/i);
 });
