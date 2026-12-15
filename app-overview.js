@@ -609,24 +609,7 @@ function removeOverviewMissingExclusion(cache, exclusionId) {
 // 7. 成績總覽
 // ==================================================
 
-function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) {
-  // 重建總覽畫面前，先使上一輪尚未執行的搜尋回呼失效。
-  clearOverviewSearchDebounce();
-  const content = $("adminContent");
-
-  // 本次畫面渲染共用索引，避免每一筆成績列都重新掃描學生與考試快取。
-  const studentById = studentsByIdCache;
-  const examById = examsByIdCache;
-
-  function getStudent(id) {
-    return studentById.get(String(id));
-  }
-
-  function getExam(id) {
-    return examById.get(String(id));
-  }
-
-  function buildOverviewRow(score, student, exam, showExamRange) {
+function buildOverviewRow(score, student, exam, showExamRange) {
     if (!student || !exam) return "";
 
     const grade3 = isGrade3Class(student.class_name);
@@ -675,6 +658,24 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       "</tr>"
     );
   }
+
+function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) {
+  // 重建總覽畫面前，先使上一輪尚未執行的搜尋回呼失效。
+  clearOverviewSearchDebounce();
+  const content = $("adminContent");
+
+  // 本次畫面渲染共用索引，避免每一筆成績列都重新掃描學生與考試快取。
+  const studentById = studentsByIdCache;
+  const examById = examsByIdCache;
+
+  function getStudent(id) {
+    return studentById.get(String(id));
+  }
+
+  function getExam(id) {
+    return examById.get(String(id));
+  }
+
 
   const selectedMissingItems = overviewMissingSelectionCache;
   const overviewPageSize = 100;
