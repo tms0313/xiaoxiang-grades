@@ -18,7 +18,7 @@ test("fixed session deadline is not extended by user interaction", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
   assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
-  assert.ok(activity.includes("Date.now() - sessionStartedAt >= timeout"));
+  assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
   assert.ok(activity.includes('handleLogout({ scope: "local" })'));
   assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
@@ -41,7 +41,7 @@ test("visual role audits do not create production login events", () => {
 });
 
 test("manual login and restored sessions both initialize activity tracking", () => {
-  assert.match(auth, /setActivitySession\(result\.data\.session\)/);
+  assert.match(auth, /setActivitySession\(result\.data\.session, true\)/);
   assert.match(auth, /setActivitySession\(session\)/);
   assert.match(auth, /startActivityTracking\(\);\s*await renderDashboard\(\)/);
 });
@@ -67,7 +67,7 @@ test("activity module is loaded before the authentication module", () => {
 
 test("teacher and parent idle limits are two hours and one hour; admins are exempt", () => {
   assert.match(activity, /role === "parent"\) return 60 \* 60 \* 1000/);
-  assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);
+  assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);\n  assert.match(activity, /Date\.now\(\) - lastUserActivityAt >= timeout/);
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
