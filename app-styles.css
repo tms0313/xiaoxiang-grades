@@ -338,7 +338,7 @@ tr:hover td { background:#fafbfd; }
 .login-role-parent { color:#9a5700; background:#fff4e5 !important; }
 .login-role-teacher { color:#237447; background:#e9f7ef !important; }
 .login-role-unknown { color:#5b6470; background:#f3f4f6 !important; }
-.login-log-legend { display:flex; flex-wrap:wrap; gap:10px 16px; margin:10px 0 14px; font-size: 14px; }
+.login-log-legend { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; margin:10px 0 14px; font-size:14px; }
 .login-log-legend-item { display:inline-flex; align-items:center; gap:6px; }
 .login-log-legend-swatch { width:13px; height:13px; border-radius:3px; border:1px solid rgba(0,0,0,.08); display:inline-block; }
 .login-log-legend-admin { background:#eaf2ff; }
