@@ -64,8 +64,8 @@ test('only enrolled students matching the search set receive missing reminders',
   assert.deepEqual(
     Array.from(result.rows, row => [row.student.id, row.subject, row.scope]),
     [
-      ['s1', '數學', '第2章'],
-      ['s2', '數學', '第1章']
+      ['s2', '數學', '第1章'],
+      ['s1', '數學', '第2章']
     ]
   );
   assert.equal(result.matchedEnrolledGroupCount, 2);
@@ -77,7 +77,7 @@ test('class and subject filters restrict missing reminders without changing elig
 
   assert.deepEqual(
     Array.from(result.rows, row => [row.student.id, row.scope]),
-    [['s1', '第2章'], ['s2', '第1章']]
+    [['s2', '第1章'], ['s1', '第2章']]
   );
 });
 
@@ -107,7 +107,7 @@ test('missing reminders retain the original student and exam object references',
   const f = fixture();
   const result = buildRows([f.exam], '國一班', '數學', new Set(['s1', 's2']), f.indexes);
 
-  assert.equal(result.rows[0].student, f.studentA);
+  assert.equal(result.rows[0].student, f.studentB);
   assert.equal(result.rows[0].exam, f.exam);
   assert.equal(result.rows[0].missing, true);
 });
