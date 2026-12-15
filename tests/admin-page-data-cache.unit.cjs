@@ -39,6 +39,8 @@ test("logout reset clears all three admin page caches", () => {
   assert.match(state, /studentReviewDataCache\.clear\(\)/);
 });
 
-test("clearing login events invalidates both login caches", () => {
-  assert.match(audit, /loginLogsDataCache = null;\s*loginProfilesDataCache\.clear\(\);\s*await renderLoginLogs\(true\)/);
+test("append-only login audit keeps manual refresh but has no bulk-delete cache path", () => {
+  assert.doesNotMatch(audit, /clearLoginLogsButton|clearAllLoginLogs|清除全部登入紀錄/);
+  assert.match(audit, /id='refreshLoginLogsButton'/);
+  assert.match(audit, /renderLoginLogs\(true\)/);
 });
