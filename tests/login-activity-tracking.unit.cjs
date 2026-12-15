@@ -7,11 +7,12 @@ const activity = fs.readFileSync(path.join(__dirname, "..", "app-activity.js"), 
 const auth = fs.readFileSync(path.join(__dirname, "..", "app-auth.js"), "utf8");
 const audit = fs.readFileSync(path.join(__dirname, "..", "app-admin-audit.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const idleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215153000_enforce_role_idle_session_timeout.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
-  assert.match(activity, /session_id: sessionId/);
-  assert.match(activity, /onConflict: "session_id"/);
+  assert.match(activity, /db\.rpc\("record_session_activity"/);
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
+  assert.doesNotMatch(activity, /from\("user_activity"\)\.upsert/);
 });
 
 test("idle timeout follows the latest real activity and observes other tabs", () => {
@@ -100,4 +101,16 @@ test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /async function recordCurrentSessionActivity\(isActive, activityTimestamp\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
   assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+});
+
+
+test("database records activity with server time and revokes expired role sessions", () => {
+  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.match(idleMigration, /create extension if not exists pg_cron/i);
+  assert.match(idleMigration, /auth\.sessions/i);
+  assert.match(idleMigration, /p\.role = 'parent'[\s\S]*?interval '1 hour'/i);
+  assert.match(idleMigration, /p\.role = 'teacher'[\s\S]*?interval '2 hours'/i);
+  assert.match(idleMigration, /abc12345@yahoo\.com/i);
+  assert.match(idleMigration, /abc1234@yahoo\.com/i);
+  assert.match(idleMigration, /cron\.schedule/i);
 });
