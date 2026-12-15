@@ -19,7 +19,7 @@ test("fixed session deadline is not extended by user interaction", () => {
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
   assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
   assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
-  assert.ok(activity.includes('handleLogout({ scope: "local" })'));
+  assert.ok(activity.includes('handleLogout({ scope: "local", preserveActivityOnFailure: true })'));
   assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
 
