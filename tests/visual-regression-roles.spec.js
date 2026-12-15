@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+const { comparePngBuffers } = require('./helpers/visual-pixel-diff.cjs');
 
 const ACCOUNTS = {
   admin: [process.env.FONT_AUDIT_ADMIN_EMAIL, process.env.FONT_AUDIT_ADMIN_PASSWORD],
@@ -121,6 +122,9 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   const records = [];
+  const pixelDiffRecords = [];
+  const candidateDir = path.join('artifacts', 'visual-regression', 'pixel-baseline-candidates');
+  fs.mkdirSync(candidateDir, { recursive: true });
 
   await login(page, 'admin');
   await expect(page.locator('#adminTabs')).toBeVisible();
@@ -143,6 +147,46 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
         path: path.join(outputDir, 'admin-' + tab + '-' + viewport.label + '.png'),
         fullPage: true
       });
+
+      // Viewport-only candidates keep future pixel baselines compact and consistent.
+      const baselineName = tab + '-' + viewport.label + '.png';
+      const baselinePath = path.join(__dirname, 'visual-baselines', 'admin', baselineName);
+      const candidatePath = path.join(candidateDir, baselineName);
+      const candidateBuffer = await page.screenshot({
+        path: candidatePath,
+        fullPage: false,
+        animations: 'disabled',
+        caret: 'hide'
+      });
+      if (fs.existsSync(baselinePath)) {
+        const metrics = await comparePngBuffers(
+          page,
+          fs.readFileSync(baselinePath),
+          candidateBuffer,
+          {
+            overlayPath: path.join(candidateDir, 'overlays', baselineName),
+            diffPath: path.join(candidateDir, 'diffs', baselineName),
+            channelThreshold: 24
+          }
+        );
+        pixelDiffRecords.push({
+          role: 'admin',
+          page: tab,
+          viewport: viewport.label,
+          baseline: baselineName,
+          status: 'compared',
+          ...metrics
+        });
+      } else {
+        pixelDiffRecords.push({
+          role: 'admin',
+          page: tab,
+          viewport: viewport.label,
+          baseline: baselineName,
+          candidate: candidatePath,
+          status: 'baseline_pending_review'
+        });
+      }
     }
   }
 
@@ -173,6 +217,17 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
   }
 
   expect(pageErrors, 'WebKit role visual audit must not emit page errors').toEqual([]);
+  fs.writeFileSync(
+    path.join(candidateDir, 'pixel-diff-report.json'),
+    JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      engine: 'WebKit',
+      comparisonMode: 'report-only; no CI threshold is enforced',
+      channelThreshold: 24,
+      records: pixelDiffRecords
+    }, null, 2)
+  );
+
   fs.writeFileSync(
     path.join(outputDir, 'role-layout-geometry.json'),
     JSON.stringify({
