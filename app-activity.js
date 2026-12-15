@@ -103,16 +103,12 @@ function saveStoredActivityTime(sessionId, timestamp) {
 
 async function recordCurrentSessionActivity(isActive, activityTimestamp) {
   if (!shouldRecordActivitySession()) return;
-  const sessionId = currentActivitySessionId;
-  const userId = currentUser && currentUser.id;
-  if (!sessionId || !userId) return;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
   try {
-    const result = await db.from("user_activity").upsert({
-      session_id: sessionId,
-      user_id: userId,
-      last_activity_at: new Date(activityTimestamp || Date.now()).toISOString(),
-      is_active: isActive !== false
-    }, { onConflict: "session_id" });
+    const result = await db.rpc("record_session_activity", {
+      p_is_active: isActive !== false,
+      p_activity_at: activityTimestamp ? new Date(activityTimestamp).toISOString() : null
+    });
     if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
@@ -208,16 +204,12 @@ function startActivityTracking() {
 
 async function markActivitySessionInactive() {
   if (!shouldRecordActivitySession()) return;
-  const sessionId = currentActivitySessionId;
-  const userId = currentUser && currentUser.id;
-  if (!sessionId || !userId) return;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
   try {
-    const result = await db.from("user_activity").upsert({
-      session_id: sessionId,
-      user_id: userId,
-      last_activity_at: new Date().toISOString(),
-      is_active: false
-    }, { onConflict: "session_id" });
+    const result = await db.rpc("record_session_activity", {
+      p_is_active: false,
+      p_activity_at: null
+    });
     if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
