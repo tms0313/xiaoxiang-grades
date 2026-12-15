@@ -50,6 +50,56 @@ async function settleLayout(page) {
   ));
 }
 
+async function redactVisualAuditPersonalData(page, role) {
+  await page.evaluate(({ role }) => {
+    const isInteractive = node => Boolean(node.parentElement?.closest(
+      'button, a, label, input, select, textarea, [role="button"], [aria-label]'
+    ));
+    const redactTextNodes = root => {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeValue.trim() && !isInteractive(node)) nodes.push(node);
+      }
+      for (const node of nodes) {
+        const span = document.createElement('span');
+        span.className = 'visual-audit-redacted-text';
+        node.parentNode.replaceChild(span, node);
+        span.appendChild(node);
+      }
+    };
+
+    // Table body cells contain real student names, grades, attendance details,
+    // account identifiers and login timestamps. Preserve cell geometry and actions.
+    document.querySelectorAll('table tbody td').forEach(redactTextNodes);
+
+    // Parent cards can contain student names, attendance totals and grades outside tables.
+    if (role === 'parent') {
+      document.querySelectorAll('.student-card').forEach(redactTextNodes);
+    }
+
+    // Do not expose account or student values entered into form controls.
+    document.querySelectorAll('input:not([type="button"]):not([type="submit"]), select, textarea')
+      .forEach(control => {
+        if (control.value) {
+          control.setAttribute('data-visual-audit-redacted', 'true');
+          control.style.setProperty('color', 'transparent', 'important');
+          control.style.setProperty('-webkit-text-fill-color', 'transparent', 'important');
+          control.style.setProperty('text-shadow', 'none', 'important');
+        }
+      });
+
+    if (!document.getElementById('visual-audit-redaction-style')) {
+      const style = document.createElement('style');
+      style.id = 'visual-audit-redaction-style';
+      style.textContent = '.visual-audit-redacted-text{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}';
+      document.head.appendChild(style);
+    }
+  }, { role });
+}
+
 async function collectGeometry(page, role, pageLabel, viewport) {
   return page.evaluate(({ role, pageLabel, viewport }) => {
     const visible = element => {
@@ -142,6 +192,7 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
       await page.waitForTimeout(350);
 
       const record = await collectGeometry(page, 'admin', tab, viewport);
+      await redactVisualAuditPersonalData(page, 'admin');
       records.push(record);
       await page.screenshot({
         path: path.join(outputDir, 'admin-' + tab + '-' + viewport.label + '.png'),
@@ -207,6 +258,7 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
         await expect(page.locator('.parent-bottom-nav')).toBeVisible({ timeout: 60000 });
       }
       await settleLayout(page);
+      await redactVisualAuditPersonalData(page, role);
       const pageLabel = role + '-home';
       records.push(await collectGeometry(page, role, pageLabel, viewport));
       await page.screenshot({
