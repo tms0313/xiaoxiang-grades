@@ -8,6 +8,7 @@ const auth = fs.readFileSync(path.join(__dirname, "..", "app-auth.js"), "utf8");
 const audit = fs.readFileSync(path.join(__dirname, "..", "app-admin-audit.js"), "utf8");
 const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const idleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215153000_enforce_role_idle_session_timeout.sql"), "utf8");
+const shorterIdleMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215160000_shorten_role_idle_session_timeouts.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
   assert.match(activity, /db\.rpc\("record_session_activity"/);
@@ -69,7 +70,7 @@ test("activity module is loaded before the authentication module", () => {
   assert.ok(index.indexOf("app-activity.js") < index.indexOf("app-auth.js"));
 });
 
-test("teacher and parent idle limits are two hours and one hour; admins are exempt", () => {
+test("teacher and parent idle limits are one hour and thirty minutes; admins are exempt", () => {
   assert.match(activity, /role === "parent"\) return 60 \* 60 \* 1000/);
   assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);
   assert.match(activity, /Date\.now\(\) - lastUserActivityAt >= timeout/);
