@@ -54,8 +54,8 @@ function setActivitySession(session, isFreshLogin) {
 
 function getIdleTimeoutForCurrentRole() {
   const role = currentProfile && currentProfile.role;
-  if (role === "parent") return 60 * 60 * 1000;
-  if (role === "teacher") return 2 * 60 * 60 * 1000;
+  if (role === "parent") return 30 * 60 * 1000;
+  if (role === "teacher") return 60 * 60 * 1000;
   return 0; // 管理員不套用閒置自動登出
 }
 
