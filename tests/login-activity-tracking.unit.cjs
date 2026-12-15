@@ -69,7 +69,8 @@ test("activity module is loaded before the authentication module", () => {
 
 test("teacher and parent idle limits are two hours and one hour; admins are exempt", () => {
   assert.match(activity, /role === "parent"\) return 60 \* 60 \* 1000/);
-  assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);\n  assert.match(activity, /Date\.now\(\) - lastUserActivityAt >= timeout/);
+  assert.match(activity, /role === "teacher"\) return 2 \* 60 \* 60 \* 1000/);
+  assert.match(activity, /Date\.now\(\) - lastUserActivityAt >= timeout/);
   assert.match(activity, /return 0; \/\/ 管理員不套用閒置自動登出/);
 });
 
