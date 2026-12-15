@@ -114,19 +114,22 @@ async function handleLogout(options) {
     const result = await db.auth.signOut(signOutOptions);
     if (result && result.error) throw result.error;
   } catch (error) {
-    // 登出失敗時恢復活動狀態，並保留原本的閒置計時與 Session。
-    registerUserActivity();
-    lastActivityWriteAt = Date.now();
-    recordCurrentSessionActivity(true);
-    idleLogoutTriggered = false;
     console.error("登出錯誤", error);
-    showMessage("登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後再試一次。", "error");
-    return;
+    if (!(options && options.preserveActivityOnFailure)) {
+      // 一般手動登出失敗時保留原 Session；逾時登出則絕不重設活動時間。
+      registerUserActivity();
+      lastActivityWriteAt = Date.now();
+      recordCurrentSessionActivity(true);
+      idleLogoutTriggered = false;
+      showMessage("登出失敗：" + (error && error.message ? error.message : String(error)) + "，請確認網路連線後再試一次。", "error");
+    }
+    return false;
   }
 
   await stopActivityTracking(true);
   resetSessionStateAfterLogout();
   loginPage();
+  return true;
 }
 
 async function signOutAfterProfileAccessFailure(message) {
