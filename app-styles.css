@@ -1566,3 +1566,10 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     vertical-align:middle !important;
   }
 }
+
+/* 手機版週成績總覽：已排除提醒文字較長，改為獨占篩選列一整行，避免原生 select 截字。 */
+@media (max-width: 600px) {
+  .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
+    grid-column: 1 / -1 !important;
+  }
+}
