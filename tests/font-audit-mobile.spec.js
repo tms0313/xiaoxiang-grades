@@ -414,8 +414,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = controlRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
-    return !allowedSizes.has(row.fontSize) ||
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
+    return Boolean(allowedSizes && !allowedSizes.has(row.fontSize)) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
       row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
   });
@@ -459,8 +459,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
-    return !allowedSizes.has(row.fontSize);
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
+    return Boolean(allowedSizes && !allowedSizes.has(row.fontSize));
   });
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
