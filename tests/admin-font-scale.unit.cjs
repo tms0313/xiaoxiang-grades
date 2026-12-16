@@ -5,6 +5,8 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
 const dashboard = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
+const auth = fs.readFileSync(path.join(__dirname, '..', 'app-auth.js'), 'utf8');
+const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'visual-check.yml'), 'utf8');
 
 const marker = '/* 管理端字級規範：一般內容固定 18px';
@@ -62,4 +64,13 @@ test('public login page uses only 18px content and 14px supporting text', () => 
   assert.ok(css.includes('.login-page,\n.login-page * {\n  font-size:18px !important;'));
   assert.ok(css.includes('.login-page .subtitle,\n.login-page #message,\n.login-page footer {\n  font-size:14px !important;'));
   assert.doesNotMatch(css, /#clearLoginLogsButton/);
+});
+
+test('login and generic error screens use a scoped font contract without affecting parent or teacher pages', () => {
+  assert.match(auth, /appRoot\\.classList\\.add\\("standard-font-screen"\\)/);
+  assert.match(auth, /classList\\.remove\\("parent-page", "teacher-page"\\)/);
+  assert.match(app, /appRoot\\.classList\\.remove\\("standard-font-screen"\\)/);
+  assert.match(app, /appRoot\\.classList\\.add\\("standard-font-screen"\\)/);
+  assert.match(css, /#appRoot\\.standard-font-screen[\\s\\S]*?font-size:18px !important;/);
+  assert.match(css, /#appRoot\\.standard-font-screen \\.system-message[\\s\\S]*?font-size:14px !important;/);
 });
