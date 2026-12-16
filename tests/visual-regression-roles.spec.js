@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { logoutAuditSession } = require('./helpers/audit-session-cleanup.cjs');
+
+test.afterEach(async ({ page }) => {
+  await logoutAuditSession(page);
+});
 const fs = require('node:fs');
 const path = require('node:path');
 const { comparePngBuffers } = require('./helpers/visual-pixel-diff.cjs');
