@@ -114,6 +114,6 @@ test('guardian rerender preserves the selected class and keyword filters', () =>
 });
 
 test('legacy duplicate password page and unbound-only delete helper are removed', () => {
-  assert.doesNotMatch(source, /function renderPasswords\\(/);
-  assert.doesNotMatch(source, /function deleteUnboundParentAccount\\(/);
+  assert.doesNotMatch(source, /function renderPasswords\(/);
+  assert.doesNotMatch(source, /function deleteUnboundParentAccount\(/);
 });
