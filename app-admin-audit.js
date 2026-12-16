@@ -2,7 +2,7 @@
 // 13. 登入紀錄
 // ==================================================
 
-// 登入紀錄與帳號資料跨頁籤共用；強制刷新及清除紀錄時失效。
+// 登入紀錄與帳號資料跨頁籤共用；手動重新整理時重新讀取。
 let loginLogsDataCache = null;
 let loginProfilesDataCache = new Map();
 const studentReviewDataCache = new Map();
@@ -256,47 +256,22 @@ function getStudentActiveReviewSubjects(studentId) {
     .map(item => String(item.subject).trim());
 }
 
-function hasStudentWeeklyScore(studentId, examId, scores, enrolledSubjects) {
-  const subjectSet = new Set(Array.isArray(enrolledSubjects) ? enrolledSubjects : []);
-  if (!subjectSet.size) return false;
-  return (Array.isArray(scores) ? scores : []).some(function(score) {
-    if (
-      String(score.student_id) !== String(studentId) ||
-      String(score.exam_id) !== String(examId) ||
-      !subjectSet.has(String(score.subject || "").trim())
-    ) return false;
-
-    // 只檢查學生實際選修科目的成績；0 分仍是有效成績。
-    return (score.score !== null && score.score !== undefined) ||
-      (score.correct_count !== null && score.correct_count !== undefined);
-  });
-}
-
-function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubjects, sessions, attendanceRecords) {
+function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubjects, sessionsByClassSubject, attendanceByStudentSession) {
   const subjects = Array.isArray(enrolledSubjects) ? enrolledSubjects : [];
   if (!subjects.length) return false;
 
-  const studentRecordsBySession = new Map(
-    (Array.isArray(attendanceRecords) ? attendanceRecords : [])
-      .filter(record => String(record.student_id) === String(studentId))
-      .map(record => [String(record.session_id), record])
-  );
-
-  // 只檢查學生實際選修科目的課堂；其他未修習科目完全不參與請假判斷。
+  // 使用本次檢閱已建立的索引，避免每位學生重複掃描課堂及出缺席陣列。
   return subjects.every(subject => {
-    const subjectSessions = (Array.isArray(sessions) ? sessions : []).filter(session =>
-      String(session.class_name || "") === String(className || "") &&
-      String(session.subject || "").trim() === subject
+    const key = String(className || "") + "\\u0000" + String(subject || "").trim();
+    const sessionIds = sessionsByClassSubject.get(key) || [];
+    if (!sessionIds.length) return false;
+    return sessionIds.every(sessionId =>
+      attendanceByStudentSession.get(String(studentId) + "\\u0000" + String(sessionId)) === "leave"
     );
-    if (!subjectSessions.length) return false;
-    return subjectSessions.every(session => {
-      const record = studentRecordsBySession.get(String(session.id));
-      return Boolean(record && record.attendance_status === "leave");
-    });
   });
 }
 
-function getStudentReviewStatusLabel(reviewRecord, hasWeeklyScore, allEnrolledSubjectsOnLeave) {
+function getStudentReviewStatusLabel(reviewRecord, allEnrolledSubjectsOnLeave) {
   // 請假狀態與家長檢閱狀態分開呈現，避免請假掩蓋是否已完成檢閱。
   if (allEnrolledSubjectsOnLeave) {
     return reviewRecord ? "請假／已檢閱" : "請假／未檢閱";
@@ -484,18 +459,17 @@ async function renderStudentReviewRecords(selectedExamId) {
         const enrolledSubjects = subjectsByStudent.get(studentId) || [];
         // 只依學生目前啟用的選修科目判斷；未修習的科目不列入檢閱或請假狀態。
         if (!enrolledSubjects.length) return;
-        const allEnrolledSubjectsOnLeave = enrolledSubjects.every(subject => {
-          const sessionIdsForSubject = sessionsByClassSubject.get(
-            String(student.class_name || "") + "\\u0000" + subject
-          ) || [];
-          return sessionIdsForSubject.length > 0 && sessionIdsForSubject.every(sessionId =>
-            attendanceByStudentSession.get(studentId + "\\u0000" + sessionId) === "leave"
-          );
-        });
+        const allEnrolledSubjectsOnLeave = isStudentAllEnrolledSubjectsOnLeave(
+          studentId,
+          student.class_name,
+          enrolledSubjects,
+          sessionsByClassSubject,
+          attendanceByStudentSession
+        );
         const storedRecord = reviewMap.get(String(student.id));
         const autoCompleted = isStudentAutoReviewCompleted(student);
         const record = storedRecord || (autoCompleted ? { reviewed_at: null } : null);
-        const reviewStatusLabel = getStudentReviewStatusLabel(record, false, allEnrolledSubjectsOnLeave);
+        const reviewStatusLabel = getStudentReviewStatusLabel(record, allEnrolledSubjectsOnLeave);
         visibleCount++;
         if (record) reviewedCount++;
         if (allEnrolledSubjectsOnLeave) leaveCount++;
