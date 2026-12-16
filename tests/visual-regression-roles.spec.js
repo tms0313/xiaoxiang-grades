@@ -10,7 +10,7 @@ const { comparePngBuffers } = require('./helpers/visual-pixel-diff.cjs');
 
 const ACCOUNTS = {
   admin: [process.env.FONT_AUDIT_ADMIN_EMAIL, process.env.FONT_AUDIT_ADMIN_PASSWORD],
-  parent: [process.env.FONT_AUDIT_PARENT_EMAIL, process.env.FONT_AUDIT_PARENT_PASSWORD],
+  parent: [process.env.FONT_AUDIT_PARENT_TEST_EMAIL, process.env.FONT_AUDIT_PARENT_TEST_PASSWORD],
   teacher: [process.env.FONT_AUDIT_TEACHER_EMAIL, process.env.FONT_AUDIT_TEACHER_PASSWORD]
 };
 
@@ -171,8 +171,10 @@ async function collectGeometry(page, role, pageLabel, viewport) {
 
 test('WebKit screenshots and DOM geometry across admin tabs and user roles', async ({ page }) => {
   test.setTimeout(240000);
-  expect(Object.values(ACCOUNTS).every(([email, password]) => Boolean(email && password)),
-    'All six FONT_AUDIT role credentials must be configured').toBeTruthy();
+  expect(['admin', 'teacher'].every(role => ACCOUNTS[role].every(Boolean)),
+    'Admin and teacher audit credentials must be configured').toBeTruthy();
+  expect(Boolean(ACCOUNTS.parent[0]) === Boolean(ACCOUNTS.parent[1]),
+    'Optional isolated parent audit credentials must be configured as a complete pair').toBeTruthy();
 
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -245,7 +247,8 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
     }
   }
 
-  for (const role of ['parent', 'teacher']) {
+  const auditedRoles = ACCOUNTS.parent.every(Boolean) ? ['parent', 'teacher'] : ['teacher'];
+  for (const role of auditedRoles) {
     await page.getByRole('button', { name: '登出' }).click();
     await login(page, role);
 
@@ -274,6 +277,9 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
     }
   }
 
+  if (!ACCOUNTS.parent.every(Boolean)) {
+    console.log('PARENT VISUAL AUDIT SKIPPED: isolated FONT_AUDIT_PARENT_TEST credentials are not configured.');
+  }
   expect(pageErrors, 'WebKit role visual audit must not emit page errors').toEqual([]);
   fs.writeFileSync(
     path.join(candidateDir, 'pixel-diff-report.json'),

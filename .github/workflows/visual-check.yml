@@ -293,8 +293,8 @@ jobs:
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          FONT_AUDIT_PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
-          FONT_AUDIT_PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:visual-webkit-roles
@@ -305,8 +305,8 @@ jobs:
         run: npx playwright test tests/admin-tab-performance.spec.js
       - name: Run teacher and parent dashboard performance baseline
         env:
-          FONT_AUDIT_PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
-          FONT_AUDIT_PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:role-dashboard-performance
@@ -315,13 +315,13 @@ jobs:
         env:
           ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
-          PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
+          PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
           TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: |
           missing=0
-          for name in ADMIN_EMAIL ADMIN_PASSWORD PARENT_EMAIL PARENT_PASSWORD TEACHER_EMAIL TEACHER_PASSWORD; do
+          for name in ADMIN_EMAIL ADMIN_PASSWORD TEACHER_EMAIL TEACHER_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing repository secret corresponding to ${name}"
               missing=1
@@ -331,17 +331,22 @@ jobs:
           done
           if [ "$missing" -ne 0 ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Typography audits skipped: configure all six FONT_AUDIT_* repository secrets to enable desktop and mobile role-based audits."
+            echo "::warning::Typography audits skipped: configure admin and teacher FONT_AUDIT_* repository secrets."
           else
             echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$PARENT_EMAIL" ] && [ -n "$PARENT_PASSWORD" ]; then
+            echo "isolated parent audit credentials: configured"
+          else
+            echo "::warning::Parent role visual and typography audits are skipped until FONT_AUDIT_PARENT_TEST_EMAIL and FONT_AUDIT_PARENT_TEST_PASSWORD are configured. Production parent credentials are intentionally not used by automation."
           fi
       - name: Run desktop and mobile rendered font-size audits across roles and admin tabs
         if: steps.audit-secrets.outputs.available == 'true'
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          FONT_AUDIT_PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_EMAIL }}
-          FONT_AUDIT_PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:font-audit

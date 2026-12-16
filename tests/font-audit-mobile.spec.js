@@ -11,8 +11,8 @@ const ADMIN_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
-const PARENT_EMAIL = process.env.FONT_AUDIT_PARENT_EMAIL;
-const PARENT_PASSWORD = process.env.FONT_AUDIT_PARENT_PASSWORD;
+const PARENT_EMAIL = process.env.FONT_AUDIT_PARENT_TEST_EMAIL;
+const PARENT_PASSWORD = process.env.FONT_AUDIT_PARENT_TEST_PASSWORD;
 const TEACHER_EMAIL = process.env.FONT_AUDIT_TEACHER_EMAIL;
 const TEACHER_PASSWORD = process.env.FONT_AUDIT_TEACHER_PASSWORD;
 
@@ -28,8 +28,10 @@ const ADMIN_TABS = [
 test('MOBILE typography inventory across admin, parent and teacher pages', async ({ page }) => {
   test.setTimeout(240000);
   await page.setViewportSize({ width: 375, height: 812 });
-  expect([ADMIN_EMAIL, ADMIN_PASSWORD, PARENT_EMAIL, PARENT_PASSWORD, TEACHER_EMAIL, TEACHER_PASSWORD].every(Boolean),
-    'All six FONT_AUDIT GitHub Secrets must be configured').toBeTruthy();
+  expect([ADMIN_EMAIL, ADMIN_PASSWORD, TEACHER_EMAIL, TEACHER_PASSWORD].every(Boolean),
+    'Admin and teacher FONT_AUDIT GitHub Secrets must be configured').toBeTruthy();
+  expect(Boolean(PARENT_EMAIL) === Boolean(PARENT_PASSWORD),
+    'Optional isolated parent audit credentials must be configured as a complete pair').toBeTruthy();
 
   fs.mkdirSync('font-audit', { recursive: true });
   const allRows = [];
@@ -59,7 +61,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   });
 
   async function login(email, password) {
-    activeAuditRole = email === ADMIN_EMAIL ? 'admin' : email === PARENT_EMAIL ? 'parent' : email === TEACHER_EMAIL ? 'teacher' : 'unknown';
+    activeAuditRole = email === ADMIN_EMAIL ? 'admin' : email === PARENT_EMAIL && PARENT_EMAIL ? 'parent' : email === TEACHER_EMAIL ? 'teacher' : 'unknown';
     await page.goto('/?automation-audit=1');
     await expect(page.locator('#loginForm')).toBeVisible();
     if (loginControlRows.length === 0) {
@@ -363,10 +365,14 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     await collect('admin', tab);
   }
 
-  // Dedicated parent account: audit parent view independently.
-  await page.getByRole('button', { name: '登出' }).click();
-  await login(PARENT_EMAIL, PARENT_PASSWORD);
-  await collect('parent', 'parent-home');
+  // Parent visual/font audit only runs with a separately provisioned test account.
+  if (PARENT_EMAIL && PARENT_PASSWORD) {
+    await page.getByRole('button', { name: '登出' }).click();
+    await login(PARENT_EMAIL, PARENT_PASSWORD);
+    await collect('parent', 'parent-home');
+  } else {
+    console.log('PARENT TYPOGRAPHY AUDIT SKIPPED: isolated FONT_AUDIT_PARENT_TEST credentials are not configured.');
+  }
 
   // Dedicated teacher account: audit teacher view independently.
   await page.getByRole('button', { name: '登出' }).click();
