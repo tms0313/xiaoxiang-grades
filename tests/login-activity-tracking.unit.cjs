@@ -12,7 +12,7 @@ const shorterIdleMigration = fs.readFileSync(path.join(__dirname, "..", "supabas
 const trackedSessionTimeoutMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215170000_remove_account_wide_idle_timeout_exemptions.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
-  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.match(activity, /db\\.rpc\\("record_session_activity_checked"/);
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
   assert.doesNotMatch(activity, /from\("user_activity"\)\.upsert/);
 });
@@ -49,12 +49,12 @@ test("visual role audits do not create production login events", () => {
 test("manual login and restored sessions both initialize activity tracking", () => {
   assert.match(auth, /setActivitySession\(result\.data\.session, true\)/);
   assert.match(auth, /setActivitySession\(session\)/);
-  assert.match(auth, /startActivityTracking\(\);\s*await renderDashboard\(\)/);
+  assert.match(auth, /const trackingReady = await startActivityTracking\\(\\);[\\s\\S]*?await renderDashboard\\(\\)/);
 });
 
 test("activity starts only after the user's profile role is validated", () => {
   const roleCheck = auth.indexOf('if (!["admin", "parent", "teacher"].includes(currentProfile.role))');
-  const start = auth.indexOf("startActivityTracking();", roleCheck);
+  const start = auth.indexOf("await startActivityTracking();", roleCheck);
   assert.ok(roleCheck >= 0 && start > roleCheck);
 });
 
@@ -87,7 +87,7 @@ test("stored activity and fixed session start survive page reload", () => {
 });
 
 test("first-login password setup is also covered by idle logout", () => {
-  assert.match(auth, /startActivityTracking\(\);\s*renderFirstLoginPasswordChange\(\)/);
+  assert.match(auth, /await startActivityTracking\\(\\);[\\s\\S]*?renderFirstLoginPasswordChange\\(\\)/);
 });
 
 test("idle logout revokes only the current Supabase session", () => {
@@ -100,7 +100,7 @@ test("idle logout revokes only the current Supabase session", () => {
 
 test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /function shouldRecordActivitySession\(\)[\s\S]*?return typeof isAutomatedAuditSession !== "function" \|\| !isAutomatedAuditSession\(\)/);
-  assert.match(activity, /async function recordCurrentSessionActivity\(isActive, activityTimestamp\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
+  assert.match(activity, /async function recordCurrentSessionActivity\\(isActive, activityTimestamp\\) \\{[\\s\\S]*?if \\(!shouldRecordActivitySession\\(\\)\\) return true;/);
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
   assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
 });
