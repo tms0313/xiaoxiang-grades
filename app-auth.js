@@ -18,7 +18,7 @@ let pendingLoginEventUserId = "";
 
 function loginPage() {
   document.body.classList.remove("parent-page", "teacher-page");
-  appRoot.classList.add("standard-font-screen");
+  appRoot.classList.remove("standard-font-screen");
   appRoot.innerHTML =
     "<div class='login-wrap'>" +
       "<div class='login-card'>" +
