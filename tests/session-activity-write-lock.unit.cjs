@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const migration = fs.readFileSync(
-  path.join(__dirname, "..", "supabase", "migrations", "20261216064500_lock_session_activity_writes.sql"),
+  path.join(__dirname, "..", "supabase", "migrations", "20261216113602_fix_boolean_refresh_token_session_validation.sql"),
   "utf8"
 );
 
@@ -15,7 +15,7 @@ test("activity RPC locks the matching auth session before writing", () => {
 });
 
 test("activity RPC refuses sessions without an unrevoked refresh token", () => {
-  assert.match(migration, /from auth\.refresh_tokens rt[\s\S]*?rt\.session_id = v_session_id[\s\S]*?rt\.revoked is null[\s\S]*?for share/i);
+  assert.match(migration, /from auth\.refresh_tokens rt[\s\S]*?rt\.session_id = v_session_id[\s\S]*?COALESCE\(rt\.revoked, false\) = false[\s\S]*?for share/i);
 });
 
 test("activity timestamps cannot move backwards and revoked sessions cannot be reactivated", () => {
