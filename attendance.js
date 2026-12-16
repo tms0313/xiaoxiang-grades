@@ -34,6 +34,18 @@ function getAttendanceScheduledSessions(day) {
     .sort((a, b) => a.time.localeCompare(b.time));
 }
 
+function filterAttendanceStudentsForSession(students, enrolledStudentIds, session) {
+  const includedNames = Array.isArray(session.includeStudentNames)
+    ? new Set(session.includeStudentNames)
+    : null;
+  const excludedNames = new Set(session.excludeStudentNames || []);
+  return (Array.isArray(students) ? students : []).filter(student =>
+    enrolledStudentIds.has(String(student.id)) &&
+    (!includedNames || includedNames.has(student.full_name)) &&
+    !excludedNames.has(student.full_name)
+  );
+}
+
 let attendanceSelectedDate = "";
 let attendanceSelectedSession = null;
 let attendanceLoadedStudents = [];
@@ -711,15 +723,9 @@ async function loadAttendanceSessionStudents() {
     );
   }
 
-  // 先依有效修課名單篩選，再套用該星期課堂的個別名單；不變更全域修課資格。
-  const includedNames = Array.isArray(selectedSession.includeStudentNames)
-    ? new Set(selectedSession.includeStudentNames)
-    : null;
-  const excludedNames = new Set(selectedSession.excludeStudentNames || []);
-  attendanceLoadedStudents = classStudents.filter(student =>
-    enrolledStudentIds.has(String(student.id)) &&
-    (!includedNames || includedNames.has(student.full_name)) &&
-    !excludedNames.has(student.full_name)
+  // 依有效修課名單及該星期課堂的個別名單篩選；不變更全域修課資格。
+  attendanceLoadedStudents = filterAttendanceStudentsForSession(
+    classStudents, enrolledStudentIds, selectedSession
   );
 
   let existingRecords = [];
