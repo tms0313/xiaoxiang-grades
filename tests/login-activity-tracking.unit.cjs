@@ -17,6 +17,15 @@ test("activity is tracked per Supabase session rather than only per user", () =>
   assert.doesNotMatch(activity, /from\("user_activity"\)\.upsert/);
 });
 
+
+test("protected pages require a positive database activity-write acknowledgement", () => {
+  assert.match(activity, /db\\.rpc\\("record_session_activity_checked"/);
+  assert.match(activity, /result\\.data !== true/);
+  assert.match(activity, /if \\(!activityRecorded\\) return false/);
+  assert.match(auth, /if \\(!trackingReady\\) \\{[\\s\\S]*?signOutAfterProfileAccessFailure/);
+  assert.match(auth, /無法確認登入活動紀錄/);
+});
+
 test("idle timeout follows the latest real activity and observes other tabs", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
@@ -102,12 +111,12 @@ test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /function shouldRecordActivitySession\(\)[\s\S]*?return typeof isAutomatedAuditSession !== "function" \|\| !isAutomatedAuditSession\(\)/);
   assert.match(activity, /async function recordCurrentSessionActivity\\(isActive, activityTimestamp\\) \\{[\\s\\S]*?if \\(!shouldRecordActivitySession\\(\\)\\) return true;/);
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
-  assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+  assert.match(activity, /async function startActivityTracking\(\)[\s\S]*?await recordCurrentSessionActivity\(true, lastUserActivityAt\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
 });
 
 
 test("database records activity with server time and revokes expired role sessions", () => {
-  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.match(activity, /db\.rpc\("record_session_activity_checked"/);
   assert.match(idleMigration, /create extension if not exists pg_cron/i);
   assert.match(idleMigration, /auth\.sessions/i);
   assert.match(idleMigration, /p\.role = 'parent'[\s\S]*?interval '1 hour'/i);
