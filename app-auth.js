@@ -110,7 +110,7 @@ function resetSessionStateAfterLogout() {
 async function handleLogout(options) {
   await markActivitySessionInactive();
   try {
-    const signOutOptions = options && options.scope ? { scope: options.scope } : undefined;
+    const signOutOptions = { scope: options && options.scope ? options.scope : "local" };
     const result = await db.auth.signOut(signOutOptions);
     if (result && result.error) throw result.error;
   } catch (error) {
@@ -134,7 +134,7 @@ async function handleLogout(options) {
 
 async function signOutAfterProfileAccessFailure(message) {
   try {
-    const result = await db.auth.signOut();
+    const result = await db.auth.signOut({ scope: "local" });
     if (result && result.error) throw result.error;
   } catch (error) {
     // 無法確認登出時，不切換成已登出畫面，避免 Session 與畫面狀態不一致。
