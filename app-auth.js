@@ -303,42 +303,7 @@ async function saveTeacherFirstLoginPassword(event) {
   }
 }
 
-async function changeOwnPassword() {
-  const newPassword = prompt(
-    "請輸入新的登入密碼（至少 8 個字元）："
-  );
 
-  if (newPassword === null) return;
-
-  if (newPassword.length < 8) {
-    showMessage("新密碼至少需要 8 個字元。", "error");
-    return;
-  }
-
-  const confirmPassword = prompt(
-    "請再次輸入新的登入密碼："
-  );
-
-  if (confirmPassword === null) return;
-
-  if (newPassword !== confirmPassword) {
-    showMessage("兩次輸入的密碼不一致，請重新操作。", "error");
-    return;
-  }
-
-  try {
-    const result = await db.auth.updateUser({
-      password: newPassword
-    });
-
-    if (result.error) throw result.error;
-
-    showMessage("登入密碼已成功修改。", "success");
-
-  } catch (error) {
-    showMessage("修改密碼失敗：" + error.message, "error");
-  }
-}
 
 
 // ==================================================
