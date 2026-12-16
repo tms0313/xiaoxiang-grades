@@ -332,7 +332,6 @@ tr:hover td { background:#fafbfd; }
 .login-log-table th,.login-log-table td { padding:9px 8px; }
 .login-log-table td:first-child { font-size: 14px; }
 .login-log-table .login-role-badge { font-size: 18px !important; }
-#clearLoginLogsButton { font-size: 18px !important; }
 .login-role-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size: 18px !important; font-weight:800; white-space:nowrap; }
 .login-role-admin { color:#2457a6; background:#eaf2ff !important; }
 .login-role-parent { color:#9a5700; background:#fff4e5 !important; }
@@ -1569,4 +1568,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     grid-column: 1 / -1 !important;
   }
+}
+
+
+/* 公開登入頁也遵守全站 14px／18px 字級規範；家長與教師登入後頁面維持各自設計。 */
+.login-page,
+.login-page * {
+  font-size:18px !important;
+}
+.login-page .subtitle,
+.login-page #message,
+.login-page footer {
+  font-size:14px !important;
 }
