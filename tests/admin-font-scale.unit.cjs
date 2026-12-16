@@ -71,6 +71,6 @@ test('login and generic error screens use a scoped font contract without affecti
   assert.ok(auth.includes('classList.remove("parent-page", "teacher-page")'));
   assert.ok(app.includes('appRoot.classList.remove("standard-font-screen")'));
   assert.ok(app.includes('appRoot.classList.add("standard-font-screen")'));
-  assert.ok(css.includes('#appRoot.standard-font-screen,\\n#appRoot.standard-font-screen * {\\n  font-size:18px !important;'));
-  assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\\n#appRoot.standard-font-screen .forgot-password,\\n#appRoot.standard-font-screen .footer,\\n#appRoot.standard-font-screen .muted {\\n  font-size:14px !important;'));
+  assert.ok(css.includes('#appRoot.standard-font-screen,\n#appRoot.standard-font-screen * {\n  font-size:18px !important;'));
+  assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\n#appRoot.standard-font-screen .forgot-password,\n#appRoot.standard-font-screen .footer,\n#appRoot.standard-font-screen .muted {\n  font-size:14px !important;'));
 });
