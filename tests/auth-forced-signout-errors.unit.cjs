@@ -13,7 +13,7 @@ const profileEnd = source.indexOf('\n}', profileStart);
 const profile = source.slice(profileStart, profileEnd + 2);
 
 test('forced sign-out catches rejected requests and Supabase errors', () => {
-  assert.match(helper, /try\s*\{[\s\S]*await db\.auth\.signOut\(\)/);
+  assert.match(helper, /try\s*\{[\s\S]*await db\.auth\.signOut\(\{\s*scope:\s*"local"\s*\}\)/);
   assert.match(helper, /if \(result && result\.error\) throw result\.error/);
   assert.match(helper, /catch \(error\)/);
   assert.match(helper, /安全登出失敗：/);

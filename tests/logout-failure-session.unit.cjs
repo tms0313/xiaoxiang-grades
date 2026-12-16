@@ -38,3 +38,8 @@ test('failed logout restores activity tracking and returns without clearing sess
   assert.ok(resetIndex > returnIndex);
   assert.ok(loginIndex > returnIndex);
 });
+
+
+test("manual logout defaults to the current browser session only", () => {
+  assert.match(body, /const signOutOptions = \{ scope: options && options\.scope \? options\.scope : "local" \};/);
+});
