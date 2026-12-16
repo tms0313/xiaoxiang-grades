@@ -83,11 +83,11 @@ test('grade-two Friday math excludes the three students assigned to Monday and W
 
 test('weekday roster overrides do not change global subject enrollment', () => {
   const filterStart = source.indexOf('function filterAttendanceStudentsForSession(');
-  const filterEnd = source.indexOf('\\n}', filterStart) + 2;
+  const filterEnd = source.indexOf('\n}', filterStart) + 2;
   assert.ok(filterStart >= 0 && filterEnd > filterStart);
   const context = {};
   vm.runInNewContext(source.slice(filterStart, filterEnd) +
-    '\\nglobalThis.filterRoster = filterAttendanceStudentsForSession;', context);
+    '\nglobalThis.filterRoster = filterAttendanceStudentsForSession;', context);
   const students = [
     { id: 'yang', full_name: '楊子逸' },
     { id: 'wang', full_name: '王婷瑜' },
