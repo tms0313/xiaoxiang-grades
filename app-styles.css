@@ -1558,3 +1558,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 .login-page footer {
   font-size:14px !important;
 }
+
+
+/* 登入與一般系統錯誤畫面：與管理端相同，只允許 18px 主要文字及 14px 輔助文字。 */
+#appRoot.standard-font-screen,
+#appRoot.standard-font-screen * {
+  font-size:18px !important;
+}
+#appRoot.standard-font-screen .system-message,
+#appRoot.standard-font-screen .forgot-password,
+#appRoot.standard-font-screen .footer,
+#appRoot.standard-font-screen .muted {
+  font-size:14px !important;
+}
