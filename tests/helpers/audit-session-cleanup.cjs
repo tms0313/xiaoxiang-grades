@@ -1,4 +1,6 @@
 async function logoutAuditSession(page) {
+  if (page.url() === 'about:blank') return false;
+
   const loginForm = page.locator('#loginForm');
   if (await loginForm.isVisible().catch(() => false)) return false;
 
