@@ -25,7 +25,7 @@ test("activity RPC refuses sessions without an unrevoked refresh token", () => {
 test("activity timestamps cannot move backwards and revoked sessions cannot be reactivated", () => {
   assert.match(migration, /greatest\(public\.user_activity\.last_activity_at, excluded\.last_activity_at\)/i);
   assert.match(migration, /is_active = excluded\.is_active/i);
-  assert.match(migration, /grant execute on function public\.record_session_activity\(boolean, timestamptz\) to authenticated/i);
-  assert.match(migration, /revoke all on function public\.record_session_activity\(boolean, timestamptz\) from anon/i);
-  assert.match(accessMigration, /owner to postgres/i);
+  assert.match(accessMigration, /grant execute on function public\.record_session_activity\(boolean, timestamptz\) to authenticated/i);
+  assert.match(accessMigration, /revoke all on function public\.record_session_activity\(boolean, timestamptz\) from anon/i);
+  assert.match(migration, /owner to postgres/i);
 });
