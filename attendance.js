@@ -6,6 +6,9 @@
 
 const ATTENDANCE_WEEKLY_SCHEDULE = [
   { day: 1, time: "18:00", className: "國二班", subject: "英文" },
+  // 國二數學依上課日分組：週一僅楊子逸，週三為楊子逸、王婷瑜、陳楀橖。
+  { day: 1, time: "19:00", className: "國二班", subject: "數學", includeStudentNames: ["楊子逸"] },
+  { day: 3, time: "19:00", className: "國二班", subject: "數學", includeStudentNames: ["楊子逸", "王婷瑜", "陳楀橖"] },
   { day: 1, time: "19:00", className: "國一班", subject: "數學" },
   { day: 2, time: "19:00", className: "國一班", subject: "英文" },
   { day: 3, time: "19:00", className: "國一班", subject: "數學" },
@@ -14,7 +17,8 @@ const ATTENDANCE_WEEKLY_SCHEDULE = [
   { day: 4, time: "19:00", className: "國一班", subject: "國文", enabled: false },
   // 2026/12/10 起恢復國三週四國文課，固定時間調整為 17:30；歷史出席紀錄不受影響。
   { day: 4, time: "17:30", className: "國三班", subject: "國文" },
-  { day: 5, time: "17:00", className: "國二班", subject: "數學" },
+  // 週五國二數學班不包含週一／週三新增的三位學生。
+  { day: 5, time: "17:00", className: "國二班", subject: "數學", excludeStudentNames: ["楊子逸", "王婷瑜", "陳楀橖"] },
   { day: 5, time: "19:00", className: "國三班", subject: "英文" },
   { day: 6, time: "09:00", className: "國一班", subject: "自然" },
   { day: 6, time: "10:00", className: "國三班", subject: "數學" },
@@ -707,7 +711,16 @@ async function loadAttendanceSessionStudents() {
     );
   }
 
-  attendanceLoadedStudents = classStudents.filter(student => enrolledStudentIds.has(String(student.id)));
+  // 先依有效修課名單篩選，再套用該星期課堂的個別名單；不變更全域修課資格。
+  const includedNames = Array.isArray(selectedSession.includeStudentNames)
+    ? new Set(selectedSession.includeStudentNames)
+    : null;
+  const excludedNames = new Set(selectedSession.excludeStudentNames || []);
+  attendanceLoadedStudents = classStudents.filter(student =>
+    enrolledStudentIds.has(String(student.id)) &&
+    (!includedNames || includedNames.has(student.full_name)) &&
+    !excludedNames.has(student.full_name)
+  );
 
   let existingRecords = [];
   if (savedSessionId) {
