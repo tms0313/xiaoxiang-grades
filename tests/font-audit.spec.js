@@ -64,6 +64,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     await page.goto('/?automation-audit=1');
     await expect(page.locator('#loginForm')).toBeVisible();
     if (loginControlRows.length === 0) {
+      await collect('public', 'login');
       const loginControls = await page.locator('#loginForm input').evaluateAll(elements =>
         elements.filter(el => el.type !== 'hidden').map(el => {
           const s = getComputedStyle(el);
@@ -391,7 +392,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
   const controlFontSizeViolations = controlRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    const allowedSizes = row.role === 'admin' || row.role === 'public' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
     return !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
       row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
@@ -432,7 +433,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    const allowedSizes = row.role === 'admin' || row.role === 'public' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
     return !allowedSizes.has(row.fontSize);
   });
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
