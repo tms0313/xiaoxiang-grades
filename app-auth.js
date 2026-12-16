@@ -197,7 +197,11 @@ async function loadCurrentProfile() {
 
 
   if (["teacher", "parent"].includes(currentProfile.role) && currentUser.app_metadata && currentUser.app_metadata.must_change_password === true) {
-    startActivityTracking();
+    const trackingReady = await startActivityTracking();
+    if (!trackingReady) {
+      await signOutAfterProfileAccessFailure("無法確認登入活動紀錄，為保障帳號安全，系統已停止進入。請確認網路後重新登入。");
+      return;
+    }
     renderFirstLoginPasswordChange();
     return;
   }
@@ -205,6 +209,14 @@ async function loadCurrentProfile() {
   if (!["admin", "parent", "teacher"].includes(currentProfile.role)) {
     if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
     await signOutAfterProfileAccessFailure("此帳號沒有系統使用權限。");
+    return;
+  }
+
+  // 進入任何角色的受保護頁面前，先確認資料庫已建立此 Session 的活動紀錄。
+  const trackingReady = await startActivityTracking();
+  if (!trackingReady) {
+    if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
+    await signOutAfterProfileAccessFailure("無法確認登入活動紀錄，為保障帳號安全，系統已停止進入。請確認網路後重新登入。");
     return;
   }
 
@@ -218,7 +230,6 @@ async function loadCurrentProfile() {
       String(currentUser.id) !== String(profileUserId)
     ) return;
   }
-  startActivityTracking();
   await renderDashboard();
 }
 
