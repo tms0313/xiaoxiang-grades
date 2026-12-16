@@ -1561,7 +1561,11 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 #appRoot.standard-font-screen .muted {
   font-size:14px !important;
 }
-#appRoot.standard-font-screen .forgot-password .login-password-reminder {
+
+
+
+/* 登入頁密碼提醒維持獨立樣式，不依賴系統內頁字級限制 class。 */
+#appRoot .login-wrap .forgot-password .login-password-reminder {
   font-size:14px !important;
   color:#c62828 !important;
   font-weight:600 !important;
