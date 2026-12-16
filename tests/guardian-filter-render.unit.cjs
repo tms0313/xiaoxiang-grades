@@ -112,3 +112,8 @@ test('guardian rerender preserves the selected class and keyword filters', () =>
     'filters must be restored before row visibility is recalculated'
   );
 });
+
+test('legacy duplicate password page and unbound-only delete helper are removed', () => {
+  assert.doesNotMatch(source, /function renderPasswords\(/);
+  assert.doesNotMatch(source, /function deleteUnboundParentAccount\(/);
+});

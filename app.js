@@ -292,6 +292,7 @@ async function renderDashboard() {
   parentDashboardRequestId++;
   teacherDashboardRequestId++;
   const requestId = ++dashboardRenderRequestId;
+  appRoot.classList.remove("standard-font-screen");
   showLoading("正在載入系統資料……");
 
   try {
@@ -308,6 +309,8 @@ async function renderDashboard() {
     }
   } catch (error) {
     if (requestId !== dashboardRenderRequestId) return;
+    document.body.classList.remove("parent-page", "teacher-page");
+    appRoot.classList.add("standard-font-screen");
     appRoot.innerHTML =
       "<div class='dashboard'><h2>系統資料載入失敗</h2>" +
       "<p>" + escapeHtml(error.message) + "</p>" +

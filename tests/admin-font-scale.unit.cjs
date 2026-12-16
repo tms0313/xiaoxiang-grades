@@ -5,6 +5,8 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
 const dashboard = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
+const auth = fs.readFileSync(path.join(__dirname, '..', 'app-auth.js'), 'utf8');
+const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'visual-check.yml'), 'utf8');
 
 const marker = '/* 管理端字級規範：一般內容固定 18px';
@@ -56,4 +58,19 @@ test('admin mobile typography explicitly keeps only 18px content and 14px annota
   assert.ok(mobile.includes('font-size:14px !important;'));
   assert.ok(mobile.includes('#appRoot .admin-topbar'));
   assert.ok(mobile.includes('#appRoot .admin-footer'));
+});
+
+test('public login page remains outside the strict system-page font whitelist', () => {
+  assert.ok(auth.includes('appRoot.classList.remove("standard-font-screen")'));
+  assert.doesNotMatch(css, /\.login-page\s*,\s*\.login-page \*/);
+  assert.doesNotMatch(css, /#clearLoginLogsButton/);
+});
+
+test('login and generic error screens use a scoped font contract without affecting parent or teacher pages', () => {
+  assert.ok(auth.includes('appRoot.classList.remove("standard-font-screen")'));
+  assert.ok(auth.includes('classList.remove("parent-page", "teacher-page")'));
+  assert.ok(app.includes('appRoot.classList.remove("standard-font-screen")'));
+  assert.ok(app.includes('appRoot.classList.add("standard-font-screen")'));
+  assert.ok(css.includes('#appRoot.standard-font-screen,\n#appRoot.standard-font-screen * {\n  font-size:18px !important;'));
+  assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\n#appRoot.standard-font-screen .forgot-password,\n#appRoot.standard-font-screen .footer,\n#appRoot.standard-font-screen .muted {\n  font-size:14px !important;'));
 });

@@ -5,6 +5,8 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const scoreEntrySource = fs.readFileSync(path.join(ROOT, 'app-score-entry.js'), 'utf8');
 const bulkScoreEntrySource = fs.readFileSync(path.join(ROOT, 'app-score-entry-bulk.js'), 'utf8');
+const authSource = fs.readFileSync(path.join(ROOT, 'app-auth.js'), 'utf8');
+const adminDataSource = fs.readFileSync(path.join(ROOT, 'app-admin-data.js'), 'utf8');
 const EXPECTED_LOCAL_SCRIPTS = [
   'config.js',
   'attendance.js',
@@ -88,8 +90,7 @@ test('all local application scripts are versioned, present and loaded in depende
     teachers: typeof window.renderTeacherManagement === 'function',
     appState: typeof window.resetSharedAppStateAfterLogout === 'function',
     adminData: typeof window.loadAdminData === 'function' &&
-      typeof window.cleanupOldMissingExclusions === 'function' &&
-      typeof window.hasLatestExamReachedReleaseTime === 'function',
+      typeof window.cleanupOldMissingExclusions === 'function',
     auth: typeof window.loginPage === 'function' &&
       typeof window.handleLogin === 'function' &&
       typeof window.handleLogout === 'function' &&
@@ -134,6 +135,9 @@ test('all local application scripts are versioned, present and loaded in depende
     )
   }));
 
+
+  expect(authSource).toMatch(/async function changeOwnPassword\(/);
+  expect(adminDataSource).not.toMatch(/function hasLatestExamReachedReleaseTime\(/);
   expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
   expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
   expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);

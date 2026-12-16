@@ -2,7 +2,7 @@
    小象文教機構｜登入與帳號驗證流程
    依賴 app.js 提供的 Supabase client、全域狀態及共用函式。
    由 index.html 在 app.js 前載入；保留既有全域函式名稱。
-   包含登入、首次登入密碼設定、密碼修改及系統初始化流程。
+   包含登入、首次登入密碼設定及系統初始化流程。
    ================================================== */
 
 // 自動化字體稽核使用專用 URL 標記，仍正常驗證帳號與角色，但不污染正式登入紀錄。
@@ -17,7 +17,8 @@ function isAutomatedAuditSession() {
 let pendingLoginEventUserId = "";
 
 function loginPage() {
-  document.body.classList.remove("parent-page");
+  document.body.classList.remove("parent-page", "teacher-page");
+  appRoot.classList.remove("standard-font-screen");
   appRoot.innerHTML =
     "<div class='login-wrap'>" +
       "<div class='login-card'>" +
@@ -36,8 +37,7 @@ function loginPage() {
         "<div class='forgot-password'>" +
           "<strong>忘記密碼了嗎？</strong><br>" +
           "請聯絡小象文教機構管理員索取臨時密碼。<br>" +
-          "管理員確認身分後，會透過 LINE 提供臨時密碼。<br>" +
-          "登入後，請記得修改自己的密碼。" +
+          "<span class='login-password-reminder'>登入後，請記得修改密碼。</span>" +
         "</div>" +
       "</div>" +
     "</div>" +
@@ -303,6 +303,9 @@ async function saveTeacherFirstLoginPassword(event) {
   }
 }
 
+
+
+
 async function changeOwnPassword() {
   const newPassword = prompt(
     "請輸入新的登入密碼（至少 8 個字元）："
@@ -339,7 +342,6 @@ async function changeOwnPassword() {
     showMessage("修改密碼失敗：" + error.message, "error");
   }
 }
-
 
 // ==================================================
 // 系統啟動與登入狀態監聽

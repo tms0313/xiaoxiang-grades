@@ -158,39 +158,6 @@ test('reuses one module-level Traditional Chinese collator for unknown review cl
   assert.ok(!helper.includes('localeCompare('));
 });
 
-function loadWeeklyScoreSelector() {
-  const start = source.indexOf('function hasStudentWeeklyScore(');
-  const end = source.indexOf('\n}', start) + 2;
-  assert.ok(start >= 0 && end > start, 'weekly score eligibility helper must exist');
-  const sandbox = {};
-  vm.runInNewContext(source.slice(start, end) + '\nglobalThis.hasWeeklyScore = hasStudentWeeklyScore;', sandbox);
-  return sandbox.hasWeeklyScore;
-}
-
-const hasWeeklyScore = loadWeeklyScoreSelector();
-
-test('includes only actual score records and keeps a score of zero eligible', () => {
-  const scores = [
-    { student_id: 'student-a', exam_id: 'week-1', subject: '國文', score: 85 },
-    { student_id: 'student-a', exam_id: 'week-2', subject: '國文', score: 90 },
-    { student_id: 'student-b', exam_id: 'week-1', subject: '國文', score: 0 },
-    { student_id: 'student-c', exam_id: 'week-1', subject: '國文', score: null, correct_count: 8, grade_level: 'B+' },
-    { student_id: 'student-d', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '請假' },
-    { student_id: 'student-e', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '缺席' },
-    { student_id: 'student-f', exam_id: 'week-1', subject: '國文', score: null, correct_count: null, grade_level: '缺考' }
-  ];
-  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, ['國文']), true);
-  assert.equal(hasWeeklyScore('student-b', 'week-1', scores, ['國文']), true);
-  assert.equal(hasWeeklyScore('student-c', 'week-1', scores, ['國文']), true);
-  assert.equal(hasWeeklyScore('student-d', 'week-1', scores, ['國文']), false);
-  assert.equal(hasWeeklyScore('student-e', 'week-1', scores, ['國文']), false);
-  assert.equal(hasWeeklyScore('student-f', 'week-1', scores, ['國文']), false);
-  assert.equal(hasWeeklyScore('student-a', 'week-3', scores, ['國文']), false);
-  assert.equal(hasWeeklyScore('student-x', 'week-1', scores, ['國文']), false);
-  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, ['數學']), false, '未選修科目的成績不得視為有效');
-  assert.equal(hasWeeklyScore('student-a', 'week-1', scores, []), false, '沒有選修科目不得視為有成績');
-});
-
 test('review page includes students without scores and counts leave students in completion denominator', () => {
   const reviewPageStart = source.indexOf('async function loadRecords(forceReload)');
   const reviewPageEnd = source.indexOf('examSelect.addEventListener("change"', reviewPageStart);
@@ -203,7 +170,7 @@ test('review page includes students without scores and counts leave students in 
   assert.match(reviewPage, /if \(allEnrolledSubjectsOnLeave\) leaveCount\+\+;/);
   assert.match(reviewPage, /"請假／未檢閱":/);
   assert.match(reviewPage, /"請假／已檢閱":/);
-  assert.match(reviewPage, /getStudentReviewStatusLabel\(record, false, allEnrolledSubjectsOnLeave\)/);
+  assert.match(reviewPage, /getStudentReviewStatusLabel\(record, allEnrolledSubjectsOnLeave\)/);
   assert.doesNotMatch(reviewPage, /無成績/);
   assert.match(reviewPage, /請假/);
   assert.match(reviewPage, /本班在學學生共/);

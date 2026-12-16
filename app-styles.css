@@ -332,7 +332,6 @@ tr:hover td { background:#fafbfd; }
 .login-log-table th,.login-log-table td { padding:9px 8px; }
 .login-log-table td:first-child { font-size: 14px; }
 .login-log-table .login-role-badge { font-size: 18px !important; }
-#clearLoginLogsButton { font-size: 18px !important; }
 .login-role-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size: 18px !important; font-weight:800; white-space:nowrap; }
 .login-role-admin { color:#2457a6; background:#eaf2ff !important; }
 .login-role-parent { color:#9a5700; background:#fff4e5 !important; }
@@ -782,29 +781,6 @@ body.teacher-page .topbar { background:#23466b !important; }
   vertical-align:middle;
 }
 .guardian-unbound-row td { background:#fffaf0; }
-.password-table-wrap { max-width:820px; }
-.password-management-table {
-  width:100%;
-  min-width:0;
-  max-width:820px;
-  table-layout:fixed;
-}
-.password-management-table th:nth-child(1),.password-management-table td:nth-child(1) { width:24%; }
-.password-management-table th:nth-child(2),.password-management-table td:nth-child(2) { width:48%; }
-.password-management-table th:nth-child(3),.password-management-table td:nth-child(3) { width:28%; }
-.password-management-table .action-buttons { display:flex; align-items:center; flex-wrap:nowrap; gap:4px; }
-.password-management-table .action-buttons .btn {
-  flex:0 0 auto !important;
-  width:auto !important;
-  min-width:0 !important;
-  height:27px !important;
-  min-height:27px !important;
-  padding:0 7px !important;
-  font-size: 18px !important;
-  line-height:27px !important;
-  border-radius:5px !important;
-  white-space:nowrap;
-}
 .guardian-status-unbound { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:58px; height:30px; min-height:30px; margin:0; padding:0 9px; border-radius:6px; font-size: 14px; font-weight:800; line-height:30px; white-space:nowrap; vertical-align:middle; background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
 .low-score { color:#d32626; font-weight:600; }
 .parent-score-list .low-score { color:#d32626 !important; font-weight:800 !important; }
@@ -936,7 +912,7 @@ option[value='請假'] { color:#8a5a00; font-weight:900; }
   font-size:18px !important;
   white-space:nowrap !important;
 }
-.password-management-table .action-buttons .btn,.teacher-account-table .action-buttons .btn,[data-save-bulk-row] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:30px !important; min-height:30px !important; padding:0 7px !important; font-size: 18px !important; font-weight:800 !important; line-height:30px !important; border-radius:6px !important; white-space:nowrap; }
+.teacher-account-table .action-buttons .btn,[data-save-bulk-row] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:30px !important; min-height:30px !important; padding:0 7px !important; font-size: 18px !important; font-weight:800 !important; line-height:30px !important; border-radius:6px !important; white-space:nowrap; }
 .term-roster-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 12px; color:#526477; font-size: 14px; } .term-draft-status { color:#237344; font-weight:700; } .term-roster-wrap { max-height:68vh; overflow:auto; border:1px solid #e2e8ef; border-radius:9px; } .term-bulk-table { min-width:1120px; table-layout:fixed; } .term-bulk-table th,.term-bulk-table td { padding:7px 6px; text-align:center; white-space:nowrap; } .term-bulk-table tbody td { padding-top:4px !important; padding-bottom:4px !important; font-size: 16px !important; } .term-bulk-table th:first-child,.term-bulk-table td:first-child { width:150px; text-align:left; position:sticky; left:0; z-index:2; background:#fff; } .term-bulk-table th:first-child { z-index:3; background:#f1f5f9; } .term-bulk-table tbody td.term-student-name,.term-bulk-table tbody tr:hover td.term-student-name,.term-bulk-table tbody tr:focus-within td.term-student-name { background:#fff !important; background-color:#fff !important; } .term-bulk-table th { position:sticky; top:0; z-index:1; background:#f1f5f9; } .term-bulk-table input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { width:76px; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 8px; text-align:center; border:1px solid #ccd4df; border-radius:8px !important; } .term-bulk-table input[data-term-score],.term-bulk-table input[data-term-class-rank],.term-bulk-table input[data-term-school-rank] { font-size:inherit; } .term-bulk-table .term-student-name { box-sizing:border-box; display:flex; align-items:center !important; gap:6px; height:40px; min-height:40px; padding:4px 6px !important; line-height:1.2 !important; margin:0; color:#23466b; font-weight:400 !important; white-space:nowrap; vertical-align:middle !important; } .term-student-name-text { flex:0 0 auto; font-weight:400 !important; } .term-student-name small { display:inline; color:#8491a0; font-size: 14px; font-weight:500; } .term-completion-mark { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:14px; height:14px; margin:0; padding:0; font-size: 14px; font-weight:900; line-height:1; } .term-completion-mark.is-complete { color:#168447; } .term-completion-mark.is-incomplete { color:#d32626; font-size: 14px; } .term-total-cell,.term-bulk-table tbody tr:hover .term-total-cell,.term-bulk-table tbody tr:focus-within .term-total-cell { font-weight:500; color:#23466b; background:#fff !important; background-color:#fff !important; box-shadow:none !important; filter:none !important; transition:none !important; } .term-bulk-actions { justify-content:flex-end; } .term-bulk-actions .btn { width:auto; min-width:150px; margin:0; }
 @media (max-width:600px) {
   .export-panel-title,.export-select-all span,.export-period-date {
@@ -1569,4 +1545,28 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     grid-column: 1 / -1 !important;
   }
+}
+
+
+/* 公開登入頁、家長頁及教師頁均為獨立版面，不套用系統內頁的 14px／18px 限制。 */
+
+/* 一般系統錯誤畫面屬於系統內頁，僅允許 18px 主要文字及 14px 輔助文字；公開登入頁不套用此 class。 */
+#appRoot.standard-font-screen,
+#appRoot.standard-font-screen * {
+  font-size:18px !important;
+}
+#appRoot.standard-font-screen .system-message,
+#appRoot.standard-font-screen .forgot-password,
+#appRoot.standard-font-screen .footer,
+#appRoot.standard-font-screen .muted {
+  font-size:14px !important;
+}
+
+
+
+/* 登入頁密碼提醒維持獨立樣式，不依賴系統內頁字級限制 class。 */
+#appRoot .login-wrap .forgot-password .login-password-reminder {
+  font-size:14px !important;
+  color:#c62828 !important;
+  font-weight:600 !important;
 }
