@@ -1,0 +1,27 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const migration = fs.readFileSync(
+  path.join(__dirname, "..", "supabase", "migrations", "20261216064500_lock_session_activity_writes.sql"),
+  "utf8"
+);
+
+test("activity RPC locks the matching auth session before writing", () => {
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /from auth\.sessions s[\s\S]*?s\.id = v_session_id[\s\S]*?s\.user_id = v_user_id[\s\S]*?for update/i);
+  assert.match(migration, /if not found then\s+return;\s+end if;/i);
+});
+
+test("activity RPC refuses sessions without an unrevoked refresh token", () => {
+  assert.match(migration, /from auth\.refresh_tokens rt[\s\S]*?rt\.session_id = v_session_id[\s\S]*?rt\.revoked is null[\s\S]*?for share/i);
+});
+
+test("activity timestamps cannot move backwards and revoked sessions cannot be reactivated", () => {
+  assert.match(migration, /greatest\(public\.user_activity\.last_activity_at, excluded\.last_activity_at\)/i);
+  assert.match(migration, /is_active = excluded\.is_active/i);
+  assert.match(migration, /grant execute on function public\.record_session_activity\(boolean, timestamptz\) to authenticated/i);
+  assert.match(migration, /revoke all on function public\.record_session_activity\(boolean, timestamptz\) from anon/i);
+  assert.match(migration, /owner to postgres/i);
+});
