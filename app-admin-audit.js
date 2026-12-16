@@ -262,11 +262,11 @@ function isStudentAllEnrolledSubjectsOnLeave(studentId, className, enrolledSubje
 
   // 使用本次檢閱已建立的索引，避免每位學生重複掃描課堂及出缺席陣列。
   return subjects.every(subject => {
-    const key = String(className || "") + "\\u0000" + String(subject || "").trim();
+    const key = String(className || "") + "\u0000" + String(subject || "").trim();
     const sessionIds = sessionsByClassSubject.get(key) || [];
     if (!sessionIds.length) return false;
     return sessionIds.every(sessionId =>
-      attendanceByStudentSession.get(String(studentId) + "\\u0000" + String(sessionId)) === "leave"
+      attendanceByStudentSession.get(String(studentId) + "\u0000" + String(sessionId)) === "leave"
     );
   });
 }
@@ -420,7 +420,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         (weeklyDataResult.data || []).forEach(session => {
           (session.attendance_records || []).forEach(record => {
             cachedAttendanceByStudentSession.set(
-              String(record.student_id) + "\\u0000" + String(session.id),
+              String(record.student_id) + "\u0000" + String(session.id),
               record.attendance_status
             );
           });
@@ -440,7 +440,7 @@ async function renderStudentReviewRecords(selectedExamId) {
       // 班級篩選完全在前端執行，不再因切換班級重新向資料庫查詢。
       const sessionsByClassSubject = new Map();
       weeklySessions.forEach(session => {
-        const key = String(session.class_name || "") + "\\u0000" + String(session.subject || "").trim();
+        const key = String(session.class_name || "") + "\u0000" + String(session.subject || "").trim();
         if (!sessionsByClassSubject.has(key)) sessionsByClassSubject.set(key, []);
         sessionsByClassSubject.get(key).push(String(session.id));
       });
