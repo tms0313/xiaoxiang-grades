@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { logoutAuditSession } = require('./helpers/audit-session-cleanup.cjs');
+
+test.afterEach(async ({ page }) => {
+  await logoutAuditSession(page);
+});
 const fs = require('fs');
 
 const ALLOWED_FONT_SIZES = new Set(['14px', '16px', '18px', '20px', '24px']);

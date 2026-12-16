@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { logoutAuditSession } = require('./helpers/audit-session-cleanup.cjs');
 
 const ROLES = [
   { role: 'parent', email: process.env.FONT_AUDIT_PARENT_EMAIL, password: process.env.FONT_AUDIT_PARENT_PASSWORD, render: 'renderParentDashboard' },
@@ -111,7 +112,11 @@ test('teacher and parent dashboard REST request baselines', async ({ browser }) 
 
       results.push({ role: item.role, initial, repeatRender: repeat });
     } finally {
-      await context.close();
+      try {
+        await logoutAuditSession(page);
+      } finally {
+        await context.close();
+      }
     }
   }
 

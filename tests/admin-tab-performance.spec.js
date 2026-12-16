@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { logoutAuditSession } = require('./helpers/audit-session-cleanup.cjs');
+
+test.afterEach(async ({ page }) => {
+  await logoutAuditSession(page);
+});
 const fs = require('fs');
 const { performance } = require('node:perf_hooks');
 
@@ -264,7 +269,11 @@ test('three independent admin login and login-log load samples', async ({ browse
         loginLogRequests
       });
     } finally {
-      await context.close();
+      try {
+        await logoutAuditSession(page);
+      } finally {
+        await context.close();
+      }
     }
   }
 
