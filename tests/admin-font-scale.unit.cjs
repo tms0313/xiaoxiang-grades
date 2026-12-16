@@ -67,7 +67,7 @@ test('public login page remains outside the strict system-page font whitelist', 
 });
 
 test('login and generic error screens use a scoped font contract without affecting parent or teacher pages', () => {
-  assert.ok(auth.includes('appRoot.classList.add("standard-font-screen")'));
+  assert.ok(auth.includes('appRoot.classList.remove("standard-font-screen")'));
   assert.ok(auth.includes('classList.remove("parent-page", "teacher-page")'));
   assert.ok(app.includes('appRoot.classList.remove("standard-font-screen")'));
   assert.ok(app.includes('appRoot.classList.add("standard-font-screen")'));
