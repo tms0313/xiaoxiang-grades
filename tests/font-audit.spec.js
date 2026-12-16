@@ -392,9 +392,11 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
   const controlFontSizeViolations = controlRows.filter(row => {
     const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
-    return Boolean(allowedSizes && !allowedSizes.has(row.fontSize)) ||
+    return Boolean(allowedSizes && (
+      !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
-      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
+      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize))
+    ));
   });
   const controlViolations = controlHeightViolations;
   const controlReport = {
@@ -431,10 +433,9 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     fontSizes: Object.fromEntries(Object.entries(grouped).map(([size, value]) => [size, value.count])),
     pages: summary.pages, pageErrors
   }, null, 2));
-  const fontSizeViolations = allRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
-    return Boolean(allowedSizes && !allowedSizes.has(row.fontSize));
-  });
+  const fontSizeViolations = allRows.filter(row =>
+    row.role === 'admin' && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
+  );
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
