@@ -7,6 +7,10 @@ const migration = fs.readFileSync(
   path.join(__dirname, "..", "supabase", "migrations", "20261216113602_fix_boolean_refresh_token_session_validation.sql"),
   "utf8"
 );
+const checkedMigration = fs.readFileSync(
+  path.join(__dirname, "..", "supabase", "migrations", "20261217090000_add_checked_session_activity_rpc.sql"),
+  "utf8"
+);
 const accessMigration = fs.readFileSync(
   path.join(__dirname, "..", "supabase", "migrations", "20261216064500_lock_session_activity_writes.sql"),
   "utf8"
@@ -28,4 +32,14 @@ test("activity timestamps cannot move backwards and revoked sessions cannot be r
   assert.match(accessMigration, /alter function public\.record_session_activity\(boolean, timestamptz\) owner to postgres/i);
   assert.match(accessMigration, /grant execute on function public\.record_session_activity\(boolean, timestamptz\) to authenticated/i);
   assert.match(accessMigration, /revoke all on function public\.record_session_activity\(boolean, timestamptz\) from anon/i);
+});
+
+test("checked activity RPC returns true only after a successful upsert", () => {
+  assert.match(checkedMigration, /record_session_activity_checked/i);
+  assert.match(checkedMigration, /returns boolean/i);
+  assert.match(checkedMigration, /if not found then\\s+return false;\\s+end if;/i);
+  assert.match(checkedMigration, /get diagnostics v_rows = row_count/i);
+  assert.match(checkedMigration, /return v_rows = 1/i);
+  assert.match(checkedMigration, /revoke all on function public\\.record_session_activity_checked/i);
+  assert.match(checkedMigration, /grant execute on function public\\.record_session_activity_checked\\(boolean, timestamptz\\) to authenticated/i);
 });
