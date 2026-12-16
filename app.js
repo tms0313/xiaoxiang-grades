@@ -309,6 +309,7 @@ async function renderDashboard() {
     }
   } catch (error) {
     if (requestId !== dashboardRenderRequestId) return;
+    document.body.classList.remove("parent-page", "teacher-page");
     appRoot.classList.add("standard-font-screen");
     appRoot.innerHTML =
       "<div class='dashboard'><h2>系統資料載入失敗</h2>" +
