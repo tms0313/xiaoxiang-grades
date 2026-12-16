@@ -57,3 +57,8 @@ test('admin mobile typography explicitly keeps only 18px content and 14px annota
   assert.ok(mobile.includes('#appRoot .admin-topbar'));
   assert.ok(mobile.includes('#appRoot .admin-footer'));
 });
+
+test('public login page uses only 18px content and 14px supporting text', () => {
+  assert.match(css, /\\.login-page,\\s*\\.login-page \\*\\s*\\{\\s*font-size:18px !important;/);
+  assert.match(css, /\\.login-page \\.subtitle,\\s*\\.login-page #message,\\s*\\.login-page footer\\s*\\{\\s*font-size:14px !important;/);
+});
