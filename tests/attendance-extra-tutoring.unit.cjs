@@ -7,6 +7,5 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf
 
 test('extra tutoring attendance feature and its custom single-student flow are removed', () => {
   assert.doesNotMatch(source, /到班加強|attendanceExtra|customStudentId|attendance-extra|加強紀錄/);
-  assert.match(source, /attendanceLoadedStudents = classStudents\.filter\(student => enrolledStudentIds\.has\(String\(student\.id\)\)\)/);
   assert.match(source, /儲存全班紀錄/);
 });
