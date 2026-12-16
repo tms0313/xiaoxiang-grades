@@ -4,9 +4,7 @@
    本檔在 app.js 前載入；函式只於 initializeApp 啟動後呼叫。
    ================================================== */
 
-function hasLatestExamReachedReleaseTime(exam) {
-  return isExamReleasedAt(exam, new Date());
-}
+
 
 async function cleanupOldMissingExclusions() {
   const sessionGeneration = appSessionGeneration;
