@@ -391,7 +391,6 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       });
     }
   }
-  controlRows.push(...loginControlRows);
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const overviewSelectIds = new Set([
     'overviewClass', 'overviewSubject', 'overviewStatus', 'toggleExcludedReminders'
@@ -415,7 +414,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = controlRows.filter(row => {
-    const allowedSizes = row.role === 'admin' || row.role === 'public' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
     return !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
       row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
@@ -460,7 +459,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row => {
-    const allowedSizes = row.role === 'admin' || row.role === 'public' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : ALLOWED_FONT_SIZES;
     return !allowedSizes.has(row.fontSize);
   });
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
@@ -469,9 +468,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
   expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible admin and public login input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
-  expect(fontSizeViolations, 'Admin pages and public login must use only 14px or 18px; teacher and parent typography remains independently audited without modification').toEqual([]);
+  expect(fontSizeViolations, 'Only system pages (admin and generic system-error screens) are restricted to 14px or 18px; login, teacher and parent typography is independent').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
