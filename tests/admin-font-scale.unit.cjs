@@ -67,10 +67,10 @@ test('public login page uses only 18px content and 14px supporting text', () => 
 });
 
 test('login and generic error screens use a scoped font contract without affecting parent or teacher pages', () => {
-  assert.match(auth, /appRoot\\.classList\\.add\\("standard-font-screen"\\)/);
-  assert.match(auth, /classList\\.remove\\("parent-page", "teacher-page"\\)/);
-  assert.match(app, /appRoot\\.classList\\.remove\\("standard-font-screen"\\)/);
-  assert.match(app, /appRoot\\.classList\\.add\\("standard-font-screen"\\)/);
-  assert.match(css, /#appRoot\\.standard-font-screen[\\s\\S]*?font-size:18px !important;/);
-  assert.match(css, /#appRoot\\.standard-font-screen \\.system-message[\\s\\S]*?font-size:14px !important;/);
+  assert.ok(auth.includes('appRoot.classList.add("standard-font-screen")'));
+  assert.ok(auth.includes('classList.remove("parent-page", "teacher-page")'));
+  assert.ok(app.includes('appRoot.classList.remove("standard-font-screen")'));
+  assert.ok(app.includes('appRoot.classList.add("standard-font-screen")'));
+  assert.ok(css.includes('#appRoot.standard-font-screen,\\n#appRoot.standard-font-screen * {\\n  font-size:18px !important;'));
+  assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\\n#appRoot.standard-font-screen .forgot-password,\\n#appRoot.standard-font-screen .footer,\\n#appRoot.standard-font-screen .muted {\\n  font-size:14px !important;'));
 });
