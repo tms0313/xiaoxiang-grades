@@ -59,6 +59,7 @@ test('admin mobile typography explicitly keeps only 18px content and 14px annota
 });
 
 test('public login page uses only 18px content and 14px supporting text', () => {
-  assert.match(css, /\\.login-page,\\s*\\.login-page \\*\\s*\\{\\s*font-size:18px !important;/);
-  assert.match(css, /\\.login-page \\.subtitle,\\s*\\.login-page #message,\\s*\\.login-page footer\\s*\\{\\s*font-size:14px !important;/);
+  assert.ok(css.includes('.login-page,\\n.login-page * {\\n  font-size:18px !important;'));
+  assert.ok(css.includes('.login-page .subtitle,\\n.login-page #message,\\n.login-page footer {\\n  font-size:14px !important;'));
+  assert.doesNotMatch(css, /#clearLoginLogsButton/);
 });
