@@ -199,6 +199,8 @@ async function loadCurrentProfile() {
   if (["teacher", "parent"].includes(currentProfile.role) && currentUser.app_metadata && currentUser.app_metadata.must_change_password === true) {
     const trackingReady = await startActivityTracking();
     if (!trackingReady) {
+      // 缺少可信的本機登入時間時，startActivityTracking 已自行執行逾時登出／重試流程。
+      if (!currentUser || idleLogoutPending) return;
       await signOutAfterProfileAccessFailure("無法確認登入活動紀錄，為保障帳號安全，系統已停止進入。請確認網路後重新登入。");
       return;
     }
@@ -216,6 +218,8 @@ async function loadCurrentProfile() {
   const trackingReady = await startActivityTracking();
   if (!trackingReady) {
     if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
+    // 缺少可信的本機登入時間時，保留逾時登出模組的鎖頁與重試機制。
+    if (!currentUser || idleLogoutPending) return;
     await signOutAfterProfileAccessFailure("無法確認登入活動紀錄，為保障帳號安全，系統已停止進入。請確認網路後重新登入。");
     return;
   }
