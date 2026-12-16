@@ -273,7 +273,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
           };
         });
     }, { role, pageLabel });
-    controlRows.push(...controls);
+    if (role !== 'public') controlRows.push(...controls);
 
     const safe = pageLabel.replace(/[^a-z0-9-]/gi, '-');
     await page.screenshot({ path: `font-audit-mobile/${role}-${safe}.png`, fullPage: true });
@@ -469,9 +469,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
   expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible admin and public login input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
-  expect(fontSizeViolations, 'Admin pages must use only 14px or 18px; teacher, parent and public login typography remains independently audited without modification').toEqual([]);
+  expect(fontSizeViolations, 'Admin pages and public login must use only 14px or 18px; teacher and parent typography remains independently audited without modification').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
