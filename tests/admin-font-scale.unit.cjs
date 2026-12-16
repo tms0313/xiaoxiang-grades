@@ -62,7 +62,7 @@ test('admin mobile typography explicitly keeps only 18px content and 14px annota
 
 test('public login page remains outside the strict system-page font whitelist', () => {
   assert.ok(auth.includes('appRoot.classList.remove("standard-font-screen")'));
-  assert.doesNotMatch(css, /\\.login-page,\\s*\\n\\.login-page \\* \\{\\s*font-size:18px !important;/);
+  assert.doesNotMatch(css, /\.login-page\s*,\s*\.login-page \*/);
   assert.doesNotMatch(css, /#clearLoginLogsButton/);
 });
 
