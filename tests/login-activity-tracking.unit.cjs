@@ -94,7 +94,7 @@ test("idle logout revokes only the current Supabase session", () => {
    assert.match(activity, /idleLogoutPending = true/);
   assert.match(activity, /系統正在撤銷本裝置的登入狀態/);
  assert.match(activity, /handleLogout\(\{ scope: "local", preserveActivityOnFailure: true \}\)/);
-  assert.match(auth, /const signOutOptions = options && options\.scope \? \{ scope: options\.scope \} : undefined/);
+  assert.match(auth, /const signOutOptions = \{ scope: options && options\.scope \? options\.scope : "local" \}/);
   assert.match(auth, /db\.auth\.signOut\(signOutOptions\)/);
 });
 
