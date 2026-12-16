@@ -17,7 +17,8 @@ function isAutomatedAuditSession() {
 let pendingLoginEventUserId = "";
 
 function loginPage() {
-  document.body.classList.remove("parent-page");
+  document.body.classList.remove("parent-page", "teacher-page");
+  appRoot.classList.add("standard-font-screen");
   appRoot.innerHTML =
     "<div class='login-wrap'>" +
       "<div class='login-card'>" +
