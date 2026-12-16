@@ -43,7 +43,7 @@ test("login event inserts the captured user id, not mutable global session state
 
 test("first-login password completion can finish the pending login record", () => {
   const load = section("async function loadCurrentProfile()", "async function recordSuccessfulLogin(");
-  const save = section("async function saveTeacherFirstLoginPassword(event)", "async function changeOwnPassword()");
+  const save = section("async function saveTeacherFirstLoginPassword(event)", "async function initializeApp()");
   assert.match(load, /must_change_password === true\) \{\s*startActivityTracking\(\);\s*renderFirstLoginPasswordChange\(\);\s*return;/);
   assert.match(save, /await loadCurrentProfile\(\);/);
 });
