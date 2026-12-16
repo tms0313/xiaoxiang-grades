@@ -36,7 +36,7 @@ function loginPage() {
         "</form>" +
         "<div class='forgot-password'>" +
           "<strong>忘記密碼了嗎？</strong><br>" +
-          "請聯絡小象文教機構管理員索取臨時密碼。<br>" +
+          "請聯繫管理員索取臨時密碼。<br>" +
           "<span class='login-password-reminder'>登入後，請記得修改密碼。</span>" +
         "</div>" +
       "</div>" +
