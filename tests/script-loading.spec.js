@@ -135,8 +135,8 @@ test('all local application scripts are versioned, present and loaded in depende
   }));
 
 
-  expect(authSource).not.toMatch(/async function changeOwnPassword\\(/);
-  expect(adminDataSource).not.toMatch(/function hasLatestExamReachedReleaseTime\\(/);
+  expect(authSource).not.toMatch(/async function changeOwnPassword\(/);
+  expect(adminDataSource).not.toMatch(/function hasLatestExamReachedReleaseTime\(/);
   expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
   expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
   expect(bulkScoreEntrySource).toMatch(/function initializeWeeklyScoreEntryPanels\(\)/);
