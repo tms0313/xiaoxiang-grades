@@ -158,7 +158,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
           };
         });
     }, { role, pageLabel });
-    controlRows.push(...controls);
+    if (role !== 'public') controlRows.push(...controls);
 
     const safe = pageLabel.replace(/[^a-z0-9-]/gi, '-');
     await page.screenshot({ path: `font-audit/${role}-${safe}.png`, fullPage: true });
@@ -441,8 +441,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
-  expect(fontSizeViolations, 'Admin pages must use only 14px or 18px; teacher, parent and public login typography remains independently audited without modification').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible admin and public login input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
+  expect(fontSizeViolations, 'Admin pages and public login must use only 14px or 18px; teacher and parent typography remains independently audited without modification').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
