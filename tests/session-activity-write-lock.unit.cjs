@@ -7,6 +7,10 @@ const migration = fs.readFileSync(
   path.join(__dirname, "..", "supabase", "migrations", "20261216113602_fix_boolean_refresh_token_session_validation.sql"),
   "utf8"
 );
+const accessMigration = fs.readFileSync(
+  path.join(__dirname, "..", "supabase", "migrations", "20261216064500_lock_session_activity_writes.sql"),
+  "utf8"
+);
 
 test("activity RPC locks the matching auth session before writing", () => {
   assert.match(migration, /security definer/i);
@@ -23,5 +27,5 @@ test("activity timestamps cannot move backwards and revoked sessions cannot be r
   assert.match(migration, /is_active = excluded\.is_active/i);
   assert.match(migration, /grant execute on function public\.record_session_activity\(boolean, timestamptz\) to authenticated/i);
   assert.match(migration, /revoke all on function public\.record_session_activity\(boolean, timestamptz\) from anon/i);
-  assert.match(migration, /owner to postgres/i);
+  assert.match(accessMigration, /owner to postgres/i);
 });
