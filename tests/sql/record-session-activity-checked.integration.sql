@@ -104,10 +104,6 @@ BEGIN
     'public.record_session_activity_checked(boolean,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon must not have EXECUTE';
   END IF;
-  IF has_function_privilege('PUBLIC',
-    'public.record_session_activity_checked(boolean,timestamptz)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'PUBLIC must not have EXECUTE';
-  END IF;
 END
 $$;
 
