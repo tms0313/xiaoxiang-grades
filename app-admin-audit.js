@@ -233,6 +233,7 @@ const studentReviewSortedStudentsCache = new WeakMap();
 // 固定免家長檢閱名單：班級與姓名必須同時相符，避免同名學生誤套用。
 const AUTO_COMPLETED_REVIEW_STUDENTS = new Set([
   "國一班|林佳璇",
+  "國一班|范芷玹",
   "國二班|楊子逸",
   "國二班|陳楀橖",
   "國二班|王婷瑜",
