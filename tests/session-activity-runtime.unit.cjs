@@ -10,6 +10,7 @@ function createHarness(rpcResult, auditMode = false) {
   const storage = new Map();
   const listeners = [];
   const intervals = [];
+  const timeouts = [];
   let rpcCalls = 0;
   const now = 1800000000000;
   const context = {
@@ -34,8 +35,8 @@ function createHarness(rpcResult, auditMode = false) {
     },
     setInterval(fn, ms) { intervals.push({ fn, ms }); return intervals.length; },
     clearInterval() {},
-    setTimeout() { return 1; },
-    clearTimeout() {},
+    setTimeout(fn, ms) { timeouts.push({ fn, ms }); return timeouts.length; },
+    clearTimeout(id) { if (timeouts[id - 1]) timeouts[id - 1].cleared = true; },
     alert() {},
     isAutomatedAuditSession() { return auditMode; }
   };
@@ -51,6 +52,7 @@ function createHarness(rpcResult, auditMode = false) {
     context,
     listeners,
     intervals,
+    timeouts,
     get rpcCalls() { return rpcCalls; }
   };
 }
@@ -89,4 +91,32 @@ test("automated audit mode intentionally skips the production activity RPC", asy
   assert.equal(h.rpcCalls, 0);
   assert.ok(h.listeners.includes("pointerdown"));
   assert.equal(h.intervals.length, 1);
+});
+
+
+test("activity tracking fails closed when the initial RPC exceeds the timeout", async () => {
+  const h = createHarness(() => new Promise(() => {}));
+  const pending = vm.runInContext("startActivityTracking()", h.context);
+  assert.equal(h.timeouts.length, 1);
+  assert.equal(h.timeouts[0].ms, 15000);
+  h.timeouts[0].fn();
+  const ready = await pending;
+  assert.equal(ready, false);
+  assert.equal(h.listeners.length, 0);
+  assert.equal(h.intervals.length, 0);
+});
+
+test("activity tracking does not attach listeners after the session changes during RPC", async () => {
+  let finishRpc;
+  const h = createHarness(() => new Promise(resolve => { finishRpc = resolve; }));
+  const pending = vm.runInContext("startActivityTracking()", h.context);
+  vm.runInContext(
+    'appSessionGeneration = 2; currentUser = { id: "different-user" }; currentActivitySessionId = "different-session";',
+    h.context
+  );
+  finishRpc({ data: true, error: null });
+  const ready = await pending;
+  assert.equal(ready, false);
+  assert.equal(h.listeners.length, 0);
+  assert.equal(h.intervals.length, 0);
 });
