@@ -284,7 +284,7 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 }
 
 
-/* 週成績總覽：分數靠左，等級固定對齊「狀態」欄位 */
+/* 週成績總覽：明確分隔分數與等級，等級固定對齊「狀態」欄位 */
 #appRoot .overview-score-result {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
@@ -292,11 +292,17 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
   width: 100%;
   white-space: nowrap;
 }
+#appRoot .overview-score-result .overview-score-value {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+}
 #appRoot .overview-score-result .overview-grade-slot {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   min-width: 0;
+  white-space: nowrap;
 }
 #appRoot .overview-score-result .overview-grade-slot .grade-tag {
   margin: 0;
