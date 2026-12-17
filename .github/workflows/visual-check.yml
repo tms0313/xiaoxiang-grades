@@ -39,6 +39,7 @@ jobs:
           node --check app-admin-dashboard.js
           node --check tests/admin-weekly-review-tab-order.unit.cjs
           node --check app-auth.js
+          node --check app-activity.js
           node --check app-admin-data.js
           node --check tests/excluded-reminder-retention.unit.cjs
           node --check app-utils.js
