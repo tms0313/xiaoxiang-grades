@@ -648,7 +648,7 @@ function buildOverviewRow(score, student, exam, showExamRange) {
       "<td>" + escapeHtml(student.full_name) + "</td>" +
       "<td>" + escapeHtml(score.subject) + "</td>" +
       "<td>" + escapeHtml(score.scope || "—") + "</td>" +
-      "<td>" + resultText + "</td>" +
+      "<td><div class='overview-score-result'>" + resultText + "</div></td>" +
       "<td class='action-cell'>" +
         "<div class='action-buttons'>" +
           "<button class='btn btn-small' data-edit-score='" + escapeHtml(score.id) + "'>修改</button>" +
