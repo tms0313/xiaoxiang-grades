@@ -97,13 +97,13 @@ $$;
 CREATE FUNCTION public.assert_test_true(value boolean)
 RETURNS void
 LANGUAGE plpgsql
-AS $
+AS $test$
 BEGIN
   IF value IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'authenticated role RPC invocation did not return true';
   END IF;
 END
-$;
+$test$;
 
 INSERT INTO auth.sessions(id, user_id)
 VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', '11111111-1111-4111-8111-111111111111');
