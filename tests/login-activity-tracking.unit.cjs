@@ -29,7 +29,7 @@ test("protected pages require a positive database activity-write acknowledgement
 test("idle timeout follows the latest real activity and observes other tabs", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
-  assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
+  assert.ok(activity.includes("readStoredSessionStart(trackingSessionId)"));
   assert.ok(activity.includes("const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId)"));
   assert.ok(activity.includes("if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt"));
   assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
@@ -111,7 +111,7 @@ test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /function shouldRecordActivitySession\(\)[\s\S]*?return typeof isAutomatedAuditSession !== "function" \|\| !isAutomatedAuditSession\(\)/);
   assert.ok(activity.includes("async function recordCurrentSessionActivity(isActive, activityTimestamp)")); assert.ok(activity.includes("result.data !== true"));
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
-  assert.ok(activity.includes("async function startActivityTracking()")); assert.ok(activity.includes("await recordCurrentSessionActivity(true, lastUserActivityAt)")); assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
+  assert.ok(activity.includes("async function startActivityTracking()")); assert.ok(activity.includes("recordCurrentSessionActivity(true, lastUserActivityAt)")); assert.ok(activity.includes("Promise.race([")); assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
 
 
