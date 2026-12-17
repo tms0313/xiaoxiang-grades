@@ -198,6 +198,11 @@ async function loadCurrentProfile() {
 
   if (["teacher", "parent"].includes(currentProfile.role) && currentUser.app_metadata && currentUser.app_metadata.must_change_password === true) {
     const trackingReady = await startActivityTracking();
+    if (
+      sessionGeneration !== appSessionGeneration ||
+      !currentUser ||
+      String(currentUser.id) !== String(profileUserId)
+    ) return;
     if (!trackingReady) {
       // 缺少可信的本機登入時間時，startActivityTracking 已自行執行逾時登出／重試流程。
       if (!currentUser || idleLogoutPending) return;
@@ -216,6 +221,11 @@ async function loadCurrentProfile() {
 
   // 進入任何角色的受保護頁面前，先確認資料庫已建立此 Session 的活動紀錄。
   const trackingReady = await startActivityTracking();
+    if (
+      sessionGeneration !== appSessionGeneration ||
+      !currentUser ||
+      String(currentUser.id) !== String(profileUserId)
+    ) return;
   if (!trackingReady) {
     if (pendingLoginEventUserId === String(profileUserId)) pendingLoginEventUserId = "";
     // 缺少可信的本機登入時間時，保留逾時登出模組的鎖頁與重試機制。
