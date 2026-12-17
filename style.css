@@ -282,3 +282,18 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
     font-size: 16px !important;
   }
 }
+
+
+/* 週成績總覽：分數與等級並排，避免窄欄位換行 */
+#appRoot .overview-score-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  white-space: nowrap;
+}
+#appRoot .overview-score-result .grade-tag {
+  flex: 0 0 auto;
+  margin: 0;
+}
