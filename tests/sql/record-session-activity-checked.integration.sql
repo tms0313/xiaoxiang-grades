@@ -93,6 +93,41 @@ BEGIN
 END
 $$;
 
+-- Exercise the RPC as the actual authenticated database role.
+CREATE FUNCTION public.assert_test_true(value boolean)
+RETURNS void
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF value IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'authenticated role RPC invocation did not return true';
+  END IF;
+END
+$;
+
+INSERT INTO auth.sessions(id, user_id)
+VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', '11111111-1111-4111-8111-111111111111');
+INSERT INTO auth.refresh_tokens(session_id, revoked)
+VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false);
+
+SET ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claim.sub',
+  '11111111-1111-4111-8111-111111111111',
+  false
+);
+SELECT set_config(
+  'request.jwt.claims',
+  '{"sub":"11111111-1111-4111-8111-111111111111","session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"}',
+  false
+);
+SELECT public.assert_test_true(
+  public.record_session_activity_checked(true, clock_timestamp())
+);
+RESET ROLE;
+
+DROP FUNCTION public.assert_test_true(boolean);
+
 -- Verify grants: authenticated can execute; anon and PUBLIC cannot.
 DO $$
 BEGIN
