@@ -1,5 +1,13 @@
 -- Disposable PostgreSQL integration test for role-based idle session enforcement.
 \set ON_ERROR_STOP on
+
+-- The preceding integration script uses the same disposable database; reset its fixtures.
+DROP SCHEMA IF EXISTS auth CASCADE;
+DROP TABLE IF EXISTS public.user_activity CASCADE;
+DROP TABLE IF EXISTS public.profiles CASCADE;
+DROP TABLE IF EXISTS public.login_events CASCADE;
+DROP FUNCTION IF EXISTS public.enforce_role_idle_session_timeouts() CASCADE;
+
 CREATE SCHEMA auth;
 CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid NOT NULL);
 CREATE TABLE auth.refresh_tokens(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,session_id uuid NOT NULL,revoked boolean);
