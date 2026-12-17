@@ -1,6 +1,6 @@
 -- Integration test for the exact production idle-session enforcement function.
 -- Runs only in the disposable PostgreSQL 17 GitHub Actions service.
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 DROP SCHEMA IF EXISTS auth CASCADE;
 DROP TABLE IF EXISTS public.user_activity CASCADE;
@@ -35,7 +35,7 @@ CREATE TABLE public.login_events (
 );
 
 -- Load the same function definition currently deployed in production.
-\\ir fixtures/enforce-role-idle-session-timeouts.sql
+\ir fixtures/enforce-role-idle-session-timeouts.sql
 
 INSERT INTO public.profiles(id, role) VALUES
 ('10000000-0000-4000-8000-000000000001', 'parent'),
