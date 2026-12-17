@@ -1592,3 +1592,16 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing,
 body.teacher-page .teacher-bottom-nav .parent-action-btn {
   font-weight: 600 !important;
 }
+
+/* 教師成績查詢頁字級規範：主要文字固定 18px，輔助資訊固定 14px。
+   僅作用於教師頁，涵蓋標題、成績、等級、篩選控制項及手機版。 */
+body.teacher-page #appRoot *,
+body.teacher-page .teacher-bottom-nav * {
+  font-size:18px !important;
+}
+body.teacher-page #appRoot small,
+body.teacher-page #appRoot .muted,
+body.teacher-page #appRoot .footer,
+body.teacher-page .teacher-bottom-nav small {
+  font-size:14px !important;
+}
