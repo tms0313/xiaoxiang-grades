@@ -12,7 +12,8 @@ const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflow
 const marker = '/* 管理端字級規範：一般內容固定 18px';
 const start = css.indexOf(marker);
 assert.ok(start >= 0, 'admin typography contract must exist');
-const contract = css.slice(start);
+const nextSection = css.indexOf('\n\n/*', start + marker.length);
+const contract = css.slice(start, nextSection >= 0 ? nextSection : undefined);
 
 test('admin typography uses 18px by default within the admin dashboard only', () => {
   assert.ok(contract.includes('#appRoot .admin-dashboard,'));
