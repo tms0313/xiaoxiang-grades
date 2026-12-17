@@ -37,7 +37,7 @@ test("activity timestamps cannot move backwards and revoked sessions cannot be r
 test("checked activity RPC returns true only after a successful upsert", () => {
   assert.match(checkedMigration, /record_session_activity_checked/i);
   assert.match(checkedMigration, /returns boolean/i);
-  assert.ok(checkedMigration.includes("IF NOT FOUND THEN\\n    RETURN false;\\n  END IF;"));
+  assert.match(checkedMigration, /IF NOT FOUND THEN\\s+RETURN false;\\s+END IF;/i);
   assert.match(checkedMigration, /get diagnostics v_rows = row_count/i);
   assert.match(checkedMigration, /return v_rows = 1/i);
   assert.ok(checkedMigration.toLowerCase().includes("revoke all on function public.record_session_activity_checked"));
