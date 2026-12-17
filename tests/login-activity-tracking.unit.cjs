@@ -20,8 +20,8 @@ test("activity is tracked per Supabase session rather than only per user", () =>
 
 test("protected pages require a positive database activity-write acknowledgement", () => {
   assert.ok(activity.includes('db.rpc("record_session_activity_checked"'));
-  assert.match(activity, /result\\.data !== true/);
-  assert.match(activity, /if \\(!activityRecorded\\) return false/);
+  assert.ok(activity.includes("result.data !== true"));
+  assert.ok(activity.includes("if (!activityRecorded) return false;"));
   assert.ok(auth.includes("if (!trackingReady) {")); assert.ok(auth.includes("signOutAfterProfileAccessFailure"));
   assert.match(auth, /無法確認登入活動紀錄/);
 });
