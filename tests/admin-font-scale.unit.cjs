@@ -75,3 +75,9 @@ test('login and generic error screens use a scoped font contract without affecti
   assert.ok(css.includes('#appRoot.standard-font-screen,\n#appRoot.standard-font-screen * {\n  font-size:18px !important;'));
   assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\n#appRoot.standard-font-screen .forgot-password,\n#appRoot.standard-font-screen .footer,\n#appRoot.standard-font-screen .muted {\n  font-size:14px !important;'));
 });
+
+test('teacher grade query uses only 18px content and 14px auxiliary text', () => {
+  assert.match(css, /body\\.teacher-page #appRoot \\*,\\s*body\\.teacher-page \\.teacher-bottom-nav \\*[\\s\\S]*?font-size:18px !important;/);
+  assert.match(css, /body\\.teacher-page #appRoot small,[\\s\\S]*?font-size:14px !important;/);
+  assert.match(css, /body\\.teacher-page #appRoot strong[\\s\\S]*?font-weight: 600 !important;/);
+});
