@@ -8,6 +8,7 @@ const fs = require('fs');
 
 const ALLOWED_FONT_SIZES = new Set(['14px', '16px', '18px', '20px', '24px']);
 const ADMIN_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
+const TEACHER_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
@@ -391,7 +392,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
   const controlFontSizeViolations = controlRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
+    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : row.role === 'teacher' ? TEACHER_ALLOWED_FONT_SIZES : null;
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
@@ -434,15 +435,16 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row =>
-    row.role === 'admin' && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
+    (row.role === 'admin' && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)) ||
+    (row.role === 'teacher' && !TEACHER_ALLOWED_FONT_SIZES.has(row.fontSize))
   );
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
-  expect(fontSizeViolations, 'Only system pages (admin and generic system-error screens) are restricted to 14px or 18px; login, teacher and parent typography is independent').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible admin and teacher input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
+  expect(fontSizeViolations, 'Admin and teacher pages are restricted to 14px or 18px; public login and parent typography remain independent').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);

@@ -12,7 +12,8 @@ const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflow
 const marker = '/* 管理端字級規範：一般內容固定 18px';
 const start = css.indexOf(marker);
 assert.ok(start >= 0, 'admin typography contract must exist');
-const contract = css.slice(start);
+const nextSection = css.indexOf('\n\n/* 手機版週成績總覽篩選列', start + marker.length);
+const contract = css.slice(start, nextSection >= 0 ? nextSection : undefined);
 
 test('admin typography uses 18px by default within the admin dashboard only', () => {
   assert.ok(contract.includes('#appRoot .admin-dashboard,'));
@@ -73,4 +74,10 @@ test('login and generic error screens use a scoped font contract without affecti
   assert.ok(app.includes('appRoot.classList.add("standard-font-screen")'));
   assert.ok(css.includes('#appRoot.standard-font-screen,\n#appRoot.standard-font-screen * {\n  font-size:18px !important;'));
   assert.ok(css.includes('#appRoot.standard-font-screen .system-message,\n#appRoot.standard-font-screen .forgot-password,\n#appRoot.standard-font-screen .footer,\n#appRoot.standard-font-screen .muted {\n  font-size:14px !important;'));
+});
+
+test('teacher grade query uses only 18px content and 14px auxiliary text', () => {
+  assert.match(css, /body\.teacher-page #appRoot \*,\s*body\.teacher-page \.teacher-bottom-nav \*[\s\S]*?font-size:18px !important;/);
+  assert.match(css, /body\.teacher-page #appRoot small,[\s\S]*?font-size:14px !important;/);
+  assert.match(css, /body\.teacher-page #appRoot strong[\s\S]*?font-weight: 600 !important;/);
 });
