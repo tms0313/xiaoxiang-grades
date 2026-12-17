@@ -16,6 +16,7 @@ const SESSION_START_STORAGE_PREFIX = "xiaoxiang:session-start:";
 const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
 const ACTIVITY_WRITE_THROTTLE_MS = 10000;
 const ACTIVITY_CHECK_INTERVAL_MS = 15000;
+const SESSION_ACTIVITY_WRITE_TIMEOUT_MS = 15000;
 
 function shouldRecordActivitySession() {
   return typeof isAutomatedAuditSession !== "function" || !isAutomatedAuditSession();
@@ -180,8 +181,11 @@ async function startActivityTracking() {
   }
   if (!currentActivitySessionId || !currentUser || !currentUser.id) return false;
 
+  const trackingSessionId = currentActivitySessionId;
+  const trackingUserId = String(currentUser.id);
+  const trackingGeneration = typeof appSessionGeneration === "number" ? appSessionGeneration : null;
   const now = Date.now();
-  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  const sessionStartedAt = readStoredSessionStart(trackingSessionId);
   if (!sessionStartedAt) {
     // 還原舊 Session 若沒有可信的本機登入時間，不可把現在當成新登入時間。
     idleLogoutTriggered = true;
@@ -189,16 +193,33 @@ async function startActivityTracking() {
     await enforceIdleLogout();
     return false;
   }
-  const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
+  const storedActivityAt = readStoredActivityTime(trackingSessionId);
   lastUserActivityAt = storedActivityAt || sessionStartedAt;
-  if (!storedActivityAt) saveStoredActivityTime(currentActivitySessionId, lastUserActivityAt);
+  if (!storedActivityAt) saveStoredActivityTime(trackingSessionId, lastUserActivityAt);
   lastActivityWriteAt = 0;
   idleLogoutTriggered = false;
   checkIdleTimeout();
   if (idleLogoutTriggered) return false;
   // 進入受保護頁面前，必須由資料庫確認此 Session 的活動紀錄已存在。
   // 還原 Session 使用原本保存的活動時間，不把重新整理當成新操作。
-  const activityRecorded = await recordCurrentSessionActivity(true, lastUserActivityAt);
+  let activityWriteTimeoutId = null;
+  const activityRecorded = await Promise.race([
+    recordCurrentSessionActivity(true, lastUserActivityAt),
+    new Promise(function (resolve) {
+      activityWriteTimeoutId = setTimeout(function () {
+        resolve(false);
+      }, SESSION_ACTIVITY_WRITE_TIMEOUT_MS);
+    })
+  ]);
+  if (activityWriteTimeoutId !== null) clearTimeout(activityWriteTimeoutId);
+
+  // RPC 等待期間可能已登出或切換帳號；舊請求不得替新 Session 啟動追蹤。
+  if (
+    (trackingGeneration !== null && trackingGeneration !== appSessionGeneration) ||
+    !currentUser ||
+    String(currentUser.id) !== trackingUserId ||
+    currentActivitySessionId !== trackingSessionId
+  ) return false;
   if (!activityRecorded) return false;
 
   if (!activityListenersRegistered) {
