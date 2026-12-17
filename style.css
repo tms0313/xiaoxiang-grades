@@ -307,3 +307,9 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 #appRoot .overview-score-result .overview-grade-slot .grade-tag {
   margin: 0;
 }
+
+
+/* 管理員週成績總覽：A++ 至 C 等級統一使用 600 中粗體 */
+#appRoot .overview-score-result .overview-grade-slot .grade-tag {
+  font-weight: 600 !important;
+}
