@@ -16,6 +16,7 @@ const SESSION_START_STORAGE_PREFIX = "xiaoxiang:session-start:";
 const ACTIVITY_STORAGE_PREFIX = "xiaoxiang:last-user-activity:";
 const ACTIVITY_WRITE_THROTTLE_MS = 10000;
 const ACTIVITY_CHECK_INTERVAL_MS = 15000;
+const SESSION_ACTIVITY_WRITE_TIMEOUT_MS = 15000;
 
 function shouldRecordActivitySession() {
   return typeof isAutomatedAuditSession !== "function" || !isAutomatedAuditSession();
@@ -102,16 +103,26 @@ function saveStoredActivityTime(sessionId, timestamp) {
 }
 
 async function recordCurrentSessionActivity(isActive, activityTimestamp) {
-  if (!shouldRecordActivitySession()) return;
-  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+  // 自動化稽核明確排除活動紀錄，視為成功略過，不污染正式紀錄。
+  if (!shouldRecordActivitySession()) return true;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return false;
   try {
-    const result = await db.rpc("record_session_activity", {
+    const result = await db.rpc("record_session_activity_checked", {
       p_is_active: isActive !== false,
       p_activity_at: activityTimestamp ? new Date(activityTimestamp).toISOString() : null
     });
-    if (result.error) console.warn("使用活動紀錄更新失敗", result.error);
+    if (result.error) {
+      console.warn("使用活動紀錄更新失敗", result.error);
+      return false;
+    }
+    if (result.data !== true) {
+      console.warn("資料庫未確認建立本次 Session 活動紀錄");
+      return false;
+    }
+    return true;
   } catch (error) {
     console.warn("使用活動紀錄更新失敗", error);
+    return false;
   }
 }
 
@@ -163,31 +174,53 @@ async function enforceIdleLogout() {
   }, 10000);
 }
 
-function startActivityTracking() {
+async function startActivityTracking() {
   if (activityCheckTimer !== null) {
     clearInterval(activityCheckTimer);
     activityCheckTimer = null;
   }
-  if (!currentActivitySessionId || !currentUser || !currentUser.id) return;
+  if (!currentActivitySessionId || !currentUser || !currentUser.id) return false;
 
+  const trackingSessionId = currentActivitySessionId;
+  const trackingUserId = String(currentUser.id);
+  const trackingGeneration = typeof appSessionGeneration === "number" ? appSessionGeneration : null;
   const now = Date.now();
-  const sessionStartedAt = readStoredSessionStart(currentActivitySessionId);
+  const sessionStartedAt = readStoredSessionStart(trackingSessionId);
   if (!sessionStartedAt) {
     // 還原舊 Session 若沒有可信的本機登入時間，不可把現在當成新登入時間。
     idleLogoutTriggered = true;
     idleLogoutPending = true;
-    enforceIdleLogout();
-    return;
+    await enforceIdleLogout();
+    return false;
   }
-  const storedActivityAt = readStoredActivityTime(currentActivitySessionId);
+  const storedActivityAt = readStoredActivityTime(trackingSessionId);
   lastUserActivityAt = storedActivityAt || sessionStartedAt;
-  if (!storedActivityAt) saveStoredActivityTime(currentActivitySessionId, lastUserActivityAt);
+  if (!storedActivityAt) saveStoredActivityTime(trackingSessionId, lastUserActivityAt);
   lastActivityWriteAt = 0;
   idleLogoutTriggered = false;
   checkIdleTimeout();
-  if (idleLogoutTriggered) return;
-  // 還原 Session 不會重設固定登入期限，也不會偽裝成新的使用者操作。
-  recordCurrentSessionActivity(true, lastUserActivityAt);
+  if (idleLogoutTriggered) return false;
+  // 進入受保護頁面前，必須由資料庫確認此 Session 的活動紀錄已存在。
+  // 還原 Session 使用原本保存的活動時間，不把重新整理當成新操作。
+  let activityWriteTimeoutId = null;
+  const activityRecorded = await Promise.race([
+    recordCurrentSessionActivity(true, lastUserActivityAt),
+    new Promise(function (resolve) {
+      activityWriteTimeoutId = setTimeout(function () {
+        resolve(false);
+      }, SESSION_ACTIVITY_WRITE_TIMEOUT_MS);
+    })
+  ]);
+  if (activityWriteTimeoutId !== null) clearTimeout(activityWriteTimeoutId);
+
+  // RPC 等待期間可能已登出或切換帳號；舊請求不得替新 Session 啟動追蹤。
+  if (
+    (trackingGeneration !== null && trackingGeneration !== appSessionGeneration) ||
+    !currentUser ||
+    String(currentUser.id) !== trackingUserId ||
+    currentActivitySessionId !== trackingSessionId
+  ) return false;
+  if (!activityRecorded) return false;
 
   if (!activityListenersRegistered) {
     ["pointerdown", "keydown", "touchstart", "click", "scroll", "input", "change"].forEach(function (eventName) {
@@ -200,6 +233,7 @@ function startActivityTracking() {
   }
 
   activityCheckTimer = setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS);
+  return true;
 }
 
 async function markActivitySessionInactive() {

@@ -365,7 +365,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
 
   // Parent visual/font audit only runs with a separately provisioned test account.
   if (PARENT_EMAIL && PARENT_PASSWORD) {
-    await page.getByRole('button', { name: '登出' }).click();
+    await logoutAuditSession(page);
     await login(PARENT_EMAIL, PARENT_PASSWORD);
     await collect('parent', 'parent-home');
   } else {
@@ -373,7 +373,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   }
 
   // Dedicated teacher account: audit teacher view independently.
-  await page.getByRole('button', { name: '登出' }).click();
+  await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
   await collect('teacher', 'teacher-home');
 

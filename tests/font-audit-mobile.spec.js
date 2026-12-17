@@ -362,13 +362,20 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.statusSelectHeight).toBe(40);
     }
 
+    if (tab === 'alumni') {
+      // 模考頁面會在切換頁籤後非同步讀取資料；固定等待 1.4 秒不足以保證表格已完成渲染。
+      const alumniTable = page.locator('#alumniScoreTableArea .alumni-score-table');
+      await expect(alumniTable, '模考成績資料表應在非同步載入後顯示').toBeVisible({ timeout: 30000 });
+      await expect(alumniTable.locator('tbody tr').first(), '模考成績總覽應載入實際資料列').toBeVisible({ timeout: 30000 });
+    }
+
     await assertAdminListDataFont18(tab);
     await collect('admin', tab);
   }
 
   // Parent visual/font audit only runs with a separately provisioned test account.
   if (PARENT_EMAIL && PARENT_PASSWORD) {
-    await page.getByRole('button', { name: '登出' }).click();
+    await logoutAuditSession(page);
     await login(PARENT_EMAIL, PARENT_PASSWORD);
     await collect('parent', 'parent-home');
   } else {
@@ -376,7 +383,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   }
 
   // Dedicated teacher account: audit teacher view independently.
-  await page.getByRole('button', { name: '登出' }).click();
+  await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
   await collect('teacher', 'teacher-home');
 

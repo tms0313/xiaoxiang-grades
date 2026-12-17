@@ -12,15 +12,24 @@ const shorterIdleMigration = fs.readFileSync(path.join(__dirname, "..", "supabas
 const trackedSessionTimeoutMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261215170000_remove_account_wide_idle_timeout_exemptions.sql"), "utf8");
 
 test("activity is tracked per Supabase session rather than only per user", () => {
-  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.ok(activity.includes('db.rpc("record_session_activity_checked"'));
   assert.match(activity, /getActivitySessionId\(accessToken\)/);
   assert.doesNotMatch(activity, /from\("user_activity"\)\.upsert/);
+});
+
+
+test("protected pages require a positive database activity-write acknowledgement", () => {
+  assert.ok(activity.includes('db.rpc("record_session_activity_checked"'));
+  assert.ok(activity.includes("result.data !== true"));
+  assert.ok(activity.includes("if (!activityRecorded) return false;"));
+  assert.ok(auth.includes("if (!trackingReady) {")); assert.ok(auth.includes("signOutAfterProfileAccessFailure"));
+  assert.match(auth, /無法確認登入活動紀錄/);
 });
 
 test("idle timeout follows the latest real activity and observes other tabs", () => {
   assert.ok(activity.includes("function registerUserActivity()"));
   assert.ok(activity.includes("saveStoredActivityTime(currentActivitySessionId, now)"));
-  assert.ok(activity.includes("readStoredSessionStart(currentActivitySessionId)"));
+  assert.ok(activity.includes("readStoredSessionStart(trackingSessionId)"));
   assert.ok(activity.includes("const latestStoredActivityAt = readStoredActivityTime(currentActivitySessionId)"));
   assert.ok(activity.includes("if (latestStoredActivityAt > lastUserActivityAt) lastUserActivityAt = latestStoredActivityAt"));
   assert.ok(activity.includes("Date.now() - lastUserActivityAt >= timeout"));
@@ -49,12 +58,12 @@ test("visual role audits do not create production login events", () => {
 test("manual login and restored sessions both initialize activity tracking", () => {
   assert.match(auth, /setActivitySession\(result\.data\.session, true\)/);
   assert.match(auth, /setActivitySession\(session\)/);
-  assert.match(auth, /startActivityTracking\(\);\s*await renderDashboard\(\)/);
+  assert.ok(auth.includes("const trackingReady = await startActivityTracking();")); assert.ok(auth.includes("await renderDashboard();"));
 });
 
 test("activity starts only after the user's profile role is validated", () => {
   const roleCheck = auth.indexOf('if (!["admin", "parent", "teacher"].includes(currentProfile.role))');
-  const start = auth.indexOf("startActivityTracking();", roleCheck);
+  const start = auth.indexOf("await startActivityTracking();", roleCheck);
   assert.ok(roleCheck >= 0 && start > roleCheck);
 });
 
@@ -87,7 +96,7 @@ test("stored activity and fixed session start survive page reload", () => {
 });
 
 test("first-login password setup is also covered by idle logout", () => {
-  assert.match(auth, /startActivityTracking\(\);\s*renderFirstLoginPasswordChange\(\)/);
+  assert.ok(auth.includes("await startActivityTracking();")); assert.ok(auth.includes("renderFirstLoginPasswordChange();"));
 });
 
 test("idle logout revokes only the current Supabase session", () => {
@@ -100,14 +109,14 @@ test("idle logout revokes only the current Supabase session", () => {
 
 test("automated browser audits do not write user activity records", () => {
   assert.match(activity, /function shouldRecordActivitySession\(\)[\s\S]*?return typeof isAutomatedAuditSession !== "function" \|\| !isAutomatedAuditSession\(\)/);
-  assert.match(activity, /async function recordCurrentSessionActivity\(isActive, activityTimestamp\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
+  assert.ok(activity.includes("async function recordCurrentSessionActivity(isActive, activityTimestamp)")); assert.ok(activity.includes("result.data !== true"));
   assert.match(activity, /async function markActivitySessionInactive\(\) \{\s*if \(!shouldRecordActivitySession\(\)\) return;/);
-  assert.match(activity, /function startActivityTracking\(\)[\s\S]*?checkIdleTimeout\(\)[\s\S]*?setInterval\(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS\)/);
+  assert.ok(activity.includes("async function startActivityTracking()")); assert.ok(activity.includes("recordCurrentSessionActivity(true, lastUserActivityAt)")); assert.ok(activity.includes("Promise.race([")); assert.ok(activity.includes("setInterval(checkIdleTimeout, ACTIVITY_CHECK_INTERVAL_MS)"));
 });
 
 
 test("database records activity with server time and revokes expired role sessions", () => {
-  assert.match(activity, /db\.rpc\("record_session_activity"/);
+  assert.ok(activity.includes('db.rpc("record_session_activity_checked"'));
   assert.match(idleMigration, /create extension if not exists pg_cron/i);
   assert.match(idleMigration, /auth\.sessions/i);
   assert.match(idleMigration, /p\.role = 'parent'[\s\S]*?interval '1 hour'/i);

@@ -249,7 +249,7 @@ test('WebKit screenshots and DOM geometry across admin tabs and user roles', asy
 
   const auditedRoles = ACCOUNTS.parent.every(Boolean) ? ['parent', 'teacher'] : ['teacher'];
   for (const role of auditedRoles) {
-    await page.getByRole('button', { name: '登出' }).click();
+    await logoutAuditSession(page);
     await login(page, role);
 
     for (const viewport of VIEWPORTS) {
