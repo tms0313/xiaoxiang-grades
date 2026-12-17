@@ -614,33 +614,33 @@ function buildOverviewRow(score, student, exam, showExamRange) {
 
   const grade3 = isGrade3Class(student.class_name);
   const grade3Math = isGrade3Math(student.class_name, score.subject);
-
+  const overviewValue = (value) => "<span class='overview-score-value'>" + value + "</span>";
   const overviewGrade = (value) => "<span class='overview-grade-slot'>" + gradeTag(value) + "</span>";
 
   const resultText = score.grade_level === "請假"
-    ? "<span class='grade-tag grade-leave overview-status-button overview-status-leave'>請假</span>"
+    ? overviewValue("<span class='grade-tag grade-leave overview-status-button overview-status-leave'>請假</span>")
     : grade3Math
     ? (
         score.grade_level === "缺考"
-          ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + overviewGrade("缺考")
-          : "<span class='" +
+          ? overviewValue("<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>") + overviewGrade("缺考")
+          : overviewValue("<span class='" +
             scoreClass(score.score, student.class_name, score.subject) +
             "'>" +
             escapeHtml(score.score == null ? "—" : score.score) +
-            " 分</span>　" +
+            " 分</span>") +
             overviewGrade(score.grade_level)
       )
     : grade3
       ? (
           score.grade_level === "缺考"
-            ? "0 題　" + overviewGrade("缺考")
-            : escapeHtml(score.correct_count == null ? "—" : score.correct_count) +
-              " 題　" + overviewGrade(score.grade_level)
+            ? overviewValue("0 題") + overviewGrade("缺考")
+            : overviewValue(escapeHtml(score.correct_count == null ? "—" : score.correct_count) + " 題") +
+              overviewGrade(score.grade_level)
         )
       : score.grade_level === "缺考"
-        ? "<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>　" + overviewGrade("缺考")
-        : "<span class='" + scoreClass(score.score, student.class_name, score.subject) + "'>" +
-          escapeHtml(score.score == null ? "—" : score.score) + "</span>";
+        ? overviewValue("<span class='" + scoreClass(0, student.class_name, score.subject) + "'>0 分</span>")
+        : overviewValue("<span class='" + scoreClass(score.score, student.class_name, score.subject) + "'>" +
+          escapeHtml(score.score == null ? "—" : score.score) + "</span>");
 
   return (
     "<tr>" +
