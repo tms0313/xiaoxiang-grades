@@ -57,15 +57,8 @@ let attendanceCalendarMarkedDates = new Set();
 let attendanceCalendarRequestId = 0;
 
 function attendanceTaipeiDateISO(dateValue) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Taipei",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(dateValue || new Date());
-  const values = {};
-  parts.forEach(part => { values[part.type] = part.value; });
-  return values.year + "-" + values.month + "-" + values.day;
+  const parts = getTaiwanDateTimeParts(dateValue);
+  return parts.year + "-" + parts.month + "-" + parts.day;
 }
 
 function attendanceWeekRange(dateISO) {

@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const utilsSource = fs.readFileSync(path.join(__dirname, '..', 'app-utils.js'), 'utf8');
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const monthlySource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
 
 const sandbox = {};
 vm.runInNewContext(
@@ -36,4 +37,23 @@ test('parent attendance keeps its local cache while using the shared Taiwan form
 test('monthly attendance review derives year and month from the shared Taiwan formatter', () => {
   assert.match(monthlySource, /const parts = getTaiwanDateTimeParts\(\)/);
   assert.doesNotMatch(monthlySource, /new Intl\.DateTimeFormat\("en-CA"/);
+});
+
+test('attendance calendar date uses the shared Taiwan timezone formatter', () => {
+  const start = attendanceSource.indexOf('function attendanceTaipeiDateISO(');
+  const end = attendanceSource.indexOf('function attendanceWeekRange(', start);
+  assert.ok(start >= 0 && end > start, 'attendance Taiwan date helper must exist');
+  const sandbox = {
+    getTaiwanDateTimeParts(dateValue) {
+      assert.equal(dateValue, undefined);
+      return { year: '2027', month: '01', day: '01' };
+    }
+  };
+  vm.runInNewContext(
+    attendanceSource.slice(start, end) +
+      '\n' + 'globalThis.attendanceTaipeiDateISO = attendanceTaipeiDateISO;',
+    sandbox
+  );
+  assert.equal(sandbox.attendanceTaipeiDateISO(), '2027-01-01');
+  assert.doesNotMatch(attendanceSource.slice(start, end), /new Intl\\.DateTimeFormat/);
 });
