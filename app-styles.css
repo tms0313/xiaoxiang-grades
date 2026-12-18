@@ -785,13 +785,13 @@ body.teacher-page .topbar { background:#23466b !important; }
 .low-score { color:#d32626; font-weight:600; }
 .parent-score-list .low-score { color:#d32626 !important; font-weight:800 !important; }
 .grade-tag { display:inline-block; padding:4px 9px; border-radius:6px; background:#e8eff8; color:#315d86; font-weight:800; white-space:nowrap; }
-.grade-absent { color:#d32626 !important; background:#fde8e8 !important; font-weight:900 !important; }
-.grade-leave { color:#8a5a00 !important; background:#fff0cf !important; font-weight:900 !important; }
-.grade-select-absent { color:#d32626 !important; font-weight:900 !important; }
-.grade-select-leave { color:#8a5a00 !important; font-weight:900 !important; }
+.grade-absent { color:#d32626 !important; background:#fde8e8 !important; font-weight:600 !important; }
+.grade-leave { color:#d32626 !important; background:#fff0cf !important; font-weight:600 !important; }
+.grade-select-absent { color:#d32626 !important; font-weight:600 !important; }
+.grade-select-leave { color:#d32626 !important; font-weight:600 !important; }
 #grade3MathGrade, #gradeLevel, #scoreEditGrade, .bulk-score-entry-table select[data-bulk-grade] { border-radius:9px !important; }
-option[value='缺考'] { color:#d32626; font-weight:900; }
-option[value='請假'] { color:#8a5a00; font-weight:900; }
+option[value='缺考'] { color:#d32626; font-weight:600; }
+option[value='請假'] { color:#d32626; font-weight:600; }
 .export-panel {
   border:1px solid #e2e8ef;
   border-radius:12px;
