@@ -69,3 +69,8 @@ test('daily course selector and student attendance registration panels have dist
   assert.ok(source.includes('<h3>課程學生出缺席登記</h3>'), 'course selector panel must identify student attendance registration');
   assert.ok(source.includes('<h3>當日課程</h3>'), 'selected course roster panel must identify the daily course');
 });
+
+
+test('desktop course registration panel stretches to match the calendar panel height', () => {
+  assert.match(styles, /\.attendance-day-layout\{display:grid;grid-template-columns:minmax\(360px,435px\) minmax\(0,1fr\);gap:16px;align-items:stretch;margin-top:0\}/);
+});
