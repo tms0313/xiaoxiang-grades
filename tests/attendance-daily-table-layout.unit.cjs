@@ -11,11 +11,11 @@ const styles = source.slice(stylesStart, stylesEnd);
 
 
 test('daily course list stays in the left column and attendance roster stays on the right', () => {
-  const layoutStart = source.indexOf("\"<div class='attendance-day-layout'>\"");
-  const leftStart = source.indexOf("\"<div class='attendance-left-column'>\"", layoutStart);
-  const calendarStart = source.indexOf("\"<div id='attendanceCalendar'\"", leftStart);
-  const coursePanelStart = source.indexOf("\"<div class='panel attendance-session-panel'>\"", calendarStart);
-  const rosterPanelStart = source.indexOf("\"<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>\"", coursePanelStart);
+  const layoutStart = source.indexOf("<div class='attendance-day-layout'>");
+  const leftStart = source.indexOf("<div class='attendance-left-column'>", layoutStart);
+  const calendarStart = source.indexOf("<div id='attendanceCalendar'", leftStart);
+  const coursePanelStart = source.indexOf("<div class='panel attendance-session-panel'>", calendarStart);
+  const rosterPanelStart = source.indexOf("<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>", coursePanelStart);
   assert.ok(layoutStart >= 0 && leftStart > layoutStart && calendarStart > leftStart, 'calendar must be in the left column');
   assert.ok(coursePanelStart > calendarStart && rosterPanelStart > coursePanelStart, 'daily course list must sit below calendar and roster must occupy the right column');
   assert.ok(source.includes("<h3>當日課程</h3>"), 'left column must show the daily course heading');
