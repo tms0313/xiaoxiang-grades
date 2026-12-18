@@ -107,16 +107,6 @@ function formatParentExamDateRange(exam) {
   return formatStart + "~" + formatEnd;
 }
 
-function summarizeParentAttendanceRecords(records) {
-  return (records || []).reduce(function (summary, record) {
-    if (record.attendance_status === "normal") {
-      summary.lateMinutes += Math.max(0, Number(record.late_minutes) || 0);
-      if (record.checkin_status === "not_checked_in") summary.uncheckedCount++;
-    }
-    return summary;
-  }, { lateMinutes: 0, uncheckedCount: 0 });
-}
-
 // 依學生直接彙總月出缺席資料；單次走訪完成統計，避免先建立紀錄陣列再二次 reduce。
 function summarizeParentAttendanceByStudent(records) {
   const summaries = new Map();
