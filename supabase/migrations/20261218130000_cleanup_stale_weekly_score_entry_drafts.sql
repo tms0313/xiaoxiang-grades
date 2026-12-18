@@ -1,4 +1,4 @@
--- Keep incomplete weekly score-entry scopes for three weeks after the exam week.
+-- Keep incomplete weekly score-entry scopes for one week after the exam week.
 -- Completed entries and any scope with at least one saved score are retained.
 create or replace function public.cleanup_stale_weekly_score_entry_drafts()
 returns integer
@@ -11,7 +11,7 @@ begin
   delete from public.weekly_score_entries as entry
   using public.exams as exam
   where exam.id = entry.exam_id
-    and exam.end_date < ((timezone('Asia/Taipei', now()))::date - 21)
+    and exam.end_date < ((timezone('Asia/Taipei', now()))::date - 7)
     and entry.status in ('draft', 'in_progress')
     and not exists (
       select 1
