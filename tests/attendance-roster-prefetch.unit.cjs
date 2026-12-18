@@ -35,14 +35,14 @@ test('attendance roster prefetch reuses pending class and subject results and pr
   const first = sandbox.getRoster(session);
   const second = sandbox.getRoster(session);
   assert.equal(first, second);
-  assert.deepEqual(calls, ['students']);
+  assert.equal(calls.join(','), 'students');
 
   resolveStudents({ data: [
     { id: '1', student_code: 'G001', full_name: '甲生' },
     { id: '2', student_code: 'G002', full_name: '乙生' }
   ], error: null });
   await Promise.resolve();
-  assert.deepEqual(calls, ['students', 'student_subjects']);
+  assert.equal(calls.join(','), 'students,student_subjects');
   resolveEnrollments({ data: [{ student_id: '1' }, { student_id: '2' }], error: null });
   const result = await first;
   assert.equal(result.error, null);
