@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const start = source.indexOf('function canParentReviewExam(');
-const end = source.indexOf('function summarizeParentAttendanceRecords(', start);
+const end = source.indexOf('function summarizeParentAttendanceByStudent(', start);
 assert.ok(start >= 0 && end > start, 'parent review eligibility helper must exist');
 
 const sandbox = {};
