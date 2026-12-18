@@ -11,7 +11,7 @@ const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.
 
 const sandbox = {};
 vm.runInNewContext(
-  utilsSource + '\nglobalThis.getTaiwanDateTimeParts = getTaiwanDateTimeParts;',
+  utilsSource + '\nglobalThis.getTaiwanDateTimeParts = getTaiwanDateTimeParts; globalThis.getTaiwanDateISO = getTaiwanDateISO;',
   sandbox
 );
 

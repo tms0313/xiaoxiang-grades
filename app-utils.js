@@ -23,6 +23,12 @@ function getTaiwanDateTimeParts(date) {
   return result;
 }
 
+// 取得台灣時區的 YYYY-MM-DD 日期字串，供匯出檔名與日期欄位共用。
+function getTaiwanDateISO(date) {
+  const parts = getTaiwanDateTimeParts(date);
+  return parts.year + "-" + parts.month + "-" + parts.day;
+}
+
 // ==================================================
 // 1. 基本工具
 // ==================================================
