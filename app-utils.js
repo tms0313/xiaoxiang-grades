@@ -56,6 +56,10 @@ function showMessage(message, type, keepScrollPosition) {
   }
 }
 
+function formatDateInputDisplay(value) {
+  return value ? value.replace(/-/g, "/") : "";
+}
+
 function formatDate(value) {
   if (!value) return "—";
   const date = String(value).slice(0, 10);

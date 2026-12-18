@@ -28,16 +28,13 @@ document.addEventListener("click", function (event) {
   renderExamDateCalendar();
 });
 
-function formatExamDateDisplay(value) {
-  return value ? value.replace(/-/g, "/") : "";
-}
 function updateExamDateRangeDisplay() {
   const display = $("examDateRangeDisplay");
   if (!display) return;
   const start = $("examStart").value;
   const end = $("examEnd").value;
-  display.value = start && end ? formatExamDateDisplay(start) + " ～ " + formatExamDateDisplay(end)
-    : start ? formatExamDateDisplay(start) + " ～ 請選擇結束日期" : "請選擇開始日期與結束日期";
+  display.value = start && end ? formatDateInputDisplay(start) + " ～ " + formatDateInputDisplay(end)
+    : start ? formatDateInputDisplay(start) + " ～ 請選擇結束日期" : "請選擇開始日期與結束日期";
 }
 function renderExamDateCalendar() {
   const panel = $("examDateCalendar");

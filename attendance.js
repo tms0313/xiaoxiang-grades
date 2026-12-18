@@ -302,17 +302,14 @@ let attendanceWeeklyOverviewCalendarMonth = new Date();
 let attendanceWeeklyOverviewCalendarOpen = false;
 let attendanceWeeklyOverviewCalendarSelectingEnd = false;
 
-function formatAttendanceOverviewDate(value) {
-  return value ? value.replace(/-/g, "/") : "";
-}
 
 function updateAttendanceOverviewDateRangeDisplay() {
   const display = document.getElementById("attendanceWeeklyDateRangeDisplay");
   if (!display) return;
   display.value = attendanceWeeklyOverviewStart && attendanceWeeklyOverviewEnd
-    ? formatAttendanceOverviewDate(attendanceWeeklyOverviewStart) + " ～ " + formatAttendanceOverviewDate(attendanceWeeklyOverviewEnd)
+    ? formatDateInputDisplay(attendanceWeeklyOverviewStart) + " ～ " + formatDateInputDisplay(attendanceWeeklyOverviewEnd)
     : attendanceWeeklyOverviewStart
-      ? formatAttendanceOverviewDate(attendanceWeeklyOverviewStart) + " ～ 請選擇結束日期"
+      ? formatDateInputDisplay(attendanceWeeklyOverviewStart) + " ～ 請選擇結束日期"
       : "請選擇開始日期與結束日期";
 }
 

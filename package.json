@@ -95,7 +95,8 @@
     "test:attendance-daily-table-layout": "node --test tests/attendance-daily-table-layout.unit.cjs",
     "test:attendance-extra-tutoring": "node --test tests/attendance-extra-tutoring.unit.cjs",
     "test:admin-font-scale": "node --test tests/admin-font-scale.unit.cjs",
-    "test:taiwan-date-time-parts": "node --test tests/taiwan-date-time-parts.unit.cjs"
+    "test:taiwan-date-time-parts": "node --test tests/taiwan-date-time-parts.unit.cjs",
+    "test:shared-date-input-display": "node --test tests/shared-date-input-display.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
