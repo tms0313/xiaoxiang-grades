@@ -31,6 +31,24 @@ async function runReconcile({ students, scores, initialStatus = 'in_progress', c
     isGrade3Math: (name, sub) => name === '國三班' && sub === '數學',
     db: {
       from(table) {
+        if (table === 'weekly_score_entries') {
+          return {
+            update(payload) {
+              updatedStatus = payload.status;
+              return {
+                eq() {
+                  return {
+                    select() {
+                      return {
+                        single: async () => ({ data: { id: 'entry-1', status: payload.status }, error: null })
+                      };
+                    }
+                  };
+                }
+              };
+            }
+          };
+        }
         assert.equal(table, 'scores');
         return {
           select() {
@@ -46,20 +64,6 @@ async function runReconcile({ students, scores, initialStatus = 'in_progress', c
               }
             };
           },
-          update(payload) {
-            updatedStatus = payload.status;
-            return {
-              eq() {
-                return {
-                  select() {
-                    return {
-                      single: async () => ({ data: { id: 'entry-1', status: payload.status }, error: null })
-                    };
-                  }
-                };
-              }
-            };
-          }
         };
       }
     }
