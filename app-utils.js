@@ -3,6 +3,26 @@
 // 由 index.html 在 app.js 前載入；保留原有全域函式名稱。
 // ==================================================
 
+// 取得指定日期在台灣時區的年月日時分秒，供不同頁面共用。
+function getTaiwanDateTimeParts(date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date || new Date());
+
+  const result = {};
+  parts.forEach(function (part) {
+    result[part.type] = part.value;
+  });
+  return result;
+}
+
 // ==================================================
 // 1. 基本工具
 // ==================================================
