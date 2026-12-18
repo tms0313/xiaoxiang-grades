@@ -808,6 +808,25 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
   } = buildOverviewIndexes();
   // 考試日期排序不隨搜尋條件改變，在本次畫面生命週期只計算一次。
   const overviewExamsByDateDesc = examsByDateDescCache;
+  // 管理總覽的未登錄提醒只追蹤考試結束日最近一週；舊成績仍照常顯示。
+  const taiwanDateParts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date()).map(part => [part.type, part.value])
+  );
+  const taiwanTodayUtc = Date.UTC(
+    Number(taiwanDateParts.year),
+    Number(taiwanDateParts.month) - 1,
+    Number(taiwanDateParts.day)
+  );
+  const missingReminderCutoffDate = new Date(taiwanTodayUtc - 7 * 24 * 60 * 60 * 1000)
+    .toISOString().slice(0, 10);
+  function isRecentMissingReminderExam(exam) {
+    return !!(exam && exam.end_date && exam.end_date >= missingReminderCutoffDate);
+  }
   const overviewIndexBuildMs = performance.now() - overviewIndexBuildStartedAt;
   const overviewPerf = {
     indexBuildMs: overviewIndexBuildMs,
@@ -952,9 +971,9 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 
       // 僅比對實際登錄群組，並排除已有成績或已手動排除的項目。
       const missingCompareStartedAt = performance.now();
-      const examsToCheck = examId
+      const examsToCheck = (examId
         ? [getExam(examId)].filter(Boolean)
-        : overviewExamsByDateDesc;
+        : overviewExamsByDateDesc).filter(isRecentMissingReminderExam);
       const missingResult = buildOverviewMissingRows(examsToCheck, className, subject, matchedStudentIds, {
         keyOf,
         registeredGroupsByExam,
