@@ -117,13 +117,14 @@ function attendanceInjectStyles() {
   const style = document.createElement("style");
   style.id = "attendanceFeatureStyles";
   style.textContent = [
-    ".attendance-day-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(0,1fr);gap:16px;align-items:start;margin-top:0}",
-    ".attendance-day-layout>.panel{margin:0;min-width:0}",
+    ".attendance-day-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:0}",
+    ".attendance-left-column{display:flex;flex-direction:column;gap:16px;min-width:0}",
+    ".attendance-day-layout>.panel,.attendance-left-column>.panel{margin:0;min-width:0;box-sizing:border-box}",
     ".attendance-calendar{width:100%;max-width:435px;margin:0;box-sizing:border-box}",
-    ".attendance-session-panel h3{margin-top:0}",
-    ".attendance-session-content-panel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px}",
-    ".attendance-session-content-panel>h3{margin-top:0}",
-    "@media(max-width:760px){.attendance-day-layout{grid-template-columns:minmax(0,1fr);gap:12px}.attendance-calendar{max-width:100%}.attendance-session-content-panel{margin-top:12px}}",
+    ".attendance-session-panel{flex:1;min-height:150px}",
+    ".attendance-session-panel h3,.attendance-session-content-panel h3{margin-top:0}",
+    ".attendance-session-content-panel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0}",
+    "@media(max-width:760px){.attendance-day-layout{grid-template-columns:minmax(0,1fr);gap:12px}.attendance-left-column{gap:12px}.attendance-calendar{max-width:100%}.attendance-session-content-panel{margin-top:0}}",
     ".attendance-calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}",
     ".attendance-calendar-heading strong{color:#23466b;font-size:20px}",
     ".attendance-calendar-heading button{width:36px;height:34px;min-height:34px;margin:0;padding:0;border:0;border-radius:7px;background:#edf1f5;color:#315d86;font-size:20px}",
@@ -587,21 +588,24 @@ function renderAttendanceManagement() {
     
     "<div id='attendanceWeeklyOverview' class='panel attendance-weekly-overview'></div>" +
     "<div class='attendance-day-layout'>" +
-      "<div id='attendanceCalendar' class='panel attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
-      "<div class='panel attendance-session-panel'>" +
-        " <h3>課程學生出缺席登記</h3>" +
-        (sessions.length
-          ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
-              "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
-                "<strong>" + attendanceEscape(item.time) + "　" + attendanceEscape(item.className) + "</strong>" +
-                "<span>" + attendanceEscape(item.subject) + "</span>" +
-              "</button>"
-            ).join("") + "</div>"
-          : "<div class='empty'>當日沒有排定課程。</div>") +
-    "</div>" +
-    "</div>" +
-    "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
-      (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇上方課程，載入學生名單。</div>") +
+      "<div class='attendance-left-column'>" +
+        "<div id='attendanceCalendar' class='panel attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
+        "<div class='panel attendance-session-panel'>" +
+          "<h3>當日課程</h3>" +
+          (sessions.length
+            ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
+                "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
+                  "<strong>" + attendanceEscape(item.time) + "　" + attendanceEscape(item.className) + "</strong>" +
+                  "<span>" + attendanceEscape(item.subject) + "</span>" +
+                "</button>"
+              ).join("") + "</div>"
+            : "<div class='empty'>當日沒有排定課程。</div>") +
+        "</div>" +
+      "</div>" +
+      "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
+        "<h3>課程學生出缺席登記</h3>" +
+        (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇左側當日課程，載入學生名單。</div>") +
+      "</div>" +
     "</div>";
 
   if (!attendanceCalendarMonth) attendanceCalendarMonth = attendanceSelectedDate.slice(0, 7);
@@ -755,7 +759,7 @@ async function loadAttendanceSessionStudents() {
   }).join("");
 
   panel.innerHTML =
-    " <h3>當日課程</h3>" +
+    "<h3>課程學生出缺席登記</h3>" +
     "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
       attendanceEscape(attendanceSelectedSession.time) + "　" +
       attendanceEscape(attendanceSelectedSession.className) + "　" +
