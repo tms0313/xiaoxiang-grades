@@ -651,6 +651,7 @@ function renderBulkScoreEntryRows() {
     }
     control.value = draft.status ||
       (existing && (existing.grade_level === "請假" || existing.grade_level === "缺考") ? existing.grade_level : "normal");
+    updateBulkAttendanceSelectStyle(control);
     const input = row.querySelector("[data-bulk-score]");
     if (input) {
       input.disabled = control.value === "請假";
@@ -667,6 +668,7 @@ function renderBulkScoreEntryRows() {
   };
   root.onchange = function (event) {
     if (event.target.matches("[data-bulk-status]")) {
+      updateBulkAttendanceSelectStyle(event.target);
       const input = event.target.closest("tr").querySelector("[data-bulk-score]");
       input.disabled = event.target.value === "請假";
       if (event.target.value === "缺考") input.value = "0";
@@ -689,6 +691,12 @@ function renderBulkScoreEntryRows() {
   saveBulkScoreDraft(true);
 }
 
+
+function updateBulkAttendanceSelectStyle(select) {
+  if (!select || !select.matches("[data-bulk-status]")) return;
+  select.classList.toggle("grade-select-absent", select.value === "缺考");
+  select.classList.toggle("grade-select-leave", select.value === "請假");
+}
 
 function renderExistingWeeklyScores() {
   const root = $("existingWeeklyScoresContent");
