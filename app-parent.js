@@ -430,7 +430,7 @@ async function renderParentDashboard() {
                   monthlySummary.lateMinutes + " <small>分鐘</small></span>" +
               "</div>" +
               "<div class='parent-attendance-stat'>" +
-                "<span class='parent-attendance-stat-label'>未打卡</span>" +
+                "<span class='parent-attendance-stat-label'>未帶卡</span>" +
                 "<span class='parent-attendance-stat-value" + (monthlySummary.uncheckedCount > 0 ? " attendance-alert" : "") + "'>" +
                   monthlySummary.uncheckedCount + " <small>次</small></span>" +
               "</div>" +
@@ -447,7 +447,7 @@ async function renderParentDashboard() {
       "</section>";
     }
 
-    // 即使本週尚無紀錄，也顯示摘要欄位，讓家長清楚知道目前沒有遲到或未打卡資料。
+    // 即使本週尚無紀錄，也顯示摘要欄位，讓家長清楚知道目前沒有遲到或未帶卡資料。
     const summary = parentAttendanceByStudent.get(String(student.id)) || {
       recordCount: 0,
       lateMinutes: 0,
@@ -466,7 +466,7 @@ async function renderParentDashboard() {
               (hasLate ? summary.lateMinutes + " <small>分鐘</small>" : "") + "</span>" +
           "</div>" +
           "<div class='parent-attendance-stat'>" +
-            "<span class='parent-attendance-stat-label'>未打卡</span>" +
+            "<span class='parent-attendance-stat-label'>未帶卡</span>" +
             "<span class='parent-attendance-stat-value" + (summary.uncheckedCount > 0 ? " attendance-alert" : "") + "'>" +
               summary.uncheckedCount + " <small>次</small></span>" +
           "</div>" +
