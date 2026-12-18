@@ -55,5 +55,5 @@ test('attendance calendar date uses the shared Taiwan timezone formatter', () =>
     sandbox
   );
   assert.equal(sandbox.attendanceTaipeiDateISO(), '2027-01-01');
-  assert.doesNotMatch(attendanceSource.slice(start, end), /new Intl\\.DateTimeFormat/);
+  assert.doesNotMatch(attendanceSource.slice(start, end), /new Intl\.DateTimeFormat/);
 });
