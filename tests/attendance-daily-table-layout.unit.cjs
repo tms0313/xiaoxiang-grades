@@ -49,3 +49,12 @@ test('daily attendance roster columns share the available width and controls can
   assert.match(styles, /\.attendance-record-table select,\.attendance-record-table input\{width:100%;min-width:0;max-width:100px/);
   assert.match(styles, /\.attendance-record-table \.attendance-status-select,\.attendance-record-table \.attendance-late-input,\.attendance-record-table \.attendance-checkin-select\{width:100%;min-width:0;max-width:100px/);
 });
+
+
+test('admin and parent attendance pages use 未帶卡 as the user-facing label', () => {
+  const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
+  for (const [name, pageSource] of [['admin attendance', source], ['parent attendance', parentSource]]) {
+    assert.ok(pageSource.includes('未帶卡'), name + ' must display 未帶卡');
+    assert.ok(!pageSource.includes('未打卡'), name + ' must not display the old 未打卡 wording');
+  }
+});
