@@ -639,6 +639,7 @@ function renderBulkScoreEntryRows() {
       control.value = Object.prototype.hasOwnProperty.call(draft, "grade")
         ? draft.grade
         : existing && existing.grade_level || "";
+      updateBulkAttendanceSelectStyle(control);
       const input = row.querySelector("[data-bulk-score]");
       const grade3Leave = grade3 && control.value === "請假";
       if (input) {
@@ -675,6 +676,9 @@ function renderBulkScoreEntryRows() {
       else if (input.disabled) input.value = "";
       updateScoreInputWarning(input, !grade3 || grade3Math);
     }
+    if (event.target.matches("[data-bulk-grade]")) {
+      updateBulkAttendanceSelectStyle(event.target);
+    }
     if (event.target.matches("[data-bulk-grade]") && grade3) {
       const input = event.target.closest("tr").querySelector("[data-bulk-score]");
       const absentOrLeave = event.target.value === "請假";
@@ -693,7 +697,7 @@ function renderBulkScoreEntryRows() {
 
 
 function updateBulkAttendanceSelectStyle(select) {
-  if (!select || !select.matches("[data-bulk-status]")) return;
+  if (!select || !select.matches("[data-bulk-status], [data-bulk-grade]")) return;
   select.classList.toggle("grade-select-absent", select.value === "缺考");
   select.classList.toggle("grade-select-leave", select.value === "請假");
 }
