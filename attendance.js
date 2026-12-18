@@ -46,12 +46,56 @@ function filterAttendanceStudentsForSession(students, enrolledStudentIds, sessio
   );
 }
 
+function getAttendanceRosterForSession(session) {
+  const cache = attendanceRosterCache;
+  const cacheKey = session.className + "|" + session.subject;
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
+
+  const promise = (async () => {
+    const studentsResult = await db
+      .from("students")
+      .select("id,student_code,full_name,class_name")
+      .eq("class_name", session.className)
+      .eq("is_active", true)
+      .order("student_code", { ascending: true });
+    if (studentsResult.error) return { data: null, error: studentsResult.error };
+
+    const classStudents = studentsResult.data || [];
+    if (!classStudents.length) return { data: [], error: null };
+
+    const subjectResult = await db
+      .from("student_subjects")
+      .select("student_id")
+      .in("student_id", classStudents.map(student => student.id))
+      .eq("subject", session.subject)
+      .eq("is_active", true);
+    if (subjectResult.error) return { data: null, error: subjectResult.error };
+
+    const enrolledStudentIds = new Set(
+      (subjectResult.data || []).map(item => String(item.student_id))
+    );
+    return {
+      data: filterAttendanceStudentsForSession(classStudents, enrolledStudentIds, session),
+      error: null
+    };
+  })();
+
+  cache.set(cacheKey, promise);
+  promise.then(result => {
+    if (result.error && cache.get(cacheKey) === promise) cache.delete(cacheKey);
+  }).catch(() => {
+    if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
+  });
+  return promise;
+}
+
 let attendanceSelectedDate = "";
 let attendanceSelectedSession = null;
 let attendanceLoadedStudents = [];
 let attendanceSavedSessionId = "";
 let attendanceInitialDraftRows = [];
 let attendanceLoadRequestId = 0;
+let attendanceRosterCache = new Map();
 let attendanceCalendarMonth = "";
 let attendanceCalendarMarkedDates = new Set();
 let attendanceCalendarRequestId = 0;
@@ -572,6 +616,9 @@ function renderAttendanceManagement() {
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
   const sessions = getAttendanceScheduledSessions(day);
+  // 預先載入當日課程的班級／科目名單；重新進入頁面或切換日期時重建快取。
+  attendanceRosterCache = new Map();
+  sessions.forEach(session => getAttendanceRosterForSession(session).catch(() => {}));
   if (attendanceSelectedSession) {
     attendanceSelectedSession = sessions.find(item =>
       item.className === attendanceSelectedSession.className &&
@@ -643,8 +690,8 @@ async function loadAttendanceSessionStudents() {
   attendanceSavedSessionId = "";
   attendanceInitialDraftRows = [];
 
-  // 課堂與學生資料互不依賴，平行讀取以縮短等待時間。
-  const [sessionLookup, studentsResult] = await Promise.all([
+  // 名單已在課程清單顯示時背景預載；課堂紀錄與名單結果平行等待。
+  const [sessionLookup, rosterResult] = await Promise.all([
     db
       .from("attendance_sessions")
       .select("id")
@@ -653,79 +700,32 @@ async function loadAttendanceSessionStudents() {
       .eq("subject", selectedSession.subject)
       .eq("start_time", selectedSession.dbTime || selectedSession.time)
       .maybeSingle(),
-    (() => {
-      let query = db
-        .from("students")
-        .select("id,student_code,full_name,class_name")
-        .eq("class_name", selectedSession.className)
-        .eq("is_active", true);
-      return query.order("student_code", { ascending: true });
-    })()
+    getAttendanceRosterForSession(selectedSession)
   ]);
 
   if (requestId !== attendanceLoadRequestId) return;
-
   if (sessionLookup.error) {
     panel.innerHTML = "<div class='attendance-status-message error'>讀取課堂資料失敗：" +
       attendanceEscape(sessionLookup.error.message) + "</div>";
     return;
   }
-  if (studentsResult.error) {
-    panel.innerHTML = "<div class='attendance-status-message error'>讀取學生名單失敗：" +
-      attendanceEscape(studentsResult.error.message) + "</div>";
+  if (rosterResult.error) {
+    panel.innerHTML = "<div class='attendance-status-message error'>讀取學生名單／修課科目失敗：" +
+      attendanceEscape(rosterResult.error.message) + "</div>";
     return;
   }
 
   const savedSessionId = sessionLookup.data ? sessionLookup.data.id : "";
   attendanceSavedSessionId = savedSessionId;
-  const classStudents = studentsResult.data || [];
-
-  // 修課名單與既有紀錄互不依賴，第二階段也平行讀取。
-  const followUpQueries = [];
-  if (classStudents.length) {
-    followUpQueries.push(
-      db
-        .from("student_subjects")
-        .select("student_id")
-        .in("student_id", classStudents.map(student => student.id))
-        .eq("subject", selectedSession.subject)
-        .eq("is_active", true)
-    );
-  }
-  if (savedSessionId) {
-    followUpQueries.push(
-      db
-        .from("attendance_records")
-        .select("id,student_id,attendance_status,late_minutes,checkin_status")
-        .eq("session_id", savedSessionId)
-    );
-  }
-
-  const followUpResults = await Promise.all(followUpQueries);
-  if (requestId !== attendanceLoadRequestId) return;
-
-  let resultIndex = 0;
-  let enrolledStudentIds = new Set();
-  if (classStudents.length) {
-    const subjectEnrollmentsResult = followUpResults[resultIndex++];
-    if (subjectEnrollmentsResult.error) {
-      panel.innerHTML = "<div class='attendance-status-message error'>讀取學生修課科目失敗：" +
-        attendanceEscape(subjectEnrollmentsResult.error.message) + "</div>";
-      return;
-    }
-    enrolledStudentIds = new Set(
-      (subjectEnrollmentsResult.data || []).map(item => String(item.student_id))
-    );
-  }
-
-  // 依有效修課名單及該星期課堂的個別名單篩選；不變更全域修課資格。
-  attendanceLoadedStudents = filterAttendanceStudentsForSession(
-    classStudents, enrolledStudentIds, selectedSession
-  );
+  attendanceLoadedStudents = rosterResult.data || [];
 
   let existingRecords = [];
   if (savedSessionId) {
-    const recordsResult = followUpResults[resultIndex];
+    const recordsResult = await db
+      .from("attendance_records")
+      .select("id,student_id,attendance_status,late_minutes,checkin_status")
+      .eq("session_id", savedSessionId);
+    if (requestId !== attendanceLoadRequestId) return;
     if (recordsResult.error) {
       panel.innerHTML = "<div class='attendance-status-message error'>讀取既有出缺席紀錄失敗：" +
         attendanceEscape(recordsResult.error.message) + "</div>";

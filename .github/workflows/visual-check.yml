@@ -112,6 +112,8 @@ jobs:
           node --check app-guardians.js
           node --check app-teachers.js
           node --check attendance.js
+          node --check tests/attendance-roster-prefetch.unit.cjs
+          node --check tests/attendance-session-load-race.unit.cjs
           node --check tests/attendance-daily-table-layout.unit.cjs
           node --check tests/attendance-extra-tutoring.unit.cjs
           node --check tests/admin-attendance-range-summary.unit.cjs
@@ -279,6 +281,8 @@ jobs:
         run: npm run test:weekly-score-existing-index
       - name: Run attendance unsaved draft protection tests
         run: npm run test:attendance-draft-guard
+      - name: Run attendance roster prefetch performance regression tests
+        run: npm run test:attendance-roster-prefetch
       - name: Run attendance session stale-load race regression tests
         run: npm run test:attendance-session-load-race
       - name: Run admin tab state preservation tests
