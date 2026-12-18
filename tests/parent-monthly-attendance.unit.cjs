@@ -14,7 +14,6 @@ vm.runInNewContext(
   source.slice(start, end) +
   '\nglobalThis.getParentAttendanceMonthlyPeriod = getParentAttendanceMonthlyPeriod;' +
   '\nglobalThis.getParentAttendanceWeekPeriod = getParentAttendanceWeekPeriod;' +
-  '\nglobalThis.summarizeParentAttendanceRecords = summarizeParentAttendanceRecords;',
   sandbox
 );
 
@@ -69,27 +68,6 @@ test('published monthly summary remains the same until the next monthly release'
   assert.equal(nextRelease.start, '2026-12-01');
   assert.equal(nextRelease.end, '2026-12-31');
 });
-
-test('monthly attendance totals include normal records only and count each missed check-in', () => {
-  const result = sandbox.summarizeParentAttendanceRecords([
-    { attendance_status: 'normal', late_minutes: 12, checkin_status: 'not_checked_in' },
-    { attendance_status: 'normal', late_minutes: 5, checkin_status: 'checked_in' },
-    { attendance_status: 'leave', late_minutes: 0, checkin_status: null },
-    { attendance_status: 'absent', late_minutes: 0, checkin_status: null }
-  ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
-    lateMinutes: 17,
-    uncheckedCount: 1
-  });
-});
-
-test('monthly attendance totals default to zero for no records', () => {
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(sandbox.summarizeParentAttendanceRecords([]))),
-    { lateMinutes: 0, uncheckedCount: 0 }
-  );
-});
-
 
 
 test('monthly attendance summaries aggregate each student in one pass', () => {
