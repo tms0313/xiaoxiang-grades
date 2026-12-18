@@ -20,6 +20,7 @@ test('shared Taiwan date parts use Asia/Taipei calendar and 24-hour time', () =>
     year: '2027',
     month: '01',
     day: '01',
+    literal: ':',
     hour: '00',
     minute: '30',
     second: '45'
