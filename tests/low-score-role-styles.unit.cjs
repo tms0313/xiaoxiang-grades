@@ -13,3 +13,14 @@ test('admin low scores use semibold while parent and teacher low scores retain t
   assert.ok(styles.includes('.teacher-score-value .low-score { color:#d32626 !important; font-weight:600 !important; }'),
     'teacher query low scores must use weight 600');
 });
+
+
+test('bulk score leave and absence styles apply to both attendance and mock-grade selectors', () => {
+  const bulk = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry-bulk.js'), 'utf8');
+  assert.ok(bulk.includes('select.matches("[data-bulk-status], [data-bulk-grade]")'),
+    'style helper must cover both status and mock-grade dropdowns');
+  assert.match(bulk, /if \(control\.matches\("\[data-bulk-grade\]"\)\) \{[\s\S]*?updateBulkAttendanceSelectStyle\(control\);/,
+    'mock-grade dropdown must receive styles on initial render');
+  assert.match(bulk, /if \(event\.target\.matches\("\[data-bulk-grade\]"\)\) \{\s*updateBulkAttendanceSelectStyle\(event\.target\);/,
+    'mock-grade dropdown must refresh styles when its value changes');
+});
