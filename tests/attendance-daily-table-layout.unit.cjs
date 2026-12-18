@@ -10,15 +10,16 @@ assert.ok(stylesStart >= 0 && stylesEnd > stylesStart, 'attendance styles must b
 const styles = source.slice(stylesStart, stylesEnd);
 
 
-test('daily attendance roster panel is outside the two-column calendar and session grid', () => {
+test('daily course list stays in the left column and attendance roster stays on the right', () => {
   const layoutStart = source.indexOf("\"<div class='attendance-day-layout'>\"");
-  const rosterPanelStart = source.indexOf("\"<div class='panel attendance-session-content-panel'");
-  assert.ok(layoutStart >= 0 && rosterPanelStart > layoutStart, 'attendance layout and roster panel markup must exist');
-  const markupBeforeRoster = source.slice(layoutStart, rosterPanelStart);
-  assert.ok(
-    markupBeforeRoster.endsWith("\"</div>\" +\n    \"</div>\" +\n    "),
-    'close the session panel and attendance grid before rendering the roster panel'
-  );
+  const leftStart = source.indexOf("\"<div class='attendance-left-column'>\"", layoutStart);
+  const calendarStart = source.indexOf("\"<div id='attendanceCalendar'\"", leftStart);
+  const coursePanelStart = source.indexOf("\"<div class='panel attendance-session-panel'>\"", calendarStart);
+  const rosterPanelStart = source.indexOf("\"<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>\"", coursePanelStart);
+  assert.ok(layoutStart >= 0 && leftStart > layoutStart && calendarStart > leftStart, 'calendar must be in the left column');
+  assert.ok(coursePanelStart > calendarStart && rosterPanelStart > coursePanelStart, 'daily course list must sit below calendar and roster must occupy the right column');
+  assert.ok(source.includes("<h3>當日課程</h3>"), 'left column must show the daily course heading');
+  assert.ok(source.includes("<h3>課程學生出缺席登記</h3>"), 'right column must show the attendance registration heading');
 });
 test('expanded daily attendance roster panel fills the available content width', () => {
   assert.match(styles, /\.attendance-session-content-panel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px\}/);
@@ -73,4 +74,11 @@ test('daily course selector and student attendance registration panels have dist
 
 test('desktop course registration panel stretches to match the calendar panel height', () => {
   assert.match(styles, /\.attendance-day-layout\{display:grid;grid-template-columns:minmax\(360px,435px\) minmax\(0,1fr\);gap:16px;align-items:stretch;margin-top:0\}/);
+});
+
+
+test('desktop attendance layout uses a left calendar/course column and a right student roster column', () => {
+  assert.match(styles, /\.attendance-day-layout\{display:grid;grid-template-columns:minmax\(360px,435px\) minmax\(0,1fr\);gap:16px;align-items:stretch;margin-top:0\}/);
+  assert.match(styles, /\.attendance-left-column\{display:flex;flex-direction:column;gap:16px;min-width:0\}/);
+  assert.match(styles, /\.attendance-session-content-panel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0\}/);
 });
