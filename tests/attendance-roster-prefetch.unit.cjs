@@ -49,7 +49,7 @@ test('attendance roster prefetch reuses pending class and subject results and pr
   assert.deepEqual(JSON.parse(JSON.stringify(result.data)), [
     { id: '1', student_code: 'G001', full_name: '甲生' }
   ]);
-  assert.equal(await sandbox.getRoster(session), first);
+  assert.equal(sandbox.getRoster(session), first);
   assert.deepEqual(calls, ['students', 'student_subjects']);
 });
 

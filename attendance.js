@@ -48,7 +48,7 @@ function filterAttendanceStudentsForSession(students, enrolledStudentIds, sessio
 
 function getAttendanceRosterForSession(session) {
   const cache = attendanceRosterCache;
-  const cacheKey = session.className + "|" + session.subject;
+  const cacheKey = JSON.stringify([session.className, session.subject, session.includeStudentNames || null, session.excludeStudentNames || []]);
   if (cache.has(cacheKey)) return cache.get(cacheKey);
 
   const promise = (async () => {
