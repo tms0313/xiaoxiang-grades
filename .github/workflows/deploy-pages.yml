@@ -1,14 +1,12 @@
 name: Deploy GitHub Pages
 
 on:
+  # Deploy only after a successful main-branch Visual Smoke Check.
+  # This guarantees each deployment receives one fresh pages artifact.
   workflow_run:
     workflows: ["Visual Smoke Check"]
     types: [completed]
     branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/deploy-pages.yml"
 
 permissions:
   actions: read
