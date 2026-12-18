@@ -299,7 +299,7 @@ async function loadAttendanceCalendarMarks() {
 
 
 // =========================================================
-// 管理員：自訂日期範圍的班級遲到／未打卡統計
+// 管理員：自訂日期範圍的班級遲到／未帶卡統計
 // =========================================================
 let attendanceWeeklyOverviewRequestId = 0;
 let attendanceWeeklyOverviewStart = "";
@@ -466,7 +466,7 @@ function renderAttendanceWeeklyOverview() {
   if (!attendanceWeeklyOverviewEnd) attendanceWeeklyOverviewEnd = currentWeek.end;
   host.innerHTML =
     "<div class='attendance-weekly-overview'>" +
-      "<h3>遲到／未打卡統計</h3>" +
+      "<h3>遲到／未帶卡統計</h3>" +
       "<div class='attendance-weekly-filters'>" +
         "<div class='attendance-weekly-filter attendance-weekly-date-filter'><label for='attendanceWeeklyDateRangeDisplay'>日期區間</label>" +
           "<div class='attendance-weekly-date-range-control'>" +
@@ -502,7 +502,7 @@ async function loadAttendanceWeeklyOverview() {
   const endDate = attendanceWeeklyOverviewEnd;
   const className = attendanceWeeklyOverviewClass;
   if (!className) {
-    host.innerHTML = "<div class='empty'>請先選擇班級，查看該班學生遲到及未打卡統計。</div>";
+    host.innerHTML = "<div class='empty'>請先選擇班級，查看該班學生遲到及未帶卡統計。</div>";
     return;
   }
   if (!startDate || !endDate || startDate > endDate) {
@@ -527,7 +527,7 @@ async function loadAttendanceWeeklyOverview() {
     const recordsResult = await fetchAllRows(() => db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id)));
     if (requestId !== attendanceWeeklyOverviewRequestId) return;
     if (recordsResult.error) {
-      host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未打卡紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
+      host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未帶卡紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
       return;
     }
     records = recordsResult.data || [];
@@ -541,7 +541,7 @@ async function loadAttendanceWeeklyOverview() {
       const late = record.attendance_status === "normal" && Number(record.late_minutes || 0) > 0
         ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + "</strong> 分鐘" : "0 分鐘";
       const checkin = record.attendance_status !== "normal" ? "—" : record.checkin_status === "not_checked_in"
-        ? "<strong class='attendance-weekly-alert'>未打卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
+        ? "<strong class='attendance-weekly-alert'>未帶卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
       return "<tr><td>" + attendanceEscape(formatDate(record.session.session_date)) + "</td><td>" + attendanceEscape(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
     }).join("");
     const hasAlert = summary.lateTotal > 0 || summary.uncheckedCount > 0 || summary.leaveCount > 0;
@@ -550,7 +550,7 @@ async function loadAttendanceWeeklyOverview() {
       "<span class='attendance-weekly-student-summary'>" +
         "<span class='attendance-weekly-stat'>遲到 <strong" + (summary.lateTotal > 0 ? " class='is-alert'" : "") + ">" + summary.lateTotal + "</strong> 分鐘</span>" +
         "<span class='attendance-weekly-stat'>請假 <strong" + (summary.leaveCount > 0 ? " class='is-alert'" : "") + ">" + summary.leaveCount + "</strong> 次</span>" +
-        "<span class='attendance-weekly-stat'>未打卡 <strong" + (summary.uncheckedCount > 0 ? " class='is-alert'" : "") + ">" + summary.uncheckedCount + "</strong> 次</span>" +
+        "<span class='attendance-weekly-stat'>未帶卡 <strong" + (summary.uncheckedCount > 0 ? " class='is-alert'" : "") + ">" + summary.uncheckedCount + "</strong> 次</span>" +
       "</span>";
     if (!exceptionRecords.length) {
       return "<div class='attendance-weekly-student" + (hasAlert ? " has-alert" : "") + "'><div class='attendance-weekly-student-static-row'>" + summaryContent + "</div></div>";
@@ -758,7 +758,7 @@ async function loadAttendanceSessionStudents() {
       "<td data-label='打卡狀態'><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
         "<option value=''>請選擇</option>" +
         "<option value='checked_in' " + (checkin === "checked_in" ? "selected" : "") + ">打卡</option>" +
-        "<option value='not_checked_in' " + (checkin === "not_checked_in" ? "selected" : "") + ">未打卡</option>" +
+        "<option value='not_checked_in' " + (checkin === "not_checked_in" ? "selected" : "") + ">未帶卡</option>" +
       "</select></td>" +
     "</tr>";
   }).join("");
@@ -849,7 +849,7 @@ function buildAttendanceWeeklyOverviewSummary(values) {
     ? "<strong class='attendance-weekly-alert'>遲到 " + lateTotal + " 分鐘</strong>"
     : "無遲到");
   items.push(uncheckedCount > 0
-    ? "<strong class='attendance-weekly-alert'>未打卡 " + uncheckedCount + " 次</strong>"
+    ? "<strong class='attendance-weekly-alert'>未帶卡 " + uncheckedCount + " 次</strong>"
     : (values.checkedInSummary || "—"));
 
   return items.join("　·　");
