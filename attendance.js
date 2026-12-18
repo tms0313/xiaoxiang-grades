@@ -148,6 +148,7 @@ function attendanceInjectStyles() {
     ".attendance-session-btn:disabled{opacity:.6;cursor:not-allowed}",
     ".attendance-record-table{width:100%;min-width:0;max-width:100%;table-layout:fixed}",
     "@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible!important;width:100%;max-width:100%}.attendance-record-table{display:block;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:auto!important}.attendance-record-table thead{display:none}.attendance-record-table tbody{display:block;width:100%}.attendance-record-table tbody tr{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 10px;border:1px solid #dce4ec;border-radius:9px;background:#fff}.attendance-record-table tbody td,.attendance-record-table tbody td:nth-child(n){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;padding:6px 0!important;border:0!important;line-height:1.35!important;text-align:left}.attendance-record-table tbody td::before{content:attr(data-label);flex:0 0 34%;min-width:0;color:#53677b;font-size:14px;font-weight:700}.attendance-record-table tbody td:nth-child(1),.attendance-record-table tbody td:nth-child(2){font-size:15px}.attendance-record-table tbody td:nth-child(2) strong{font-weight:700!important}.attendance-record-table select,.attendance-record-table input,.attendance-record-table .attendance-status-select,.attendance-record-table .attendance-late-input,.attendance-record-table .attendance-checkin-select{flex:0 1 62%;width:62%!important;min-width:0!important;max-width:62%!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}.attendance-record-table .attendance-late-input{text-align:center}.attendance-record-table tbody td+td{border-top:1px solid #f0f3f6!important}}",
+    "@media(max-width:600px){.attendance-record-table .attendance-status-select{flex:0 1 34%!important;width:34%!important;max-width:34%!important}}",
     ".attendance-record-table th:nth-child(1),.attendance-record-table td:nth-child(1){width:16%}",
     ".attendance-record-table th:nth-child(2),.attendance-record-table td:nth-child(2){width:19%}",
     ".attendance-record-table th:nth-child(3),.attendance-record-table td:nth-child(3){width:20%}",
@@ -588,7 +589,7 @@ function renderAttendanceManagement() {
     "<div class='attendance-day-layout'>" +
       "<div id='attendanceCalendar' class='panel attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
       "<div class='panel attendance-session-panel'>" +
-        "<h3>當日課程</h3>" +
+        " <h3>課程學生出缺席登記</h3>" +
         (sessions.length
           ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
               "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
@@ -754,6 +755,7 @@ async function loadAttendanceSessionStudents() {
   }).join("");
 
   panel.innerHTML =
+    " <h3>當日課程</h3>" +
     "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
       attendanceEscape(attendanceSelectedSession.time) + "　" +
       attendanceEscape(attendanceSelectedSession.className) + "　" +
