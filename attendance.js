@@ -589,7 +589,7 @@ function renderAttendanceManagement() {
     "<div class='attendance-day-layout'>" +
       "<div id='attendanceCalendar' class='panel attendance-calendar' aria-label='出缺席登錄日期日曆'></div>" +
       "<div class='panel attendance-session-panel'>" +
-        "<h3>當日課程</h3>" +
+        " <h3>課程學生出缺席登記</h3>" +
         (sessions.length
           ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
               "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
@@ -755,6 +755,7 @@ async function loadAttendanceSessionStudents() {
   }).join("");
 
   panel.innerHTML =
+    " <h3>當日課程</h3>" +
     "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
       attendanceEscape(attendanceSelectedSession.time) + "　" +
       attendanceEscape(attendanceSelectedSession.className) + "　" +

@@ -63,3 +63,9 @@ test('admin and parent attendance pages use 未帶卡 as the user-facing label',
 test('mobile attendance status selector matches the late-minutes input width', () => {
   assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table .attendance-status-select{flex:0 1 34%!important;width:34%!important;max-width:34%!important}}'));
 });
+
+
+test('daily course selector and student attendance registration panels have distinct headings', () => {
+  assert.ok(source.includes('<h3>課程學生出缺席登記</h3>'), 'course selector panel must identify student attendance registration');
+  assert.ok(source.includes('<h3>當日課程</h3>'), 'selected course roster panel must identify the daily course');
+});
