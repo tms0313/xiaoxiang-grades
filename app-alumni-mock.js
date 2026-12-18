@@ -355,7 +355,7 @@ async function renderAlumniMockScores() {
           record.total_grade
         ]).map(csvCell).join(",");
     }));
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+    const today = getTaiwanDateISO();
     downloadText("小象歷屆模考成績_" + today + ".csv", rows.join("\r\n"), "text/csv;charset=utf-8");
     showMessage("已匯出符合篩選條件的 " + filtered.length + " 筆模考成績。", "success");
   });
