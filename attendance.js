@@ -667,7 +667,7 @@ function renderAttendanceManagement() {
         "</div>" +
       "</div>" +
       "<div class='panel attendance-session-content-panel' id='attendanceSessionContent'>" +
-        "<h3>課程學生出缺席登記</h3>" +
+        "<h3>學生出缺席登記</h3>" +
         (attendanceSelectedSession ? "<div class='empty'>正在恢復課堂學生名單……</div>" : "<div class='empty'>請選擇左側當日課程，載入學生名單。</div>") +
       "</div>" +
     "</div>";
@@ -776,7 +776,7 @@ async function loadAttendanceSessionStudents() {
   }).join("");
 
   panel.innerHTML =
-    "<h3>課程學生出缺席登記</h3>" +
+    "<h3>學生出缺席登記</h3>" +
     "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
       attendanceEscape(attendanceSelectedSession.time) + "　" +
       attendanceEscape(attendanceSelectedSession.className) + "　" +
