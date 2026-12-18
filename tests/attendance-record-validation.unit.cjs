@@ -36,7 +36,7 @@ test('weekly overview keeps leave, late minutes and missed check-ins visible tog
   });
   assert.match(result, /請假 1 次/);
   assert.match(result, /遲到 15 分鐘/);
-  assert.match(result, /未打卡 2 次/);
+  assert.match(result, /未帶卡 2 次/);
 });
 
 test('weekly overview shows zero-late and checked-in status when there are no alerts', () => {
