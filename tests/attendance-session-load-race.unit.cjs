@@ -41,17 +41,13 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
     attendanceSavedSessionId: 'current-session',
     attendanceInitialDraftRows: [{ student_id: 'current-student' }],
     attendanceLoadedStudents: [{ id: 'current-student' }],
+    getAttendanceRosterForSession() { calls.push('roster'); return studentsLookup.promise; },
     $: id => id === 'attendanceSessionContent' ? panel : null,
     db: {
       from(table) {
         calls.push(table);
-        if (table === 'attendance_sessions') {
-          return createQuery(() => sessionLookup.promise);
-        }
-        if (table === 'students') {
-          return createQuery(() => studentsLookup.promise);
-        }
-        throw new Error('Unexpected follow-up query: ' + table);
+        if (table === 'attendance_sessions') return createQuery(() => sessionLookup.promise);
+        throw new Error('Unexpected query: ' + table);
       }
     }
   };
@@ -83,7 +79,7 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
 
   await pendingLoad;
 
-  assert.deepEqual(calls, ['attendance_sessions', 'students']);
+  assert.deepEqual(calls, ['attendance_sessions', 'roster']);
   assert.match(panel.innerHTML, /正在載入學生名單及既有紀錄/);
   assert.equal(sandbox.getSavedSessionId(), 'current-session');
   assert.deepEqual(
