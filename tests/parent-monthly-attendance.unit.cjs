@@ -13,7 +13,7 @@ const sandbox = {};
 vm.runInNewContext(
   source.slice(start, end) +
   '\nglobalThis.getParentAttendanceMonthlyPeriod = getParentAttendanceMonthlyPeriod;' +
-  '\nglobalThis.getParentAttendanceWeekPeriod = getParentAttendanceWeekPeriod;' +
+  '\nglobalThis.getParentAttendanceWeekPeriod = getParentAttendanceWeekPeriod;',
   sandbox
 );
 
