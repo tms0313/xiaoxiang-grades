@@ -22,7 +22,7 @@ test('daily course list stays in the left column and attendance roster stays on 
   assert.ok(source.includes("<h3>課程學生出缺席登記</h3>"), 'right column must show the attendance registration heading');
 });
 test('expanded daily attendance roster panel fills the available content width', () => {
-  assert.match(styles, /\.attendance-session-content-panel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-top:16px\}/);
+  assert.ok(styles.includes('.attendance-session-content-panel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0}'));
 });
 
 test('daily attendance roster table fills its panel without fixed-width horizontal scrolling', () => {
