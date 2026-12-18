@@ -239,25 +239,7 @@ async function renderParentDashboard() {
 
   function getTaiwanDateTime() {
     if (cachedTaiwanDateTime) return cachedTaiwanDateTime;
-
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Taipei",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23"
-    }).formatToParts(new Date());
-
-    const result = {};
-
-    parts.forEach(function (part) {
-      result[part.type] = part.value;
-    });
-
-    cachedTaiwanDateTime = result;
+    cachedTaiwanDateTime = getTaiwanDateTimeParts(new Date());
     return cachedTaiwanDateTime;
   }
 

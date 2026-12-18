@@ -6,12 +6,8 @@
   "use strict";
 
   function taiwanYearMonth() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Taipei", year: "numeric", month: "2-digit"
-    }).formatToParts(new Date());
-    const values = {};
-    parts.forEach(part => values[part.type] = part.value);
-    return { year: Number(values.year), month: Number(values.month) };
+    const parts = getTaiwanDateTimeParts();
+    return { year: Number(parts.year), month: Number(parts.month) };
   }
 
   function getReportMonthFromLabel(label) {
