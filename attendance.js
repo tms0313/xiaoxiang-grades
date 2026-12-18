@@ -48,45 +48,62 @@ function filterAttendanceStudentsForSession(students, enrolledStudentIds, sessio
 
 function getAttendanceRosterForSession(session) {
   const cache = attendanceRosterCache;
-  const cacheKey = JSON.stringify([session.className, session.subject, session.includeStudentNames || null, session.excludeStudentNames || []]);
-  if (cache.has(cacheKey)) return cache.get(cacheKey);
+  const cacheKey = session.className + "|" + session.subject;
+  let rosterPromise = cache.get(cacheKey);
 
-  const promise = (async () => {
-    const studentsResult = await db
-      .from("students")
-      .select("id,student_code,full_name,class_name")
-      .eq("class_name", session.className)
-      .eq("is_active", true)
-      .order("student_code", { ascending: true });
-    if (studentsResult.error) return { data: null, error: studentsResult.error };
+  if (!rosterPromise) {
+    rosterPromise = (async () => {
+      const studentsResult = await db
+        .from("students")
+        .select("id,student_code,full_name,class_name")
+        .eq("class_name", session.className)
+        .eq("is_active", true)
+        .order("student_code", { ascending: true });
+      if (studentsResult.error) return { data: null, error: studentsResult.error };
 
-    const classStudents = studentsResult.data || [];
-    if (!classStudents.length) return { data: [], error: null };
+      const classStudents = studentsResult.data || [];
+      if (!classStudents.length) {
+        return { data: { students: [], enrolledStudentIds: new Set() }, error: null };
+      }
 
-    const subjectResult = await db
-      .from("student_subjects")
-      .select("student_id")
-      .in("student_id", classStudents.map(student => student.id))
-      .eq("subject", session.subject)
-      .eq("is_active", true);
-    if (subjectResult.error) return { data: null, error: subjectResult.error };
+      const subjectResult = await db
+        .from("student_subjects")
+        .select("student_id")
+        .in("student_id", classStudents.map(student => student.id))
+        .eq("subject", session.subject)
+        .eq("is_active", true);
+      if (subjectResult.error) return { data: null, error: subjectResult.error };
 
-    const enrolledStudentIds = new Set(
-      (subjectResult.data || []).map(item => String(item.student_id))
-    );
+      return {
+        data: {
+          students: classStudents,
+          enrolledStudentIds: new Set(
+            (subjectResult.data || []).map(item => String(item.student_id))
+          )
+        },
+        error: null
+      };
+    })();
+
+    cache.set(cacheKey, rosterPromise);
+    rosterPromise.then(result => {
+      if (result.error && cache.get(cacheKey) === rosterPromise) cache.delete(cacheKey);
+    }).catch(() => {
+      if (cache.get(cacheKey) === rosterPromise) cache.delete(cacheKey);
+    });
+  }
+
+  return rosterPromise.then(result => {
+    if (result.error) return result;
     return {
-      data: filterAttendanceStudentsForSession(classStudents, enrolledStudentIds, session),
+      data: filterAttendanceStudentsForSession(
+        result.data.students,
+        result.data.enrolledStudentIds,
+        session
+      ),
       error: null
     };
-  })();
-
-  cache.set(cacheKey, promise);
-  promise.then(result => {
-    if (result.error && cache.get(cacheKey) === promise) cache.delete(cacheKey);
-  }).catch(() => {
-    if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
   });
-  return promise;
 }
 
 let attendanceSelectedDate = "";
