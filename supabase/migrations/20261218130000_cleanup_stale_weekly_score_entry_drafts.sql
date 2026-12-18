@@ -27,7 +27,10 @@ begin
   get diagnostics deleted_count = row_count;
   return deleted_count;
 end;
-$$;
+$;
+
+-- This cleanup is scheduler-only; prevent callers from invoking it through RPC.
+revoke all on function public.cleanup_stale_weekly_score_entry_drafts() from public, anon, authenticated;
 
 -- Run daily at 02:00 Taiwan time (18:00 UTC).
 do $$
