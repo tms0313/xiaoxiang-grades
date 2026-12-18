@@ -64,6 +64,44 @@ function getWeeklyScoreEntryCondition() {
   };
 }
 
+async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) {
+  if (!entry || !entry.id) return entry;
+  const students = getSortedWeeklyScoreEntryStudents(
+    scoreEntryStudentsByClassSubject.get(JSON.stringify([condition.class_name, condition.subject])) || []
+  );
+  if (!students.length) return entry;
+
+  const scoreResult = await db.from("scores")
+    .select("student_id,score,correct_count,grade_level")
+    .eq("exam_id", condition.exam_id)
+    .eq("subject", condition.subject)
+    .eq("scope", condition.scope);
+  if (scoreResult.error) throw scoreResult.error;
+
+  const byStudent = new Map((scoreResult.data || []).map(item => [String(item.student_id), item]));
+  const grade3 = isGrade3Class(condition.class_name);
+  const grade3Math = isGrade3Math(condition.class_name, condition.subject);
+  const missing = students.filter(student => {
+    const item = byStudent.get(String(student.id));
+    if (!item) return true;
+    if (item.grade_level === "請假") return false;
+    if (grade3Math) return item.score == null;
+    if (grade3) return item.correct_count == null;
+    return item.score == null;
+  });
+  const hasAnyScores = students.some(student => byStudent.has(String(student.id)));
+  const nextStatus = !hasAnyScores ? "draft" : missing.length === 0 ? "completed" : "in_progress";
+  if (entry.status === nextStatus) return entry;
+
+  const update = await db.from("weekly_score_entries").update({
+    status: nextStatus,
+    updated_by: sessionUserId,
+    updated_at: new Date().toISOString()
+  }).eq("id", entry.id).select("id,status").single();
+  if (update.error) throw update.error;
+  return update.data;
+}
+
 function getWeeklyScoreEntryStatusLabel(status) {
   return status === "completed" ? "已完成" :
     status === "in_progress" ? "登錄中" :
@@ -139,9 +177,15 @@ async function loadWeeklyScoreEntryStatus() {
     if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
         !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (result.error) throw result.error;
-    target.dataset.entryId = result.data ? result.data.id : "";
-    target.dataset.entryStatus = result.data ? result.data.status : "";
-    target.textContent = getWeeklyScoreEntryStatusLabel(result.data && result.data.status);
+    let entry = result.data;
+    if (entry) {
+      entry = await reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId);
+      if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
+          !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    }
+    target.dataset.entryId = entry ? entry.id : "";
+    target.dataset.entryStatus = entry ? entry.status : "";
+    target.textContent = getWeeklyScoreEntryStatusLabel(entry && entry.status);
   } catch (error) {
     if (requestId !== weeklyScoreEntryStatusRequestId || !target.isConnected ||
         !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
@@ -171,13 +215,15 @@ async function setWeeklyScoreEntryStatus(status) {
       }).select("id,status").single();
   if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (result.error) throw result.error;
+  const reconciled = await reconcileWeeklyScoreEntryStatus(result.data, condition, sessionUserId);
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   const target = $("weeklyScoreEntryStatus");
   if (target && isCurrentAppSession(sessionGeneration, sessionUserId)) {
-    target.dataset.entryId = result.data.id;
-    target.dataset.entryStatus = result.data.status;
-    target.textContent = getWeeklyScoreEntryStatusLabel(result.data.status);
+    target.dataset.entryId = reconciled.id;
+    target.dataset.entryStatus = reconciled.status;
+    target.textContent = getWeeklyScoreEntryStatusLabel(reconciled.status);
   }
-  return result.data;
+  return reconciled;
 }
 
 async function saveWeeklyScoreEntryScope() {
@@ -798,6 +844,7 @@ async function saveExistingWeeklyScore(row) {
     updateScoreCompositeIndex(item);
     invalidateAdminHighestPreviewCache();
     renderExistingWeeklyScores();
+    await loadWeeklyScoreEntryStatus();
     showMessage(student.full_name + "（" + item.scope + "）成績已更新。", "success", true);
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
