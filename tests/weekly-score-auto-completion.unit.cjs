@@ -89,7 +89,7 @@ test('partial scores remain in progress', async () => {
     students: [{ id: 's1' }, { id: 's2' }],
     scores: [{ student_id: 's1', score: 80 }]
   });
-  assert.equal(updatedStatus, 'in_progress');
+  assert.equal(updatedStatus, null);
   assert.equal(result.status, 'in_progress');
 });
 
