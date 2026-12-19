@@ -211,18 +211,6 @@ function updateScoreInputWarning(input, enabled) {
   }
 }
 
-function updateGradeSelectStyle(selectElement) {
-  if (!selectElement) return;
-
-  selectElement.classList.toggle(
-    "grade-select-absent",
-    selectElement.value === "缺考"
-  );
-  selectElement.classList.toggle(
-    "grade-select-leave",
-    selectElement.value === "請假"
-  );
-}
 
 function showLoading(message) {
   const root = $("appRoot");
