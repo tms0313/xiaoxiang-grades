@@ -12,9 +12,9 @@ const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
 
 const TARGET_TABS = [
   { key: 'scores', label: '週成績登錄' },
-  { key: 'termScores', label: '段考成績登錄' },
-  { key: 'reviews', label: '週考檢閱紀錄' },
   { key: 'attendance', label: '出缺席管理' },
+  { key: 'reviews', label: '週考檢閱紀錄' },
+  { key: 'termScores', label: '段考成績登錄' },
   { key: 'students', label: '學生管理' },
   { key: 'guardians', label: '家長帳號管理' },
   { key: 'teachers', label: '教師管理' },
@@ -72,6 +72,10 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   await page.getByRole('button', { name: '登入系統' }).click();
   await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('#adminTabs')).toBeVisible({ timeout: 30000 });
+  const renderedTabOrder = await page.locator('#adminTabs [data-tab]').evaluateAll(links =>
+    links.map(link => link.dataset.tab)
+  );
+  expect(renderedTabOrder.indexOf('reviews')).toBe(renderedTabOrder.indexOf('attendance') + 1);
   await expect(page.locator('#adminContent')).toBeVisible();
 
   // 等待管理員初始資料載入完成，將九組平行查詢的實際耗時與資料筆數寫入報告。
