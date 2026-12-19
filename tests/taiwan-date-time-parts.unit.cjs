@@ -49,7 +49,7 @@ test('shared Taiwan date ISO helper returns the Taipei calendar date across UTC 
 
 test('weekly overview derives the Taiwan calendar date from the shared formatter', () => {
   assert.match(overviewSource, /getTaiwanDateTimeParts\(\)/);
-  assert.doesNotMatch(overviewSource, /new Intl\\.DateTimeFormat/);
+  assert.doesNotMatch(overviewSource, /new Intl\.DateTimeFormat/);
 });
 
 test('admin login log date filtering uses the shared Taiwan date helper', () => {
