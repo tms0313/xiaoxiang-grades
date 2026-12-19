@@ -9,6 +9,7 @@ const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js')
 const monthlySource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
 const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
 const auditSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8');
+const overviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8');
 const exportSource = fs.readFileSync(path.join(__dirname, '..', 'app-export.js'), 'utf8');
 const alumniMockSource = fs.readFileSync(path.join(__dirname, '..', 'app-alumni-mock.js'), 'utf8');
 
@@ -44,6 +45,11 @@ test('monthly attendance review derives year and month from the shared Taiwan fo
 
 test('shared Taiwan date ISO helper returns the Taipei calendar date across UTC year boundary', () => {
   assert.equal(sandbox.getTaiwanDateISO(new Date('2026-12-31T16:30:45.000Z')), '2027-01-01');
+});
+
+test('weekly overview derives the Taiwan calendar date from the shared formatter', () => {
+  assert.match(overviewSource, /getTaiwanDateTimeParts\(\)/);
+  assert.doesNotMatch(overviewSource, /new Intl\\.DateTimeFormat/);
 });
 
 test('admin login log date filtering uses the shared Taiwan date helper', () => {
