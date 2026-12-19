@@ -161,9 +161,7 @@ function exportCsv() {
     exportedCount++;
   });
 
-  const today = new Date().toLocaleDateString("en-CA", {
-    timeZone: "Asia/Taipei"
-  });
+  const today = getTaiwanDateISO();
 
   downloadText(
     "小象成績資料_" + today + ".csv",
