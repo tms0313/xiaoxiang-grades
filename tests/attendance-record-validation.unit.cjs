@@ -111,3 +111,10 @@ test('handles empty input without fabricating attendance records', () => {
   assert.equal(result.error, '');
   assert.deepEqual(Array.from(result.payload), []);
 });
+
+
+test('attendance leave dropdown styling is applied on initial render and status changes', () => {
+  assert.match(source, /\.attendance-status-select\.is-leave\{color:#dc2626!important;font-weight:600!important\}/);
+  assert.match(source, /statusSelect\.classList\.toggle\("is-leave", statusSelect\.value === "leave"\)/);
+  assert.match(source, /statusSelect\.addEventListener\("change", function \(\) \{\s*updateStatusAppearance\(\);/);
+});
