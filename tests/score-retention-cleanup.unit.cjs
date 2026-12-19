@@ -9,32 +9,34 @@ const migration = fs.readFileSync(
 );
 
 test('retention uses Taiwan-local exam end date and a strict seven-day cutoff', () => {
-  assert.match(migration, /exam\\.end_date\\s*<\\s*\\(\\(timezone\\('Asia\\/Taipei',\\s*now\\(\\)\\)\\)::date\\s*-\\s*7\\)/);
+  assert.ok(migration.includes("exam.end_date < ((timezone('Asia/Taipei', now()))::date - 7)"));
 });
 
 test('only completely empty score placeholders are eligible for deletion', () => {
-  assert.match(migration, /score\\.score\\s+is\\s+null/);
-  assert.match(migration, /score\\.correct_count\\s+is\\s+null/);
-  assert.match(migration, /score\\.grade_level\\s+is\\s+null/);
+  assert.ok(migration.includes('score.score is null'));
+  assert.ok(migration.includes('score.correct_count is null'));
+  assert.ok(migration.includes('score.grade_level is null'));
 });
 
 test('deletion requires normal attendance for the same student, class, subject, and exam period', () => {
-  assert.match(migration, /exists\\s*\\([\\s\\S]*from public\\.students as student[\\s\\S]*join public\\.attendance_records as attendance[\\s\\S]*join public\\.attendance_sessions as session/i);
-  assert.match(migration, /student\\.id = score\\.student_id/);
-  assert.match(migration, /student\\.class_name = session\\.class_name/);
-  assert.match(migration, /session\\.subject = score\\.subject/);
-  assert.match(migration, /session\\.session_date between exam\\.start_date and exam\\.end_date/);
-  assert.match(migration, /attendance\\.attendance_status = 'normal'/);
+  assert.ok(migration.includes('from public.students as student'));
+  assert.ok(migration.includes('join public.attendance_records as attendance'));
+  assert.ok(migration.includes('join public.attendance_sessions as session'));
+  assert.ok(migration.includes('student.id = score.student_id'));
+  assert.ok(migration.includes('student.class_name = session.class_name'));
+  assert.ok(migration.includes('session.subject = score.subject'));
+  assert.ok(migration.includes('session.session_date between exam.start_date and exam.end_date'));
+  assert.ok(migration.includes("attendance.attendance_status = 'normal'"));
 });
 
-test('partial entries, recorded scores, grade levels, absences and leave markers are protected', () => {
-  assert.match(migration, /delete\\s+from\\s+public\\.scores/i);
-  assert.match(migration, /score\\.score\\s+is\\s+null[\\s\\S]*score\\.correct_count\\s+is\\s+null[\\s\\S]*score\\.grade_level\\s+is\\s+null/i);
-  assert.match(migration, /revoke\\s+all\\s+on\\s+function[\\s\\S]*from\\s+public,\\s*anon,\\s*authenticated/i);
+test('partial entries and leave/absence markers are protected; cleanup RPC is restricted', () => {
+  assert.ok(migration.includes('delete from public.scores'));
+  assert.ok(migration.includes('revoke all on function public.cleanup_stale_unentered_student_subject_scores()'));
+  assert.ok(migration.includes('from public, anon, authenticated'));
 });
 
 test('daily cleanup is scheduled at 02:15 Taiwan time and is idempotently replaced', () => {
-  assert.match(migration, /'15 18 \\* \\* \\*'/);
-  assert.match(migration, /xiaoxiang-cleanup-stale-unentered-student-subject-scores/);
-  assert.match(migration, /cron\\.unschedule\\(existing_job_id\\)/);
+  assert.ok(migration.includes("'15 18 * * *'"));
+  assert.ok(migration.includes('xiaoxiang-cleanup-stale-unentered-student-subject-scores'));
+  assert.ok(migration.includes('cron.unschedule(existing_job_id)'));
 });
