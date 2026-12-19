@@ -79,9 +79,6 @@ async function renderLoginLogs(forceReload) {
     });
 
     // 日期格式器與教師名稱索引在整次渲染共用，避免每筆登入紀錄重複建立。
-    const logDateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
-    });
     const logDateDisplayFormatter = new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric"
     });
@@ -119,7 +116,7 @@ async function renderLoginLogs(forceReload) {
       }
 
       const logDate = log.created_at ? new Date(log.created_at) : null;
-      const dateKey = logDate ? logDateKeyFormatter.format(logDate) : "";
+      const dateKey = logDate ? getTaiwanDateISO(logDate) : "";
       const displayTime = logDate
         ? logDateDisplayFormatter.format(logDate) + "　　" + logTimeDisplayFormatter.format(logDate)
         : "—";
