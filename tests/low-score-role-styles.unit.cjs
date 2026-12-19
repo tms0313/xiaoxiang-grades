@@ -24,3 +24,10 @@ test('bulk score leave and absence styles apply to both attendance and mock-grad
   assert.match(bulk, /if \(event\.target\.matches\("\[data-bulk-grade\]"\)\) \{\s*updateBulkAttendanceSelectStyle\(event\.target\);/,
     'mock-grade dropdown must refresh styles when its value changes');
 });
+
+
+test('attendance status and check-in dropdown labels are horizontally centered', () => {
+  const attendance = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+  assert.ok(attendance.includes('.attendance-record-table .attendance-status-select,.attendance-record-table .attendance-checkin-select{text-align:center;text-align-last:center;-webkit-text-align-last:center;}'),
+    'attendance and check-in dropdown text must be centered, including iOS Safari');
+});
