@@ -190,6 +190,8 @@ jobs:
         run: npm run test:student-management-sort
       - name: Run weekly score entry student option cache tests
         run: npm run test:score-entry-legacy-cleanup
+      - name: Run score retention cleanup safety tests
+        run: npm run test:score-retention-cleanup
       - name: Run admin weekly review tab order regression test
         run: npm run test:admin-weekly-review-tab-order
       - name: Run alumni mock shared filter regression tests
