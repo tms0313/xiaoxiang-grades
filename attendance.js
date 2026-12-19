@@ -163,6 +163,7 @@ function attendanceInjectStyles() {
     ".attendance-record-table .attendance-status-select{border-radius:8px!important;overflow:hidden}",
     ".attendance-record-table .attendance-late-input{width:100%;min-width:0;max-width:100px!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box;text-align:center;font-size:18px;}",
     ".attendance-record-table .attendance-checkin-select{width:100%;min-width:0;max-width:100px!important;height:40px;min-height:40px;max-height:40px;box-sizing:border-box;}",
+    ".attendance-record-table .attendance-status-select.is-leave{color:#dc2626!important;font-weight:600!important}",
     ".attendance-record-table .attendance-late-input.has-late-value{color:#d32626!important;font-weight:600!important;font-style:normal!important}",
     ".attendance-record-table .attendance-checkin-select.is-unchecked{color:#d32626;font-weight:800}",
     ".attendance-record-table tbody td{padding:2px 8px!important;line-height:1.2!important;vertical-align:middle}",
@@ -791,11 +792,16 @@ async function loadAttendanceSessionStudents() {
     const updateLateAppearance = function () {
       lateInput.classList.toggle("has-late-value", lateInput.value !== "" && Number(lateInput.value) > 0);
     };
+    const updateStatusAppearance = function () {
+      statusSelect.classList.toggle("is-leave", statusSelect.value === "leave");
+    };
+    updateStatusAppearance();
     updateLateAppearance();
     updateCheckinAppearance();
     lateInput.addEventListener("input", updateLateAppearance);
     checkinSelect.addEventListener("change", updateCheckinAppearance);
     statusSelect.addEventListener("change", function () {
+      updateStatusAppearance();
       const normal = this.value === "normal";
       lateInput.disabled = !normal;
       checkinSelect.disabled = !normal;
