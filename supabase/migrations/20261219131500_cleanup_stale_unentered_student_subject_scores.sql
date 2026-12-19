@@ -1,6 +1,6 @@
--- Remove only completely blank student-subject score placeholders after three weeks.
--- The exam end date is the retention clock; interpret "three weeks" in Taiwan calendar days.
--- Any score, correct-count, grade/status, absence, or leave marker protects the row.
+-- Remove only completely blank student-subject score placeholders when the student attended
+-- the matching class/subject during the exam period and the exam ended more than 7 Taiwan days ago.
+-- Leave/absence markers and any partial or entered score data are always preserved.
 create or replace function public.cleanup_stale_unentered_student_subject_scores()
 returns integer
 language plpgsql
@@ -12,10 +12,23 @@ begin
   delete from public.scores as score
   using public.exams as exam
   where exam.id = score.exam_id
-    and exam.end_date < ((timezone('Asia/Taipei', now()))::date - 21)
+    and exam.end_date < ((timezone('Asia/Taipei', now()))::date - 7)
     and score.score is null
     and score.correct_count is null
-    and score.grade_level is null;
+    and score.grade_level is null
+    and exists (
+      select 1
+      from public.students as student
+      join public.attendance_records as attendance
+        on attendance.student_id = student.id
+      join public.attendance_sessions as session
+        on session.id = attendance.session_id
+      where student.id = score.student_id
+        and student.class_name = session.class_name
+        and session.subject = score.subject
+        and session.session_date between exam.start_date and exam.end_date
+        and attendance.attendance_status = 'normal'
+    );
 
   get diagnostics deleted_count = row_count;
   return deleted_count;
