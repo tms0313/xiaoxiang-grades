@@ -809,14 +809,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
   // 考試日期排序不隨搜尋條件改變，在本次畫面生命週期只計算一次。
   const overviewExamsByDateDesc = examsByDateDescCache;
   // 管理總覽的未登錄提醒只追蹤考試結束日最近一週；舊成績仍照常顯示。
-  const taiwanDateParts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Taipei",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).formatToParts(new Date()).map(part => [part.type, part.value])
-  );
+  const taiwanDateParts = getTaiwanDateTimeParts();
   const taiwanTodayUtc = Date.UTC(
     Number(taiwanDateParts.year),
     Number(taiwanDateParts.month) - 1,

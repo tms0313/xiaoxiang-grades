@@ -57,8 +57,7 @@ let attendanceCalendarMarkedDates = new Set();
 let attendanceCalendarRequestId = 0;
 
 function attendanceTaipeiDateISO(dateValue) {
-  const parts = getTaiwanDateTimeParts(dateValue);
-  return parts.year + "-" + parts.month + "-" + parts.day;
+  return getTaiwanDateISO(dateValue);
 }
 
 function attendanceWeekRange(dateISO) {
