@@ -69,7 +69,7 @@ test('alumni mock CSV export uses the shared Taiwan date for its filename', () =
 
 test('attendance calendar date uses the shared Taiwan timezone formatter', () => {
   const start = attendanceSource.indexOf('function attendanceTaipeiDateISO(');
-  const end = attendanceSource.indexOf('function attendanceWeekRange(', start);
+  const end = attendanceSource.indexOf('function attendanceEscape(', start);
   assert.ok(start >= 0 && end > start, 'attendance Taiwan date helper must exist');
   const sandbox = {
     getTaiwanDateISO(dateValue) {
