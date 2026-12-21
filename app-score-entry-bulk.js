@@ -303,6 +303,19 @@ async function saveWeeklyScoreScopeEdit() {
     });
     if (result.error) throw result.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const classStudentIds = new Set(
+      studentsCache.filter(student => student.class_name === condition.class_name)
+        .map(student => String(student.id))
+    );
+    scoresCache.forEach(function (score) {
+      if (String(score.exam_id) === String(condition.exam_id) &&
+          score.subject === condition.subject &&
+          String(score.scope || "").trim() === weeklyScoreScopeEditOriginal &&
+          classStudentIds.has(String(score.student_id))) {
+        score.scope = nextScope;
+      }
+    });
+    rebuildScoresByIdCache();
     weeklyScoreScopeEditOriginal = "";
     $("scoreScope").value = "";
     setWeeklyScoreScopeEditMode(false);
@@ -313,6 +326,8 @@ async function saveWeeklyScoreScopeEdit() {
       select.value = nextScope;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    renderExistingWeeklyScores();
+    renderBulkScoreEntryRows();
     message.textContent = "考試範圍已修改；原有成績已同步更新。";
     message.className = "system-message success";
     message.style.display = "block";
