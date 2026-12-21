@@ -64,15 +64,13 @@ button { cursor:pointer; }
 .logout-action:hover { background:#c04d55 !important; color:#fff !important; }
 .parent-action-icon { width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .parent-bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; display:flex; width:100%; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.98); border-top:1px solid #dce4ed; box-shadow:0 -4px 18px rgba(31,55,82,.12); }
-.teacher-bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; display:flex !important; align-items:center; justify-content:center; width:100%; padding:7px 10px calc(7px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.98); border-top:1px solid #dce4ed; box-shadow:0 -4px 18px rgba(31,55,82,.12); }
-.teacher-bottom-nav .parent-action-btn { flex:0 0 64px; width:64px; min-width:64px; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:10px; color:#fff; font-size: 18px !important; font-weight:750; padding:5px 6px; background:#a83e45; }
-.teacher-bottom-nav .parent-action-icon { width:19px; height:19px; flex:0 0 19px; stroke-width:1.9; }
 .teacher-page { padding-bottom:88px; }
 .parent-page { padding-bottom:94px; }
 .dashboard { width:min(1200px,94%); margin:30px auto; background:#fff; padding:28px; border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
 .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; border-bottom:1px solid #e4e9ef; padding-bottom:15px; }
 .tab-btn { border:0; padding:10px 14px; border-radius:8px; background:#edf1f5; color:#34475b; font-weight:700; }
-.tabs .tab-btn, #adminTabs .tab-btn, .parent-bottom-nav .parent-action-btn, .teacher-bottom-nav .parent-action-btn { text-decoration:none !important; }
+.tabs .tab-btn, #adminTabs .tab-btn, .parent-bottom-nav .parent-action-btn
+{ text-decoration:none !important; }
 .tab-btn:hover { background:#315d86; color:#fff; }
 .tab-btn.active { background:#315d86; color:#fff; }
 .section-title { font-size: 20px; margin:0 0 18px; color:#23466b; }
@@ -278,9 +276,6 @@ button { cursor:pointer; }
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
-.score-entry-fields-wrap { width:100%; overflow-x:auto; padding-bottom:4px; }
-.score-entry-fields { display:grid; grid-template-columns:repeat(6,minmax(130px,1fr)); gap:12px; min-width:852px; }
-.score-entry-fields .field { margin-bottom:0; }
 :root {
   /* 管理端共用版面尺度：外層容器、面板與區塊間距集中管理。 */
   --admin-content-max-width:1440px;
@@ -751,21 +746,12 @@ body.teacher-page .topbar { background:#23466b !important; }
 .guardian-management-table th:nth-child(4),.guardian-management-table td:nth-child(4) {
   width:120px;
 }
-.guardian-linked-student { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-width:0; padding:6px 8px; box-sizing:border-box; border-radius:6px; background:rgba(36,75,118,.06); }
-.guardian-linked-student-name { min-width:0; overflow-wrap:anywhere; }
-.guardian-linked-actions { display:inline-flex; align-items:center; justify-content:flex-end; flex:0 0 auto; gap:5px; }
-.guardian-linked-actions .btn { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:auto !important; min-width:0 !important; height:30px !important; min-height:30px !important; padding:0 8px !important; font-size: 14px !important; font-weight:700; line-height:30px !important; border-radius:6px !important; white-space:nowrap; margin:0 !important; }
-.guardian-linked-actions [data-unbind] { min-width:42px !important; padding:0 7px !important; }
 /* 家長帳號管理清單：表頭、資料、未綁定狀態及所有操作文字統一 18px */
 #appRoot .guardian-management-table th,#appRoot .guardian-management-table td,#appRoot .guardian-management-table td * {
   font-size:18px !important;
 }
 #appRoot .guardian-management-table .guardian-status-unbound {
   font-size:18px !important;
-}
-#appRoot .guardian-management-table .guardian-linked-actions .btn {
-  font-size:18px !important;
-  font-weight:800 !important;
 }
 .guardian-management-table td {
   vertical-align:middle;
@@ -955,13 +941,11 @@ body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:20px !important
 .parent-subject-result-value { font-size: 24px; line-height:1.35; }
 .parent-subject-result-value .parent-score-number { font-size: 24px; }
 .student-card .student-heading { gap:0 9px; margin-bottom:14px; }
-.parent-page .parent-top-actions { display:flex !important; flex:0 0 100%; justify-content:center; }
 .parent-bottom-nav .parent-action-btn { flex:1 1 50%; min-width:0; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:9px; color:#fff; font-size: 18px !important; font-weight:750; padding:5px 8px; }
 .parent-bottom-nav .parent-action-icon { width:19px; height:19px; flex:0 0 19px; stroke-width:1.9; }
 .parent-bottom-nav .parent-password-btn { background:#315f8b; }
 .parent-bottom-nav .parent-logout-btn { background:#a83e45; }
 .parent-bottom-nav .parent-action-btn:hover { transform:none; box-shadow:none; }
-.teacher-bottom-nav .parent-action-btn { flex:1 1 100%; }
 .student-management-table { min-width:650px; }
 .overview-table { min-width:1050px; }
 .exam-management-table { min-width:600px; }
@@ -969,15 +953,10 @@ body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:20px !important
 .export-period-item {
   padding:12px;
 }
-.teacher-bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; display:flex !important; width:100%; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.98); border-top:1px solid #dce4ed; box-shadow:0 -4px 18px rgba(31,55,82,.12); }
-.teacher-bottom-nav .parent-action-btn { flex:1 1 50%; min-width:0; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:9px; color:#fff; font-size: 18px !important; font-weight:750; padding:5px 8px; }
-.teacher-bottom-nav .parent-password-btn { background:#315f8b; }
-.teacher-bottom-nav .parent-logout-btn { background:#a83e45; }
-.teacher-bottom-nav .parent-action-btn:hover { transform:none; box-shadow:none; }
 .teacher-page { padding-bottom:94px; }
 }
 .parent-review-action { display:flex; justify-content:flex-end; margin-top:6px; padding-top:0; border-top:0; }.parent-review-btn { width:100%; max-width:320px; min-height:44px; border:0; border-radius:9px; padding:10px 14px; background:#27845b; color:#fff; font-size: 14px; font-weight:800; }.parent-review-btn:disabled { background:#e2e7ec; color:#64748b; border:1px solid #d2d9e1; opacity:1; cursor:not-allowed; box-shadow:none; }@media(max-width:600px) { .parent-review-action { justify-content:center; margin-top:5px; } .parent-review-btn { width:90%; max-width:none; min-height:46px; font-size:14px; } }
-.overview-table tbody td,.student-management-table tbody td,.exam-management-table tbody td,.term-bulk-table tbody td,.term-exam-overview-table tbody td,.alumni-score-table tbody td,.student-record-table tbody td { padding:5px 8px !important; line-height:1.3 !important; }.bulk-score-entry-table tbody td { padding:0 8px !important; line-height:1.2 !important; vertical-align:middle !important; }.bulk-score-entry-table tbody td input:not([type="checkbox"]),.bulk-score-entry-table tbody td select { box-sizing:border-box !important; width:100% !important; height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 10px !important; border:1px solid #ccd4df !important; border-radius:8px !important; background:#fff !important; line-height:1.3 !important; }.bulk-score-entry-table tbody td [data-save-bulk-row] { min-height:28px !important; padding:4px 9px !important; line-height:1.2 !important; }.teacher-score-row { min-height:0 !important; padding:5px 4px !important; }.guardian-linked-student { padding:5px 8px !important; }.student-card { margin:5px auto !important; }@media(max-width:600px) { .teacher-score-row { min-height:0 !important; padding:5px 2px !important; } .student-card { margin:5px 0 !important; } }.overview-table tbody td:nth-child(7),.overview-table tbody td:nth-child(7) * { font-size:18px !important; }.term-exam-overview-table tbody td:not(.action-cell),.term-exam-overview-table tbody td:not(.action-cell) * { font-size: 18px !important; }.term-bulk-table tbody td,.term-bulk-table tbody td .term-student-name-text { font-size: 16px !important; } .term-bulk-table tbody td.term-total-cell { font-size: 18px !important; } .term-bulk-table tbody td input[data-term-score],.term-bulk-table tbody td input[data-term-class-rank],.term-bulk-table tbody td input[data-term-school-rank] { font-size: 18px !important; }.term-bulk-table tbody td .term-student-name small { font-size: 14px !important; }.term-bulk-table tbody td .term-completion-mark { font-size: 18px !important; }/* 模擬考等級與分數欄等高；週成績登錄學生列高比照週成績總覽 */.bulk-score-entry-table tbody td [data-bulk-score],.bulk-score-entry-table tbody td [data-bulk-grade],.bulk-score-entry-table tbody td [data-bulk-status] { box-sizing:border-box !important; height:40px !important; min-height:40px !important; max-height:40px !important; border-radius:8px !important; line-height:1.3 !important; }
+.overview-table tbody td,.student-management-table tbody td,.exam-management-table tbody td,.term-bulk-table tbody td,.term-exam-overview-table tbody td,.alumni-score-table tbody td,.student-record-table tbody td { padding:5px 8px !important; line-height:1.3 !important; }.bulk-score-entry-table tbody td { padding:0 8px !important; line-height:1.2 !important; vertical-align:middle !important; }.bulk-score-entry-table tbody td input:not([type="checkbox"]),.bulk-score-entry-table tbody td select { box-sizing:border-box !important; width:100% !important; height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 10px !important; border:1px solid #ccd4df !important; border-radius:8px !important; background:#fff !important; line-height:1.3 !important; }.bulk-score-entry-table tbody td [data-save-bulk-row] { min-height:28px !important; padding:4px 9px !important; line-height:1.2 !important; }.teacher-score-row { min-height:0 !important; padding:5px 4px !important; }.student-card { margin:5px auto !important; }@media(max-width:600px) { .teacher-score-row { min-height:0 !important; padding:5px 2px !important; } .student-card { margin:5px 0 !important; } }.overview-table tbody td:nth-child(7),.overview-table tbody td:nth-child(7) * { font-size:18px !important; }.term-exam-overview-table tbody td:not(.action-cell),.term-exam-overview-table tbody td:not(.action-cell) * { font-size: 18px !important; }.term-bulk-table tbody td,.term-bulk-table tbody td .term-student-name-text { font-size: 16px !important; } .term-bulk-table tbody td.term-total-cell { font-size: 18px !important; } .term-bulk-table tbody td input[data-term-score],.term-bulk-table tbody td input[data-term-class-rank],.term-bulk-table tbody td input[data-term-school-rank] { font-size: 18px !important; }.term-bulk-table tbody td .term-student-name small { font-size: 14px !important; }.term-bulk-table tbody td .term-completion-mark { font-size: 18px !important; }/* 模擬考等級與分數欄等高；週成績登錄學生列高比照週成績總覽 */.bulk-score-entry-table tbody td [data-bulk-score],.bulk-score-entry-table tbody td [data-bulk-grade],.bulk-score-entry-table tbody td [data-bulk-status] { box-sizing:border-box !important; height:40px !important; min-height:40px !important; max-height:40px !important; border-radius:8px !important; line-height:1.3 !important; }
 @media (max-width:600px) {
   .student-management-table tbody td:nth-child(-n+4) {
     font-size:18px !important;
@@ -1118,8 +1097,8 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 
 /* 家長與教師底部操作列：按鈕再縮小約 10%，並保留按鈕間距 */
-.parent-bottom-nav,
-.teacher-bottom-nav {
+.parent-bottom-nav
+{
   display:flex !important;
   align-items:center;
   justify-content:center !important;
@@ -1128,8 +1107,8 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   padding-left:16px !important;
   padding-right:16px !important;
 }
-.parent-bottom-nav .parent-action-btn,
-.teacher-bottom-nav .parent-action-btn {
+.parent-bottom-nav .parent-action-btn
+{
   flex:0 1 216px !important;
   width:auto !important;
   max-width:216px;
@@ -1140,21 +1119,21 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   margin:0 !important;
   box-sizing:border-box;
 }
-.parent-bottom-nav .parent-action-icon,
-.teacher-bottom-nav .parent-action-icon {
+.parent-bottom-nav .parent-action-icon
+{
   width:17px;
   height:17px;
   flex:0 0 17px;
 }
 @media (max-width:600px) {
-  .parent-bottom-nav,
-  .teacher-bottom-nav {
+  .parent-bottom-nav
+{
     gap:10px;
     padding-left:12px !important;
     padding-right:12px !important;
   }
-  .parent-bottom-nav .parent-action-btn,
-  .teacher-bottom-nav .parent-action-btn {
+  .parent-bottom-nav .parent-action-btn
+{
     flex:0 1 216px !important;
     width:auto !important;
     max-width:216px;
@@ -1484,20 +1463,21 @@ body.teacher-page #appRoot .teacher-score-student,
 body.teacher-page #appRoot .teacher-score-value,
 body.teacher-page #appRoot .teacher-score-value .parent-score-number,
 body.teacher-page #appRoot .teacher-score-value .grade-tag,
-body.teacher-page #appRoot .teacher-score-value .grade-missing,
-body.teacher-page .teacher-bottom-nav .parent-action-btn {
+body.teacher-page #appRoot .teacher-score-value .grade-missing
+{
   font-weight: 600 !important;
 }
 
 /* 教師成績查詢頁字級規範：主要文字固定 18px，輔助資訊固定 14px。
    僅作用於教師頁，涵蓋標題、成績、等級、篩選控制項及手機版。 */
 body.teacher-page #appRoot *,
-body.teacher-page .teacher-bottom-nav * {
+body.teacher-page .teacher-bottom-nav *
+{
   font-size:18px !important;
 }
 body.teacher-page #appRoot small,
 body.teacher-page #appRoot .muted,
-body.teacher-page #appRoot .footer,
-body.teacher-page .teacher-bottom-nav small {
+body.teacher-page #appRoot .footer
+{
   font-size:14px !important;
 }
