@@ -108,3 +108,40 @@ test('weekday roster overrides do not change global subject enrollment', () => {
   );
   assert.equal(enrolled.size, 4, 'global math enrollments remain unchanged');
 });
+
+test('2026/12/21–12/27 one-off attendance changes move only the requested three sessions', () => {
+  const monday = Array.from(sandbox.getSessions(1, '2026-12-21'));
+  assert.deepEqual(
+    monday.map(item => [item.className, item.subject, item.time]),
+    [
+      ['國二班', '數學', '17:00'],
+      ['國二班', '數學', '19:00'],
+      ['國一班', '數學', '19:00']
+    ]
+  );
+
+  const wednesday = Array.from(sandbox.getSessions(3, '2026-12-23'));
+  assert.deepEqual(
+    wednesday.filter(item => item.className === '國三班').map(item => [item.subject, item.time]),
+    [['英文', '19:00']]
+  );
+
+  const friday = Array.from(sandbox.getSessions(5, '2026-12-25'));
+  assert.deepEqual(
+    friday.map(item => [item.className, item.subject, item.time]),
+    [
+      ['國二班', '英文', '13:00']
+    ]
+  );
+
+  // 下一週恢復原本固定課表。
+  assert.ok(Array.from(sandbox.getSessions(1, '2026-12-28')).some(item =>
+    item.className === '國二班' && item.subject === '英文' && item.time === '18:00'
+  ));
+  assert.ok(Array.from(sandbox.getSessions(5, '2027-01-01')).some(item =>
+    item.className === '國二班' && item.subject === '數學' && item.time === '17:00'
+  ));
+  assert.ok(Array.from(sandbox.getSessions(5, '2027-01-01')).some(item =>
+    item.className === '國三班' && item.subject === '英文' && item.time === '19:00'
+  ));
+});
