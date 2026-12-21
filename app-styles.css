@@ -396,12 +396,6 @@ tr:hover td { background:#fafbfd; }
 }
 .overview-table .overview-missing-row .action-buttons { min-height:30px; height:30px; align-items:center; flex-wrap:nowrap; white-space:nowrap; }
 .overview-table .action-buttons .btn {
-  padding:2.5px 4.5px;
-  font-size: 14px;
-  line-height:1.35;
-  border-radius:5px;
-}
-.overview-table .action-buttons .btn {
   width:42px !important;
   min-width:42px !important;
   height:30px !important;
