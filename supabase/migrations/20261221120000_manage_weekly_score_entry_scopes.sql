@@ -58,6 +58,18 @@ begin
     raise exception '相同考試週期、班級及科目已存在這個範圍，請更換名稱。';
   end if;
 
+  if not public.is_admin() and exists (
+    select 1
+    from public.scores score
+    join public.students student on student.id = score.student_id
+    where score.exam_id = p_exam_id
+      and score.subject = p_subject
+      and coalesce(score.scope, '') = p_old_scope
+      and student.class_name = p_class_name
+  ) then
+    raise exception '這個範圍已有學生成績；教師帳號不能修改既有成績的範圍，請由管理者處理。';
+  end if;
+
   update public.scores score
   set scope = btrim(p_new_scope)
   where score.exam_id = p_exam_id
