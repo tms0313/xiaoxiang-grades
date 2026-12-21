@@ -27,11 +27,36 @@ const ATTENDANCE_WEEKLY_SCHEDULE = [
 ];
 
 // 僅顯示啟用中的課程；停用課程仍保留在固定課表中，供日後快速恢復。
-function getAttendanceScheduledSessions(day) {
-  return ATTENDANCE_WEEKLY_SCHEDULE
+function getAttendanceScheduledSessions(day, dateISO) {
+  let sessions = ATTENDANCE_WEEKLY_SCHEDULE
     .filter(item => item.day === day && item.enabled !== false)
-    .slice()
-    .sort((a, b) => a.time.localeCompare(b.time));
+    .slice();
+
+  // 2026/12/21–12/27 僅本週調整三堂課；不改動固定週課表及其他週次。
+  if (dateISO >= "2026-12-21" && dateISO <= "2026-12-27") {
+    const movedFromThisWeek = [
+      { day: 1, className: "國二班", subject: "英文", time: "18:00" },
+      { day: 5, className: "國二班", subject: "數學", time: "17:00" },
+      { day: 5, className: "國三班", subject: "英文", time: "19:00" }
+    ];
+    sessions = sessions.filter(item => !movedFromThisWeek.some(original =>
+      original.day === day &&
+      original.className === item.className &&
+      original.subject === item.subject &&
+      original.time === item.time
+    ));
+
+    const movedToThisWeek = [
+      { date: "2026-12-21", day: 1, time: "17:00", className: "國二班", subject: "數學" },
+      { date: "2026-12-25", day: 5, time: "13:00", className: "國二班", subject: "英文" },
+      { date: "2026-12-23", day: 3, time: "19:00", className: "國三班", subject: "英文" }
+    ];
+    sessions.push(...movedToThisWeek
+      .filter(item => item.date === dateISO && item.day === day)
+      .map(({ date, ...session }) => session));
+  }
+
+  return sessions.sort((a, b) => a.time.localeCompare(b.time));
 }
 
 function filterAttendanceStudentsForSession(students, enrolledStudentIds, session) {
@@ -562,7 +587,7 @@ function renderAttendanceManagement() {
 
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
-  const sessions = getAttendanceScheduledSessions(day);
+  const sessions = getAttendanceScheduledSessions(day, attendanceSelectedDate);
   if (attendanceSelectedSession) {
     attendanceSelectedSession = sessions.find(item =>
       item.className === attendanceSelectedSession.className &&
