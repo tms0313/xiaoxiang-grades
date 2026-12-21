@@ -48,6 +48,7 @@ function getWeeklyScoreEntryRefreshTargets(controlId) {
 
 let weeklyScoreEntryStatusRequestId = 0;
 let weeklyScoreEntryScopesRequestId = 0;
+let weeklyScoreScopeEditOriginal = "";
 
 function getActiveWeeklyScoreScope() {
   const savedSelect = $("savedWeeklyScoreScope");
@@ -141,6 +142,10 @@ async function loadWeeklyScoreEntryScopes() {
         "<option value='" + escapeHtml(scope) + "'>" + escapeHtml(scope) + "</option>"
       ).join("");
     select.disabled = scopes.length === 0;
+    const editButton = $("editWeeklyScoreScopeButton");
+    const deleteButton = $("deleteWeeklyScoreScopeButton");
+    if (editButton) editButton.disabled = !select.value;
+    if (deleteButton) deleteButton.disabled = !select.value;
   } catch (error) {
     if (requestId !== weeklyScoreEntryScopesRequestId || !select.isConnected ||
         !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
@@ -224,6 +229,158 @@ async function setWeeklyScoreEntryStatus(status) {
     target.textContent = getWeeklyScoreEntryStatusLabel(reconciled.status);
   }
   return reconciled;
+}
+
+function setWeeklyScoreScopeEditMode(enabled) {
+  const select = $("savedWeeklyScoreScope");
+  const input = $("scoreScope");
+  const editButton = $("editWeeklyScoreScopeButton");
+  const deleteButton = $("deleteWeeklyScoreScopeButton");
+  const saveButton = $("saveWeeklyScoreScopeEditButton");
+  const cancelButton = $("cancelWeeklyScoreScopeEditButton");
+  const presetButton = $("saveWeeklyScoreEntryButton");
+  if (select) select.disabled = enabled || select.options.length <= 1;
+  if (input) input.placeholder = enabled ? "請修正考試範圍" : "例如：第 1～2 課、XX(補考)";
+  if (editButton) editButton.hidden = enabled;
+  if (deleteButton) deleteButton.hidden = enabled;
+  if (saveButton) saveButton.hidden = !enabled;
+  if (cancelButton) cancelButton.hidden = !enabled;
+  if (presetButton) presetButton.disabled = enabled;
+}
+
+function beginWeeklyScoreScopeEdit() {
+  const select = $("savedWeeklyScoreScope");
+  const input = $("scoreScope");
+  if (!select || !select.value || !input) return;
+  weeklyScoreScopeEditOriginal = select.value;
+  select.value = "";
+  input.value = weeklyScoreScopeEditOriginal;
+  setWeeklyScoreScopeEditMode(true);
+  input.focus();
+  input.select();
+}
+
+function cancelWeeklyScoreScopeEdit() {
+  const select = $("savedWeeklyScoreScope");
+  const input = $("scoreScope");
+  const original = weeklyScoreScopeEditOriginal;
+  weeklyScoreScopeEditOriginal = "";
+  if (input) input.value = "";
+  setWeeklyScoreScopeEditMode(false);
+  if (select && original) {
+    select.value = original;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+async function saveWeeklyScoreScopeEdit() {
+  const button = $("saveWeeklyScoreScopeEditButton");
+  const message = $("bulkScoreEntryMessage");
+  const nextScope = $("scoreScope") ? $("scoreScope").value.trim() : "";
+  const condition = getWeeklyScoreEntryCondition();
+  if (!weeklyScoreScopeEditOriginal || !condition.exam_id || !condition.class_name ||
+      !condition.subject || !nextScope) {
+    message.textContent = "請輸入正確的考試範圍。";
+    message.className = "system-message error";
+    message.style.display = "block";
+    return;
+  }
+  if (nextScope === weeklyScoreScopeEditOriginal) {
+    cancelWeeklyScoreScopeEdit();
+    return;
+  }
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  button.disabled = true;
+  button.textContent = "儲存中…";
+  try {
+    const result = await db.rpc("rename_weekly_score_entry_scope", {
+      p_exam_id: condition.exam_id,
+      p_class_name: condition.class_name,
+      p_subject: condition.subject,
+      p_old_scope: weeklyScoreScopeEditOriginal,
+      p_new_scope: nextScope
+    });
+    if (result.error) throw result.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const classStudentIds = new Set(
+      studentsCache.filter(student => student.class_name === condition.class_name)
+        .map(student => String(student.id))
+    );
+    scoresCache.forEach(function (score) {
+      if (String(score.exam_id) === String(condition.exam_id) &&
+          score.subject === condition.subject &&
+          String(score.scope || "").trim() === weeklyScoreScopeEditOriginal &&
+          classStudentIds.has(String(score.student_id))) {
+        score.scope = nextScope;
+      }
+    });
+    rebuildScoresByIdCache();
+    weeklyScoreScopeEditOriginal = "";
+    $("scoreScope").value = "";
+    setWeeklyScoreScopeEditMode(false);
+    await loadWeeklyScoreEntryScopes();
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const select = $("savedWeeklyScoreScope");
+    if (select) {
+      select.value = nextScope;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    renderExistingWeeklyScores();
+    renderBulkScoreEntryRows();
+    message.textContent = "考試範圍已修改；原有成績已同步更新。";
+    message.className = "system-message success";
+    message.style.display = "block";
+  } catch (error) {
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    message.textContent = "修改考試範圍失敗：" + error.message;
+    message.className = "system-message error";
+    message.style.display = "block";
+  } finally {
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = "儲存修改";
+    }
+  }
+}
+
+async function deleteWeeklyScoreScope() {
+  const select = $("savedWeeklyScoreScope");
+  const message = $("bulkScoreEntryMessage");
+  const scope = select ? select.value : "";
+  const condition = getWeeklyScoreEntryCondition();
+  if (!scope || !condition.exam_id || !condition.class_name || !condition.subject) return;
+  if (!confirm("確定移除考試範圍「" + scope + "」？\\n\\n只有尚未登錄任何學生成績的範圍可以移除；既有成績不會被刪除。")) return;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  const button = $("deleteWeeklyScoreScopeButton");
+  button.disabled = true;
+  try {
+    const result = await db.rpc("delete_weekly_score_entry_scope", {
+      p_exam_id: condition.exam_id,
+      p_class_name: condition.class_name,
+      p_subject: condition.subject,
+      p_scope: scope
+    });
+    if (result.error) throw result.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    select.value = "";
+    await loadWeeklyScoreEntryScopes();
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    $("scoreScope").value = "";
+    await loadWeeklyScoreEntryStatus();
+    renderBulkScoreEntryRows();
+    message.textContent = "錯誤的預先儲存範圍已移除；沒有刪除任何學生成績。";
+    message.className = "system-message success";
+    message.style.display = "block";
+  } catch (error) {
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    message.textContent = "無法移除考試範圍：" + error.message;
+    message.className = "system-message error";
+    message.style.display = "block";
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
 }
 
 async function saveWeeklyScoreEntryScope() {
@@ -389,7 +546,15 @@ function initializeWeeklyScoreEntryPanels() {
       if (id !== "scoreScope") loadWeeklyScoreEntryScopes();
     });
   });
+  $("editWeeklyScoreScopeButton").addEventListener("click", beginWeeklyScoreScopeEdit);
+  $("deleteWeeklyScoreScopeButton").addEventListener("click", deleteWeeklyScoreScope);
+  $("saveWeeklyScoreScopeEditButton").addEventListener("click", saveWeeklyScoreScopeEdit);
+  $("cancelWeeklyScoreScopeEditButton").addEventListener("click", cancelWeeklyScoreScopeEdit);
   $("savedWeeklyScoreScope").addEventListener("change", function () {
+    const editButton = $("editWeeklyScoreScopeButton");
+    const deleteButton = $("deleteWeeklyScoreScopeButton");
+    if (editButton) editButton.disabled = !this.value;
+    if (deleteButton) deleteButton.disabled = !this.value;
     if (!this.value) return;
     // 已儲存範圍由下拉選單獨立提供；清空手動新增欄位，避免兩種來源混在一起。
     $("scoreScope").value = "";
