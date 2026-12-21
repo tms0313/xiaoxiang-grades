@@ -10,7 +10,7 @@ create or replace function public.rename_weekly_score_entry_scope(
 )
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
@@ -85,7 +85,7 @@ create or replace function public.delete_weekly_score_entry_scope(
 )
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
