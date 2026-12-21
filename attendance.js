@@ -60,16 +60,6 @@ function attendanceTaipeiDateISO(dateValue) {
   return getTaiwanDateISO(dateValue);
 }
 
-function attendanceWeekRange(dateISO) {
-  const date = new Date(dateISO + "T00:00:00Z");
-  const weekday = date.getUTCDay();
-  const offset = weekday === 0 ? -6 : 1 - weekday;
-  date.setUTCDate(date.getUTCDate() + offset);
-  const start = date.toISOString().slice(0, 10);
-  date.setUTCDate(date.getUTCDate() + 6);
-  return { start: start, end: date.toISOString().slice(0, 10) };
-}
-
 function attendanceEscape(value) {
   return escapeHtml(value == null ? "" : value);
 }
