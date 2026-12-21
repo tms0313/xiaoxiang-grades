@@ -120,6 +120,26 @@ test('2026/12/21–12/27 one-off attendance changes move only the requested thre
     ]
   );
 
+  const movedMath = monday.find(item => item.className === '國二班' && item.subject === '數學' && item.time === '17:00');
+  assert.deepEqual(Array.from(movedMath.excludeStudentNames), ['楊子逸', '王婷瑜', '陳楀橖']);
+
+  const filterStart = source.indexOf('function filterAttendanceStudentsForSession(');
+  const filterEnd = source.indexOf('\n}', filterStart) + 2;
+  const filterContext = {};
+  vm.runInNewContext(source.slice(filterStart, filterEnd) +
+    '\nglobalThis.filterRoster = filterAttendanceStudentsForSession;', filterContext);
+  const roster = [
+    { id: 'yang', full_name: '楊子逸' },
+    { id: 'wang', full_name: '王婷瑜' },
+    { id: 'chen', full_name: '陳楀橖' },
+    { id: 'other', full_name: '其他學生' }
+  ];
+  assert.deepEqual(
+    Array.from(filterContext.filterRoster(roster, new Set(roster.map(student => student.id)), movedMath))
+      .map(student => student.full_name),
+    ['其他學生']
+  );
+
   const wednesday = Array.from(sandbox.getSessions(3, '2026-12-23'));
   assert.deepEqual(
     wednesday.filter(item => item.className === '國三班').map(item => [item.subject, item.time]),

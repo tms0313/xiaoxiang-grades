@@ -47,7 +47,7 @@ function getAttendanceScheduledSessions(day, dateISO) {
     ));
 
     const movedToThisWeek = [
-      { date: "2026-12-21", day: 1, time: "17:00", className: "國二班", subject: "數學" },
+      { date: "2026-12-21", day: 1, time: "17:00", className: "國二班", subject: "數學", excludeStudentNames: ["楊子逸", "王婷瑜", "陳楀橖"] },
       { date: "2026-12-25", day: 5, time: "13:00", className: "國二班", subject: "英文" },
       { date: "2026-12-23", day: 3, time: "19:00", className: "國三班", subject: "英文" }
     ];
