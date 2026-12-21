@@ -124,10 +124,10 @@ test('2026/12/21–12/27 one-off attendance changes move only the requested thre
   assert.deepEqual(Array.from(movedMath.excludeStudentNames), ['楊子逸', '王婷瑜', '陳楀橖']);
 
   const filterStart = source.indexOf('function filterAttendanceStudentsForSession(');
-  const filterEnd = source.indexOf('\\n}', filterStart) + 2;
+  const filterEnd = source.indexOf('\n}', filterStart) + 2;
   const filterContext = {};
   vm.runInNewContext(source.slice(filterStart, filterEnd) +
-    '\\nglobalThis.filterRoster = filterAttendanceStudentsForSession;', filterContext);
+    '\nglobalThis.filterRoster = filterAttendanceStudentsForSession;', filterContext);
   const roster = [
     { id: 'yang', full_name: '楊子逸' },
     { id: 'wang', full_name: '王婷瑜' },
