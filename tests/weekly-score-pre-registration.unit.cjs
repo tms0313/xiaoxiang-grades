@@ -54,7 +54,12 @@ test('completion requires a saved entry and validates every active subject stude
   assert.match(handler, /請先按「預先儲存考試範圍」/);
   assert.match(handler, /getSortedWeeklyScoreEntryStudents/);
   assert.match(handler, /db\.from\("scores"\)/);
-  assert.match(handler, /item\.grade_level === "請假"/);
+  const helperStart = bulk.indexOf('function getWeeklyScoreEntryCompletionState(');
+  const helperEnd = bulk.indexOf('\n}', helperStart) + 2;
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'shared completion helper must exist');
+  const completionHelper = bulk.slice(helperStart, helperEnd);
+  assert.match(completionHelper, /item\.grade_level === "請假"/);
+  assert.match(handler, /getWeeklyScoreEntryCompletionState\(students, scoreResult\.data, condition\)/);
   assert.match(handler, /status: "completed"/);
   assert.match(handler, /尚有 .* 位學生未完成成績或請假登記/);
 });
