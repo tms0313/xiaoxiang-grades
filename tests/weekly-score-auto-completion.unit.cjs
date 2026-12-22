@@ -130,7 +130,7 @@ test('grade-three math requires a numeric score while leave is complete', async 
   const { updatedStatus } = await runReconcile({
     students: [{ id: 's1' }, { id: 's2' }],
     scores: [
-      { student_id: 's1', score: null, grade_level: 'A' },
+      { student_id: 's1', score: 88, grade_level: 'A' },
       { student_id: 's2', score: null, grade_level: '請假' }
     ],
     className: '國三班',
