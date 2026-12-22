@@ -65,6 +65,22 @@ function getWeeklyScoreEntryCondition() {
   };
 }
 
+// 共用每週成績完成判斷，確保自動同步與手動完成使用相同規則。
+function getWeeklyScoreEntryCompletionState(students, scores, condition) {
+  const byStudent = new Map((scores || []).map(item => [String(item.student_id), item]));
+  const grade3 = isGrade3Class(condition.class_name);
+  const grade3Math = isGrade3Math(condition.class_name, condition.subject);
+  const missing = (students || []).filter(student => {
+    const item = byStudent.get(String(student.id));
+    if (!item) return true;
+    if (item.grade_level === "請假") return false;
+    if (grade3Math) return item.score == null;
+    if (grade3) return item.correct_count == null;
+    return item.score == null;
+  });
+  return { byStudent, missing };
+}
+
 async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) {
   if (!entry || !entry.id) return entry;
   const students = getSortedWeeklyScoreEntryStudents(
@@ -79,18 +95,9 @@ async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) 
     .eq("scope", condition.scope);
   if (scoreResult.error) throw scoreResult.error;
 
-  const byStudent = new Map((scoreResult.data || []).map(item => [String(item.student_id), item]));
-  const grade3 = isGrade3Class(condition.class_name);
-  const grade3Math = isGrade3Math(condition.class_name, condition.subject);
-  const missing = students.filter(student => {
-    const item = byStudent.get(String(student.id));
-    if (!item) return true;
-    if (item.grade_level === "請假") return false;
-    if (grade3Math) return item.score == null;
-    if (grade3) return item.correct_count == null;
-    return item.score == null;
-  });
-  const hasAnyScores = students.some(student => byStudent.has(String(student.id)));
+  const completionState = getWeeklyScoreEntryCompletionState(students, scoreResult.data, condition);
+  const missing = completionState.missing;
+  const hasAnyScores = students.some(student => completionState.byStudent.has(String(student.id)));
   const nextStatus = !hasAnyScores ? "draft" : missing.length === 0 ? "completed" : "in_progress";
   if (entry.status === nextStatus) return entry;
 
@@ -495,17 +502,8 @@ async function completeWeeklyScoreEntry() {
       .eq("subject", condition.subject)
       .eq("scope", condition.scope);
     if (scoreResult.error) throw scoreResult.error;
-    const byStudent = new Map((scoreResult.data || []).map(item => [String(item.student_id), item]));
-    const grade3 = isGrade3Class(condition.class_name);
-    const grade3Math = isGrade3Math(condition.class_name, condition.subject);
-    const missing = students.filter(student => {
-      const item = byStudent.get(String(student.id));
-      if (!item) return true;
-      if (item.grade_level === "請假") return false;
-      if (grade3Math) return item.score == null;
-      if (grade3) return item.correct_count == null;
-      return item.score == null;
-    });
+    const completionState = getWeeklyScoreEntryCompletionState(students, scoreResult.data, condition);
+    const missing = completionState.missing;
     if (missing.length) {
       const names = missing.slice(0, 8).map(student => student.full_name);
       const suffix = missing.length > names.length ? "等" + missing.length + "位" : "";
