@@ -73,7 +73,7 @@ async function runReconcile({ students, scores, initialStatus = 'in_progress', c
   assert.ok(helperStart >= 0 && helperEnd > helperStart, 'completion helper must exist');
   const helper = source.slice(helperStart, helperEnd);
   const fn = extractFunction('reconcileWeeklyScoreEntryStatus');
-  const result = await vm.runInNewContext(helper + '\\n(' + fn.replace(/^async function [^(]+/, 'async function') + ')', context)(entry, {
+  const result = await vm.runInNewContext(helper + '\n(' + fn.replace(/^async function [^(]+/, 'async function') + ')', context)(entry, {
     exam_id: 'exam-1', class_name: className, subject, scope: '範圍一'
   }, 'user-1');
   return { result, updatedStatus };
