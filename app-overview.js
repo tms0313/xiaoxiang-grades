@@ -1186,6 +1186,32 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
 // 7-0. 批次排除未登錄提醒
 // ==================================================
 
+// 新增未登錄提醒排除紀錄；若其他管理員已先建立相同紀錄，改讀取既有資料。
+async function insertOrGetOverviewMissingExclusion(item) {
+  const result = await db.from("score_missing_exclusions")
+    .insert({
+      exam_id: item.examId,
+      student_id: item.studentId,
+      subject: item.subject,
+      scope: item.scope || ""
+    })
+    .select("id, exam_id, student_id, subject, scope")
+    .single();
+
+  if (!result.error) return result.data;
+  if (result.error.code !== "23505") throw result.error;
+
+  const existing = await db.from("score_missing_exclusions")
+    .select("id, exam_id, student_id, subject, scope")
+    .eq("exam_id", item.examId)
+    .eq("student_id", item.studentId)
+    .eq("subject", item.subject)
+    .eq("scope", item.scope || "")
+    .maybeSingle();
+  if (existing.error) throw existing.error;
+  return existing.data;
+}
+
 async function excludeMissingRemindersBatch(items) {
   const uniqueItems = dedupeOverviewMissingReminderItems(items);
   const details = uniqueItems.map(item => {
@@ -1214,32 +1240,7 @@ async function excludeMissingRemindersBatch(items) {
   const failures = [];
   for (const item of uniqueItems) {
     try {
-      const result = await db.from("score_missing_exclusions")
-        .insert({
-          exam_id: item.examId,
-          student_id: item.studentId,
-          subject: item.subject,
-          scope: item.scope || ""
-        })
-        .select("id, exam_id, student_id, subject, scope")
-        .single();
-
-      let exclusionRow = result.data;
-      if (result.error) {
-        if (result.error.code === "23505") {
-          const existing = await db.from("score_missing_exclusions")
-            .select("id, exam_id, student_id, subject, scope")
-            .eq("exam_id", item.examId)
-            .eq("student_id", item.studentId)
-            .eq("subject", item.subject)
-            .eq("scope", item.scope || "")
-            .maybeSingle();
-          if (existing.error) throw existing.error;
-          exclusionRow = existing.data;
-        } else {
-          throw result.error;
-        }
-      }
+      const exclusionRow = await insertOrGetOverviewMissingExclusion(item);
       if (!exclusionRow) throw new Error("無法確認排除紀錄");
       missingExclusionsCache = upsertOverviewMissingExclusion(
         missingExclusionsCache, exclusionRow
@@ -1287,35 +1288,7 @@ async function excludeMissingReminder(item) {
   if (!confirmed) return;
 
   try {
-    const result = await db.from("score_missing_exclusions")
-      .insert({
-        exam_id: item.examId,
-        student_id: item.studentId,
-        subject: item.subject,
-        scope: item.scope || ""
-      })
-      .select("id, exam_id, student_id, subject, scope")
-      .single();
-
-    let exclusionRow = result.data;
-
-    if (result.error) {
-      // 若同一提醒已被其他管理員排除，將既有資料讀回即可，不執行 UPDATE。
-      if (result.error.code === "23505") {
-        const existing = await db.from("score_missing_exclusions")
-          .select("id, exam_id, student_id, subject, scope")
-          .eq("exam_id", item.examId)
-          .eq("student_id", item.studentId)
-          .eq("subject", item.subject)
-          .eq("scope", item.scope || "")
-          .maybeSingle();
-
-        if (existing.error) throw existing.error;
-        exclusionRow = existing.data;
-      } else {
-        throw result.error;
-      }
-    }
+    const exclusionRow = await insertOrGetOverviewMissingExclusion(item);
 
     if (!exclusionRow) {
       throw new Error("無法確認未登錄提醒的排除紀錄，請重新整理後再試。");
