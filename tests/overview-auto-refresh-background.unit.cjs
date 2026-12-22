@@ -99,7 +99,7 @@ test('auto refresh renders with the captured filters when controls remain unchan
   });
   assert.equal(harness.renders[0][1], false);
   assert.equal(harness.renders[0][2], 3);
-  assert.deepEqual(harness.scrollCalls, [[{ top: 246, behavior: 'auto' }]]);
+  assert.equal(JSON.stringify(harness.scrollCalls), JSON.stringify([[{ top: 246, behavior: 'auto' }]]));
   assert.equal(harness.context.overviewAutoRefreshBusy, false);
 });
 
