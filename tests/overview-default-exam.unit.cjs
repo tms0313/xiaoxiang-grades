@@ -259,3 +259,37 @@ test('missing comparison respects class, subject, enrollment, existing scores, a
   assert.equal(result.rows.some(row => row.exam.id === 'e1' && row.student.id === 's2' && row.scope === 'Unit 2'), false);
   assert.equal(result.rows.every(row => row.missing === true), true);
 });
+
+
+test('shared overview filter reader preserves every current filter value', () => {
+  const values = {
+    overviewSearch: '王小明',
+    overviewExam: 'exam-2',
+    overviewClass: '國二班',
+    overviewSubject: '數學',
+    overviewStatus: 'missing'
+  };
+  const filters = loadOverviewFunction('getOverviewFiltersFromControls', {
+    $(id) {
+      return Object.prototype.hasOwnProperty.call(values, id) ? { value: values[id] } : null;
+    }
+  })();
+  assert.deepEqual(JSON.parse(JSON.stringify(filters)), {
+    search: '王小明',
+    examId: 'exam-2',
+    className: '國二班',
+    subject: '數學',
+    status: 'missing'
+  });
+});
+
+test('shared overview filter reader uses the original defaults when controls are absent', () => {
+  const filters = loadOverviewFunction('getOverviewFiltersFromControls', { $: () => null })();
+  assert.deepEqual(JSON.parse(JSON.stringify(filters)), {
+    search: '',
+    examId: '',
+    className: '',
+    subject: '',
+    status: 'all'
+  });
+});
