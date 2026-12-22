@@ -16,6 +16,17 @@ let overviewSearchGeneration = 0;
 const OVERVIEW_CLASS_COLLATOR = new Intl.Collator("zh-Hant");
 const OVERVIEW_CODE_COLLATOR = new Intl.Collator(undefined, { numeric: true });
 
+// 統一讀取總覽目前的篩選條件，避免各操作流程維護重複欄位清單。
+function getOverviewFiltersFromControls() {
+  return {
+    search: $("overviewSearch") ? $("overviewSearch").value : "",
+    examId: $("overviewExam") ? $("overviewExam").value : "",
+    className: $("overviewClass") ? $("overviewClass").value : "",
+    subject: $("overviewSubject") ? $("overviewSubject").value : "",
+    status: $("overviewStatus") ? $("overviewStatus").value : "all"
+  };
+}
+
 function clearOverviewSearchDebounce() {
   overviewSearchGeneration += 1;
   if (overviewSearchTimer) clearTimeout(overviewSearchTimer);
@@ -1196,13 +1207,7 @@ async function excludeMissingRemindersBatch(items) {
   )) return;
 
   const overviewScrollY = window.scrollY;
-  const overviewFilters = {
-    search: $("overviewSearch") ? $("overviewSearch").value : "",
-    examId: $("overviewExam") ? $("overviewExam").value : "",
-    className: $("overviewClass") ? $("overviewClass").value : "",
-    subject: $("overviewSubject") ? $("overviewSubject").value : "",
-    status: $("overviewStatus") ? $("overviewStatus").value : "all"
-  };
+  const overviewFilters = getOverviewFiltersFromControls();
   const excludedPanel = $("excludedRemindersPanel");
   const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
   let successCount = 0;
@@ -1262,13 +1267,7 @@ async function excludeMissingRemindersBatch(items) {
 
 async function excludeMissingReminder(item) {
   const overviewScrollY = window.scrollY;
-  const overviewFilters = {
-    search: $("overviewSearch") ? $("overviewSearch").value : "",
-    examId: $("overviewExam") ? $("overviewExam").value : "",
-    className: $("overviewClass") ? $("overviewClass").value : "",
-    subject: $("overviewSubject") ? $("overviewSubject").value : "",
-    status: $("overviewStatus") ? $("overviewStatus").value : "all"
-  };
+  const overviewFilters = getOverviewFiltersFromControls();
   const student = studentsByIdCache.get(String(item.studentId));
   const exam = examsByIdCache.get(String(item.examId));
   if (!student || !exam) {
@@ -1342,13 +1341,7 @@ async function excludeMissingReminder(item) {
 
 async function restoreMissingReminder(exclusionId) {
   const overviewScrollY = window.scrollY;
-  const overviewFilters = {
-    search: $("overviewSearch") ? $("overviewSearch").value : "",
-    examId: $("overviewExam") ? $("overviewExam").value : "",
-    className: $("overviewClass") ? $("overviewClass").value : "",
-    subject: $("overviewSubject") ? $("overviewSubject").value : "",
-    status: $("overviewStatus") ? $("overviewStatus").value : "all"
-  };
+  const overviewFilters = getOverviewFiltersFromControls();
   const excludedPanel = $("excludedRemindersPanel");
   const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
   const exclusion = missingExclusionsCache.find(item => String(item.id) === String(exclusionId));
@@ -1409,13 +1402,7 @@ function handleScoreEditEscape(event) {
 async function editScore(scoreId, missingEntry) {
   const isNewScore = !!missingEntry;
   const overviewScrollY = window.scrollY;
-  const overviewFilters = {
-    search: $("overviewSearch") ? $("overviewSearch").value : "",
-    examId: $("overviewExam") ? $("overviewExam").value : "",
-    className: $("overviewClass") ? $("overviewClass").value : "",
-    subject: $("overviewSubject") ? $("overviewSubject").value : "",
-    status: $("overviewStatus") ? $("overviewStatus").value : "all"
-  };
+  const overviewFilters = getOverviewFiltersFromControls();
   const score = isNewScore
     ? {
         student_id: missingEntry.studentId,
@@ -1652,13 +1639,7 @@ async function editScore(scoreId, missingEntry) {
 
 async function deleteScore(scoreId) {
   const overviewScrollY = window.scrollY;
-  const overviewFilters = {
-    search: $("overviewSearch") ? $("overviewSearch").value : "",
-    examId: $("overviewExam") ? $("overviewExam").value : "",
-    className: $("overviewClass") ? $("overviewClass").value : "",
-    subject: $("overviewSubject") ? $("overviewSubject").value : "",
-    status: $("overviewStatus") ? $("overviewStatus").value : "all"
-  };
+  const overviewFilters = getOverviewFiltersFromControls();
   const score = scoresByIdCache.get(String(scoreId));
 
   if (!score) {
