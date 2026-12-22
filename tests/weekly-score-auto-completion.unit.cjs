@@ -68,8 +68,12 @@ async function runReconcile({ students, scores, initialStatus = 'in_progress', c
       }
     }
   };
+  const helperStart = source.indexOf('function getWeeklyScoreEntryCompletionState(');
+  const helperEnd = source.indexOf('\n}', helperStart) + 2;
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'completion helper must exist');
+  const helper = source.slice(helperStart, helperEnd);
   const fn = extractFunction('reconcileWeeklyScoreEntryStatus');
-  const result = await vm.runInNewContext('(' + fn.replace(/^async function [^(]+/, 'async function') + ')', context)(entry, {
+  const result = await vm.runInNewContext(helper + '\n(' + fn.replace(/^async function [^(]+/, 'async function') + ')', context)(entry, {
     exam_id: 'exam-1', class_name: className, subject, scope: '範圍一'
   }, 'user-1');
   return { result, updatedStatus };
@@ -120,4 +124,30 @@ test('an empty subject roster does not change the stored status', async () => {
   });
   assert.equal(updatedStatus, null);
   assert.equal(result.status, 'in_progress');
+});
+
+test('grade-three math requires a numeric score while leave is complete', async () => {
+  const { updatedStatus } = await runReconcile({
+    students: [{ id: 's1' }, { id: 's2' }],
+    scores: [
+      { student_id: 's1', score: 88, grade_level: 'A' },
+      { student_id: 's2', score: null, grade_level: '請假' }
+    ],
+    className: '國三班',
+    subject: '數學'
+  });
+  assert.equal(updatedStatus, 'completed');
+});
+
+test('grade-three non-math requires correct_count while score alone is insufficient', async () => {
+  const { updatedStatus } = await runReconcile({
+    students: [{ id: 's1' }, { id: 's2' }],
+    scores: [
+      { student_id: 's1', score: 90, correct_count: 20 },
+      { student_id: 's2', score: 85, correct_count: null }
+    ],
+    className: '國三班',
+    subject: '英文'
+  });
+  assert.equal(updatedStatus, null);
 });
