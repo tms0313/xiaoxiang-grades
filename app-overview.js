@@ -27,6 +27,18 @@ function getOverviewFiltersFromControls() {
   };
 }
 
+// 比較篩選快照，避免自動更新期間使用者切換條件後覆蓋新畫面。
+function areOverviewFiltersEqual(first, second) {
+  if (!first || !second || typeof first !== "object" || typeof second !== "object") {
+    return false;
+  }
+  return first.search === second.search &&
+    first.examId === second.examId &&
+    first.className === second.className &&
+    first.subject === second.subject &&
+    first.status === second.status;
+}
+
 function clearOverviewSearchDebounce() {
   overviewSearchGeneration += 1;
   if (overviewSearchTimer) clearTimeout(overviewSearchTimer);
@@ -66,13 +78,7 @@ function startOverviewAutoRefresh() {
     ) return;
 
     overviewAutoRefreshBusy = true;
-    const currentFilters = {
-      search: $("overviewSearch") ? $("overviewSearch").value : "",
-      examId: $("overviewExam") ? $("overviewExam").value : "",
-      className: $("overviewClass") ? $("overviewClass").value : "",
-      subject: $("overviewSubject") ? $("overviewSubject").value : "",
-      status: $("overviewStatus") ? $("overviewStatus").value : "all"
-    };
+    const currentFilters = getOverviewFiltersFromControls();
     const currentScrollY = window.scrollY;
     const excludedPanel = $("excludedRemindersPanel");
     const keepPanelOpen = !!(excludedPanel && excludedPanel.style.display !== "none");
@@ -81,12 +87,10 @@ function startOverviewAutoRefresh() {
       const dataChanged = await refreshOverviewData();
       if (refreshGeneration !== overviewAutoRefreshGeneration) return;
 
-      const filtersStillMatch =
-        currentFilters.search === ($("overviewSearch") ? $("overviewSearch").value : "") &&
-        currentFilters.examId === ($("overviewExam") ? $("overviewExam").value : "") &&
-        currentFilters.className === ($("overviewClass") ? $("overviewClass").value : "") &&
-        currentFilters.subject === ($("overviewSubject") ? $("overviewSubject").value : "") &&
-        currentFilters.status === ($("overviewStatus") ? $("overviewStatus").value : "all");
+      const filtersStillMatch = areOverviewFiltersEqual(
+        currentFilters,
+        getOverviewFiltersFromControls()
+      );
 
       if (dataChanged && activeTab === "overview" && $("overviewRows") && filtersStillMatch) {
         renderOverview(currentFilters, keepPanelOpen, overviewCurrentPage);
