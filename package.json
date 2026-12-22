@@ -97,7 +97,8 @@
     "test:admin-font-scale": "node --test tests/admin-font-scale.unit.cjs",
     "test:taiwan-date-time-parts": "node --test tests/taiwan-date-time-parts.unit.cjs",
     "test:shared-date-input-display": "node --test tests/shared-date-input-display.unit.cjs",
-    "test:overview-auto-refresh-filters": "node --test tests/overview-auto-refresh-filters.unit.cjs"
+    "test:overview-auto-refresh-filters": "node --test tests/overview-auto-refresh-filters.unit.cjs",
+    "test:overview-auto-refresh-background": "node --test tests/overview-auto-refresh-background.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
