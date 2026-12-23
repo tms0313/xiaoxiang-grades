@@ -855,23 +855,6 @@ function blockAttendanceNavigationDuringSave() {
   return true;
 }
 
-function buildAttendanceWeeklyOverviewSummary(values) {
-  const leaveCount = Number(values.leaveCount || 0);
-  const lateTotal = Number(values.lateTotal || 0);
-  const uncheckedCount = Number(values.uncheckedCount || 0);
-  const items = [];
-
-  if (leaveCount > 0) items.push("請假 " + leaveCount + " 次");
-  items.push(lateTotal > 0
-    ? "<strong class='attendance-weekly-alert'>遲到 " + lateTotal + " 分鐘</strong>"
-    : "無遲到");
-  items.push(uncheckedCount > 0
-    ? "<strong class='attendance-weekly-alert'>未帶卡 " + uncheckedCount + " 次</strong>"
-    : (values.checkedInSummary || "—"));
-
-  return items.join("　·　");
-}
-
 function buildAttendanceRecordPayload(rows) {
   const payload = [];
   for (const row of rows || []) {
