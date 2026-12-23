@@ -937,9 +937,6 @@ body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:20px !important
 .parent-bottom-nav .parent-password-btn { background:#315f8b; }
 .parent-bottom-nav .parent-logout-btn { background:#a83e45; }
 .parent-bottom-nav .parent-action-btn:hover { transform:none; box-shadow:none; }
-.student-management-table { min-width:650px; }
-.overview-table { min-width:1050px; }
-.exam-management-table { min-width:600px; }
 .export-panel { padding:14px; }
 .export-period-item {
   padding:12px;
