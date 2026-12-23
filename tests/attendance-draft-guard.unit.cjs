@@ -156,7 +156,7 @@ test('an active attendance save blocks date and session switching before draft c
 
 test('attendance navigation guard reports and blocks while a save is in progress', () => {
   const start = source.indexOf('function blockAttendanceNavigationDuringSave()');
-  const end = source.indexOf('\nfunction buildAttendanceWeeklyOverviewSummary', start);
+  const end = source.indexOf('\nfunction buildAttendanceRecordPayload', start);
   assert.ok(start >= 0 && end > start);
   const message = { className: '', textContent: '' };
   const sandbox = { $(id) { return id === 'attendanceSaveMessage' ? message : null; } };
