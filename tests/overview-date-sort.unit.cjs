@@ -23,8 +23,8 @@ function loadComparator() {
 
 const compareRows = loadComparator();
 
-function row(date, examId = 'exam-1', className = '國三班', studentCode = 'G301') {
-  return { date, examId, className, missing: false, studentCode, scope: '' };
+function row(date, examId = 'exam-1', className = '國三班', studentCode = 'G301', subject = '國文') {
+  return { date, examId, className, subject, missing: false, studentCode, scope: '' };
 }
 
 test('weekly overview date ordering remains newest to oldest for canonical ISO dates', () => {
@@ -43,4 +43,43 @@ test('date comparison avoids localeCompare while preserving other sort tie-break
   assert.match(comparatorSource, /a\.examId\.localeCompare\(b\.examId\)/);
   assert.match(comparatorSource, /classCollator\.compare\(a\.className, b\.className\)/);
   assert.match(comparatorSource, /codeCollator\.compare\(a\.studentCode, b\.studentCode\)/);
+});
+
+test('weekly overview groups by subject before sorting students within each subject', () => {
+  const rows = [
+    row('2026-12-12', 'exam-1', '國一班', 'A02', '英文'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '數學'),
+    row('2026-12-12', 'exam-1', '國一班', 'A02', '國文'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '國文'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '英文'),
+    row('2026-12-12', 'exam-1', '國一班', 'A02', '數學'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '自然')
+  ];
+  const sorted = rows.slice().sort((a, b) => compareRows(
+    a, b, new Intl.Collator('zh-Hant'), new Intl.Collator(undefined, { numeric: true })
+  ));
+  assert.deepEqual(
+    sorted.map(item => item.subject + ':' + item.studentCode),
+    [
+      '國文:A01', '國文:A02',
+      '數學:A01', '數學:A02',
+      '英文:A01', '英文:A02',
+      '自然:A01'
+    ]
+  );
+});
+
+test('weekly overview keeps class ordering ahead of subject ordering', () => {
+  const rows = [
+    row('2026-12-12', 'exam-1', '國二班', 'B01', '國文'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '自然'),
+    row('2026-12-12', 'exam-1', '國一班', 'A01', '國文')
+  ];
+  const sorted = rows.slice().sort((a, b) => compareRows(
+    a, b, new Intl.Collator('zh-Hant'), new Intl.Collator(undefined, { numeric: true })
+  ));
+  assert.deepEqual(
+    sorted.map(item => item.className + ':' + item.subject),
+    ['國一班:國文', '國一班:自然', '國二班:國文']
+  );
 });
