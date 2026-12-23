@@ -305,6 +305,7 @@ function buildOverviewStatusRows(rows, status, scoreClassFn, knownMissingCount) 
       date: String((item.exam && (item.exam.end_date || item.exam.start_date)) || ""),
       examId: String(item.exam && item.exam.id || ""),
       className: String(item.student.class_name || ""),
+      subject: String(item.subject || (item.score && item.score.subject) || ""),
       missing: !!item.missing,
       studentCode: String(item.student.student_code || ""),
       scope: String(item.scope || (item.score && item.score.scope) || "")
@@ -360,6 +361,15 @@ function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
   if (examCompare !== 0) return examCompare;
   const classCompare = classCollator.compare(a.className, b.className);
   if (classCompare !== 0) return classCompare;
+  // 同一班級先依固定科目順序分組，再於同科目內依學生編號排序。
+  const subjectOrder = ["國文", "數學", "英文", "自然"];
+  const aSubjectIndex = subjectOrder.indexOf(a.subject);
+  const bSubjectIndex = subjectOrder.indexOf(b.subject);
+  const normalizedASubjectIndex = aSubjectIndex < 0 ? subjectOrder.length : aSubjectIndex;
+  const normalizedBSubjectIndex = bSubjectIndex < 0 ? subjectOrder.length : bSubjectIndex;
+  if (normalizedASubjectIndex !== normalizedBSubjectIndex) {
+    return normalizedASubjectIndex - normalizedBSubjectIndex;
+  }
   if (a.missing !== b.missing) return a.missing ? 1 : -1;
   const codeCompare = codeCollator.compare(a.studentCode, b.studentCode);
   if (codeCompare !== 0) return codeCompare;
