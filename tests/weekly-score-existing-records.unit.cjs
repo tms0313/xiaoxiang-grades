@@ -221,3 +221,11 @@ test('absent weekly score zero values use red semibold styling', () => {
     /tr:has\(select\[data-bulk-status\] option\[value='缺考'\]:checked\) input\[data-bulk-score\]/
   );
 });
+
+
+test('existing absent score zero values receive and clear the red semibold class', () => {
+  assert.match(bulkSource, /initialInput\.classList\.toggle\("grade-absent", select\.value === "缺考"\)/);
+  assert.match(bulkSource, /input\.classList\.toggle\("grade-absent", this\.value === "缺考"\)/);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(styles, /\.existing-weekly-scores-table input\[data-existing-value\]\.grade-absent\s*\{[^}]*color:\s*#dc2626\s*!important;[^}]*font-weight:\s*600\s*!important;/);
+});
