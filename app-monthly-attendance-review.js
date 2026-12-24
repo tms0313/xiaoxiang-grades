@@ -38,6 +38,12 @@
           : !section.closest(".admin-parent-preview-surface")));
     if (!sections.length) return;
 
+    // 管理者預覽只顯示即時出席統計，不呈現家長檢閱狀態，也不查詢檢閱紀錄。
+    if (adminPreviewMode) {
+      sections.forEach(section => { section.dataset.monthlyReviewReady = "true"; });
+      return;
+    }
+
     // 先同步鎖定所有區塊，再開始任何非同步查詢，避免 MutationObserver
     // 在資料載入期間重複進入，為同一月份插入多個檢閱按鈕。
     sections.forEach(section => {
