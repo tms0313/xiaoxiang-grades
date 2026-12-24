@@ -114,7 +114,7 @@ let parentExamReleaseRefreshTimer = null;
 
 // 管理者預覽無法呼叫家長專用 RPC（該 RPC 以 auth.uid() 限定 guardian_students）。
 // 這裡依相同 SQL 條件，使用管理者登入時已載入的唯讀快取計算同一組班級最高分摘要。
-function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
+function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previewMode, scoreRowsOverride) {
   const targetStudents = new Map((studentsCache || [])
     .filter(student => studentIds.includes(student.id))
     .map(student => [String(student.id), student]));
@@ -133,7 +133,7 @@ function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
       .map(exam => String(exam.id))
   );
   const groups = new Map();
-  const scoreRows = scoresCache || [];
+  const scoreRows = Array.isArray(scoreRowsOverride) ? scoreRowsOverride : (scoresCache || []);
 
   targetStudents.forEach(function (student, targetStudentId) {
     const classmateIds = new Set(studentsByClass.get(String(student.class_name)) || []);
@@ -194,7 +194,7 @@ async function renderParentDashboard(options) {
   }
   const content = previewMode ? options.container : $("appRoot");
   if (!content) throw new Error("找不到家長頁面預覽容器。");
-  if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId))) {
+  if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId) && student.is_active !== false)) {
     throw new Error("找不到所選學生資料，請重新選擇學生。");
   }
   if (!previewMode && parentExamReleaseRefreshTimer) {
@@ -202,7 +202,9 @@ async function renderParentDashboard(options) {
     parentExamReleaseRefreshTimer = null;
   }
   const requestId = ++parentDashboardRequestId;
-  document.body.classList.add("parent-page");
+  // 預覽樣式只套用在預覽容器，避免污染管理者整個頁面的 body 樣式。
+  if (previewMode) content.classList.add("parent-page");
+  else document.body.classList.add("parent-page");
 
   if (!document.getElementById("parentAttendanceSummaryStyles")) {
     const attendanceStyle = document.createElement("style");
@@ -310,22 +312,46 @@ async function renderParentDashboard(options) {
     return exam.id;
   });
 
+  // 管理者預覽以同一批最新班級成績同時產生個人成績與班級最高分，避免重複查詢。
+  const previewClassmateIds = previewMode
+    ? (studentsCache || [])
+        .filter(student => String(student.class_name || "") === String(parentStudents[0] && parentStudents[0].class_name || ""))
+        .map(student => student.id)
+    : [];
+  const previewClassScoresPromise = previewMode && previewClassmateIds.length > 0 && reviewExamIds.length > 0
+    ? fetchAllRows(() => db.from("scores")
+        .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
+        .in("student_id", previewClassmateIds)
+        .in("exam_id", reviewExamIds)
+        .order("id", { ascending: true }))
+    : null;
+
   // 三項資料彼此獨立，並行讀取，避免家長首頁逐項等待網路往返。
   const parentDataRequestsPromise = Promise.all([
-    reviewExamIds.length > 0
-      ? fetchAllRows(() => db.from("scores")
-          .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
-          .in("student_id", studentIds)
-          .in("exam_id", reviewExamIds)
-          .order("id", { ascending: true }))
-      : Promise.resolve({ data: [], error: null }),
     previewMode
-      ? Promise.resolve({
-          data: buildAdminParentClassHighestScores(studentIds, latestThreeExams),
-          error: null
-        })
+      ? (previewClassScoresPromise
+          ? previewClassScoresPromise.then(result => result.error
+              ? result
+              : { data: (result.data || []).filter(score => studentIds.includes(score.student_id)), error: null })
+          : Promise.resolve({ data: [], error: null }))
+      : (reviewExamIds.length > 0
+          ? fetchAllRows(() => db.from("scores")
+              .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
+              .in("student_id", studentIds)
+              .in("exam_id", reviewExamIds)
+              .order("id", { ascending: true }))
+          : Promise.resolve({ data: [], error: null })),
+    previewMode
+      ? (previewClassScoresPromise
+          ? previewClassScoresPromise.then(result => result.error
+              ? result
+              : {
+                  data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true, result.data || []),
+                  error: null
+                })
+          : Promise.resolve({ data: [], error: null }))
       : db.rpc("get_parent_class_scope_highest_scores"),
-    previewMode || reviewExamIds.length === 0 || studentIds.length === 0
+    reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
       : fetchAllRows(() => db.from("score_review_records")
           .select("exam_id, student_id, guardian_id, reviewed_at")
@@ -402,7 +428,7 @@ async function renderParentDashboard(options) {
   if (highestScoresResult.error) {
     throw new Error("讀取班級最高分失敗：" + highestScoresResult.error.message);
   }
-  if (!previewMode && reviewResult.error) {
+  if (reviewResult.error) {
     throw new Error("讀取成績檢閱紀錄失敗：" + reviewResult.error.message);
   }
 
@@ -667,10 +693,10 @@ async function renderParentDashboard(options) {
       const released = isExamReleased(exam);
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
-      const reviewRecord = previewMode ? null : findReviewRecord(student, exam);
-      const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
+      const reviewRecord = findReviewRecord(student, exam);
+      const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
-      const canReview = !previewMode && canParentReviewExam(released);
+      const canReview = canParentReviewExam(released);
       const reviewButton = canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
@@ -679,7 +705,7 @@ async function renderParentDashboard(options) {
               "<button type='button' class='parent-review-btn' " +
                 "data-review-student='" + escapeHtml(student.id) + "' " +
                 "data-review-exam='" + escapeHtml(exam.id) + "' " +
-                (reviewRecord ? "disabled" : "") + ">" +
+                ((previewMode || reviewRecord) ? "disabled" : "") + ">" +
                 (reviewRecord ? "已完成本週成績查閱" : "我已查閱本週成績") +
               "</button>" +
             "</div>"
@@ -725,7 +751,7 @@ async function renderParentDashboard(options) {
 
   content.querySelectorAll(".parent-review-btn").forEach(function (button) {
     button.addEventListener("click", async function () {
-      if (button.disabled) return;
+      if (previewMode || button.disabled) return;
 
       const studentId = button.dataset.reviewStudent;
       const examId = button.dataset.reviewExam;

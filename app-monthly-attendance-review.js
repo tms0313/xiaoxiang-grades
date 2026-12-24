@@ -28,9 +28,14 @@
   }
 
   async function decorateParentMonthlySections() {
-    if (!currentUser || !currentProfile || currentProfile.role !== "parent") return;
+    if (!currentUser || !currentProfile ||
+        !["parent", "admin"].includes(currentProfile.role)) return;
+    const adminPreviewMode = currentProfile.role === "admin";
     const sections = Array.from(document.querySelectorAll(".parent-monthly-attendance"))
-      .filter(section => !section.dataset.monthlyReviewReady);
+      .filter(section => !section.dataset.monthlyReviewReady &&
+        (adminPreviewMode
+          ? !!section.closest(".admin-parent-preview-surface")
+          : !section.closest(".admin-parent-preview-surface")));
     if (!sections.length) return;
 
     // 先同步鎖定所有區塊，再開始任何非同步查詢，避免 MutationObserver
@@ -50,7 +55,10 @@
     // 家長首頁已載入綁定學生與學生名冊時直接重用，避免重複 REST 查詢。
     const dashboardCache = window.parentDashboardStudentCache;
     let parentStudents = null;
-    if (dashboardCache && String(dashboardCache.guardianId) === String(currentUser.id)) {
+    if (adminPreviewMode) {
+      // 管理者預覽直接使用已載入的學生快取，不以管理者帳號查詢家長綁定。
+      parentStudents = (studentsCache || []).filter(student => student.is_active !== false);
+    } else if (dashboardCache && String(dashboardCache.guardianId) === String(currentUser.id)) {
       parentStudents = dashboardCache.students || [];
     } else {
       const linksResult = await db.from("guardian_students")
@@ -90,8 +98,9 @@
       const heading = card && card.querySelector(".student-heading");
       const name = heading && heading.querySelector(".student-name");
       const className = heading && heading.querySelector(".student-class");
-      const student = studentByKey.get(String(name && name.textContent || "").trim() +
-        "|" + String(className && className.textContent || "").trim());
+      const studentKey = String(name && name.textContent || "").trim() +
+        "|" + String(className && className.textContent || "").trim();
+      const student = studentByKey.get(studentKey);
       if (!reportMonth || !student) {
         section.dataset.monthlyReviewReady = "";
         continue;
@@ -141,7 +150,7 @@
       button.textContent = existingResult.data
         ? "已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計"
         : "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
-      button.disabled = !!existingResult.data;
+      button.disabled = adminPreviewMode || !!existingResult.data;
       button.dataset.studentId = student.id;
       button.dataset.reportMonth = reportMonth;
       action.appendChild(button);
@@ -155,7 +164,7 @@
       section.dataset.monthlyReviewReady = "true";
 
       button.addEventListener("click", async function () {
-        if (button.disabled) return;
+        if (adminPreviewMode || button.disabled) return;
         // 記錄按鈕操作前的視窗位置，避免操作後頁面跳回最上方。
         const scrollX = window.scrollX;
         const scrollY = window.scrollY;
@@ -385,11 +394,11 @@
   function observeApp() {
     const root = document.getElementById("appRoot") || document.body;
     const observer = new MutationObserver(function () {
-      if (currentProfile && currentProfile.role === "parent") installParentObserver();
+      if (currentProfile && ["parent", "admin"].includes(currentProfile.role)) installParentObserver();
       if (currentProfile && currentProfile.role === "admin") installAdminTab();
     });
     observer.observe(root, { childList: true, subtree: true });
-    if (currentProfile && currentProfile.role === "parent") installParentObserver();
+    if (currentProfile && ["parent", "admin"].includes(currentProfile.role)) installParentObserver();
     if (currentProfile && currentProfile.role === "admin") installAdminTab();
   }
 
