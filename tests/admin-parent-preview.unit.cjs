@@ -52,7 +52,7 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
   assert.match(parentSource, /const released = isExamReleased\(exam\)/);
   assert.match(parentSource, /\.filter\(exam => isExamReleasedAt\(exam, new Date\(\)\)\)/);
   const previewStart = adminSource.indexOf("function renderAdminParentPreview()");
-  const previewEnd = adminSource.indexOf("\\nfunction renderAdminTab()", previewStart);
+  const previewEnd = adminSource.indexOf("\nfunction renderAdminTab()", previewStart);
   assert.ok(previewStart >= 0 && previewEnd > previewStart, "admin parent preview renderer must exist");
   assert.doesNotMatch(adminSource.slice(previewStart, previewEnd), /不受家長端週六 18:00 開放時間限制/);
 });
