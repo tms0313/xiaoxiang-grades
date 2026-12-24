@@ -39,6 +39,13 @@ test('preview scopes parent page styles to its own container and rejects inactiv
   assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
 });
 
+test('admin preview reuses one fresh class-score query for student scores and class-highest summary', () => {
+  assert.match(parentSource, /const previewClassScoresPromise = previewMode[\s\S]*?fetchAllRows\(\(\) => db\.from\("scores"\)/);
+  assert.match(parentSource, /previewClassScoresPromise\.then\(result => result\.error[\s\S]*?studentIds\.includes\(score\.student_id\)/);
+  assert.match(parentSource, /buildAdminParentClassHighestScores\(studentIds, latestThreeExams, true, result\.data \|\| \[\]\)/);
+  assert.match(parentSource, /Array\.isArray\(scoreRowsOverride\) \? scoreRowsOverride : \(scoresCache \|\| \[\]\)/);
+});
+
 test('preview bypasses the Saturday 18:00 parent release gate and shows live scores', () => {
   assert.match(parentSource, /function isExamReleased\(exam, previewMode\)[\s\S]*?if \(previewMode === true\) return true/);
   assert.match(parentSource, /const released = isExamReleased\(exam, previewMode\)/);
