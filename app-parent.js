@@ -694,7 +694,7 @@ async function renderParentDashboard(options) {
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
       const reviewRecord = findReviewRecord(student, exam);
-      const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
+      const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
       const canReview = canParentReviewExam(released);
       const reviewButton = canReview
