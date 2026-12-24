@@ -229,3 +229,11 @@ test('existing absent score zero values receive and clear the red semibold class
   const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(styles, /\.existing-weekly-scores-table input\[data-existing-value\]\.grade-absent\s*\{[^}]*color:\s*#dc2626\s*!important;[^}]*font-weight:\s*600\s*!important;/);
 });
+
+
+test('bulk score entry marks absent zero inputs red semibold on initial render and status changes', () => {
+  assert.match(bulkSource, /input\.classList\.toggle\("grade-absent", control\.value === "缺考"\)/);
+  assert.match(bulkSource, /input\.classList\.toggle\("grade-absent", event\.target\.value === "缺考"\)/);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(styles, /input\[data-bulk-score\]\.grade-absent[^}]*color:\s*#dc2626\s*!important;[^}]*font-weight:\s*600\s*!important;/);
+});
