@@ -351,7 +351,7 @@ async function renderParentDashboard(options) {
                 })
           : Promise.resolve({ data: [], error: null }))
       : db.rpc("get_parent_class_scope_highest_scores"),
-    reviewExamIds.length === 0 || studentIds.length === 0
+    previewMode || reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
       : fetchAllRows(() => db.from("score_review_records")
           .select("exam_id, student_id, guardian_id, reviewed_at")
@@ -693,11 +693,11 @@ async function renderParentDashboard(options) {
       const released = isExamReleased(exam);
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
-      const reviewRecord = findReviewRecord(student, exam);
+      const reviewRecord = previewMode ? null : findReviewRecord(student, exam);
       const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
       const canReview = canParentReviewExam(released);
-      const reviewButton = canReview
+      const reviewButton = !previewMode && canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
             : (
