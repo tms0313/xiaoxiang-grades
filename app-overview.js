@@ -658,7 +658,7 @@ function buildOverviewRow(score, student, exam, showExamRange) {
     : grade3
       ? (
           score.grade_level === "缺考"
-            ? overviewValue("<span class='grade-absent'>0 題</span>") + overviewGrade("缺考")
+            ? overviewValue("<span class='grade-absent-text'>0 題</span>") + overviewGrade("缺考")
             : overviewValue(escapeHtml(score.correct_count == null ? "—" : score.correct_count) + " 題") +
               overviewGrade(score.grade_level)
         )
