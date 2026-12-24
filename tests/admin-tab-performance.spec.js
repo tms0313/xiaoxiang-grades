@@ -69,6 +69,8 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   await expect(page.locator('#loginForm')).toBeVisible();
   await page.locator('#email').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
+  const initialRequestStart = restRequests.length;
+  const initialLoginStartedAt = performance.now();
   await page.getByRole('button', { name: '登入系統' }).click();
   await expect(page.locator('#loginForm')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('#adminTabs')).toBeVisible({ timeout: 30000 });
@@ -87,6 +89,14 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
   const initialAdminLoad = await page.evaluate(() =>
     JSON.parse(JSON.stringify(adminDataLoadMetrics))
   );
+  await waitForRestIdle();
+  const initialAdminLogin = {
+    elapsedMs: Number((performance.now() - initialLoginStartedAt).toFixed(2)),
+    restRequestCount: restRequests.length - initialRequestStart,
+    restRequests: restRequests.slice(initialRequestStart).map(({ path, method, durationMs, status, error }) => ({
+      path, method, durationMs, status, error
+    }))
+  };
 
   const results = [];
 
@@ -151,12 +161,28 @@ test('desktop admin tab first-visit and return performance', async ({ page }) =>
     auditedAt: new Date().toISOString(),
     viewport: { width: 2560, height: 1440 },
     userAgent: await page.evaluate(() => navigator.userAgent),
+    initialAdminLogin,
     initialAdminLoad,
     results
   };
   fs.mkdirSync('admin-tab-performance', { recursive: true });
   fs.writeFileSync('admin-tab-performance/desktop-admin-tab-performance.json', JSON.stringify(report, null, 2));
   console.log('DESKTOP ADMIN TAB PERFORMANCE', JSON.stringify(report, null, 2));
+
+  expect(initialAdminLogin.elapsedMs, 'admin login and initial dashboard load should settle within 30 seconds').toBeLessThan(30000);
+  expect(initialAdminLogin.restRequestCount, 'admin initial load should issue REST requests for its nine data sets').toBeGreaterThanOrEqual(9);
+  expect(initialAdminLogin.restRequests.every(request =>
+    request.status >= 200 && request.status < 300 && !request.error
+  ), 'admin initial dashboard REST requests should all succeed').toBeTruthy();
+  const initialAdminTables = new Set(initialAdminLogin.restRequests.map(request =>
+    request.path.split('/').pop()
+  ));
+  for (const table of [
+    'students', 'exams', 'profiles', 'scores', 'guardian_students',
+    'student_subjects', 'teacher_assignments', 'profile_roles', 'score_missing_exclusions'
+  ]) {
+    expect(initialAdminTables.has(table), 'admin initial load should query ' + table).toBeTruthy();
+  }
 
   for (const result of results) {
     expect(result.firstVisit.elapsedMs, result.tab + ' first visit should settle within 30 seconds').toBeLessThan(30000);
