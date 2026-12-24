@@ -315,14 +315,24 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 #appRoot .overview-table .overview-score-value .grade-absent { color:#dc2626 !important; background:transparent !important; font-weight:600 !important; }
 
 
-/* 既有成績查詢與修改：缺考選項及目前選取的缺考狀態，使用紅色中粗體。 */
+/* 既有成績查詢與修改：僅缺考／請假選項紅色中粗體，其餘選項維持黑色一般字體。
+   明確設定所有 option 顏色，避免 select 收合狀態的紅色傳遞至整個原生選單。 */
+#appRoot .existing-weekly-scores-table select[data-existing-grade] option,
+#appRoot .existing-weekly-scores-table select[data-existing-status] option {
+  color: #263445 !important;
+  font-weight: 400 !important;
+}
 #appRoot .existing-weekly-scores-table select[data-existing-grade] option[value='缺考'],
-#appRoot .existing-weekly-scores-table select[data-existing-status] option[value='缺考'] {
+#appRoot .existing-weekly-scores-table select[data-existing-grade] option[value='請假'],
+#appRoot .existing-weekly-scores-table select[data-existing-status] option[value='缺考'],
+#appRoot .existing-weekly-scores-table select[data-existing-status] option[value='請假'] {
   color: #dc2626 !important;
   font-weight: 600 !important;
 }
-#appRoot .existing-weekly-scores-table select[data-existing-grade]:has(option[value='缺考']:checked),
-#appRoot .existing-weekly-scores-table select[data-existing-status]:has(option[value='缺考']:checked) {
+#appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-absent,
+#appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-leave,
+#appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-absent,
+#appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-leave {
   color: #dc2626 !important;
   font-weight: 600 !important;
 }
