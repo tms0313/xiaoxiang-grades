@@ -7,6 +7,14 @@ const vm = require('node:vm');
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const adminSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 
+test('admin parent preview selects a class first and limits the student selector to that class', () => {
+  assert.match(adminSource, /id='adminParentPreviewClass'/);
+  assert.match(adminSource, /id='adminParentPreviewStudent'/);
+  assert.match(adminSource, /const classNames = Array\.from\(new Set\(students\.map\(student => String\(student\.class_name \|\| "未分班"\)\)\)\)/);
+  assert.match(adminSource, /const classStudents = students\.filter/);
+  assert.match(adminSource, /adminParentPreviewClassName = this\.value;[\s\S]*?adminParentPreviewStudentId = "";[\s\S]*?renderAdminParentPreview\(\)/);
+});
+
 test('admin preview uses the parent renderer but requires an admin role and a selected student', () => {
   assert.match(parentSource, /async function renderParentDashboard\(options\)/);
   assert.match(parentSource, /previewMode && \(!currentProfile \|\| currentProfile\.role !== "admin"\)/);
