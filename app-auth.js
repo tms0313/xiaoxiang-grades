@@ -27,7 +27,7 @@ function loginPage() {
         "<div id='systemMessage' class='system-message'></div>" +
         "<form id='loginForm'>" +
           "<div class='field'><label for='email'>登入帳號</label>" +
-            "<input id='email' type='text' placeholder='請輸入電子郵件／註冊手機號碼' autocomplete='username' required>" +
+            "<input id='email' type='text' placeholder='請輸入電子郵件' autocomplete='username' required>" +
           "</div>" +
           "<div class='field'><label for='password'>登入密碼</label>" +
             "<input id='password' type='password' placeholder='請輸入密碼' autocomplete='current-password' required>" +
