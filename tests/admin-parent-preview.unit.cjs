@@ -58,12 +58,14 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
   assert.doesNotMatch(adminSource.slice(previewStart, previewEnd), /不受家長端週六 18:00 開放時間限制/);
 });
 
-test('admin preview hides score and monthly review statuses and performs no review-record reads or writes', () => {
-  assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
-  assert.match(parentSource, /const reviewRecord = previewMode \? null : findReviewRecord\(student, exam\)/);
-  assert.match(parentSource, /const reviewButton = !previewMode && canReview/);
+test('preview displays weekly and monthly review states as read-only without writing records', () => {
+  assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
+  assert.match(parentSource, /const reviewButton = canReview/);
+  assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
   assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
-  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?parentStudents = \(studentsCache \|\| \[\]\)/);
+  assert.match(monthlyReviewSource, /button\.disabled = adminPreviewMode \|\| !!existingResult\.data/);
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode \|\| button\.disabled\) return/);
 });
 
 
