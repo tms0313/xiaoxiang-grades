@@ -821,6 +821,7 @@ function renderBulkScoreEntryRows() {
       input.disabled = control.value === "請假";
       if (control.value === "缺考") input.value = "0";
       else if (input.disabled) input.value = "";
+      input.classList.toggle("grade-absent", this.value === "缺考");
       updateScoreInputWarning(input, !grade3 || grade3Math);
     }
   });
@@ -938,11 +939,13 @@ function renderExistingWeeklyScores() {
     select.value = item && (item.grade_level === "請假" || item.grade_level === "缺考") ? item.grade_level : "normal";
     const initialInput = select.closest("tr").querySelector("[data-existing-value]");
     if (select.value === "缺考" && initialInput) initialInput.value = "0";
+    if (initialInput) initialInput.classList.toggle("grade-absent", select.value === "缺考");
     select.addEventListener("change", function () {
       const input = select.closest("tr").querySelector("[data-existing-value]");
       input.disabled = this.value === "請假";
       if (this.value === "缺考") input.value = "0";
       else if (input.disabled) input.value = "";
+      input.classList.toggle("grade-absent", this.value === "缺考");
       updateScoreInputWarning(input, !isGrade3Class(className) || isGrade3Math(className, subject));
     });
   });
