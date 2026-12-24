@@ -566,5 +566,6 @@ function resetAdminDashboardStateAfterLogout() {
   adminHighestPreviewSubject = "";
   adminDataLoadMetrics = null;
   adminParentPreviewStudentId = "";
+  adminParentPreviewClassName = "";
   activeTab = "overview";
 }
