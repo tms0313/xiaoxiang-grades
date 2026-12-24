@@ -871,6 +871,12 @@ function updateBulkAttendanceSelectStyle(select) {
   select.classList.toggle("grade-select-leave", select.value === "請假");
 }
 
+function updateExistingScoreSelectStyle(select) {
+  if (!select || !select.matches("[data-existing-grade], [data-existing-status]")) return;
+  const absentOrLeave = select.value === "缺考" || select.value === "請假";
+  select.classList.toggle("grade-select-absent", absentOrLeave);
+}
+
 function renderExistingWeeklyScores() {
   const root = $("existingWeeklyScoresContent");
   if (!root) return;
@@ -931,12 +937,14 @@ function renderExistingWeeklyScores() {
   root.querySelectorAll("[data-existing-grade]").forEach(function (select) {
     const item = scoresByIdCache.get(String(select.closest("tr").dataset.existingScoreId));
     select.value = item && item.grade_level || "";
+    updateExistingScoreSelectStyle(select);
     const initialInput = select.closest("tr").querySelector("[data-existing-value]");
     if (initialInput) {
       if (select.value === "缺考") initialInput.value = "0";
       initialInput.classList.toggle("grade-absent", select.value === "缺考");
     }
     select.addEventListener("change", function () {
+      updateExistingScoreSelectStyle(select);
       const input = select.closest("tr").querySelector("[data-existing-value]");
       input.disabled = this.value === "請假";
       if (this.value === "缺考") input.value = "0";
@@ -948,10 +956,12 @@ function renderExistingWeeklyScores() {
   root.querySelectorAll("[data-existing-status]").forEach(function (select) {
     const item = scoresByIdCache.get(String(select.closest("tr").dataset.existingScoreId));
     select.value = item && (item.grade_level === "請假" || item.grade_level === "缺考") ? item.grade_level : "normal";
+    updateExistingScoreSelectStyle(select);
     const initialInput = select.closest("tr").querySelector("[data-existing-value]");
     if (select.value === "缺考" && initialInput) initialInput.value = "0";
     if (initialInput) initialInput.classList.toggle("grade-absent", select.value === "缺考");
     select.addEventListener("change", function () {
+      updateExistingScoreSelectStyle(select);
       const input = select.closest("tr").querySelector("[data-existing-value]");
       input.disabled = this.value === "請假";
       if (this.value === "缺考") input.value = "0";
