@@ -351,7 +351,7 @@ async function renderParentDashboard(options) {
                 })
           : Promise.resolve({ data: [], error: null }))
       : db.rpc("get_parent_class_scope_highest_scores"),
-    reviewExamIds.length === 0 || studentIds.length === 0
+    previewMode || reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
       : fetchAllRows(() => db.from("score_review_records")
           .select("exam_id, student_id, guardian_id, reviewed_at")
@@ -690,14 +690,15 @@ async function renderParentDashboard(options) {
 
   const studentCards = parentStudents.map(function (student) {
     const examCards = latestThreeExams.map(function (exam) {
-      const released = isExamReleased(exam);
+      // 管理者預覽即時檢視最新資料；正式家長頁面仍依週六 18:00 開放規則。
+      const released = previewMode ? true : isExamReleased(exam);
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
-      const reviewRecord = findReviewRecord(student, exam);
+      const reviewRecord = previewMode ? null : findReviewRecord(student, exam);
       const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
       const canReview = canParentReviewExam(released);
-      const reviewButton = canReview
+      const reviewButton = !previewMode && canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
             : (
@@ -738,14 +739,14 @@ async function renderParentDashboard(options) {
   }).join("");
 
   content.innerHTML =
-    "<div class='topbar'>" +
-      "<div class='parent-brand'><h1>小象文教機構 成績查詢系統</h1></div>" +
-    "</div>" +
+    (previewMode ? "" :
+      "<div class='topbar'>" +
+        "<div class='parent-brand'><h1>小象文教機構 成績查詢系統</h1></div>" +
+      "</div>") +
     "<main class='dashboard'>" +
       studentCards +
     "</main>" +
-    "<div class='footer'>© 小象文教機構</div>" +
-    (previewMode ? "" : buildParentBottomNav());
+    (previewMode ? "" : "<div class='footer'>© 小象文教機構</div>" + buildParentBottomNav());
 
   if (!previewMode) bindParentActionButtons();
 
