@@ -14,6 +14,13 @@ test('admin preview uses the parent renderer but requires an admin role and a se
   assert.match(adminSource, /href='#admin\/parentPreview' data-tab='parentPreview'>家長頁面預覽/);
 });
 
+test('preview bypasses the Saturday 18:00 parent release gate and shows live scores', () => {
+  assert.match(parentSource, /function isExamReleased\(exam, previewMode\)[\s\S]*?if \(previewMode === true\) return true/);
+  assert.match(parentSource, /const released = isExamReleased\(exam, previewMode\)/);
+  assert.match(parentSource, /buildAdminParentClassHighestScores\(studentIds, latestThreeExams, true\)/);
+  assert.match(adminSource, /即時讀取最新資料，不受家長端週六 18:00 開放時間限制/);
+});
+
 test('preview does not query guardian bindings or read/write parent review records', () => {
   assert.match(parentSource, /const profileResult = previewMode\s*\? \{ data: \[\{ student_id: options\.studentId \}\], error: null \}/);
   assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
@@ -62,4 +69,9 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
   assert.equal(math.highest_score, 91);
   assert.equal(math.value_unit, '分');
   assert.equal(rows.some(row => row.exam_id === 'e2'), false);
+  const livePreviewRows = sandbox.build(['g1'], [
+    { id: 'e1', released: true },
+    { id: 'e2', released: false }
+  ], true);
+  assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), true, 'admin preview includes unreleased current scores');
 });
