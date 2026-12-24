@@ -761,7 +761,7 @@ async function renderParentDashboard(options) {
 
   content.querySelectorAll(".parent-review-btn").forEach(function (button) {
     button.addEventListener("click", async function () {
-      if (button.disabled) return;
+      if (previewMode || button.disabled) return;
 
       const studentId = button.dataset.reviewStudent;
       const examId = button.dataset.reviewExam;
