@@ -325,16 +325,16 @@ tr:hover td { background:#fafbfd; }
 .login-log-table td:first-child { font-size: 14px; }
 .login-log-table .login-role-badge { font-size: 18px !important; }
 .login-role-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size: 18px !important; font-weight:800; white-space:nowrap; }
-.login-role-admin { color:#2457a6; background:#eaf2ff !important; }
-.login-role-parent { color:#9a5700; background:#fff4e5 !important; }
-.login-role-teacher { color:#237447; background:#e9f7ef !important; }
+.login-role-admin { color:#1d4b91; background:#d4e3ff !important; }
+.login-role-parent { color:#814600; background:#ffe3bf !important; }
+.login-role-teacher { color:#1e633b; background:#ccebd8 !important; }
 .login-role-unknown { color:#5b6470; background:#f3f4f6 !important; }
 .login-log-legend { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; margin:10px 0 14px; font-size:14px; }
 .login-log-legend-item { display:inline-flex; align-items:center; gap:6px; }
 .login-log-legend-swatch { width:13px; height:13px; border-radius:3px; border:1px solid rgba(0,0,0,.08); display:inline-block; }
-.login-log-legend-admin { background:#eaf2ff; }
-.login-log-legend-parent { background:#fff4e5; }
-.login-log-legend-teacher { background:#e9f7ef; }
+.login-log-legend-admin { background:#d4e3ff; }
+.login-log-legend-parent { background:#ffe3bf; }
+.login-log-legend-teacher { background:#ccebd8; }
 .overview-table { min-width:1050px; table-layout:fixed; }
 .overview-table th:nth-child(1),.overview-table td:nth-child(1) { width:16%; min-width:190px; white-space:nowrap; }
 .overview-table th:nth-child(2),.overview-table td:nth-child(2) { width:9%; }
