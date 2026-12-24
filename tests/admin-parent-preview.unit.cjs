@@ -49,7 +49,7 @@ test('admin preview reuses one fresh class-score query for student scores and cl
 test('preview bypasses the Saturday 18:00 parent release gate and shows live scores', () => {
   assert.match(parentSource, /function isExamReleased\(exam, previewMode\)[\s\S]*?if \(previewMode === true\) return true/);
   assert.match(parentSource, /const released = isExamReleased\(exam, previewMode\)/);
-  assert.match(parentSource, /buildAdminParentClassHighestScores\(studentIds, latestThreeExams, true\)/);
+  assert.match(parentSource, /buildAdminParentClassHighestScores\(studentIds, latestThreeExams, true, result\.data \|\| \[\]\)/);
   assert.match(adminSource, /即時讀取最新資料，不受家長端週六 18:00 開放時間限制/);
 });
 
