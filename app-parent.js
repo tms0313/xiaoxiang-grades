@@ -162,8 +162,8 @@ function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
         highest_grade_level: score.grade_level || null,
         score_id: score.id
       };
-      const candidateGrade = candidate.highest_grade_level == null ? "\\uffff" : String(candidate.highest_grade_level);
-      const currentGrade = !current || current.highest_grade_level == null ? "\\uffff" : String(current.highest_grade_level);
+      const candidateGrade = candidate.highest_grade_level == null ? "\uffff" : String(candidate.highest_grade_level);
+      const currentGrade = !current || current.highest_grade_level == null ? "\uffff" : String(current.highest_grade_level);
       if (
         !current ||
         value > current.highest_score ||
