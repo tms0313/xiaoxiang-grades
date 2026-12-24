@@ -344,3 +344,13 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
   color: #dc2626 !important;
   font-weight: 600 !important;
 }
+
+
+/* 週成績登記：收合的下拉選單僅在選取缺考／請假時顯示紅色中粗體。 */
+#appRoot .bulk-score-entry-table select[data-bulk-grade].grade-select-absent,
+#appRoot .bulk-score-entry-table select[data-bulk-grade].grade-select-leave,
+#appRoot .bulk-score-entry-table select[data-bulk-status].grade-select-absent,
+#appRoot .bulk-score-entry-table select[data-bulk-status].grade-select-leave {
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+}
