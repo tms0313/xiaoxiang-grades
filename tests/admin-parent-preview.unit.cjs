@@ -54,19 +54,13 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
   assert.doesNotMatch(adminSource, /不受家長端週六 18:00 開放時間限制/);
 });
 
-test('admin preview selects only guardians actually linked to the selected student', () => {
-  assert.match(adminSource, /guardianLinksCache \|\| \[\]\)\.filter\(link => String\(link\.student_id\) === String\(selectedStudentForGuardians\.id\)\)/);
-  assert.match(adminSource, /profilesCache \|\| \[\]\)\.find\(item => String\(item\.id\) === String\(link\.guardian_id\)\)/);
-  assert.match(adminSource, /guardianId: adminParentPreviewGuardianId/);
-  assert.match(parentSource, /所選家長帳號目前未綁定此學生/);
-});
-
-test('preview reads the selected linked guardian review state but remains read-only', () => {
+test('preview reads the same student and exam review records as the real parent page but remains read-only', () => {
   assert.match(parentSource, /const profileResult = previewMode\s*\? \{ data: \[\{ student_id: options\.studentId \}\], error: null \}/);
-  assert.match(parentSource, /if \(previewMode\) query = query\.eq\("guardian_id", previewGuardianId\)/);
   assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
+  assert.match(parentSource, /\.in\("exam_id", reviewExamIds\)[\s\S]*?\.in\("student_id", studentIds\)/);
+  assert.doesNotMatch(parentSource, /query\.eq\("guardian_id", previewGuardianId\)/);
   assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
-  assert.match(parentSource, /const canReview = canParentReviewExam\(released\) && \(!previewMode \|\| !!previewGuardianId\)/);
+  assert.match(parentSource, /const canReview = canParentReviewExam\(released\)/);
   assert.match(parentSource, /\(previewMode \? "" : buildParentBottomNav\(\)\)/);
   assert.match(parentSource, /if \(previewMode\) return;\s*\n\s*const nowTimestamp/);
   assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
