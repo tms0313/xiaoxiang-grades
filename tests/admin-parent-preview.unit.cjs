@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const adminSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 const monthlyReviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+const monthlyReviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
 
 test('admin parent preview excludes students marked inactive and includes reactivated students', () => {
   assert.match(adminSource, /studentsCache \|\| \[\]\)\.filter\(student => student\.is_active !== false\)/);
@@ -58,17 +59,12 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
   assert.doesNotMatch(adminSource.slice(previewStart, previewEnd), /不受家長端週六 18:00 開放時間限制/);
 });
 
-test('preview reads the same student and exam review records as the real parent page but remains read-only', () => {
-  assert.match(parentSource, /const profileResult = previewMode\s*\? \{ data: \[\{ student_id: options\.studentId \}\], error: null \}/);
-  assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
-  assert.match(parentSource, /\.in\("exam_id", reviewExamIds\)[\s\S]*?\.in\("student_id", studentIds\)/);
-  assert.doesNotMatch(parentSource, /query\.eq\("guardian_id", previewGuardianId\)/);
-  assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
-  assert.match(parentSource, /const canReview = canParentReviewExam\(released\)/);
-  assert.match(parentSource, /\(previewMode \? "" : buildParentBottomNav\(\)\)/);
-  assert.match(parentSource, /if \(previewMode\) return;\s*\n\s*const nowTimestamp/);
+test('admin preview hides score and monthly review statuses and performs no review-record reads or writes', () => {
+  assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
+  assert.match(parentSource, /const reviewRecord = previewMode \? null : findReviewRecord\(student, exam\)/);
+  assert.match(parentSource, /const reviewButton = !previewMode && canReview/);
   assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
-  assert.match(parentSource, /if \(!previewMode\) bindParentActionButtons\(\)/);
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
 });
 
 test('admin parent preview shows monthly attendance review status as read-only', () => {
