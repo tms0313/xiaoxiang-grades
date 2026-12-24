@@ -606,5 +606,6 @@ function resetAdminDashboardStateAfterLogout() {
   adminDataLoadMetrics = null;
   adminParentPreviewStudentId = "";
   adminParentPreviewClassName = "";
+  adminParentPreviewGuardianId = "";
   activeTab = "overview";
 }
