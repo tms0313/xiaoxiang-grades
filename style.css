@@ -336,3 +336,11 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
   color: #dc2626 !important;
   font-weight: 600 !important;
 }
+
+
+/* 既有成績查詢與修改：收合的下拉選單僅在選取缺考／請假時顯示紅色中粗體。 */
+#appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-absent,
+#appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-absent {
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+}
