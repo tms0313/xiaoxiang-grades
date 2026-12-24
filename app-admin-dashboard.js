@@ -216,6 +216,7 @@ function renderAdminDashboard() {
 }
 
 let adminParentPreviewStudentId = "";
+let adminParentPreviewClassName = "";
 
 function renderAdminParentPreview() {
   const content = $("adminContent");
@@ -226,7 +227,12 @@ function renderAdminParentPreview() {
   }
 
   const students = (studentsCache || []).slice().sort(function (a, b) {
-    return String(a.student_code || "").localeCompare(String(b.student_code || ""), "zh-Hant", { numeric: true });
+    const classCompare = String(a.class_name || "未分班").localeCompare(
+      String(b.class_name || "未分班"), "zh-Hant", { numeric: true }
+    );
+    return classCompare || String(a.student_code || "").localeCompare(
+      String(b.student_code || ""), "zh-Hant", { numeric: true }
+    );
   });
   if (!students.length) {
     content.innerHTML =
@@ -234,28 +240,52 @@ function renderAdminParentPreview() {
       "<div class='empty'>目前沒有可供預覽的學生資料。</div>";
     return;
   }
-  if (!students.some(student => String(student.id) === String(adminParentPreviewStudentId))) {
-    adminParentPreviewStudentId = String(students[0].id);
+
+  const classNames = Array.from(new Set(students.map(student => String(student.class_name || "未分班"))));
+  const selectedStudent = students.find(student => String(student.id) === String(adminParentPreviewStudentId));
+  if (!classNames.includes(adminParentPreviewClassName)) {
+    adminParentPreviewClassName = selectedStudent
+      ? String(selectedStudent.class_name || "未分班")
+      : classNames[0];
   }
 
-  const options = students.map(function (student) {
-    const label = [student.class_name, student.full_name, student.student_code]
-      .filter(Boolean).join("｜");
+  let classStudents = students.filter(student =>
+    String(student.class_name || "未分班") === adminParentPreviewClassName
+  );
+  if (!classStudents.some(student => String(student.id) === String(adminParentPreviewStudentId))) {
+    adminParentPreviewStudentId = String(classStudents[0].id);
+  }
+
+  const classOptions = classNames.map(function (className) {
+    return "<option value='" + escapeHtml(className) + "'>" + escapeHtml(className) + "</option>";
+  }).join("");
+  const studentOptions = classStudents.map(function (student) {
+    const label = [student.full_name, student.student_code].filter(Boolean).join("｜");
     return "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(label) + "</option>";
   }).join("");
 
   content.innerHTML =
     "<h2 class='section-title'>家長頁面預覽</h2>" +
-    "<p class='muted'>選擇學生後，以下內容沿用正式家長頁面的成績與出缺席顯示方式，並即時讀取最新資料，不受家長端週六 18:00 開放時間限制。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
+    "<p class='muted'>先選擇班級，再選擇學生。以下內容沿用正式家長頁面的成績與出缺席顯示方式，並即時讀取最新資料，不受家長端週六 18:00 開放時間限制。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
     "<div class='toolbar admin-parent-preview-toolbar'>" +
+      "<label for='adminParentPreviewClass'><strong>選擇班級</strong></label>" +
+      "<select id='adminParentPreviewClass'>" + classOptions + "</select>" +
       "<label for='adminParentPreviewStudent'><strong>選擇學生</strong></label>" +
-      "<select id='adminParentPreviewStudent'>" + options + "</select>" +
+      "<select id='adminParentPreviewStudent'>" + studentOptions + "</select>" +
     "</div>" +
     "<div id='adminParentPreviewSurface' class='admin-parent-preview-surface'></div>";
 
-  const selector = $("adminParentPreviewStudent");
-  selector.value = adminParentPreviewStudentId;
-  selector.addEventListener("change", function () {
+  const classSelector = $("adminParentPreviewClass");
+  classSelector.value = adminParentPreviewClassName;
+  classSelector.addEventListener("change", function () {
+    adminParentPreviewClassName = this.value;
+    adminParentPreviewStudentId = "";
+    renderAdminParentPreview();
+  });
+
+  const studentSelector = $("adminParentPreviewStudent");
+  studentSelector.value = adminParentPreviewStudentId;
+  studentSelector.addEventListener("change", function () {
     adminParentPreviewStudentId = this.value;
     renderAdminParentPreview();
   });
