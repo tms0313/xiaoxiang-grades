@@ -83,3 +83,36 @@ test('weekly overview keeps class ordering ahead of subject ordering', () => {
     ['國一班:國文', '國一班:自然', '國二班:國文']
   );
 });
+
+
+test('Grade 3 weekly overview orders mock scopes as A/B/C practice then A/B/C exam', () => {
+  const scopes = [
+    'B1~5題本(考)', 'C1~5題本(作)', 'A1~5題本(考)',
+    'B1~5題本(作)', 'C1~5題本(考)', 'A1~5題本(作)'
+  ];
+  const rows = scopes.map((scope, index) => ({
+    ...row('2026-12-12', 'exam-1', '國三班', 'G30' + (index + 1), '國文'),
+    scope
+  }));
+  const sorted = rows.slice().sort((a, b) => compareRows(
+    a, b, new Intl.Collator('zh-Hant'), new Intl.Collator(undefined, { numeric: true })
+  ));
+  assert.deepEqual(
+    sorted.map(item => item.scope),
+    [
+      'A1~5題本(作)', 'B1~5題本(作)', 'C1~5題本(作)',
+      'A1~5題本(考)', 'B1~5題本(考)', 'C1~5題本(考)'
+    ]
+  );
+});
+
+test('non-Grade 3 overview keeps student ordering ahead of scope ordering', () => {
+  const rows = [
+    { ...row('2026-12-12', 'exam-1', '國二班', 'G302', '國文'), scope: 'A1~5題本(作)' },
+    { ...row('2026-12-12', 'exam-1', '國二班', 'G301', '國文'), scope: 'B1~5題本(考)' }
+  ];
+  const sorted = rows.slice().sort((a, b) => compareRows(
+    a, b, new Intl.Collator('zh-Hant'), new Intl.Collator(undefined, { numeric: true })
+  ));
+  assert.deepEqual(sorted.map(item => item.studentCode), ['G301', 'G302']);
+});
