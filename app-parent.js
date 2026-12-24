@@ -312,35 +312,44 @@ async function renderParentDashboard(options) {
     return exam.id;
   });
 
+  // 管理者預覽以同一批最新班級成績同時產生個人成績與班級最高分，避免重複查詢。
+  const previewClassmateIds = previewMode
+    ? (studentsCache || [])
+        .filter(student => String(student.class_name || "") === String(parentStudents[0] && parentStudents[0].class_name || ""))
+        .map(student => student.id)
+    : [];
+  const previewClassScoresPromise = previewMode && previewClassmateIds.length > 0 && reviewExamIds.length > 0
+    ? fetchAllRows(() => db.from("scores")
+        .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
+        .in("student_id", previewClassmateIds)
+        .in("exam_id", reviewExamIds)
+        .order("id", { ascending: true }))
+    : null;
+
   // 三項資料彼此獨立，並行讀取，避免家長首頁逐項等待網路往返。
   const parentDataRequestsPromise = Promise.all([
-    reviewExamIds.length > 0
-      ? fetchAllRows(() => db.from("scores")
-          .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
-          .in("student_id", studentIds)
-          .in("exam_id", reviewExamIds)
-          .order("id", { ascending: true }))
-      : Promise.resolve({ data: [], error: null }),
     previewMode
-      ? (async function () {
-          const selectedStudent = parentStudents[0];
-          const classmateIds = (studentsCache || [])
-            .filter(student => String(student.class_name || "") === String(selectedStudent && selectedStudent.class_name || ""))
-            .map(student => student.id);
-          if (classmateIds.length === 0 || reviewExamIds.length === 0) {
-            return { data: [], error: null };
-          }
-          const classScoresResult = await fetchAllRows(() => db.from("scores")
-            .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
-            .in("student_id", classmateIds)
-            .in("exam_id", reviewExamIds)
-            .order("id", { ascending: true }));
-          if (classScoresResult.error) return classScoresResult;
-          return {
-            data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true, classScoresResult.data || []),
-            error: null
-          };
-        })()
+      ? (previewClassScoresPromise
+          ? previewClassScoresPromise.then(result => result.error
+              ? result
+              : { data: (result.data || []).filter(score => studentIds.includes(score.student_id)), error: null })
+          : Promise.resolve({ data: [], error: null }))
+      : (reviewExamIds.length > 0
+          ? fetchAllRows(() => db.from("scores")
+              .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
+              .in("student_id", studentIds)
+              .in("exam_id", reviewExamIds)
+              .order("id", { ascending: true }))
+          : Promise.resolve({ data: [], error: null })),
+    previewMode
+      ? (previewClassScoresPromise
+          ? previewClassScoresPromise.then(result => result.error
+              ? result
+              : {
+                  data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true, result.data || []),
+                  error: null
+                })
+          : Promise.resolve({ data: [], error: null }))
       : db.rpc("get_parent_class_scope_highest_scores"),
     previewMode || reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
