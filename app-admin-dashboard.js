@@ -246,7 +246,7 @@ function renderAdminParentPreview() {
 
   content.innerHTML =
     "<h2 class='section-title'>家長頁面預覽</h2>" +
-    "<p class='muted'>選擇學生後，以下內容沿用正式家長頁面的成績、開放時間及出缺席顯示邏輯。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
+    "<p class='muted'>選擇學生後，以下內容沿用正式家長頁面的成績與出缺席顯示方式，並即時讀取最新資料，不受家長端週六 18:00 開放時間限制。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
     "<div class='toolbar admin-parent-preview-toolbar'>" +
       "<label for='adminParentPreviewStudent'><strong>選擇學生</strong></label>" +
       "<select id='adminParentPreviewStudent'>" + options + "</select>" +
