@@ -77,6 +77,7 @@ jobs:
           node --check tests/monthly-review-leave-status.unit.cjs
           node --check tests/taiwan-date-time-parts.unit.cjs
           node --check tests/shared-date-input-display.unit.cjs
+          node --check tests/admin-parent-preview.unit.cjs
           node --check tests/parent-review-requirement.unit.cjs
           node --check tests/teacher-dashboard-load-race.unit.cjs
           node --check tests/asset-cache-version.unit.cjs
@@ -136,6 +137,8 @@ jobs:
         run: npm run test:parent-monthly-review-button-width
       - name: Run parent weekly review button width regression tests
         run: npm run test:parent-review-button-width
+      - name: Run read-only admin parent preview regression tests
+        run: npm run test:admin-parent-preview
       - name: Run admin data atomic load regression tests
         run: npm run test:admin-data-atomic-load
       - name: Run auth profile query failure regression tests
