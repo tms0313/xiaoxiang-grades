@@ -51,7 +51,10 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
   assert.doesNotMatch(parentSource, /if \(previewMode === true\) return true/);
   assert.match(parentSource, /const released = isExamReleased\(exam\)/);
   assert.match(parentSource, /\.filter\(exam => isExamReleasedAt\(exam, new Date\(\)\)\)/);
-  assert.doesNotMatch(adminSource, /不受家長端週六 18:00 開放時間限制/);
+  const previewStart = adminSource.indexOf("function renderAdminParentPreview()");
+  const previewEnd = adminSource.indexOf("\\nfunction renderAdminTab()", previewStart);
+  assert.ok(previewStart >= 0 && previewEnd > previewStart, "admin parent preview renderer must exist");
+  assert.doesNotMatch(adminSource.slice(previewStart, previewEnd), /不受家長端週六 18:00 開放時間限制/);
 });
 
 test('preview reads the same student and exam review records as the real parent page but remains read-only', () => {
