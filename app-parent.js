@@ -202,7 +202,7 @@ async function renderParentDashboard(options) {
     parentExamReleaseRefreshTimer = null;
   }
   const requestId = ++parentDashboardRequestId;
-  if (!previewMode) document.body.classList.add("parent-page");
+  document.body.classList.add("parent-page");
 
   if (!document.getElementById("parentAttendanceSummaryStyles")) {
     const attendanceStyle = document.createElement("style");
