@@ -114,7 +114,7 @@ let parentExamReleaseRefreshTimer = null;
 
 // 管理者預覽無法呼叫家長專用 RPC（該 RPC 以 auth.uid() 限定 guardian_students）。
 // 這裡依相同 SQL 條件，使用管理者登入時已載入的唯讀快取計算同一組班級最高分摘要。
-function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
+function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previewMode) {
   const targetStudents = new Map((studentsCache || [])
     .filter(student => studentIds.includes(student.id))
     .map(student => [String(student.id), student]));
@@ -129,7 +129,7 @@ function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
   const examById = new Map((latestThreeExams || []).map(exam => [String(exam.id), exam]));
   const allowedExamIds = new Set(
     (latestThreeExams || [])
-      .filter(exam => isExamReleasedAt(exam, new Date()))
+      .filter(exam => previewMode === true || isExamReleasedAt(exam, new Date()))
       .map(exam => String(exam.id))
   );
   const groups = new Map();
@@ -321,7 +321,7 @@ async function renderParentDashboard(options) {
       : Promise.resolve({ data: [], error: null }),
     previewMode
       ? Promise.resolve({
-          data: buildAdminParentClassHighestScores(studentIds, latestThreeExams),
+          data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true),
           error: null
         })
       : db.rpc("get_parent_class_scope_highest_scores"),
@@ -538,7 +538,9 @@ async function renderParentDashboard(options) {
 
   const releasedExamCache = new Map();
 
-  function isExamReleased(exam) {
+  function isExamReleased(exam, previewMode) {
+    // 管理者預覽即時檢視最新資料，不受家長端週六 18:00 開放時間限制。
+    if (previewMode === true) return true;
     const examKey = String(exam && exam.id || "");
     if (examKey && releasedExamCache.has(examKey)) {
       return releasedExamCache.get(examKey);
@@ -664,7 +666,7 @@ async function renderParentDashboard(options) {
 
   const studentCards = parentStudents.map(function (student) {
     const examCards = latestThreeExams.map(function (exam) {
-      const released = isExamReleased(exam);
+      const released = isExamReleased(exam, previewMode);
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
       const reviewRecord = previewMode ? null : findReviewRecord(student, exam);
