@@ -217,6 +217,7 @@ function renderAdminDashboard() {
 
 let adminParentPreviewStudentId = "";
 let adminParentPreviewClassName = "";
+let adminParentPreviewGuardianId = "";
 
 function renderAdminParentPreview() {
   const content = $("adminContent");
@@ -264,16 +265,42 @@ function renderAdminParentPreview() {
     const label = [student.full_name, student.student_code].filter(Boolean).join("｜");
     return "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(label) + "</option>";
   }).join("");
+  const selectedStudentForGuardians = classStudents.find(student => String(student.id) === String(adminParentPreviewStudentId));
+  const studentGuardianLinks = selectedStudentForGuardians
+    ? (guardianLinksCache || []).filter(link => String(link.student_id) === String(selectedStudentForGuardians.id))
+    : [];
+  const studentGuardians = studentGuardianLinks.map(link => {
+    const profile = (profilesCache || []).find(item => String(item.id) === String(link.guardian_id));
+    return profile
+      ? { id: String(profile.id), label: [
+          profile.display_name || (selectedStudentForGuardians.full_name + "家長"),
+          profile.email || profile.phone || ""
+        ].filter(Boolean).join("｜") }
+      : { id: String(link.guardian_id), label: selectedStudentForGuardians.full_name + "家長" };
+  });
+  if (!studentGuardians.some(item => item.id === String(adminParentPreviewGuardianId))) {
+    adminParentPreviewGuardianId = studentGuardians.length ? studentGuardians[0].id : "";
+  }
+  const guardianSelector = studentGuardians.length > 1
+    ? "<label for='adminParentPreviewGuardian'><strong>家長帳號</strong></label>" +
+      "<select id='adminParentPreviewGuardian'>" + studentGuardians.map(item =>
+        "<option value='" + escapeHtml(item.id) + "'>" + escapeHtml(item.label) + "</option>"
+      ).join("") + "</select>"
+    : (studentGuardians.length === 1
+        ? "<span class='muted'>預覽家長：" + escapeHtml(studentGuardians[0].label) + "</span>"
+        : "<span class='muted'>此學生尚未綁定家長帳號，無法比對家長專屬檢閱狀態。</span>");
 
   content.innerHTML =
     "<h2 class='section-title'>家長頁面預覽</h2>" +
-    "<p class='muted'>先選擇班級，再選擇學生。以下內容沿用正式家長頁面的成績與出缺席顯示方式，並即時讀取最新資料，不受家長端週六 18:00 開放時間限制。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
+    "<p class='muted'>選擇班級與學生後，畫面依正式家長端的成績開放時間、成績、出缺席及指定家長的檢閱狀態呈現。預覽為唯讀，不會新增或修改任何家長檢閱紀錄。</p>" +
     "<div class='toolbar admin-parent-preview-toolbar'>" +
       "<label for='adminParentPreviewClass'><strong>選擇班級</strong></label>" +
       "<select id='adminParentPreviewClass'>" + classOptions + "</select>" +
       "<label for='adminParentPreviewStudent'><strong>選擇學生</strong></label>" +
       "<select id='adminParentPreviewStudent'>" + studentOptions + "</select>" +
+      guardianSelector +
     "</div>" +
+    (studentGuardians.length ? "" : "<div class='system-message' style='display:block'>此學生目前沒有綁定家長帳號，正式家長端無法查看此學生。</div>") +
     "<div id='adminParentPreviewSurface' class='admin-parent-preview-surface'></div>";
 
   const classSelector = $("adminParentPreviewClass");
@@ -281,6 +308,7 @@ function renderAdminParentPreview() {
   classSelector.addEventListener("change", function () {
     adminParentPreviewClassName = this.value;
     adminParentPreviewStudentId = "";
+    adminParentPreviewGuardianId = "";
     renderAdminParentPreview();
   });
 
@@ -291,10 +319,20 @@ function renderAdminParentPreview() {
     renderAdminParentPreview();
   });
 
+  const guardianSelectorElement = $("adminParentPreviewGuardian");
+  if (guardianSelectorElement) {
+    guardianSelectorElement.value = adminParentPreviewGuardianId;
+    guardianSelectorElement.addEventListener("change", function () {
+      adminParentPreviewGuardianId = this.value;
+      renderAdminParentPreview();
+    });
+  }
+
   const surface = $("adminParentPreviewSurface");
   renderParentDashboard({
     preview: true,
     studentId: adminParentPreviewStudentId,
+    guardianId: adminParentPreviewGuardianId,
     container: surface
   }).catch(function (error) {
     if (!surface.isConnected) return;
