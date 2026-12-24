@@ -194,7 +194,7 @@ async function renderParentDashboard(options) {
   }
   const content = previewMode ? options.container : $("appRoot");
   if (!content) throw new Error("找不到家長頁面預覽容器。");
-  if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId))) {
+  if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId) && student.is_active !== false)) {
     throw new Error("找不到所選學生資料，請重新選擇學生。");
   }
   if (!previewMode && parentExamReleaseRefreshTimer) {
@@ -202,7 +202,9 @@ async function renderParentDashboard(options) {
     parentExamReleaseRefreshTimer = null;
   }
   const requestId = ++parentDashboardRequestId;
-  document.body.classList.add("parent-page");
+  // 預覽樣式只套用在預覽容器，避免污染管理者整個頁面的 body 樣式。
+  if (previewMode) content.classList.add("parent-page");
+  else document.body.classList.add("parent-page");
 
   if (!document.getElementById("parentAttendanceSummaryStyles")) {
     const attendanceStyle = document.createElement("style");
