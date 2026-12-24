@@ -8,7 +8,7 @@ const ADMIN_PREVIEW_KNOWN_CLASS_NAMES = new Set(["國一班", "國二班", "國�
 const ADMIN_PREVIEW_TEXT_COLLATOR = new Intl.Collator("zh-Hant");
 
 const ADMIN_TAB_KEYS = new Set([
-  "overview", "reviews", "scores", "termScores",
+  "overview", "reviews", "scores", "termScores", "parentPreview",
   "students", "attendance", "guardians", "teachers",
   "alumni", "export", "logs"
 ]);
@@ -193,6 +193,7 @@ function renderAdminDashboard() {
         "<a class='tab-btn' href='#admin/attendance' data-tab='attendance'>出缺席管理</a>" +
         "<a class='tab-btn' href='#admin/reviews' data-tab='reviews'>週考檢閱紀錄</a>" +
         "<a class='tab-btn' href='#admin/termScores' data-tab='termScores'>段考成績登錄</a>" +
+        "<a class='tab-btn' href='#admin/parentPreview' data-tab='parentPreview'>家長頁面預覽</a>" +
         "<a class='tab-btn' href='#admin/students' data-tab='students'>學生管理</a>" +
         
         "<a class='tab-btn' href='#admin/guardians' data-tab='guardians'>家長帳號管理</a>" +
@@ -214,8 +215,70 @@ function renderAdminDashboard() {
   renderAdminTab();
 }
 
+let adminParentPreviewStudentId = "";
+
+function renderAdminParentPreview() {
+  const content = $("adminContent");
+  if (!content) return;
+  if (!currentProfile || currentProfile.role !== "admin") {
+    content.innerHTML = "<div class='empty'>只有管理者可以使用此功能。</div>";
+    return;
+  }
+
+  const students = (studentsCache || []).slice().sort(function (a, b) {
+    return String(a.student_code || "").localeCompare(String(b.student_code || ""), "zh-Hant", { numeric: true });
+  });
+  if (!students.length) {
+    content.innerHTML =
+      "<h2 class='section-title'>家長頁面預覽</h2>" +
+      "<div class='empty'>目前沒有可供預覽的學生資料。</div>";
+    return;
+  }
+  if (!students.some(student => String(student.id) === String(adminParentPreviewStudentId))) {
+    adminParentPreviewStudentId = String(students[0].id);
+  }
+
+  const options = students.map(function (student) {
+    const label = [student.class_name, student.full_name, student.student_code]
+      .filter(Boolean).join("｜");
+    return "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(label) + "</option>";
+  }).join("");
+
+  content.innerHTML =
+    "<h2 class='section-title'>家長頁面預覽</h2>" +
+    "<p class='muted'>選擇學生後，以下內容沿用正式家長頁面的成績、開放時間及出缺席顯示邏輯。此預覽為唯讀，不會建立或修改家長檢閱紀錄。</p>" +
+    "<div class='toolbar admin-parent-preview-toolbar'>" +
+      "<label for='adminParentPreviewStudent'><strong>選擇學生</strong></label>" +
+      "<select id='adminParentPreviewStudent'>" + options + "</select>" +
+    "</div>" +
+    "<div id='adminParentPreviewSurface' class='admin-parent-preview-surface'></div>";
+
+  const selector = $("adminParentPreviewStudent");
+  selector.value = adminParentPreviewStudentId;
+  selector.addEventListener("change", function () {
+    adminParentPreviewStudentId = this.value;
+    renderAdminParentPreview();
+  });
+
+  const surface = $("adminParentPreviewSurface");
+  renderParentDashboard({
+    preview: true,
+    studentId: adminParentPreviewStudentId,
+    container: surface
+  }).catch(function (error) {
+    if (!surface.isConnected) return;
+    surface.innerHTML = "<div class='system-message' style='display:block'>" +
+      escapeHtml(error && error.message ? error.message : "家長頁面預覽載入失敗。") +
+      "</div>";
+  });
+}
+
 function renderAdminTab() {
   const renderedTab = activeTab;
+  if (renderedTab !== "parentPreview") {
+    parentDashboardRequestId++;
+    if (currentProfile && currentProfile.role === "admin") document.body.classList.remove("parent-page");
+  }
   if (renderedTab !== "overview") stopOverviewAutoRefresh();
   const systemMessage = $("systemMessage");
   const dashboard = document.querySelector(".dashboard");
@@ -241,6 +304,7 @@ function renderAdminTab() {
     }
     case "scores": renderResult = renderScoreEntry(); break;
     case "termScores": renderResult = renderTermExamEntry(); break;
+    case "parentPreview": renderResult = renderAdminParentPreview(); break;
     case "students": renderResult = renderStudents(); break;
     case "attendance": renderResult = renderAttendanceManagement(); break;
     case "guardians": renderResult = renderGuardians(); break;
@@ -471,5 +535,6 @@ function resetAdminDashboardStateAfterLogout() {
   adminHighestPreviewClassName = "";
   adminHighestPreviewSubject = "";
   adminDataLoadMetrics = null;
+  adminParentPreviewStudentId = "";
   activeTab = "overview";
 }
