@@ -313,3 +313,16 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 /* 週成績登記：缺考 0；週成績總覽：國三缺考 0 題。 */
 #appRoot .bulk-score-entry-table input[data-bulk-score].grade-absent,
 #appRoot .overview-table .overview-score-value .grade-absent { color:#dc2626 !important; background:transparent !important; font-weight:600 !important; }
+
+
+/* 既有成績查詢與修改：缺考選項及目前選取的缺考狀態，使用紅色中粗體。 */
+#appRoot .existing-weekly-scores-table select[data-existing-grade] option[value='缺考'],
+#appRoot .existing-weekly-scores-table select[data-existing-status] option[value='缺考'] {
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+}
+#appRoot .existing-weekly-scores-table select[data-existing-grade]:has(option[value='缺考']:checked),
+#appRoot .existing-weekly-scores-table select[data-existing-status]:has(option[value='缺考']:checked) {
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+}
