@@ -52,6 +52,12 @@
       });
     };
 
+    // 管理者預覽只呈現家長可見的出缺席統計，不顯示任何家長檢閱狀態或操作。
+    if (adminPreviewMode) {
+      sections.forEach(section => { section.dataset.monthlyReviewReady = "true"; });
+      return;
+    }
+
     // 家長首頁已載入綁定學生與學生名冊時直接重用，避免重複 REST 查詢。
     const dashboardCache = window.parentDashboardStudentCache;
     let parentStudents = null;
