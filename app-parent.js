@@ -112,14 +112,97 @@ function summarizeParentAttendanceByStudent(records) {
 let parentDashboardRequestId = 0;
 let parentExamReleaseRefreshTimer = null;
 
-async function renderParentDashboard() {
-  if (parentExamReleaseRefreshTimer) {
+// 管理者預覽無法呼叫家長專用 RPC（該 RPC 以 auth.uid() 限定 guardian_students）。
+// 這裡依相同 SQL 條件，使用管理者登入時已載入的唯讀快取計算同一組班級最高分摘要。
+function buildAdminParentClassHighestScores(studentIds, latestThreeExams) {
+  const targetStudents = new Map((studentsCache || [])
+    .filter(student => studentIds.includes(student.id))
+    .map(student => [String(student.id), student]));
+  const studentsByClass = new Map();
+  (studentsCache || []).forEach(function (student) {
+    if (!student.class_name) return;
+    const key = String(student.class_name);
+    if (!studentsByClass.has(key)) studentsByClass.set(key, []);
+    studentsByClass.get(key).push(String(student.id));
+  });
+
+  const examById = new Map((latestThreeExams || []).map(exam => [String(exam.id), exam]));
+  const allowedExamIds = new Set(
+    (latestThreeExams || [])
+      .filter(exam => isExamReleasedAt(exam, new Date()))
+      .map(exam => String(exam.id))
+  );
+  const groups = new Map();
+  const scoreRows = scoresCache || [];
+
+  targetStudents.forEach(function (student, targetStudentId) {
+    const classmateIds = new Set(studentsByClass.get(String(student.class_name)) || []);
+    scoreRows.forEach(function (score) {
+      if (!classmateIds.has(String(score.student_id))) return;
+      if (!allowedExamIds.has(String(score.exam_id))) return;
+      if (score.grade_level === "請假" || score.grade_level === "缺考") return;
+      if (String(score.scope || "").toLowerCase().includes("補考")) return;
+      const exam = examById.get(String(score.exam_id));
+      if (!exam) return;
+      const grade3NonMath = student.class_name === "國三班" && score.subject !== "數學";
+      const rawValue = grade3NonMath ? score.correct_count : score.score;
+      if (rawValue === null || rawValue === undefined || rawValue === "") return;
+      const value = Number(rawValue);
+      if (!Number.isFinite(value)) return;
+
+      const key = JSON.stringify([targetStudentId, String(score.exam_id), String(score.subject), String(score.scope || "")]);
+      const current = groups.get(key);
+      const candidate = {
+        student_id: targetStudentId,
+        exam_id: score.exam_id,
+        subject: score.subject,
+        scope: score.scope,
+        highest_score: value,
+        value_unit: grade3NonMath ? "題" : "分",
+        highest_grade_level: score.grade_level || null,
+        score_id: score.id
+      };
+      const candidateGrade = candidate.highest_grade_level == null ? "\uffff" : String(candidate.highest_grade_level);
+      const currentGrade = !current || current.highest_grade_level == null ? "\uffff" : String(current.highest_grade_level);
+      if (
+        !current ||
+        value > current.highest_score ||
+        (value === current.highest_score && (
+          candidateGrade < currentGrade ||
+          (candidateGrade === currentGrade && String(candidate.score_id).localeCompare(String(current.score_id)) < 0)
+        ))
+      ) groups.set(key, candidate);
+    });
+  });
+  return Array.from(groups.values()).map(function (item) {
+    return {
+      student_id: item.student_id,
+      exam_id: item.exam_id,
+      subject: item.subject,
+      scope: item.scope,
+      highest_score: item.highest_score,
+      value_unit: item.value_unit,
+      highest_grade_level: item.highest_grade_level
+    };
+  });
+}
+
+async function renderParentDashboard(options) {
+  const previewMode = Boolean(options && options.preview === true);
+  if (previewMode && (!currentProfile || currentProfile.role !== "admin")) {
+    throw new Error("只有管理者可以使用家長頁面預覽。");
+  }
+  const content = previewMode ? options.container : $("appRoot");
+  if (!content) throw new Error("找不到家長頁面預覽容器。");
+  if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId))) {
+    throw new Error("找不到所選學生資料，請重新選擇學生。");
+  }
+  if (!previewMode && parentExamReleaseRefreshTimer) {
     window.clearTimeout(parentExamReleaseRefreshTimer);
     parentExamReleaseRefreshTimer = null;
   }
   const requestId = ++parentDashboardRequestId;
   document.body.classList.add("parent-page");
-  const content = $("appRoot");
 
   if (!document.getElementById("parentAttendanceSummaryStyles")) {
     const attendanceStyle = document.createElement("style");
@@ -144,10 +227,12 @@ async function renderParentDashboard() {
     document.head.appendChild(attendanceStyle);
   }
 
-  const profileResult = await db
-    .from("guardian_students")
-    .select("student_id")
-    .eq("guardian_id", currentUser.id);
+  const profileResult = previewMode
+    ? { data: [{ student_id: options.studentId }], error: null }
+    : await db
+        .from("guardian_students")
+        .select("student_id")
+        .eq("guardian_id", currentUser.id);
 
   if (requestId !== parentDashboardRequestId) return;
   if (profileResult.error) {
@@ -181,10 +266,20 @@ async function renderParentDashboard() {
 
   // 學生資料與考試清單互不依賴，並行讀取以縮短家長首頁等待時間。
   const [studentsResult, examsResult] = await Promise.all([
-    db.from("students")
-      .select("id, student_code, full_name, class_name")
-      .in("id", studentIds)
-      .order("student_code"),
+    previewMode
+      ? Promise.resolve({
+          data: studentsCache.filter(student => studentIds.includes(student.id)).map(student => ({
+            id: student.id,
+            student_code: student.student_code,
+            full_name: student.full_name,
+            class_name: student.class_name
+          })),
+          error: null
+        })
+      : db.from("students")
+          .select("id, student_code, full_name, class_name")
+          .in("id", studentIds)
+          .order("student_code"),
     db.from("exams")
       .select("id, title, start_date, end_date")
       .order("start_date", { ascending: false, nullsFirst: false })
@@ -202,11 +297,13 @@ async function renderParentDashboard() {
 
   const parentStudents = studentsResult.data || [];
   // 供每月出席檢閱區塊重用本頁已載入的家長學生名冊，避免再次查詢綁定與學生資料。
-  window.parentDashboardStudentCache = {
-    guardianId: String(currentUser.id),
-    studentIds: studentIds.slice(),
-    students: parentStudents.slice()
-  };
+  if (!previewMode) {
+    window.parentDashboardStudentCache = {
+      guardianId: String(currentUser.id),
+      studentIds: studentIds.slice(),
+      students: parentStudents.slice()
+    };
+  }
   // 考試清單已由資料庫依日期排序並限制最近三場，避免載入完整歷史考試資料。
   const latestThreeExams = examsResult.data || [];
   const reviewExamIds = latestThreeExams.map(function (exam) {
@@ -222,16 +319,21 @@ async function renderParentDashboard() {
           .in("exam_id", reviewExamIds)
           .order("id", { ascending: true }))
       : Promise.resolve({ data: [], error: null }),
-    db.rpc("get_parent_class_scope_highest_scores"),
-    reviewExamIds.length > 0 && studentIds.length > 0
-      ? fetchAllRows(() => db.from("score_review_records")
+    previewMode
+      ? Promise.resolve({
+          data: buildAdminParentClassHighestScores(studentIds, latestThreeExams),
+          error: null
+        })
+      : db.rpc("get_parent_class_scope_highest_scores"),
+    previewMode || reviewExamIds.length === 0 || studentIds.length === 0
+      ? Promise.resolve({ data: [], error: null })
+      : fetchAllRows(() => db.from("score_review_records")
           .select("exam_id, student_id, guardian_id, reviewed_at")
           .in("exam_id", reviewExamIds)
           .in("student_id", studentIds)
           .order("exam_id", { ascending: true })
           .order("student_id", { ascending: true })
           .order("guardian_id", { ascending: true }))
-      : Promise.resolve({ data: [], error: null })
   ]);
 
 
@@ -300,7 +402,7 @@ async function renderParentDashboard() {
   if (highestScoresResult.error) {
     throw new Error("讀取班級最高分失敗：" + highestScoresResult.error.message);
   }
-  if (reviewResult.error) {
+  if (!previewMode && reviewResult.error) {
     throw new Error("讀取成績檢閱紀錄失敗：" + reviewResult.error.message);
   }
 
@@ -565,10 +667,10 @@ async function renderParentDashboard() {
       const released = isExamReleased(exam);
 
       const studentExamScores = released ? getStudentScores(student, exam) : [];
-      const reviewRecord = findReviewRecord(student, exam);
-      const autoCompleted = typeof isStudentAutoReviewCompleted === "function" &&
+      const reviewRecord = previewMode ? null : findReviewRecord(student, exam);
+      const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
-      const canReview = canParentReviewExam(released);
+      const canReview = !previewMode && canParentReviewExam(released);
       const reviewButton = canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
@@ -617,9 +719,9 @@ async function renderParentDashboard() {
       studentCards +
     "</main>" +
     "<div class='footer'>© 小象文教機構</div>" +
-    buildParentBottomNav();
+    (previewMode ? "" : buildParentBottomNav());
 
-  bindParentActionButtons();
+  if (!previewMode) bindParentActionButtons();
 
   content.querySelectorAll(".parent-review-btn").forEach(function (button) {
     button.addEventListener("click", async function () {
@@ -661,6 +763,8 @@ async function renderParentDashboard() {
 
   // 家長已登入時，若最新考試尚未到週六 18:00，於開放時間自動重新載入一次。
   // 只安排最近一個未來發布時間，避免長時間輪詢或重複計時器。
+  if (previewMode) return;
+
   const nowTimestamp = Date.now();
   const nextExamReleaseTimestamp = latestThreeExams.reduce(function (nextTimestamp, exam) {
     const releaseTimestamp = getExamReleaseTimestamp(exam);

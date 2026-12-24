@@ -95,10 +95,10 @@ const teacherManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-
 const alumniManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-alumni-mock.js"), "utf8");
 const exportManagementSource = fs.readFileSync(path.join(__dirname, "..", "app-export.js"), "utf8");
 
-test("all eleven admin navigation tabs are registered, rendered and state-restorable", () => {
+test("all twelve admin navigation tabs are registered, rendered and state-restorable", () => {
   const registered = source.match(/const ADMIN_TAB_KEYS = new Set\(\[([\s\S]*?)\]\);/)?.[1] || "";
   const keys = [...registered.matchAll(/"([A-Za-z]+)"/g)].map(match => match[1]);
-  assert.equal(keys.length, 11, "the admin navigation has eleven registered tabs");
+  assert.equal(keys.length, 12, "the admin navigation has twelve registered tabs");
   keys.forEach(key => {
     assert.ok(source.includes("href='#admin/" + key + "'"), key + " has a navigation link");
     assert.ok(
