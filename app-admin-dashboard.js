@@ -226,7 +226,8 @@ function renderAdminParentPreview() {
     return;
   }
 
-  const students = (studentsCache || []).slice().sort(function (a, b) {
+  // 與系統其他管理者學生清單一致：is_active=false 代表已離班；重新回班設為 true 後即可重新出現。
+  const students = (studentsCache || []).filter(student => student.is_active !== false).slice().sort(function (a, b) {
     const classCompare = String(a.class_name || "未分班").localeCompare(
       String(b.class_name || "未分班"), "zh-Hant", { numeric: true }
     );
