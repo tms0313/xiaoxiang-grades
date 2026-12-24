@@ -308,3 +308,7 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 
 /* 既有成績查詢與修改：缺考自動帶入的 0 以紅色中粗體顯示。 */
 #appRoot .existing-weekly-scores-table input[data-existing-value].grade-absent { color:#dc2626 !important; font-weight:600 !important; }
+
+
+/* 模擬考／週成績登記欄位：缺考自動帶入的 0 使用紅色中粗體。 */
+#appRoot input[data-bulk-score].grade-absent { color:#dc2626 !important; font-weight:600 !important; }
