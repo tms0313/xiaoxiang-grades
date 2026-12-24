@@ -296,3 +296,11 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 #appRoot .overview-score-result .overview-grade-slot .grade-tag {
   font-weight: 600 !important;
 }
+
+
+/* 缺考時自動帶入的 0：答對題數／分數以紅色 600 中粗體呈現。 */
+#appRoot .bulk-score-entry-table tbody tr:has(select[data-bulk-grade] option[value='缺考']:checked) input[data-bulk-score],
+#appRoot .bulk-score-entry-table tbody tr:has(select[data-bulk-status] option[value='缺考']:checked) input[data-bulk-score] {
+  color:#dc2626 !important;
+  font-weight:600 !important;
+}
