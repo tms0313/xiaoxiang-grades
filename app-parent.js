@@ -706,7 +706,7 @@ async function renderParentDashboard(options) {
       const reviewRecord = findReviewRecord(student, exam);
       const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
-      const canReview = canParentReviewExam(released);
+      const canReview = canParentReviewExam(released) && (!previewMode || !!previewGuardianId);
       const reviewButton = canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
