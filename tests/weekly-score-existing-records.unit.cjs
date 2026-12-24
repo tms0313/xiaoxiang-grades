@@ -208,3 +208,16 @@ test('weekly score entry sorts student codes numerically, then names, without mu
   assert.deepEqual(Array.from(sandbox.sortWeeklyScoreEntryStudents(null)), []);
 });
 
+
+
+test('absent weekly score zero values use red semibold styling', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(
+    styles,
+    /tr:has\(select\[data-bulk-grade\] option\[value='缺考'\]:checked\) input\[data-bulk-score\][\s\S]*?color:\s*#dc2626\s*!important;[\s\S]*?font-weight:\s*600\s*!important;/
+  );
+  assert.match(
+    styles,
+    /tr:has\(select\[data-bulk-status\] option\[value='缺考'\]:checked\) input\[data-bulk-score\]/
+  );
+});
