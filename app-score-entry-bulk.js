@@ -809,6 +809,7 @@ function renderBulkScoreEntryRows() {
         input.disabled = grade3Leave;
         if (control.value === "缺考") input.value = "0";
         else if (grade3Leave) input.value = "";
+        input.classList.toggle("grade-absent", control.value === "缺考");
         updateScoreInputWarning(input, !grade3 || grade3Math);
       }
       return;
@@ -821,7 +822,7 @@ function renderBulkScoreEntryRows() {
       input.disabled = control.value === "請假";
       if (control.value === "缺考") input.value = "0";
       else if (input.disabled) input.value = "";
-      input.classList.toggle("grade-absent", this.value === "缺考");
+      input.classList.toggle("grade-absent", control.value === "缺考");
       updateScoreInputWarning(input, !grade3 || grade3Math);
     }
   });
@@ -838,10 +839,13 @@ function renderBulkScoreEntryRows() {
       input.disabled = event.target.value === "請假";
       if (event.target.value === "缺考") input.value = "0";
       else if (input.disabled) input.value = "";
+      input.classList.toggle("grade-absent", event.target.value === "缺考");
       updateScoreInputWarning(input, !grade3 || grade3Math);
     }
     if (event.target.matches("[data-bulk-grade]")) {
       updateBulkAttendanceSelectStyle(event.target);
+      const input = event.target.closest("tr").querySelector("[data-bulk-score]");
+      if (input) input.classList.toggle("grade-absent", event.target.value === "缺考");
     }
     if (event.target.matches("[data-bulk-grade]") && grade3) {
       const input = event.target.closest("tr").querySelector("[data-bulk-score]");
@@ -850,6 +854,7 @@ function renderBulkScoreEntryRows() {
         input.disabled = absentOrLeave;
         if (event.target.value === "缺考") input.value = "0";
         else if (absentOrLeave) input.value = "";
+        input.classList.toggle("grade-absent", event.target.value === "缺考");
         updateScoreInputWarning(input, !grade3 || grade3Math);
       }
     }
