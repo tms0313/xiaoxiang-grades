@@ -7,6 +7,17 @@ const vm = require('node:vm');
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const adminSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 
+test('admin parent preview excludes students marked inactive and includes reactivated students', () => {
+  assert.match(adminSource, /studentsCache \|\| \[\]\)\.filter\(student => student\.is_active !== false\)/);
+  const activeStudents = [
+    { id: 'active', is_active: true },
+    { id: 'legacy-active', is_active: null },
+    { id: 'left', is_active: false },
+    { id: 'reactivated', is_active: true }
+  ].filter(student => student.is_active !== false);
+  assert.deepEqual(activeStudents.map(student => student.id), ['active', 'legacy-active', 'reactivated']);
+});
+
 test('admin parent preview selects a class first and limits the student selector to that class', () => {
   assert.match(adminSource, /id='adminParentPreviewClass'/);
   assert.match(adminSource, /id='adminParentPreviewStudent'/);
