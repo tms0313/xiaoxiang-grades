@@ -33,6 +33,12 @@ test('admin preview uses the parent renderer but requires an admin role and a se
   assert.match(adminSource, /href='#admin\/parentPreview' data-tab='parentPreview'>家長頁面預覽/);
 });
 
+test('preview scopes parent page styles to its own container and rejects inactive students', () => {
+  assert.match(parentSource, /student\.is_active !== false\)/);
+  assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
+  assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
+});
+
 test('preview bypasses the Saturday 18:00 parent release gate and shows live scores', () => {
   assert.match(parentSource, /function isExamReleased\(exam, previewMode\)[\s\S]*?if \(previewMode === true\) return true/);
   assert.match(parentSource, /const released = isExamReleased\(exam, previewMode\)/);
