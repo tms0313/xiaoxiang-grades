@@ -61,6 +61,7 @@ test('preview obeys the same Saturday 18:00 release gate as the real parent page
 test('preview displays weekly and monthly review states as read-only without writing records', () => {
   assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
   assert.match(parentSource, /const reviewButton = canReview/);
+  assert.match(parentSource, /const autoCompleted = typeof isStudentAutoReviewCompleted === "function"/);
   assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
   assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
   assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?parentStudents = \(studentsCache \|\| \[\]\)/);
