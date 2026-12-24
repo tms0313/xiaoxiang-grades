@@ -46,17 +46,20 @@ test('admin preview reuses one fresh class-score query for student scores and cl
   assert.match(parentSource, /Array\.isArray\(scoreRowsOverride\) \? scoreRowsOverride : \(scoresCache \|\| \[\]\)/);
 });
 
-test('preview bypasses the Saturday 18:00 parent release gate and shows live scores', () => {
-  assert.match(parentSource, /function isExamReleased\(exam, previewMode\)[\s\S]*?if \(previewMode === true\) return true/);
-  assert.match(parentSource, /const released = isExamReleased\(exam, previewMode\)/);
-  assert.match(parentSource, /buildAdminParentClassHighestScores\(studentIds, latestThreeExams, true, result\.data \|\| \[\]\)/);
-  assert.match(adminSource, /即時讀取最新資料，不受家長端週六 18:00 開放時間限制/);
+test('preview obeys the same Saturday 18:00 release gate as the real parent page', () => {
+  assert.match(parentSource, /function isExamReleased\(exam\)[\s\S]*?isExamReleasedAt\(exam, new Date\(\)\)/);
+  assert.doesNotMatch(parentSource, /if \(previewMode === true\) return true/);
+  assert.match(parentSource, /const released = isExamReleased\(exam\)/);
+  assert.match(parentSource, /\.filter\(exam => isExamReleasedAt\(exam, new Date\(\)\)\)/);
+  assert.doesNotMatch(adminSource, /不受家長端週六 18:00 開放時間限制/);
 });
 
-test('preview does not query guardian bindings or read/write parent review records', () => {
+test('preview reads the selected linked guardian review state but remains read-only', () => {
   assert.match(parentSource, /const profileResult = previewMode\s*\? \{ data: \[\{ student_id: options\.studentId \}\], error: null \}/);
-  assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
-  assert.match(parentSource, /const canReview = !previewMode && canParentReviewExam\(released\)/);
+  assert.match(parentSource, /if \(previewMode\) query = query\.eq\("guardian_id", previewGuardianId\)/);
+  assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
+  assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
+  assert.match(parentSource, /const canReview = canParentReviewExam\(released\) && \(!previewMode \|\| !!previewGuardianId\)/);
   assert.match(parentSource, /\(previewMode \? "" : buildParentBottomNav\(\)\)/);
   assert.match(parentSource, /if \(previewMode\) return;\s*\n\s*const nowTimestamp/);
   assert.match(parentSource, /if \(!previewMode\) bindParentActionButtons\(\)/);
@@ -105,5 +108,5 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
     { id: 'e1', released: true },
     { id: 'e2', released: false }
   ], true);
-  assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), true, 'admin preview includes unreleased current scores');
+  assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), false, 'admin preview hides scores until the parent release time');
 });
