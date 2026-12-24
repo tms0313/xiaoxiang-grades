@@ -197,12 +197,6 @@ async function renderParentDashboard(options) {
   if (previewMode && !(studentsCache || []).some(student => String(student.id) === String(options.studentId) && student.is_active !== false)) {
     throw new Error("找不到所選學生資料，請重新選擇學生。");
   }
-  const previewGuardianId = previewMode ? String(options.guardianId || "") : "";
-  if (previewMode && previewGuardianId && !(guardianLinksCache || []).some(link =>
-    String(link.student_id) === String(options.studentId) && String(link.guardian_id) === previewGuardianId
-  )) {
-    throw new Error("所選家長帳號目前未綁定此學生，請重新選擇。");
-  }
   if (!previewMode && parentExamReleaseRefreshTimer) {
     window.clearTimeout(parentExamReleaseRefreshTimer);
     parentExamReleaseRefreshTimer = null;
@@ -357,19 +351,15 @@ async function renderParentDashboard(options) {
                 })
           : Promise.resolve({ data: [], error: null }))
       : db.rpc("get_parent_class_scope_highest_scores"),
-    reviewExamIds.length === 0 || studentIds.length === 0 || (previewMode && !previewGuardianId)
+    reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
-      : fetchAllRows(() => {
-          let query = db.from("score_review_records")
-            .select("exam_id, student_id, guardian_id, reviewed_at")
-            .in("exam_id", reviewExamIds)
-            .in("student_id", studentIds);
-          if (previewMode) query = query.eq("guardian_id", previewGuardianId);
-          return query
-            .order("exam_id", { ascending: true })
-            .order("student_id", { ascending: true })
-            .order("guardian_id", { ascending: true });
-        })
+      : fetchAllRows(() => db.from("score_review_records")
+          .select("exam_id, student_id, guardian_id, reviewed_at")
+          .in("exam_id", reviewExamIds)
+          .in("student_id", studentIds)
+          .order("exam_id", { ascending: true })
+          .order("student_id", { ascending: true })
+          .order("guardian_id", { ascending: true }))
   ]);
 
 
@@ -706,7 +696,7 @@ async function renderParentDashboard(options) {
       const reviewRecord = findReviewRecord(student, exam);
       const autoCompleted = !previewMode && typeof isStudentAutoReviewCompleted === "function" &&
         isStudentAutoReviewCompleted(student);
-      const canReview = canParentReviewExam(released) && (!previewMode || !!previewGuardianId);
+      const canReview = canParentReviewExam(released);
       const reviewButton = canReview
         ? (autoCompleted
             ? "<div class='parent-review-action'><span class='parent-review-completed'>已完成本週成績檢閱</span></div>"
