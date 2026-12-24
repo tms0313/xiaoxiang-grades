@@ -114,7 +114,7 @@ let parentExamReleaseRefreshTimer = null;
 
 // 管理者預覽無法呼叫家長專用 RPC（該 RPC 以 auth.uid() 限定 guardian_students）。
 // 這裡依相同 SQL 條件，使用管理者登入時已載入的唯讀快取計算同一組班級最高分摘要。
-function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previewMode) {
+function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previewMode, scoreRowsOverride) {
   const targetStudents = new Map((studentsCache || [])
     .filter(student => studentIds.includes(student.id))
     .map(student => [String(student.id), student]));
@@ -133,7 +133,7 @@ function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previe
       .map(exam => String(exam.id))
   );
   const groups = new Map();
-  const scoreRows = scoresCache || [];
+  const scoreRows = Array.isArray(scoreRowsOverride) ? scoreRowsOverride : (scoresCache || []);
 
   targetStudents.forEach(function (student, targetStudentId) {
     const classmateIds = new Set(studentsByClass.get(String(student.class_name)) || []);
@@ -322,10 +322,25 @@ async function renderParentDashboard(options) {
           .order("id", { ascending: true }))
       : Promise.resolve({ data: [], error: null }),
     previewMode
-      ? Promise.resolve({
-          data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true),
-          error: null
-        })
+      ? (async function () {
+          const selectedStudent = parentStudents[0];
+          const classmateIds = (studentsCache || [])
+            .filter(student => String(student.class_name || "") === String(selectedStudent && selectedStudent.class_name || ""))
+            .map(student => student.id);
+          if (classmateIds.length === 0 || reviewExamIds.length === 0) {
+            return { data: [], error: null };
+          }
+          const classScoresResult = await fetchAllRows(() => db.from("scores")
+            .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
+            .in("student_id", classmateIds)
+            .in("exam_id", reviewExamIds)
+            .order("id", { ascending: true }));
+          if (classScoresResult.error) return classScoresResult;
+          return {
+            data: buildAdminParentClassHighestScores(studentIds, latestThreeExams, true, classScoresResult.data || []),
+            error: null
+          };
+        })()
       : db.rpc("get_parent_class_scope_highest_scores"),
     previewMode || reviewExamIds.length === 0 || studentIds.length === 0
       ? Promise.resolve({ data: [], error: null })
