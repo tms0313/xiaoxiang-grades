@@ -11,7 +11,7 @@ test('admin parent preview selects a class first and limits the student selector
   assert.match(adminSource, /id='adminParentPreviewClass'/);
   assert.match(adminSource, /id='adminParentPreviewStudent'/);
   assert.match(adminSource, /const classNames = Array\.from\(new Set\(students\.map\(student => String\(student\.class_name \|\| "未分班"\)\)\)\)/);
-  assert.match(adminSource, /const classStudents = students\.filter/);
+  assert.match(adminSource, /(?:const|let) classStudents = students\.filter/);
   assert.match(adminSource, /adminParentPreviewClassName = this\.value;[\s\S]*?adminParentPreviewStudentId = "";[\s\S]*?renderAdminParentPreview\(\)/);
 });
 
