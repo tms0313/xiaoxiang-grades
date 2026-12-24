@@ -370,6 +370,26 @@ function compareOverviewSortableRows(a, b, classCollator, codeCollator) {
   if (normalizedASubjectIndex !== normalizedBSubjectIndex) {
     return normalizedASubjectIndex - normalizedBSubjectIndex;
   }
+
+  // 國三模擬考依「作」優先於「考」，各類別再依 A、B、C 排序，
+  // 讓所有學生先呈現 A(作)、B(作)、C(作)，再呈現 A(考)、B(考)、C(考)。
+  if (String(a.className).includes("國三")) {
+    const getGrade3ScopeOrder = function (scope) {
+      const match = String(scope || "").match(/^([ABC]).*\((作|考)\)$/);
+      if (!match) return null;
+      const levelIndex = ["A", "B", "C"].indexOf(match[1]);
+      const typeIndex = match[2] === "作" ? 0 : 1;
+      return typeIndex * 3 + levelIndex;
+    };
+    const aScopeOrder = getGrade3ScopeOrder(a.scope);
+    const bScopeOrder = getGrade3ScopeOrder(b.scope);
+    if (aScopeOrder !== null && bScopeOrder !== null && aScopeOrder !== bScopeOrder) {
+      return aScopeOrder - bScopeOrder;
+    }
+    if (aScopeOrder !== null && bScopeOrder === null) return -1;
+    if (aScopeOrder === null && bScopeOrder !== null) return 1;
+  }
+
   if (a.missing !== b.missing) return a.missing ? 1 : -1;
   const codeCompare = codeCollator.compare(a.studentCode, b.studentCode);
   if (codeCompare !== 0) return codeCompare;
