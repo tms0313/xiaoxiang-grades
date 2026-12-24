@@ -47,26 +47,20 @@ test('admin preview reuses one fresh class-score query for student scores and cl
   assert.match(parentSource, /Array\.isArray\(scoreRowsOverride\) \? scoreRowsOverride : \(scoresCache \|\| \[\]\)/);
 });
 
-test('preview obeys the same Saturday 18:00 release gate as the real parent page', () => {
-  assert.match(parentSource, /function isExamReleased\(exam\)[\s\S]*?isExamReleasedAt\(exam, new Date\(\)\)/);
-  assert.doesNotMatch(parentSource, /if \(previewMode === true\) return true/);
-  assert.match(parentSource, /const released = isExamReleased\(exam\)/);
-  assert.match(parentSource, /\.filter\(exam => isExamReleasedAt\(exam, new Date\(\)\)\)/);
-  const previewStart = adminSource.indexOf("function renderAdminParentPreview()");
-  const previewEnd = adminSource.indexOf("\nfunction renderAdminTab()", previewStart);
-  assert.ok(previewStart >= 0 && previewEnd > previewStart, "admin parent preview renderer must exist");
-  assert.doesNotMatch(adminSource.slice(previewStart, previewEnd), /不受家長端週六 18:00 開放時間限制/);
+test('admin preview bypasses the parent release gate and omits review controls', () => {
+  assert.match(parentSource, /const released = previewMode \? true : isExamReleased\(exam\)/);
+  assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
+  assert.match(parentSource, /const reviewRecord = previewMode \? null : findReviewRecord\(student, exam\)/);
+  assert.match(parentSource, /const reviewButton = !previewMode && canReview/);
+  assert.match(parentSource, /previewMode \? "" : buildParentBottomNav\(\)/);
+  assert.match(parentSource, /previewMode \? "" : "<div class='footer'>/);
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
+  assert.match(adminSource, /即時顯示所選學生最新成績與出缺席資訊，不受家長端週六 18:00 成績開放時間限制/);
 });
 
-test('preview displays weekly and monthly review states as read-only without writing records', () => {
-  assert.match(parentSource, /const reviewRecord = findReviewRecord\(student, exam\)/);
-  assert.match(parentSource, /const reviewButton = canReview/);
-  assert.match(parentSource, /const autoCompleted = typeof isStudentAutoReviewCompleted === "function"/);
-  assert.match(parentSource, /\(\(previewMode \|\| reviewRecord\) \? "disabled" : ""\)/);
-  assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
-  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?parentStudents = \(studentsCache \|\| \[\]\)/);
-  assert.match(monthlyReviewSource, /button\.disabled = adminPreviewMode \|\| !!existingResult\.data/);
-  assert.match(monthlyReviewSource, /if \(adminPreviewMode \|\| button\.disabled\) return/);
+test('admin preview does not render monthly attendance review state or query review records', () => {
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
+  assert.doesNotMatch(monthlyReviewSource.slice(monthlyReviewSource.indexOf("async function decorateParentMonthlySections"), monthlyReviewSource.indexOf("async function decorateParentMonthlySections") + 2200), /monthly_attendance_review_records/);
 });
 
 
