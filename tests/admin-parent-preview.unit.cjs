@@ -69,6 +69,7 @@ test('preview reads the selected linked guardian review state but remains read-o
   assert.match(parentSource, /const canReview = canParentReviewExam\(released\) && \(!previewMode \|\| !!previewGuardianId\)/);
   assert.match(parentSource, /\(previewMode \? "" : buildParentBottomNav\(\)\)/);
   assert.match(parentSource, /if \(previewMode\) return;\s*\n\s*const nowTimestamp/);
+  assert.match(parentSource, /if \(previewMode \|\| button\.disabled\) return/);
   assert.match(parentSource, /if \(!previewMode\) bindParentActionButtons\(\)/);
 });
 
