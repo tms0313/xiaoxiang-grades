@@ -7,7 +7,6 @@ const vm = require('node:vm');
 const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
 const adminSource = fs.readFileSync(path.join(__dirname, '..', 'app-admin-dashboard.js'), 'utf8');
 const monthlyReviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
-const monthlyReviewSource = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
 
 test('admin parent preview excludes students marked inactive and includes reactivated students', () => {
   assert.match(adminSource, /studentsCache \|\| \[\]\)\.filter\(student => student\.is_active !== false\)/);
@@ -67,14 +66,6 @@ test('admin preview hides score and monthly review statuses and performs no revi
   assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
 });
 
-test('admin parent preview shows monthly attendance review status as read-only', () => {
-  assert.match(monthlyReviewSource, /\["parent", "admin"\]\.includes\(currentProfile\.role\)/);
-  assert.match(monthlyReviewSource, /adminPreviewMode\s*\?\s*!!section\.closest\("\.admin-parent-preview-surface"\)/);
-  assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?parentStudents = \(studentsCache \|\| \[\]\)/);
-  assert.match(monthlyReviewSource, /button\.disabled = adminPreviewMode \|\| !!existingResult\.data/);
-  assert.match(monthlyReviewSource, /if \(adminPreviewMode \|\| button\.disabled\) return/);
-  assert.match(monthlyReviewSource, /from\("monthly_attendance_review_records"\)/);
-});
 
 test('admin highest-score summary matches the parent RPC class, release, exclusion and Grade 3 value rules', () => {
   const start = parentSource.indexOf('function buildAdminParentClassHighestScores(');
