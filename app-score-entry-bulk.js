@@ -772,7 +772,7 @@ function renderBulkScoreEntryRows() {
       "<td><input class='bulk-scope-display' data-bulk-scope type='text' value='" + escapeHtml(scope) + "' readonly aria-label='考試範圍'></td>" +
       fields + "</tr>";
   }).join("");
-  root.innerHTML = "<div class='muted' style='margin-bottom:10px'>尚有 " + studentsMissingScores.length + " 位學生未有成績；只會儲存有填寫資料的學生。</div>" +
+  root.innerHTML = "<div class='muted admin-feature-note' style='margin-bottom:10px'>尚有 " + studentsMissingScores.length + " 位學生未有成績；只會儲存有填寫資料的學生。</div>" +
     "<div class='table-wrap'><table class='bulk-score-entry-table weekly-score-layout-table'><thead><tr><th>編號</th><th>學生</th><th>考試範圍</th>" +
     (grade3Math ? "<th>數學分數</th><th>模擬考等級</th>" : grade3 ? "<th>答對題數</th><th>模擬考等級</th>" : "<th>成績</th><th>出席狀態</th>") +
     "</tr></thead><tbody>" + rows + "</tbody></table></div>";
@@ -902,7 +902,7 @@ function renderExistingWeeklyScores() {
     return;
   }
   const gradeOptions = GRADE_OPTIONS.map(g => "<option value='" + escapeHtml(g) + "'>" + escapeHtml(g) + "</option>").join("");
-  root.innerHTML = "<p class='muted'>共 " + rows.length + " 筆既有成績，依考試範圍分別列出。</p>" +
+  root.innerHTML = "<p class='muted admin-feature-note'>共 " + rows.length + " 筆既有成績，依考試範圍分別列出。</p>" +
     "<div class='table-wrap'><table class='existing-weekly-scores-table weekly-score-layout-table'><thead><tr><th>編號</th><th>學生</th><th>考試範圍</th>" +
     (isGrade3Class(className) ? "<th>成績／答對題數</th><th>模擬考等級</th>" : "<th>成績</th><th>出席狀態</th>") + "<th>操作</th></tr></thead><tbody>" +
     rows.map(function (item) {
