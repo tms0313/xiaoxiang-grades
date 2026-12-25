@@ -131,7 +131,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
 
 test('leave and absent grade tags use the same alert colors', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626 !important; background:#fde8e8 !important;/);
+  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626; background:#fde8e8;/);
   assert.doesNotMatch(styles, /\.grade-leave\s*\{[^}]*background:#fff0cf/i);
 });
 
