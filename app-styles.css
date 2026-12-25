@@ -1365,15 +1365,6 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
   }
 }
 
-/* 唯一的16px文字類別：灰色、固定、不承載操作或動態資料的功能說明。 */
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note {
-  font-size:16px;
-}
-
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
-  font-size:16px;
-}
-
 
 /* 全站統一字級：管理者／教師頁面一般文字20px；灰色固定功能說明16px。
    登入頁與正式家長查詢頁排除，維持各自原有字級。 */
