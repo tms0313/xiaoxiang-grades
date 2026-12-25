@@ -20,10 +20,10 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
               <select id="overviewClass"><option>全部班級</option></select>
               <select id="overviewSubject"><option>全部科目</option></select>
               <div class="overview-status-filters">
-                <select id="overviewStatus" aria-label="成績狀態篩選" style="height:40px;min-height:40px;box-sizing:border-box;align-self:center">
+                <select id="overviewStatus" aria-label="成績狀態篩選">
                   <option>全部狀態</option>
                 </select>
-                <select id="toggleExcludedReminders" aria-label="已排除提醒" style="height:40px;min-height:40px;box-sizing:border-box;align-self:center;min-width:150px">
+                <select id="toggleExcludedReminders" aria-label="已排除提醒">
                   <option>已排除提醒（0）</option>
                 </select>
               </div>
