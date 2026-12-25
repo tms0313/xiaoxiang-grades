@@ -30,7 +30,7 @@
 #examDateCalendar .attendance-calendar-heading strong { color:#23466b; font-size:20px; }
 #examDateCalendar .attendance-calendar-heading button { width:36px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; background:#edf1f5; color:#315d86; font-size:20px; }
 #examDateCalendar .attendance-calendar-weekdays,#examDateCalendar .attendance-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
-#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:16px; font-weight:700; }
+#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:20px; font-weight:700; }
 #examDateCalendar .attendance-calendar-weekdays span { padding:3px 0; }
 #examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:20px; }
 #examDateCalendar .attendance-calendar-day:hover { background:#edf3f9; }
