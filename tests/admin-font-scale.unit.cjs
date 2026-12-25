@@ -75,6 +75,20 @@ test('dynamic score edit context stays 20px while fixed save guidance uses the 1
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8'), /scoreEditTitle[^<]*<\/h3><p>/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8'), /class='score-edit-note admin-feature-note'/);
 });
+test('fixed grey feature guidance uses 16px while dynamic labels and status values stay 20px', () => {
+  const alumni = fs.readFileSync(path.join(__dirname, '..', 'app-alumni-mock.js'), 'utf8');
+  const guardians = fs.readFileSync(path.join(__dirname, '..', 'app-guardians.js'), 'utf8');
+  const monthly = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const scoreEntry = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
+  const audit = fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8');
+  assert.match(alumni, /class='muted admin-feature-note'>此區資料獨立保存/);
+  assert.match(guardians, /class='muted admin-feature-note'>可選擇使用 Email/);
+  assert.match(guardians, /class='muted admin-feature-note'>家長帳號初始密碼/);
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>已檢閱/);
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>尚未檢閱/);
+  assert.doesNotMatch(scoreEntry, /id='weeklyScoreEntryStatus' class='muted admin-feature-note'/);
+  assert.doesNotMatch(audit, /class='muted admin-feature-note' style='line-height:1\.2;font-weight:600'>已檢閱/);
+});
 test('only explicitly marked grey feature notes use the 16px class', () => {
   assert.match(appStyles, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
   assert.doesNotMatch(appStyles, /\.muted\s*\{[^}]*font-size\s*:\s*16px/);
