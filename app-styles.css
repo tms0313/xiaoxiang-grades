@@ -554,6 +554,7 @@ tr:hover td { background:#fafbfd; }
 }
 /* 週考檢閱紀錄：檢閱時間欄位統一 18px，手機與桌面一致 */
 #appRoot #reviewRecordContent .student-record-table th:last-child,#appRoot #reviewRecordContent .student-record-table td:last-child,#appRoot #monthlyReviewContent .student-record-table th:last-child,#appRoot #monthlyReviewContent .student-record-table td:last-child { font-size:20px; }
+.review-summary-value { font-size:20px; }
 .action-cell { min-width:155px; white-space:nowrap; }
 .action-buttons { display:flex; align-items:center; justify-content:flex-start; flex-wrap:nowrap; gap:5px; white-space:nowrap; }
 .action-buttons .btn { flex:0 0 auto; margin:0; }
