@@ -204,7 +204,7 @@ test('authenticated system pages enforce only 16px and 20px while login and form
   assert.ok(policy.includes('font-size:16px;'));
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
-  assert.match(styles, /登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除/);
+  assert.match(styles, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
 });
 
 

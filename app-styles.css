@@ -1461,16 +1461,16 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 }
 
 
-/* 全站唯一字級規範：登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除；其餘所有登入後頁面，包括教師成績查詢及管理者家長預覽，只允許 20px／16px。
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt),
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt) *,
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt) *::before,
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt) *::after {
+/* 全站唯一字級規範：登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除；其餘所有登入後頁面，包括教師成績查詢及管理者家長預覽，只允許 20px／16px。
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt),
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt) *,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt) *::before,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt) *::after {
   font-size:20px;
 }
 
 /* 輔助、提示、次要資訊統一為 16px；其他可見文字及控制項統一為 20px。 */
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt) :is(
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt) :is(
   small,
   .muted,
   .footer,
@@ -1504,6 +1504,6 @@ body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exe
   font-size:16px;
 }
 
-body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt) :is(input, textarea)::placeholder {
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(#font-policy-exempt) :is(input, textarea)::placeholder {
   font-size:16px;
 }

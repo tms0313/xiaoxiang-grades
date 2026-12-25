@@ -37,7 +37,7 @@ test('all non-exempt stylesheet font declarations use 16px or 20px without impor
 
 test('one global 16px/20px policy covers admin, teacher and admin parent preview pages', () => {
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.match(policy, /登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除/);
+  assert.match(policy, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
   assert.match(policy, /只允許 20px／16px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
