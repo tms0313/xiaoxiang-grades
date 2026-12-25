@@ -1543,3 +1543,14 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body.teacher-page #appRoot .teacher-score-value .grade-tag {
   font-size:20px;
 }
+
+
+/* 教師成績查詢頁字級最終覆蓋：內容區所有文字固定20px，僅學生編號16px。
+   明確涵蓋考試週期標籤、下拉選單、目前顯示日期、段考範圍與狀態文字。 */
+body.teacher-page #appRoot .teacher-dashboard,
+body.teacher-page #appRoot .teacher-dashboard * {
+  font-size:20px;
+}
+body.teacher-page #appRoot .teacher-dashboard .teacher-score-student small {
+  font-size:16px;
+}
