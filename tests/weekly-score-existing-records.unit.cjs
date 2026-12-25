@@ -76,7 +76,7 @@ test('bulk weekly exam scope is 16px regular weight and remains readonly', () =>
   const bulk = bulkSource.slice(bulkSource.indexOf('function renderBulkScoreEntryRows()'));
   const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(bulk, /data-bulk-scope type='text'[\s\S]*?readonly/);
-  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*18px\s*!important;[\s\S]*?font-weight:\s*600\s*!important;/);
+  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*16px;[\s\S]*?font-weight:\s*400\s*!important;/);
 });
 
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
