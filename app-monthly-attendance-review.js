@@ -328,7 +328,7 @@
             ? "background:#e3f5e9;color:#20683d"
             : "background:#fde8e8;color:#a32626";
           const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
-            statusStyle + ";font-size:20px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+            statusStyle + ";line-height:30px;font-weight:800;white-space:nowrap'>" +
             escapeHtml(statusLabel) + "</span>";
           const reviewedAt = autoCompleted && !storedRecord
             ? "系統自動完成"
@@ -346,9 +346,9 @@
         const completionRate = visibleCount ? Math.round(reviewedCount / visibleCount * 100) : 0;
         resultBox.innerHTML =
           "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
-            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>已檢閱</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
-            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>尚未檢閱</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
-            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div style='font-size:20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>已檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>尚未檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
           "</div>" +
           "<p class='muted'>符合條件的在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
           "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
