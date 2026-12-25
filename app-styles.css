@@ -1290,15 +1290,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   #appRoot .admin-topbar * {
     font-size:20px;
   }
-  #appRoot .admin-dashboard small,
-  #appRoot #adminContent small,
   #appRoot #adminContent .score-edit-header p,
   #appRoot #adminContent .score-edit-note,
   #appRoot #adminContent .exam-calendar-hint,
   #appRoot #adminContent .login-log-legend,
   #appRoot #adminContent .term-roster-toolbar,
   #appRoot #adminContent .muted,
-  #appRoot .admin-topbar small,
   #appRoot .admin-footer {
     font-size:16px;
   }
@@ -1498,12 +1495,12 @@ body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-absent
 #appRoot #examDateRangeDisplay,
 #appRoot .exam-date-range-field > label { font-size:20px; }
 
-/* 全站唯一字級規範：一般管理者／教師頁面，固定閱讀文字16px；可操作元件20px。登入頁與正式家長查詢頁維持原有字級。 */
+/* 全站唯一字級規範：一般管理者／教師頁面，主要文字預設20px；只有固定閱讀註記使用16px。登入頁與正式家長查詢頁維持原有字級。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::before,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::after {
-  font-size:16px;
+  font-size:20px;
 }
 
 /* 所有可操作元件及其文字統一20px，避免輔助文字選擇器縮小按鈕／輸入／下拉內容。 */
