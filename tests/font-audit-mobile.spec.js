@@ -395,7 +395,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(examCalendarTypography.label.fontSize).toBe('20px');
       expect(examCalendarTypography.rangeDisplay.fontSize).toBe('20px');
       expect(examCalendarTypography.monthTitle.fontSize).toBe('20px');
-      expect(examCalendarTypography.weekday.fontSize).toBe('16px');
+      expect(examCalendarTypography.weekday.fontSize).toBe('20px');
       expect(examCalendarTypography.day.fontSize).toBe('20px');
       expect(examCalendarTypography.day.height).toBe(44);
     }
