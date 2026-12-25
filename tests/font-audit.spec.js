@@ -173,6 +173,12 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     await expect(link).toBeVisible();
     await link.click();
     await page.waitForTimeout(1400);
+    if (tab === 'parentPreview') {
+      await expect(page.locator('#adminParentPreviewClass')).toBeVisible();
+      await expect(page.locator('#adminParentPreviewStudent')).toBeVisible();
+      await expect(page.locator('#adminParentPreviewSurface .student-card').first(),
+        'The admin parent preview must render its selected student before typography is collected').toBeVisible({ timeout: 30000 });
+    }
 
     if (tab === 'scores') {
       await page.locator('#scoreExam').selectOption({ index: 1 });
