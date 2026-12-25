@@ -21,13 +21,11 @@ function isExempt(selector) {
   return /body\.parent-page|\.login-wrap|\.login-card|\.login-page/.test(selector);
 }
 
-test('all non-exempt stylesheet font declarations use shared 16px/20px tokens or preserve login/parent styles', () => {
-  assert.match(appStyles, /--font-size-primary:\s*20px/);
-  assert.match(appStyles, /--font-size-note:\s*16px/);
+test('all non-exempt stylesheet font declarations use direct 16px/20px values or preserve login/parent styles', () => {
   for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles]]) {
     const invalid = fontRules(source).filter(rule =>
       !isExempt(rule.selector) &&
-      !['16px', '20px', 'var(--font-size-primary)', 'var(--font-size-note)'].includes(rule.value)
+      !['16px', '20px'].includes(rule.value)
     );
     assert.deepEqual(invalid, [], name + ' must use only 16px/20px outside login and formal parent pages');
     const important = fontRules(source).filter(rule => /!important/.test(rule.value));
