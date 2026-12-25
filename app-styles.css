@@ -924,7 +924,7 @@ option[value='請假'] { color:#d32626; font-weight:600; }
 .parent-page .panel { padding:16px 13px; margin-bottom:14px; }
 .parent-page .panel h3 { margin-bottom:14px; font-size:20px; }
 .topbar { padding:14px; }
-body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:20px; }
+body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:var(--font-size-primary); }
 .parent-brand h1 { font-size:var(--font-size-primary); }
 .student-card .student-heading { align-items:center; }
 .login-card { padding:24px; }
