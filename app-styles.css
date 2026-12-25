@@ -1462,6 +1462,10 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   font-size:16px;
 }
 
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
+  font-size:16px;
+}
+
 /* 所有可操作元件及其文字明確維持20px。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(
   button, input, select, textarea, a, summary,
