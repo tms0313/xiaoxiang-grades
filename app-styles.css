@@ -1039,16 +1039,14 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   font-size:16px;
 }
 .teacher-term-score-item strong {
-  font-size:16px;
+  font-size:20px;
   font-weight:700;
 }
 .teacher-term-empty {
   color:#8994a3;
   font-size:16px;
 }
-@media(max-width:600px) {
-  .teacher-term-score-item strong { font-size:20px; }
-}
+
 
 
 
