@@ -73,11 +73,25 @@ function canParentReviewExam(examReleased) {
   return !!examReleased;
 }
 
-function getParentAttendanceWeekPeriod(taiwanDateTime) {
+function getParentAttendanceWeekPeriod(taiwanDateTime, previewMode) {
   const todayISO = taiwanDateTime.year + "-" + taiwanDateTime.month + "-" + taiwanDateTime.day;
   const currentDate = new Date(todayISO + "T00:00:00Z");
   const weekday = currentDate.getUTCDay();
-  // 家長端持續顯示最近一次週六 18:00 已發布的出缺席週，統計範圍為週一至週六。
+
+  // 管理者預覽比照本週成績，直接顯示目前教學週（週一至週六），不等待家長端週六 18:00 發布。
+  if (previewMode) {
+    const daysSinceMonday = (weekday + 6) % 7;
+    const weekStartDate = new Date(currentDate);
+    weekStartDate.setUTCDate(weekStartDate.getUTCDate() - daysSinceMonday);
+    const weekEndDate = new Date(weekStartDate);
+    weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 5);
+    return {
+      start: weekStartDate.toISOString().slice(0, 10),
+      end: weekEndDate.toISOString().slice(0, 10)
+    };
+  }
+
+  // 正式家長端持續顯示最近一次週六 18:00 已發布的出缺席週，統計範圍為週一至週六。
   const latestReleasedSaturday = new Date(currentDate);
   const daysSinceSaturday = (weekday + 1) % 7;
   latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - daysSinceSaturday);
@@ -373,7 +387,7 @@ async function renderParentDashboard(options) {
 
   // 家長端僅顯示本週彙總，不呈現每日或逐堂明細。
   const taiwanToday = getTaiwanDateTime();
-  const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday);
+  const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday, previewMode);
   const weekStartISO = attendanceWeekPeriod.start;
   const weekEndISO = attendanceWeekPeriod.end;
   const monthlyAttendancePeriod = getParentAttendanceMonthlyPeriod(taiwanToday);
