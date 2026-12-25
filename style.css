@@ -155,13 +155,13 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .review-record-table td:nth-child(5) { width: 30.5% !important; }
 
 
-/* 段考成績登錄：學生姓名 20px 純黑；學生編號維持 16px 及原有顏色 */
+/* 段考成績登錄：學生姓名與學生編號皆為20px，姓名維持純黑 */
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name .term-student-name-text {
   font-size:20px;
   color: #000000 !important;
 }
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name small {
-  font-size:16px;
+  font-size:20px;
 }
 
 /* 週成績登錄：既有成績查詢與修改，沿用全站表格留白及表單控制項樣式 */
