@@ -139,6 +139,8 @@ test('dynamic review counts use 20px while fixed audit notes remain at the 16px 
   assert.match(appStyles, /主要文字預設20px；只有固定閱讀註記使用16px/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
+  assert.match(appStyles, /\.parent-page \.monthly-review-time \{ font-size:16px; \}/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.monthly-review-time \{ font-size:20px; \}/);
 });
 
 test('interactive controls and their placeholders use 20px on admin and teacher pages', () => {
