@@ -110,8 +110,8 @@ test('weekly score input and placeholder inherit the shared 20px control baselin
 });
 
 test('admin parent preview inherits the 20px admin baseline without changing the formal parent page', () => {
-  const parentSource = fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8');
-  assert.match(parentSource, /admin-parent-preview-surface/);
+  const adminSource = fs.readFileSync(path.join(root, 'app-admin-dashboard.js'), 'utf8');
+  assert.match(adminSource, /admin-parent-preview-surface/);
   assert.match(appStyles, /登入頁與正式家長查詢頁排除/);
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
