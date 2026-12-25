@@ -91,6 +91,18 @@ test('only fixed grey feature notes use the shared 16px class', () => {
   assert.match(fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8'), /overviewFilterHint' class='muted admin-feature-note/);
 });
 
+test('dynamic values and KPI labels are not misclassified as 16px feature notes', () => {
+  const monthly = fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8');
+  const scoreEntry = fs.readFileSync(path.join(root, 'app-score-entry.js'), 'utf8');
+  const audit = fs.readFileSync(path.join(root, 'app-admin-audit.js'), 'utf8');
+  const overview = fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8');
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>已檢閱/);
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>尚未檢閱/);
+  assert.doesNotMatch(scoreEntry, /id='weeklyScoreEntryStatus' class='muted admin-feature-note'/);
+  assert.doesNotMatch(audit, /class='muted admin-feature-note' style='line-height:1\.2;font-weight:600'>已檢閱/);
+  assert.match(overview, /scoreEditTitle[^<]*<\/h3><p>/);
+  assert.match(overview, /class='score-edit-note admin-feature-note'/);
+});
 test('weekly score input and placeholder inherit the shared 20px control baseline', () => {
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
   assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
