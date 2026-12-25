@@ -118,7 +118,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
   const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = styles.slice(policyStart);
-  assert.match(policy, /一般管理者／教師頁面，固定閱讀文字16px；可操作元件20px/);
+  assert.match(policy, /一般管理者／教師頁面，主要文字預設20px；只有固定閱讀註記使用16px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
