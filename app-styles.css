@@ -1511,6 +1511,8 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   .attendance-calendar .attendance-calendar-legend,
   .login-log-calendar .login-log-calendar-weekdays,
   .attendance-record-table tbody td::before,
+  .admin-parent-preview-surface .parent-attendance-summary-title,
+  .admin-parent-preview-surface .parent-attendance-stat-label,
   .admin-footer,
   .footer
 ) {
