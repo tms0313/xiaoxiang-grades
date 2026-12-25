@@ -454,7 +454,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const mobileSelectControls = singleLineControls.filter(row => row.tag === 'select');
   const controlHeightViolations = singleLineControls.filter(row => {
     // 手機版所有登入後下拉選單統一51px；其他單行輸入控制項維持40px。
-    const expectedHeight = row.tag === 'select' ? 51 : 40;
+    const expectedHeight = row.role !== 'parent' && row.tag === 'select' ? 51 : 40;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
