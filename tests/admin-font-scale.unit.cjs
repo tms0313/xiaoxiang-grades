@@ -41,7 +41,7 @@ test('one global 16px/20px policy covers admin, teacher and admin parent preview
   assert.match(policy, /只允許 20px／16px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
-  assert.doesNotMatch(policy, /!important/);
+  assert.doesNotMatch(policy, /!important|font-policy-exempt/);
 });
 
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
