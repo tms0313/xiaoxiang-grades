@@ -227,7 +227,7 @@ function renderGuardians() {
         "</select>" +
         "<label for='guardianKeyword'><strong>搜尋：</strong></label>" +
         "<input id='guardianKeyword' class='guardian-keyword-input' type='search' placeholder='姓名、學生編號或家長帳號' aria-label='搜尋家長或學生'>" +
-        "<span id='guardianResultCount' class='muted' style='font-size: 16px'></span>" +
+        "<span id='guardianResultCount' class='muted' style='font-size: 20px'></span>" +
       "</div>" +
       "<div class='table-wrap'><table class='guardian-management-table'>" +
         "<thead><tr><th>班級</th><th>學生姓名</th><th>家長名稱／帳號</th><th>綁定狀態</th><th>操作</th></tr></thead>" +
