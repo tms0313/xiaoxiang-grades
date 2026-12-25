@@ -72,11 +72,12 @@ test('weekly score inputs apply live red semibold warning below 60 and clear it 
   assert.match(styles, /input\[data-existing-value\]\.low-score/);
 });
 
-test('bulk weekly exam scope is 20px regular weight and remains readonly', () => {
+test('bulk weekly exam scope is readonly and inherits the shared 20px baseline', () => {
   const bulk = bulkSource.slice(bulkSource.indexOf('function renderBulkScoreEntryRows()'));
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(bulk, /data-bulk-scope type='text'[\s\S]*?readonly/);
-  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*20px;[\s\S]*?font-weight:\s*400;/);
+  assert.match(styles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
+  assert.doesNotMatch(styles, /input\[data-bulk-scope\][^{}]*\{[^}]*font-size:/);
 });
 
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
