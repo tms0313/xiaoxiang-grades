@@ -905,7 +905,7 @@ option[value='請假'] { color:#d32626; font-weight:600; }
 .parent-subject-card { grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:14px 12px; border-radius:11px; }
 .parent-subject-name {  margin-bottom:7px; }
 body.parent-page .parent-subject-scope { font-size:16px; line-height:1.6; }
-body.parent-page .parent-subject-card .parent-subject-scope-text { padding:4px 9px; font-size: 14px; }
+body.parent-page .parent-subject-card .parent-subject-scope-text { padding:4px 9px; font-size:16px; }
 .parent-subject-result-value { display:flex; align-items:center; justify-content:flex-start; flex-wrap:nowrap; gap:6px; }
 body.parent-page .parent-subject-result-value .grade-tag { margin-top:0; padding:3px 8px; font-size:16px; line-height:1.35; vertical-align:middle; }
 .parent-subject-result { min-width:82px; max-width:45%; padding-left:10px; }
