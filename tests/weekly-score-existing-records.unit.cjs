@@ -68,7 +68,7 @@ test('weekly score inputs apply live red semibold warning below 60 and clear it 
   assert.match(utils, /input\.style\.removeProperty\("font-weight"\)/);
   assert.match(bulkSource, /root\.querySelectorAll\("\[data-bulk-score\]"\)\.forEach\(function \(input\) \{\s*updateScoreInputWarning/);
   assert.match(bulkSource, /input\.addEventListener\("input", function \(\) \{\s*updateScoreInputWarning\(input, warningEnabled\)/);
-  assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626\s*!important;[\s\S]*?font-weight:\s*600\s*!important;/);
+  assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626;[\s\S]*?font-weight:\s*600;/);
   assert.match(styles, /input\[data-existing-value\]\.low-score/);
 });
 
@@ -76,7 +76,7 @@ test('bulk weekly exam scope is 20px regular weight and remains readonly', () =>
   const bulk = bulkSource.slice(bulkSource.indexOf('function renderBulkScoreEntryRows()'));
   const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(bulk, /data-bulk-scope type='text'[\s\S]*?readonly/);
-  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*20px;[\s\S]*?font-weight:\s*400\s*!important;/);
+  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*20px;[\s\S]*?font-weight:\s*400;/);
 });
 
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
