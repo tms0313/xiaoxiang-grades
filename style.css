@@ -83,12 +83,14 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot #teacherExamSelect,
 #appRoot #attendanceWeeklyWeekSelect,
 #appRoot .attendance-calendar .attendance-calendar-weekdays,
-#appRoot .attendance-calendar .attendance-calendar-day,
-#appRoot .attendance-weekly-detail-table tbody td:first-child,
-#appRoot .login-log-calendar .login-log-calendar-weekdays,
-#appRoot .login-log-calendar .login-log-calendar-day,
-#appRoot .login-log-table tbody td:first-child {
+#appRoot .login-log-calendar .login-log-calendar-weekdays {
   font-size:16px;
+}
+#appRoot .attendance-calendar .attendance-calendar-day,
+#appRoot .login-log-calendar .login-log-calendar-day,
+#appRoot .attendance-weekly-detail-table tbody td:first-child,
+#appRoot .login-log-table tbody td:first-child {
+  font-size:20px;
 }
 
 /* 成績登錄：週成績、段考成績、單筆成績編輯 */
@@ -102,7 +104,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .score-entry-fields select,
 #appRoot .score-edit-dialog .field input,
 #appRoot .score-edit-dialog .field select {
-  font-size:16px;
+  font-size:20px;
 }
 
 /* 出缺席管理：日期／課程資料、出席狀態、遲到分鐘、打卡狀態及每週摘要 */
@@ -202,7 +204,7 @@ input[type="number"]::-webkit-outer-spin-button {
   color: #263445;
   line-height: 1.4 !important;
   font-family: inherit;
-  font-size:16px;
+  font-size:20px;
 }
 #appRoot .existing-weekly-scores-table tbody td button[data-save-existing-score] {
   font-size:20px;
