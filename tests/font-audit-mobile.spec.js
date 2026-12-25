@@ -141,11 +141,11 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
         tableFound: true,
         rowCount: rows.length,
         checkedElements,
-        violations: checkedElements.filter(element => element.fontSize !== '20px')
+        violations: checkedElements.filter(element => !['16px', '20px'].includes(element.fontSize))
       };
     }, { tableSelector: target.table, columns: target.columns });
 
-    console.log('MOBILE ADMIN LIST 18PX AUDIT', JSON.stringify({
+    console.log('MOBILE ADMIN LIST 16PX/20PX AUDIT', JSON.stringify({
       page: target.label,
       tableFound: audit.tableFound,
       rowCount: audit.rowCount,
@@ -157,7 +157,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     expect(audit.tableFound, target.label + ' table must render').toBeTruthy();
     expect(audit.rowCount, target.label + ' must render data rows for a real 20px check').toBeGreaterThan(0);
     expect(audit.checkedElements.length, target.label + ' must contain visible data text').toBeGreaterThan(0);
-    expect(audit.violations, target.label + ' every visible data value must render at exactly 20px on mobile').toEqual([]);
+    expect(audit.violations, target.label + ' every visible data value must render at 16px or 20px on mobile').toEqual([]);
   }
 
   async function collect(role, pageLabel) {

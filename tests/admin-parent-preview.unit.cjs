@@ -116,9 +116,9 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = styles.slice(policyStart);
   assert.match(policy, /教師成績查詢及管理者家長預覽，只允許 20px／16px/);
-  assert.match(policy, /font-size:\\s*20px;/);
-  assert.match(policy, /font-size:\\s*16px;/);
-  assert.doesNotMatch(policy, /font-size:\\s*(?:14|18)px/);
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:16px;'));
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
   assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\\{[^}]*font-size:/i);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
@@ -184,7 +184,7 @@ test('admin preview attendance styles contain no legacy 16px or 20px declaration
   assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
   const styleBlock = parentSource.slice(styleStart, styleEnd);
   const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
-  assert.doesNotMatch(sharedStyleBlock, /font-size\\s*:\\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
+  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
@@ -197,9 +197,9 @@ test('admin preview attendance styles contain no legacy 16px or 20px declaration
 test('authenticated system pages enforce only 16px and 20px while login and formal parent results are exempt', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   const policy = styles.slice(styles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.match(policy, /font-size:\\s*20px;/);
-  assert.match(policy, /font-size:\\s*16px;/);
-  assert.doesNotMatch(policy, /font-size:\\s*(?:14|18)px/);
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:16px;'));
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
   assert.match(styles, /登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除/);
 });
