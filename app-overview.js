@@ -801,7 +801,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       "<select id='overviewSubject'><option value=''>全部科目</option>" +
         SUBJECTS.map(subject => "<option value='" + escapeHtml(subject) + "'>" + escapeHtml(subject) + "</option>").join("") +
       "</select>" +
-      "<div class='overview-status-filters' style='display:flex;align-items:center;gap:10px;flex-wrap:nowrap'>" +
+      "<div class='overview-status-filters'>" +
         "<select id='overviewStatus' aria-label='成績狀態篩選' style='height:40px;min-height:40px;box-sizing:border-box;align-self:center'>" +
           "<option value='all'>全部狀態</option><option value='low'>低於 60 分</option><option value='leave'>請假</option><option value='absent'>缺考</option><option value='missing'>未登錄</option>" +
         "</select>" +
