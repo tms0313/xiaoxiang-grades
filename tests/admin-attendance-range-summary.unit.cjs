@@ -78,7 +78,7 @@ test('each student row always displays aligned late, leave, and unchecked metric
   assert.match(markup, /未帶卡 <strong" \+ \(summary\.uncheckedCount > 0 \? " class='is-alert'" : ""\) \+ ">" \+ summary\.uncheckedCount \+ "<\/strong> 次/);
   assert.match(source, /attendance-weekly-student summary,\.attendance-weekly-student \.attendance-weekly-student-static-row\{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:8px;padding:8px 10px/);
   assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
-  assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
+  assert.match(source, /attendance-weekly-student-name\{font-size:20px;font-weight:400/);
   assert.match(source, /attendance-weekly-stat strong\{font-weight:600;color:#263445\}/);
   assert.match(source, /attendance-weekly-stat strong\.is-alert\{color:#c62828\}/);
   assert.match(source, /summary\.lateTotal > 0 \? " class='is-alert'"/);
@@ -133,7 +133,7 @@ test('student summary uses more generous metric spacing and highlights only non-
   assert.match(markup, /summary\.uncheckedCount > 0 \? " class='is-alert'"/);
   assert.match(source, /column-gap:24px;row-gap:8px;padding:8px 10px/);
   assert.match(source, /attendance-weekly-student\{border:0;border-bottom:1px solid #e7edf3;border-radius:0;margin:0/);
-  assert.match(source, /attendance-weekly-student-name\{font-size:18px;font-weight:400/);
+  assert.match(source, /attendance-weekly-student-name\{font-size:20px;font-weight:400/);
   assert.match(source, /font-weight:600;color:#263445/);
   assert.match(source, /strong\.is-alert\{color:#c62828\}/);
 });
@@ -200,5 +200,5 @@ test('student exception detail table narrows date column and evenly spaces the o
 });
 
 test('mobile attendance detail table uses readable type and spacing', () => {
-  assert.match(source, /attendance-weekly-detail-table th,\.attendance-weekly-detail-table td\{padding:8px 10px;font-size:16px\}/);
+  assert.match(source, /attendance-weekly-detail-table th,\.attendance-weekly-detail-table td\{padding:8px 10px;font-size:20px\}/);
 });
