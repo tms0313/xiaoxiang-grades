@@ -60,6 +60,8 @@ test('formal parent typography remains scoped to body.parent-page while preview 
   assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px(?:\s*;|\s*})/);
   assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
+  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-scope[^\"]*font-size:20px/);
+  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-review-btn\{font-size:20px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
 });
 
