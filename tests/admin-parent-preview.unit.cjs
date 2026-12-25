@@ -134,3 +134,40 @@ test('admin parent preview class and student selectors stay grouped and readable
   assert.match(styles, /\.admin-parent-preview-field > select\s*\{[^}]*height:46px;[^}]*min-height:46px;/);
   assert.match(styles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-toolbar\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
 });
+
+
+test('admin parent preview uses the current teaching week while formal parents retain the Saturday 18:00 release gate', () => {
+  const start = parentSource.indexOf('function getParentAttendanceWeekPeriod(');
+  const end = parentSource.indexOf('\n\n// 依學生直接彙總月出缺席資料', start);
+  assert.ok(start >= 0 && end > start, 'attendance week period helper must exist');
+  const sandbox = {};
+  vm.runInNewContext(parentSource.slice(start, end) + '\nglobalThis.getPeriod = getParentAttendanceWeekPeriod;', sandbox);
+
+  const friday = { year: '2026', month: '12', day: '25', hour: '10' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(friday, true))),
+    { start: '2026-12-21', end: '2026-12-26' },
+    'admin preview on Friday shows the current Monday-to-Saturday teaching week'
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(friday, false))),
+    { start: '2026-12-14', end: '2026-12-19' },
+    'formal parent page still shows the latest released week before Saturday 18:00'
+  );
+
+  const saturdayBeforeRelease = { year: '2026', month: '12', day: '26', hour: '17' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayBeforeRelease, true))),
+    { start: '2026-12-21', end: '2026-12-26' }
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayBeforeRelease, false))),
+    { start: '2026-12-14', end: '2026-12-19' }
+  );
+  const saturdayAfterRelease = { year: '2026', month: '12', day: '26', hour: '18' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayAfterRelease, false))),
+    { start: '2026-12-21', end: '2026-12-26' }
+  );
+  assert.match(parentSource, /getParentAttendanceWeekPeriod\(taiwanToday, previewMode\)/);
+});
