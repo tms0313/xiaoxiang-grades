@@ -1241,7 +1241,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 管理端字級規範：一般內容固定 18px，僅提示與輔助標註使用 14px。
+/* 管理端字級規範：一般內容20px，僅灰色固定功能說明文字16px。
    使用獨立管理端容器與標記，不影響家長、教師及登入頁面。 */
 #appRoot .admin-dashboard {
   --admin-font-size:20px;
@@ -1257,48 +1257,25 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 #appRoot #systemMessage * {
   font-size:20px;
 }
-#appRoot .admin-dashboard small,
-#appRoot #adminContent small,
 #appRoot #adminContent .score-edit-header p,
 #appRoot #adminContent .score-edit-note,
 #appRoot #adminContent .exam-calendar-hint,
 #appRoot #adminContent .login-log-legend,
-#appRoot #adminContent .term-roster-toolbar,
-#appRoot #adminContent .muted,
-#appRoot #adminContent .export-summary {
+#appRoot #adminContent .muted {
   font-size:16px;
 }
 #appRoot .admin-topbar,
 #appRoot .admin-topbar * {
   font-size:20px;
 }
-#appRoot .admin-topbar small,
-#appRoot .admin-footer {
-  font-size:16px;
-}
 
-
-/* 管理端手機版與桌面版採用相同字級：主要內容20px，固定提示與輔助資訊16px。 */
+/* 管理端桌面與手機使用相同規則：只有灰色固定功能說明文字為16px。 */
 @media(max-width:600px) {
-  #appRoot .admin-dashboard,
-  #appRoot .admin-dashboard *,
-  #appRoot #adminTabs,
-  #appRoot #adminTabs *,
-  #appRoot #adminContent,
-  #appRoot #adminContent *,
-  #appRoot #systemMessage,
-  #appRoot #systemMessage *,
-  #appRoot .admin-topbar,
-  #appRoot .admin-topbar * {
-    font-size:20px;
-  }
   #appRoot #adminContent .score-edit-header p,
   #appRoot #adminContent .score-edit-note,
   #appRoot #adminContent .exam-calendar-hint,
   #appRoot #adminContent .login-log-legend,
-  #appRoot #adminContent .term-roster-toolbar,
-  #appRoot #adminContent .muted,
-  #appRoot .admin-footer {
+  #appRoot #adminContent .muted {
     font-size:16px;
   }
 }
@@ -1500,7 +1477,7 @@ body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-absent
 #appRoot #examDateRangeDisplay,
 #appRoot .exam-date-range-field > label { font-size:20px; }
 
-/* 全站唯一字級規範：一般管理者／教師頁面，主要文字預設20px；只有固定閱讀註記使用16px。登入頁與正式家長查詢頁維持原有字級。 */
+/* 全站唯一字級規範：一般管理者／教師頁面，除灰色固定功能說明文字外一律20px；說明文字16px。登入頁與正式家長查詢頁維持原有字級。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::before,
@@ -1508,16 +1485,14 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   font-size:20px;
 }
 
-/* 固定閱讀註記與欄位標籤維持16px；動態資料與可操作內容仍以20px為預設。 */
+/* 僅灰色固定功能說明文字使用16px；標題、欄位標籤、星期、統計及動態狀態均為20px。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(
-  .attendance-calendar .attendance-calendar-weekdays,
-  .attendance-calendar .attendance-calendar-legend,
-  .login-log-calendar .login-log-calendar-weekdays,
-  .attendance-record-table tbody td::before,
-  .admin-parent-preview-surface .parent-attendance-summary-title,
-  .admin-parent-preview-surface .parent-attendance-stat-label,
-  .admin-footer,
-  .footer
+  .score-edit-header p,
+  .score-edit-note,
+  .exam-calendar-hint,
+  .login-log-legend,
+  .muted,
+  .attendance-calendar .attendance-calendar-legend
 ) {
   font-size:16px;
 }
