@@ -1,19 +1,19 @@
 #examFormRow .exam-date-range-control input#examDateRangeDisplay {
-  width: 100% !important;
-  height: 40px !important;
-  min-height: 40px !important;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
   padding: 0 42px 0 11px;
   border: 1px solid #ccd4df;
   border-radius: 7px;
   background: #fff;
   color: #263445;
   cursor: pointer;
-  font-size:20px;
+  
 }
 
 /* 新增考試操作按鈕間距 */
 #examFormRow > button[type='submit'] {
-  margin-right: 10px !important;
+  margin-right: 10px;
 }
 
 /* 週成績登錄日期區間日曆：尺寸與出缺席管理日曆一致 */
@@ -27,99 +27,46 @@
   background: #fff;
 }
 #examDateCalendar .attendance-calendar-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-#examDateCalendar .attendance-calendar-heading strong { color:#23466b; font-size:20px; }
-#examDateCalendar .attendance-calendar-heading button { width:36px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; background:#edf1f5; color:#315d86; font-size:20px; }
+#examDateCalendar .attendance-calendar-heading strong { color:#23466b;  }
+#examDateCalendar .attendance-calendar-heading button { width:36px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; background:#edf1f5; color:#315d86;  }
 #examDateCalendar .attendance-calendar-weekdays,#examDateCalendar .attendance-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
-#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:16px; font-weight:700; }
+#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b;  font-weight:700; }
 #examDateCalendar .attendance-calendar-weekdays span { padding:3px 0; }
-#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:20px; }
+#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445;  }
 #examDateCalendar .attendance-calendar-day:hover { background:#edf3f9; }
 #examDateCalendar .attendance-calendar-day.selected { border-color:#315d86; background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-day.in-range { background:#e7eff8; color:#23466b; }
 #examDateCalendar .attendance-calendar-day.selected.in-range { background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-empty { height:44px; }
-#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; font-size:16px; }
+#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; }
 
 /* 週成績登錄：成績與出席狀態控制項尺寸比照出缺席管理的出席／遲到分鐘欄位 */
 .bulk-score-entry-table input[data-bulk-score],
 .bulk-score-entry-table select[data-bulk-status] {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: 110px !important;
-  min-width: 110px !important;
-  max-width: 110px !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  margin: 0 auto !important;
-  padding: 0 10px !important;
-  border: 1px solid #ccd4df !important;
-  border-radius: 8px !important;
-  line-height: normal !important;
+  display: block;
+  box-sizing: border-box;
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 0 auto;
+  padding: 0 10px;
+  border: 1px solid #ccd4df;
+  border-radius: 8px;
+  line-height: normal;
 }
 
 /* 全站數字輸入框：移除瀏覽器原生上下微調箭頭，保留數字輸入功能 */
 input[type="number"] {
-  -moz-appearance: textfield !important;
-  appearance: textfield !important;
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none !important;
-  margin: 0 !important;
-}
-
-/* 全站日期、成績輸入與出缺席欄位統一為 18px。
-   使用較高選擇器權重，確保可覆蓋 app.js 與 attendance.js 的既有局部字體設定。 */
-
-/* 日期：新增考試、週成績總覽、考試清單、教師週期、出缺席日曆及登入紀錄 */
-#appRoot #examFormRow .exam-date-range-field > label,
-#appRoot #examFormRow #examDateRangeDisplay,
-#appRoot #examDateCalendar .attendance-calendar-weekdays,
-#appRoot #examDateCalendar .attendance-calendar-day,
-#appRoot .exam-management-table tbody td:nth-child(1),
-#appRoot .exam-management-table tbody td:nth-child(2),
-#appRoot .overview-table tbody td:first-child,
-#appRoot #teacherExamSelect,
-#appRoot #attendanceWeeklyWeekSelect,
-#appRoot .attendance-calendar .attendance-calendar-weekdays,
-#appRoot .attendance-calendar .attendance-calendar-day,
-#appRoot .attendance-weekly-detail-table tbody td:first-child,
-#appRoot .login-log-calendar .login-log-calendar-weekdays,
-#appRoot .login-log-calendar .login-log-calendar-day,
-#appRoot .login-log-table tbody td:first-child {
-  font-size:16px;
-}
-
-/* 成績登錄：週成績、段考成績、單筆成績編輯 */
-#appRoot .bulk-score-entry-table tbody td input[data-bulk-score],
-#appRoot .bulk-score-entry-table tbody td select[data-bulk-status],
-#appRoot .bulk-score-entry-table tbody td select[data-bulk-grade],
-#appRoot .term-bulk-table tbody td input[data-term-score],
-#appRoot .term-bulk-table tbody td input[data-term-class-rank],
-#appRoot .term-bulk-table tbody td input[data-term-school-rank],
-#appRoot .score-entry-fields input,
-#appRoot .score-entry-fields select,
-#appRoot .score-edit-dialog .field input,
-#appRoot .score-edit-dialog .field select {
-  font-size:16px;
-}
-
-/* 出缺席管理：日期／課程資料、出席狀態、遲到分鐘、打卡狀態及每週摘要 */
-#appRoot .attendance-record-table th,
-#appRoot .attendance-record-table tbody td,
-#appRoot .attendance-record-table tbody td select,
-#appRoot .attendance-record-table tbody td input,
-#appRoot .attendance-session-panel .attendance-session-btn strong,
-#appRoot .attendance-session-panel .attendance-session-btn span,
-#appRoot .attendance-weekly-overview .attendance-weekly-filter label,
-#appRoot .attendance-weekly-overview .attendance-weekly-filter select,
-#appRoot .attendance-weekly-student-name,
-#appRoot .attendance-weekly-student-summary,
-#appRoot .attendance-weekly-detail-table th,
-#appRoot .attendance-weekly-detail-table tbody td,
-#appRoot .attendance-parent-summary {
-  font-size:20px;
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 /* 以上字體規格同時套用於手機與桌面，不變更欄位高度及版面尺寸。 */
@@ -127,39 +74,36 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* 週考與每月出席檢閱共用同一組欄寬、欄位間距及文字顏色。 */
 #appRoot .review-record-table {
-  width: 100% !important;
-  min-width: 620px !important;
-  table-layout: fixed !important;
-  border-collapse: collapse !important;
+  width: 100%;
+  min-width: 620px;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 #appRoot .review-record-table th,
 #appRoot .review-record-table tbody td {
-  padding: 5px 8px !important;
-  line-height: 1.3 !important;
-  vertical-align: middle !important;
+  padding: 5px 8px;
+  line-height: 1.3;
+  vertical-align: middle;
 }
 #appRoot .review-record-table tbody td {
-  color: #000000 !important;
+  color: #000000;
 }
 #appRoot .review-record-table th:nth-child(1),
-#appRoot .review-record-table td:nth-child(1) { width: 14% !important; }
+#appRoot .review-record-table td:nth-child(1) { width: 14%; }
 #appRoot .review-record-table th:nth-child(2),
-#appRoot .review-record-table td:nth-child(2) { width: 18.5% !important; }
+#appRoot .review-record-table td:nth-child(2) { width: 18.5%; }
 #appRoot .review-record-table th:nth-child(3),
-#appRoot .review-record-table td:nth-child(3) { width: 18.5% !important; }
+#appRoot .review-record-table td:nth-child(3) { width: 18.5%; }
 #appRoot .review-record-table th:nth-child(4),
-#appRoot .review-record-table td:nth-child(4) { width: 18.5% !important; }
+#appRoot .review-record-table td:nth-child(4) { width: 18.5%; }
 #appRoot .review-record-table th:nth-child(5),
-#appRoot .review-record-table td:nth-child(5) { width: 30.5% !important; }
+#appRoot .review-record-table td:nth-child(5) { width: 30.5%; }
 
 
-/* 段考成績登錄：學生姓名 20px 純黑；學生編號維持 16px 及原有顏色 */
+/* 段考成績登錄：學生姓名與學生編號皆為20px，姓名維持純黑 */
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name .term-student-name-text {
-  font-size:20px;
-  color: #000000 !important;
-}
-#appRoot #termExamRoster .term-bulk-table tbody td.term-student-name small {
-  font-size:16px;
+  
+  color: #000000;
 }
 
 /* 週成績登錄：既有成績查詢與修改，沿用全站表格留白及表單控制項樣式 */
@@ -168,59 +112,55 @@ input[type="number"]::-webkit-outer-spin-button {
   min-width: 760px;
   border-collapse: collapse;
 }
-#appRoot .existing-weekly-scores-table thead th,
-#appRoot .existing-weekly-scores-table tbody td {
-  font-size:20px;
-}
 /* 列距完全比照出缺席紀錄表格：5px 8px、1.3 行高 */
 #appRoot .existing-weekly-scores-table thead th {
-  padding: 5px 8px !important;
-  line-height: 1.3 !important;
+  padding: 5px 8px;
+  line-height: 1.3;
   vertical-align: middle;
 }
 #appRoot .existing-weekly-scores-table tbody td {
-  padding: 2px 8px !important;
-  line-height: 1.2 !important;
+  padding: 2px 8px;
+  line-height: 1.2;
   vertical-align: middle;
 }
 #appRoot .existing-weekly-scores-table tbody td input[data-existing-value],
 #appRoot .existing-weekly-scores-table tbody td select[data-existing-status],
 #appRoot .existing-weekly-scores-table tbody td select[data-existing-grade] {
   display: block;
-  box-sizing: border-box !important;
-  width: 110px !important;
-  min-width: 110px !important;
-  max-width: 110px !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  margin: 0 !important;
-  padding: 0 10px !important;
-  border: 1px solid #ccd4df !important;
-  border-radius: 8px !important;
-  background: #fff !important;
+  box-sizing: border-box;
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #ccd4df;
+  border-radius: 8px;
+  background: #fff;
   color: #263445;
-  line-height: 1.4 !important;
+  line-height: 1.4;
   font-family: inherit;
-  font-size:16px;
+  
 }
 #appRoot .existing-weekly-scores-table tbody td button[data-save-existing-score] {
-  font-size:20px;
+  
   min-height: 32px;
   border-radius: 8px;
 }
 #appRoot .existing-weekly-scores-table tbody td input[data-existing-value]:disabled {
-  background: #f3f5f8 !important;
+  background: #f3f5f8;
   color: #64748b;
   cursor: not-allowed;
 }
 
 
 /* 週成績登錄：既有與新增成績表格共用欄位及列距規格 */
-#appRoot .weekly-score-layout-table { border-collapse:collapse; table-layout:fixed!important; max-width:none!important; }
-#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px!important; line-height:1.2!important; vertical-align:middle; font-size:20px; }
-#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box!important; height:40px!important; min-height:40px!important; max-height:40px!important; margin:0!important; border-radius:8px!important; font-size:20px; }
-#appRoot .weekly-score-layout-table tbody button { font-size:20px; border-radius:8px!important; }
+#appRoot .weekly-score-layout-table { border-collapse:collapse; table-layout:fixed; max-width:none; }
+#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px; line-height:1.2; vertical-align:middle;  }
+#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box; height:40px; min-height:40px; max-height:40px; margin:0; border-radius:8px;  }
+#appRoot .weekly-score-layout-table tbody button {  border-radius:8px; }
 /* 新增／補登成績的考試範圍：唯讀、可反白複製，沿用全站 40px 控制項高度 */
 #appRoot .bulk-score-entry-table tbody td input[data-bulk-scope] {
   display:block;
@@ -235,8 +175,8 @@ input[type="number"]::-webkit-outer-spin-button {
   border:1px solid #c5d9eb;
   background:#E6F4FF;
   color:#315D86;
-  font-size:16px;
-  font-weight:400 !important;
+  
+  font-weight:400;
   line-height:1.2;
   cursor:text;
   user-select:text;
@@ -246,23 +186,22 @@ input[type="number"]::-webkit-outer-spin-button {
 /* 成績輸入低於 60 分時即時以紅字中粗體標示；涵蓋新增／補登及既有成績修改。 */
 #appRoot .bulk-score-entry-table tbody td input[data-bulk-score].low-score,
 #appRoot .existing-weekly-scores-table tbody td input[data-existing-value].low-score {
-  color:#dc2626 !important;
-  font-weight:600 !important;
+  color:#dc2626;
+  font-weight:600;
 }
 
 /* 每月出席檢閱直接沿用週考檢閱紀錄的 .student-record-table 樣式，不另設欄位間距。 */
 
 
 /* 正式家長頁可見的輔助文字維持原有字級；出缺席數值沿用既有 20px 規格。 */
-body.parent-page small { font-size: 14px !important; }
-body.parent-page .parent-attendance-stat-value small { font-size: 20px !important; }
+body.parent-page small { font-size: 14px; }
 
 /* 手機版每週出缺席明細：日期欄保留完整寬度，避免日期與科目文字相連。 */
 @media (max-width: 600px) {
   #appRoot .attendance-weekly-detail-table th,
   #appRoot .attendance-weekly-detail-table tbody td {
-    padding: 8px 10px !important;
-    font-size:20px;
+    padding: 8px 10px;
+    
   }
 }
 
@@ -294,55 +233,55 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 
 /* 管理員週成績總覽：A++ 至 C 等級統一使用 600 中粗體 */
 #appRoot .overview-score-result .overview-grade-slot .grade-tag {
-  font-weight: 600 !important;
+  font-weight: 600;
 }
 
 
 /* 缺考時自動帶入的 0：答對題數／分數以紅色 600 中粗體呈現。 */
 #appRoot .bulk-score-entry-table tbody tr:has(select[data-bulk-grade] option[value='缺考']:checked) input[data-bulk-score],
 #appRoot .bulk-score-entry-table tbody tr:has(select[data-bulk-status] option[value='缺考']:checked) input[data-bulk-score] {
-  color:#dc2626 !important;
-  font-weight:600 !important;
+  color:#dc2626;
+  font-weight:600;
 }
 
 
 /* 既有成績查詢與修改：缺考自動帶入的 0 以紅色中粗體顯示。 */
-#appRoot .existing-weekly-scores-table input[data-existing-value].grade-absent { color:#dc2626 !important; background:transparent !important; font-weight:600 !important; }
+#appRoot .existing-weekly-scores-table input[data-existing-value].grade-absent { color:#dc2626; background:transparent; font-weight:600; }
 
 
 /* 週成績登記：缺考 0；週成績總覽：國三缺考 0 題。 */
 #appRoot .bulk-score-entry-table input[data-bulk-score].grade-absent,
-#appRoot .overview-table .overview-score-value .grade-absent { color:#dc2626 !important; background:transparent !important; font-weight:600 !important; }
+#appRoot .overview-table .overview-score-value .grade-absent { color:#dc2626; background:transparent; font-weight:600; }
 
 
 /* 既有成績查詢與修改：僅缺考／請假選項紅色中粗體，其餘選項維持黑色一般字體。
    明確設定所有 option 顏色，避免 select 收合狀態的紅色傳遞至整個原生選單。 */
 #appRoot .existing-weekly-scores-table select[data-existing-grade] option,
 #appRoot .existing-weekly-scores-table select[data-existing-status] option {
-  color: #263445 !important;
-  font-weight: 400 !important;
+  color: #263445;
+  font-weight: 400;
 }
 #appRoot .existing-weekly-scores-table select[data-existing-grade] option[value='缺考'],
 #appRoot .existing-weekly-scores-table select[data-existing-grade] option[value='請假'],
 #appRoot .existing-weekly-scores-table select[data-existing-status] option[value='缺考'],
 #appRoot .existing-weekly-scores-table select[data-existing-status] option[value='請假'] {
-  color: #dc2626 !important;
-  font-weight: 600 !important;
+  color: #dc2626;
+  font-weight: 600;
 }
 #appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-absent,
 #appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-leave,
 #appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-absent,
 #appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-leave {
-  color: #dc2626 !important;
-  font-weight: 600 !important;
+  color: #dc2626;
+  font-weight: 600;
 }
 
 
 /* 既有成績查詢與修改：收合的下拉選單僅在選取缺考／請假時顯示紅色中粗體。 */
 #appRoot .existing-weekly-scores-table select[data-existing-grade].grade-select-absent,
 #appRoot .existing-weekly-scores-table select[data-existing-status].grade-select-absent {
-  color: #dc2626 !important;
-  font-weight: 600 !important;
+  color: #dc2626;
+  font-weight: 600;
 }
 
 
@@ -351,6 +290,6 @@ body.parent-page .parent-attendance-stat-value small { font-size: 20px !importan
 #appRoot .bulk-score-entry-table select[data-bulk-grade].grade-select-leave,
 #appRoot .bulk-score-entry-table select[data-bulk-status].grade-select-absent,
 #appRoot .bulk-score-entry-table select[data-bulk-status].grade-select-leave {
-  color: #dc2626 !important;
-  font-weight: 600 !important;
+  color: #dc2626;
+  font-weight: 600;
 }

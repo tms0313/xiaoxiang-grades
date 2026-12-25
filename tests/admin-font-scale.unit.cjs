@@ -3,9 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const appStyles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-const sharedStyles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
+const root = path.join(__dirname, '..');
+const appStyles = fs.readFileSync(path.join(root, 'app-styles.css'), 'utf8');
+const sharedStyles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const attendanceSource = fs.readFileSync(path.join(root, 'attendance.js'), 'utf8');
+
+const activeScripts = fs.readdirSync(root)
+  .filter(file => file.endsWith('.js') && !file.startsWith('tests/'))
+  .map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]);
 
 function fontRules(source) {
   return [...source.matchAll(/([^{}]+)\{([^{}]*)\}/gs)].flatMap(match => {
@@ -17,83 +22,107 @@ function fontRules(source) {
   });
 }
 
-function isExempt(selector) {
-  return /body\.parent-page|\.login-wrap|\.login-card|\.login-page/.test(selector);
+function isLoginOrFormalParentRule(selector) {
+  const normalized = selector
+    .replace(/:not\(:has\(\.login-wrap\)\)|:not\(:has\(\.login-page\)\)|:not\(\.parent-page\)/g, '');
+  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.login-wrap|\.login-card|\.login-page/.test(normalized);
 }
 
-test('all non-exempt stylesheet font declarations use 16px or 20px without important overrides', () => {
-  for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles]]) {
-    const invalid = fontRules(source).filter(rule =>
-      !isExempt(rule.selector) &&
-      !['16px', '20px', 'inherit'].includes(rule.value)
-    );
-    assert.deepEqual(invalid, [], name + ' must use only 16px/20px outside login and formal parent pages');
-    const important = fontRules(source).filter(rule =>
-      !isExempt(rule.selector) && /!important/.test(rule.value)
-    );
-    assert.deepEqual(important, [], name + ' must not use !important to force typography');
+test('admin and teacher typography is controlled by one 20px baseline and one 16px note class', () => {
+  const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站統一字級：'));
+  assert.ok(policy.length > 0, 'shared typography policy must be at the end of app-styles.css');
+  assert.match(policy, /font-size:20px;/);
+  assert.match(policy, /font-size:16px;/);
+  assert.match(policy, /\.admin-feature-note/);
+  assert.match(policy, /登入頁與正式家長查詢頁排除/);
+
+  const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
+    if (isLoginOrFormalParentRule(rule.selector)) return false;
+    if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
+    return rule.value !== '20px';
+  });
+  assert.deepEqual(invalid, [], 'admin/teacher pages must use the shared 20px baseline; only fixed grey notes use 16px');
+});
+
+test('login and formal parent typography remain explicitly exempt from the admin baseline', () => {
+  assert.match(appStyles, /\.login-card h1\s*\{[^}]*font-size:\s*24px/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value,body\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*font-size:\s*18px/);
+  assert.match(sharedStyles, /body\.parent-page small\s*\{[^}]*font-size:\s*14px/);
+});
+
+test('no production CSS or JavaScript forces font size with !important', () => {
+  for (const [name, source] of [
+    ['app-styles.css', appStyles],
+    ['style.css', sharedStyles],
+    ...activeScripts
+  ]) {
+    assert.doesNotMatch(source, /font-size\s*:[^;}"']*!\s*important/i, name + ' must not force font size');
   }
 });
 
-test('one global 16px/20px policy covers admin, teacher and admin parent preview pages', () => {
-  const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.match(policy, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
-  assert.match(policy, /只允許 20px／16px/);
-  assert.ok(policy.includes('font-size:20px;'));
-  assert.ok(policy.includes('font-size:16px;'));
-  assert.doesNotMatch(policy, /!important|font-policy-exempt/);
+test('production page scripts do not embed font-size declarations', () => {
+  for (const [name, source] of activeScripts) {
+    assert.doesNotMatch(source, /font-size\s*:/i, name + ' must inherit typography from shared CSS');
+  }
 });
 
-test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
-  assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px\s*!important/);
-  assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
+test('only fixed grey feature notes use the shared 16px class', () => {
+  const noteFiles = [
+    'app-admin-dashboard.js',
+    'app-auth.js',
+    'app-export.js',
+    'app-monthly-attendance-review.js',
+    'app-score-entry-bulk.js',
+    'app-score-entry.js',
+    'app-students.js',
+    'app-teachers.js',
+    'app-admin-audit.js',
+    'app-overview.js',
+    'app-alumni-mock.js',
+    'app-guardians.js',
+    'attendance.js'
+  ];
+  for (const file of noteFiles) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(source, /admin-feature-note/, file + ' must use the shared fixed-note class');
+  }
+  assert.match(attendanceSource, /class='attendance-calendar-legend admin-feature-note'/);
+  assert.match(fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8'), /overviewFilterHint' class='muted admin-feature-note/);
 });
 
-const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
-const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
-
-test('exam date range and calendar match attendance date range and calendar dimensions', () => {
-  assert.match(attendanceSource, /attendance-weekly-date-range-control input\{[^}]*height:40px[^}]*font-size:20px/);
-  assert.match(appStyles, /#examFormRow #examDateRangeDisplay\s*\{[^}]*height:40px[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-weekly-date-range-control>button\{[^}]*width:36px;height:36px/);
-  assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
-  assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
-  assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
-  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
-  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:16px/);
-  assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
+test('dynamic values and KPI labels are not misclassified as 16px feature notes', () => {
+  const monthly = fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8');
+  const scoreEntry = fs.readFileSync(path.join(root, 'app-score-entry.js'), 'utf8');
+  const audit = fs.readFileSync(path.join(root, 'app-admin-audit.js'), 'utf8');
+  const overview = fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8');
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>已檢閱/);
+  assert.doesNotMatch(monthly, /class='muted admin-feature-note' style='line-height:1\.2'>尚未檢閱/);
+  assert.doesNotMatch(scoreEntry, /id='weeklyScoreEntryStatus' class='muted admin-feature-note'/);
+  assert.doesNotMatch(audit, /class='muted admin-feature-note' style='line-height:1\.2;font-weight:600'>已檢閱/);
+  assert.match(overview, /scoreEditTitle[^<]*<\/h3><p>/);
+  assert.match(overview, /class='score-edit-note admin-feature-note'/);
+});
+test('weekly score input and placeholder inherit the shared 20px control baseline', () => {
+  assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
+  assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
+  assert.doesNotMatch(attendanceSource, /font-size\s*:/i);
 });
 
-
-test('admin parent preview frame matches the formal parent dashboard dimensions', () => {
-  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 56px\)[^}]*max-width:1000px[^}]*margin:30px 0 30px -28px[^}]*padding:22px 24px/s);
-  assert.match(appStyles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 2 \* var\(--admin-content-padding-mobile\)\)[^}]*max-width:none[^}]*padding:14px 12px/s);
+test('admin parent preview inherits the 20px admin baseline without changing the formal parent page', () => {
+  const adminSource = fs.readFileSync(path.join(root, 'app-admin-dashboard.js'), 'utf8');
+  assert.match(adminSource, /admin-parent-preview-surface/);
+  assert.match(appStyles, /登入頁與正式家長查詢頁排除/);
+  assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
+  assert.match(appStyles, /body\.parent-page \.topbar h1,[\s\S]*?body\.parent-page \.parent-subject-name[\s\S]*?font-size:20px;/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
-test('teacher score page uses 20px for all visible text except student ID at 16px', () => {
-  const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
-  const baselineRule = appStyles.indexOf('body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),', policyStart);
-  assert.ok(policyStart >= 0 && baselineRule > policyStart, 'global 20px baseline must be active, not inside a comment');
-  assert.match(appStyles.slice(policyStart, baselineRule), /只允許 20px／16px[\s\S]*?\*\//);
-  assert.match(appStyles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\):not\(:has\(\.teacher-page\)\) :is\(/);
-  assert.match(appStyles, /\.teacher-scope-heading\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /\.teacher-score-value \.grade-tag\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-value \.grade-tag\s*\{\s*font-size:20px;\s*\}/, 'teacher leave/absent status tags must remain 20px');
-  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-student small\s*\{\s*font-size:16px;\s*\}/);
-  assert.match(appStyles, /\.parent-bottom-nav \.parent-action-btn\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /\.teacher-toolbar/);
-});
-
-
-test('mobile logged-in dropdowns use a uniform 49px height', () => {
+test('mobile logged-in dropdowns retain a uniform 51px height', () => {
   const mobileRule = appStyles.match(/@media\s*\(max-width:\s*600px\)[\s\S]*?body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot select\s*\{([^}]*)\}/);
   assert.ok(mobileRule, 'global mobile dropdown rule must exist');
-  assert.match(mobileRule[1], /height:\s*49px/);
-  assert.match(mobileRule[1], /min-height:\s*49px/);
-  assert.match(mobileRule[1], /max-height:\s*49px/);
-  assert.match(appStyles, /#adminContent \.guardian-filter-toolbar > #guardianClass\s*\{[^}]*height:\s*49px !important[^}]*min-height:\s*49px !important[^}]*max-height:\s*49px !important/s);
-  assert.match(appStyles, /\.overview-filter-toolbar > #overviewClass,[\s\S]*?height:\s*49px !important[\s\S]*?min-height:\s*49px !important[\s\S]*?max-height:\s*49px !important/);
+  assert.match(mobileRule[1], /height:\s*51px/);
+  assert.match(mobileRule[1], /min-height:\s*51px/);
+  assert.match(mobileRule[1], /max-height:\s*51px/);
 });

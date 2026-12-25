@@ -238,6 +238,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             role, page: pageLabel, tag: el.tagName.toLowerCase(),
             className: typeof el.className === 'string' ? el.className : '',
             id: el.id || '', text: directText.slice(0, 180),
+            noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend')
+              ? (el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend').className || 'fixed-note')
+              : '',
             fontSize: style.fontSize, fontWeight: style.fontWeight,
             lineHeight: style.lineHeight, letterSpacing: style.letterSpacing,
             width: Math.round(rect.width), height: Math.round(rect.height)
@@ -370,7 +373,34 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
       expect(alignment.scoreInputHeight).toBe(40);
-      expect(alignment.statusSelectHeight).toBe(40);
+      expect(alignment.statusSelectHeight).toBe(51);
+
+      // 新增考試日期區間與月曆必須比照出缺席管理的共用日曆字級。
+      await page.locator('#examDateRangeDisplay').click();
+      await expect(page.locator('#examDateCalendar')).toBeVisible();
+      const examCalendarTypography = await page.evaluate(() => {
+        const style = selector => {
+          const element = document.querySelector(selector);
+          if (!element) return null;
+          const computed = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return { fontSize: computed.fontSize, height: Number(rect.height.toFixed(2)) };
+        };
+        return {
+          label: style('.exam-date-range-field > label'),
+          rangeDisplay: style('#examDateRangeDisplay'),
+          monthTitle: style('#examDateCalendar .attendance-calendar-heading strong'),
+          weekday: style('#examDateCalendar .attendance-calendar-weekdays span'),
+          day: style('#examDateCalendar .attendance-calendar-day')
+        };
+      });
+      console.log('EXAM DATE CALENDAR TYPOGRAPHY', JSON.stringify(examCalendarTypography));
+      expect(examCalendarTypography.label.fontSize).toBe('20px');
+      expect(examCalendarTypography.rangeDisplay.fontSize).toBe('20px');
+      expect(examCalendarTypography.monthTitle.fontSize).toBe('20px');
+      expect(examCalendarTypography.weekday.fontSize).toBe('20px');
+      expect(examCalendarTypography.day.fontSize).toBe('20px');
+      expect(examCalendarTypography.day.height).toBe(44);
     }
 
     if (tab === 'alumni') {
@@ -396,6 +426,20 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   // Dedicated teacher account: audit teacher view independently.
   await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
+  await expect(page.locator('.teacher-dashboard')).toBeVisible();
+  const teacherLeaveAbsentTypography = await page.locator(
+    '.teacher-dashboard .teacher-score-value .grade-tag'
+  ).evaluateAll(elements => elements
+    .filter(element => ['請假', '缺考'].includes((element.textContent || '').trim()))
+    .map(element => ({
+      text: (element.textContent || '').trim(),
+      fontSize: getComputedStyle(element).fontSize
+    })));
+  console.log('TEACHER LEAVE / ABSENT TYPOGRAPHY', JSON.stringify(teacherLeaveAbsentTypography));
+  expect(teacherLeaveAbsentTypography.length,
+    'Teacher mobile audit must render leave/absent labels to verify their actual font size').toBeGreaterThan(0);
+  expect(teacherLeaveAbsentTypography.every(item => item.fontSize === '20px'),
+    'Teacher leave and absent labels must render at 20px').toBeTruthy();
   await collect('teacher', 'teacher-home');
 
   const grouped = {};
@@ -410,29 +454,14 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     }
   }
   const singleLineControls = controlRows.filter(row => !row.multiline);
-  const overviewSelectIds = new Set([
-    'overviewClass', 'overviewSubject', 'overviewStatus', 'toggleExcludedReminders'
-  ]);
-  const intentional49pxOverviewSelects = singleLineControls.filter(row =>
-    row.role === 'admin' && row.page === 'overview' && row.tag === 'select' &&
-    overviewSelectIds.has(row.id)
-  );
-  const intentional49pxGuardianSelects = singleLineControls.filter(row =>
-    row.role === 'admin' && row.page === 'guardians' && row.tag === 'select' &&
-    row.id === 'guardianClass'
-  );
+  const mobileSelectControls = singleLineControls.filter(row => row.tag === 'select');
   const controlHeightViolations = singleLineControls.filter(row => {
-    // 49px exceptions belong only to the admin filters; parent pages may reuse
-    // the same element IDs but must follow their own independent 40px contract.
-    const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
-      row.tag === 'select' && overviewSelectIds.has(row.id);
-    const isIntentionalGuardianSelect = row.role === 'admin' && row.page === 'guardians' &&
-      row.tag === 'select' && row.id === 'guardianClass';
-    const expectedHeight = isIntentionalOverviewSelect || isIntentionalGuardianSelect ? 49 : 40;
+    // 手機版所有登入後下拉選單統一51px；其他單行輸入控制項維持40px。
+    const expectedHeight = row.role !== 'parent' && row.tag === 'select' ? 51 : 40;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
-    const allowedSizes = ['parent', 'public'].includes(row.role) ? null : ADMIN_ALLOWED_FONT_SIZES;
+    const allowedSizes = ['parent', 'public'].includes(row.role) ? null : new Set(['20px']);
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
@@ -443,10 +472,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
-    intentionalOverviewSelectHeight: 49,
-    intentionalOverviewSelectCount: intentional49pxOverviewSelects.length,
-    intentionalGuardianClassSelectHeight: 49,
-    intentionalGuardianClassSelectCount: intentional49pxGuardianSelects.length,
+    mobileSelectHeight: 51,
+    mobileSelectCount: mobileSelectControls.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlRows.filter(row => row.multiline).length,
@@ -479,16 +506,16 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row =>
-    !['parent', 'public'].includes(row.role) && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
+    !['parent', 'public'].includes(row.role) &&
+    (!ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize) || (row.fontSize === '16px' && !row.noteContext))
   );
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 49px').toEqual([]);
-  expect(intentional49pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 49px').toEqual(['guardianClass']);
+  expect(controlViolations, 'All authenticated mobile select controls must render at 51px; other single-line controls remain 40px').toEqual([]);
+  expect(mobileSelectControls.length, 'The mobile typography audit must include dropdown controls').toBeGreaterThan(0);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Visible authenticated non-parent input/select/textarea text, placeholders and select options must use only 16px or 20px; login and formal parent controls are exempt').toEqual([]);
-  expect(intentional49pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 49px').toEqual([...overviewSelectIds].sort());
   expect(fontSizeViolations, 'Every authenticated system page, including admin preview and teacher score pages, is restricted to 16px or 20px; login and formal parent results are exempt').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);

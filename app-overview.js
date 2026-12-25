@@ -801,27 +801,27 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
       "<select id='overviewSubject'><option value=''>全部科目</option>" +
         SUBJECTS.map(subject => "<option value='" + escapeHtml(subject) + "'>" + escapeHtml(subject) + "</option>").join("") +
       "</select>" +
-      "<div class='overview-status-filters' style='display:flex;align-items:center;gap:10px;flex-wrap:nowrap'>" +
-        "<select id='overviewStatus' aria-label='成績狀態篩選' style='height:40px;min-height:40px;box-sizing:border-box;align-self:center'>" +
+      "<div class='overview-status-filters'>" +
+        "<select id='overviewStatus' aria-label='成績狀態篩選'>" +
           "<option value='all'>全部狀態</option><option value='low'>低於 60 分</option><option value='leave'>請假</option><option value='absent'>缺考</option><option value='missing'>未登錄</option>" +
         "</select>" +
-        "<select id='toggleExcludedReminders' aria-label='已排除提醒' style='height:40px;min-height:40px;box-sizing:border-box;align-self:center;min-width:150px'>" +
+        "<select id='toggleExcludedReminders' aria-label='已排除提醒'>" +
           "<option value='closed'>已排除提醒（" + missingExclusionsCache.length + "）</option>" +
           "<option value='open'>查看已排除提醒</option>" +
         "</select>" +
       "</div>" +
-      "<span class='muted' style='font-size:16px;white-space:nowrap'>每 60 秒自動更新</span>" +
+      "<span class='muted admin-feature-note' style='white-space:nowrap'>每 60 秒自動更新</span>" +
     "</div>" +
-    "<p id='overviewFilterHint' class='muted' style='margin:0 0 10px'>選擇考試週期及科目後，系統會依已登錄的科目範圍比對同班修課學生。</p>" +
+    "<p id='overviewFilterHint' class='muted admin-feature-note' style='margin:0 0 10px'>選擇考試週期及科目後，系統會依已登錄的科目範圍比對同班修課學生。</p>" +
     "<div class='toolbar' id='overviewMissingBatchBar' style='margin:0 0 12px;gap:8px'>" +
       "<button class='btn btn-secondary btn-small' type='button' id='selectAllMissingButton'>選取目前顯示的未登錄項目</button>" +
       "<button class='btn btn-secondary btn-small' type='button' id='clearMissingSelectionButton'>取消所有勾選</button>" +
       "<button class='btn btn-danger btn-small' type='button' id='batchExcludeMissingButton' disabled>排除已選取提醒（0）</button>" +
-      "<span class='muted' style='font-size:16px'>排除後只會從未登錄清單隱藏；不會刪除成績，且可隨時恢復提醒。</span>" +
+      "<span class='muted admin-feature-note'>排除後只會從未登錄清單隱藏；不會刪除成績，且可隨時恢復提醒。</span>" +
     "</div>" +
     "<div id='excludedRemindersPanel' class='panel' style='display:none;margin-top:18px'>" +
       "<h3>已排除的未登錄提醒</h3>" +
-      "<p class='muted'>這裡只管理已排除的提醒；按下「恢復提醒」後，該筆資料會重新列入未登錄清單。</p>" +
+      "<p class='muted admin-feature-note'>這裡只管理已排除的提醒；按下「恢復提醒」後，該筆資料會重新列入未登錄清單。</p>" +
       "<div class='table-wrap'><table class='excluded-reminders-table'><thead><tr><th>考試區間</th><th>班級</th><th>編號</th><th>姓名</th><th>科目</th><th>考試範圍</th><th>操作</th></tr></thead>" +
       "<tbody id='excludedReminderRows' data-loaded='false'><tr><td colspan='7' class='empty'>開啟面板後載入</td></tr></tbody></table></div>" +
     "</div>" +
@@ -831,7 +831,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     "</table></div>" +
     "<div id='overviewPagination' class='toolbar' style='justify-content:center;align-items:center;gap:12px;margin-top:12px'>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewPrevPage'>上一頁</button>" +
-      "<span id='overviewPageInfo' class='muted' style='font-size:16px'>第 1 頁</span>" +
+      "<span id='overviewPageInfo' class='muted'>第 1 頁</span>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewNextPage'>下一頁</button>" +
     "</div>";
 
@@ -1452,7 +1452,7 @@ async function editScore(scoreId, missingEntry) {
         "<div class='field'><label for='scoreEditSubject'>科目</label><select id='scoreEditSubject' required>" + subjectOptions + "</select></div>" +
         "<div class='field'><label for='scoreEditScope'>考試範圍</label><input id='scoreEditScope' type='text' maxlength='120' required value='" + escapeHtml(score.scope || "") + "'></div>" +
         "<div id='scoreEditValueFields'></div>" +
-        "<p class='score-edit-note'>" + (isNewScore ? "儲存後會新增這位學生的成績紀錄。" : "修改後會更新原有紀錄，不會新增另一筆成績。") + "</p>" +
+        "<p class='score-edit-note admin-feature-note'>" + (isNewScore ? "儲存後會新增這位學生的成績紀錄。" : "修改後會更新原有紀錄，不會新增另一筆成績。") + "</p>" +
         "<div class='score-edit-actions'><button type='button' class='btn btn-secondary' id='scoreEditCancel'>取消</button><button type='submit' class='btn btn-success' id='scoreEditSave'>儲存修改</button></div>" +
       "</form>" +
     "</div>";

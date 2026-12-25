@@ -19,11 +19,11 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
               <select id="overviewExam"><option>全部考試週期</option></select>
               <select id="overviewClass"><option>全部班級</option></select>
               <select id="overviewSubject"><option>全部科目</option></select>
-              <div class="overview-status-filters" style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap">
-                <select id="overviewStatus" aria-label="成績狀態篩選" style="height:40px;min-height:40px;box-sizing:border-box;align-self:center">
+              <div class="overview-status-filters">
+                <select id="overviewStatus" aria-label="成績狀態篩選">
                   <option>全部狀態</option>
                 </select>
-                <select id="toggleExcludedReminders" aria-label="已排除提醒" style="height:40px;min-height:40px;box-sizing:border-box;align-self:center;min-width:150px">
+                <select id="toggleExcludedReminders" aria-label="已排除提醒">
                   <option>已排除提醒（0）</option>
                 </select>
               </div>
@@ -97,7 +97,7 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
     expect(metrics.controls.overviewSubject.left).toBeGreaterThan(metrics.controls.overviewClass.right);
     expect(metrics.controls.overviewStatus.top).toBeGreaterThan(metrics.controls.overviewSubject.bottom);
     for (const id of ['overviewClass','overviewSubject','overviewStatus','toggleExcludedReminders']) {
-      expect(metrics.selectTypography[id].height, id + ' must provide enough vertical room for iOS Safari text').toBe('49px');
+      expect(metrics.selectTypography[id].height, id + ' must provide enough vertical room for iOS Safari text').toBe('51px');
       expect(metrics.selectTypography[id].fontSize, id + ' must preserve admin typography').toBe('20px');
     }
     expect(metrics.hint.top).toBeGreaterThan(metrics.status.bottom);

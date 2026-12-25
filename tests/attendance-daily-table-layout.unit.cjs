@@ -32,7 +32,7 @@ test('daily attendance roster table fills its panel without fixed-width horizont
 });
 
 test('mobile daily attendance roster renders each student as a complete card without horizontal scrolling', () => {
-  assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible!important;width:100%;max-width:100%}'));
+  assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table-wrap{overflow-x:visible;width:100%;max-width:100%}'));
   assert.match(styles, /\.attendance-record-table thead\{display:none\}/);
   assert.match(styles, /\.attendance-record-table tbody tr\{display:block/);
   assert.match(styles, /\.attendance-record-table tbody td::before\{content:attr\(data-label\)/);
@@ -62,7 +62,7 @@ test('admin and parent attendance pages use 未帶卡 as the user-facing label',
 
 
 test('mobile attendance status selector matches the late-minutes input width', () => {
-  assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table .attendance-status-select{flex:0 1 34%!important;width:34%!important;max-width:34%!important}}'));
+  assert.ok(styles.includes('@media(max-width:600px){.attendance-record-table .attendance-status-select{flex:0 1 34%;width:34%;max-width:34%}}'));
 });
 
 

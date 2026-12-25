@@ -81,7 +81,7 @@ test('handles empty input without fabricating attendance records', () => {
 
 
 test('attendance leave dropdown styling is applied on initial render and status changes', () => {
-  assert.match(source, /\.attendance-status-select\.is-leave\{color:#dc2626!important;font-weight:600!important\}/);
+  assert.match(source, /\.attendance-record-table \.attendance-status-select\.is-leave\{color:#dc2626;font-weight:600\}/);
   assert.match(source, /statusSelect\.classList\.toggle\("is-leave", statusSelect\.value === "leave"\)/);
   assert.match(source, /statusSelect\.addEventListener\("change", function \(\) \{\s*updateStatusAppearance\(\);/);
 });

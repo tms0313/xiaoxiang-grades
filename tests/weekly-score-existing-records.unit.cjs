@@ -68,15 +68,16 @@ test('weekly score inputs apply live red semibold warning below 60 and clear it 
   assert.match(utils, /input\.style\.removeProperty\("font-weight"\)/);
   assert.match(bulkSource, /root\.querySelectorAll\("\[data-bulk-score\]"\)\.forEach\(function \(input\) \{\s*updateScoreInputWarning/);
   assert.match(bulkSource, /input\.addEventListener\("input", function \(\) \{\s*updateScoreInputWarning\(input, warningEnabled\)/);
-  assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626\s*!important;[\s\S]*?font-weight:\s*600\s*!important;/);
+  assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626;[\s\S]*?font-weight:\s*600;/);
   assert.match(styles, /input\[data-existing-value\]\.low-score/);
 });
 
-test('bulk weekly exam scope is 16px regular weight and remains readonly', () => {
+test('bulk weekly exam scope is readonly and inherits the shared 20px baseline', () => {
   const bulk = bulkSource.slice(bulkSource.indexOf('function renderBulkScoreEntryRows()'));
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(bulk, /data-bulk-scope type='text'[\s\S]*?readonly/);
-  assert.match(styles, /input\[data-bulk-scope\][\s\S]*?font-size:\s*16px;[\s\S]*?font-weight:\s*400\s*!important;/);
+  assert.match(styles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
+  assert.doesNotMatch(styles, /input\[data-bulk-scope\][^{}]*\{[^}]*font-size:/);
 });
 
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -210,22 +211,16 @@ test('weekly score entry sorts student codes numerically, then names, without mu
 
 
 
-test('absent weekly score zero values use red semibold styling', () => {
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-  assert.match(
-    styles,
-    /tr:has\(select\[data-bulk-grade\] option\[value='缺考'\]:checked\) input\[data-bulk-score\][\s\S]*?color:\s*#dc2626\s*!important;[\s\S]*?font-weight:\s*600\s*!important;/
-  );
-  assert.match(
-    styles,
-    /tr:has\(select\[data-bulk-status\] option\[value='缺考'\]:checked\) input\[data-bulk-score\]/
-  );
+test('absent weekly score zero values use the shared red semibold class', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626;\s*background:#fde8e8;\s*font-weight:600;/);
+  assert.match(bulkSource, /input\.classList\.toggle\("grade-absent"/);
 });
 
 
-test('existing absent score zero values receive and clear the red semibold class', () => {
+test('existing absent score zero values receive and clear the shared red semibold class', () => {
   assert.match(bulkSource, /initialInput\.classList\.toggle\("grade-absent", select\.value === "缺考"\)/);
   assert.match(bulkSource, /input\.classList\.toggle\("grade-absent", this\.value === "缺考"\)/);
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-  assert.match(styles, /\.existing-weekly-scores-table input\[data-existing-value\]\.grade-absent\s*\{[^}]*color:\s*#dc2626\s*!important;[^}]*font-weight:\s*600\s*!important;/);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626;\s*background:#fde8e8;\s*font-weight:600;/);
 });

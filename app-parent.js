@@ -235,18 +235,10 @@ async function renderParentDashboard(options) {
       " .parent-attendance-stat-label{color:#647487;font-weight:700;line-height:1.45}" +
       ".parent-attendance-stat-value{color:#31506c;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}" +
       ".parent-attendance-stat-value.attendance-alert{color:#bd3030;font-weight:600}" +
-      ".parent-attendance-stat-value.attendance-alert small{color:inherit !important;font-weight:600 !important;opacity:1 !important}" +
+      ".parent-attendance-stat-value.attendance-alert small{color:inherit;font-weight:600;opacity:1}" +
       ".parent-attendance-empty,.parent-attendance-error{margin:0 0 16px;padding:11px 13px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb;color:#647487;line-height:1.6}" +
       ".parent-attendance-error{border-color:#f0d0d0;background:#fff5f5;color:#a32626}" +
       "/* 正式家長頁保留既有字級；管理者預覽依全站規範使用 16px／20px。 */" +
-      "body.parent-page .parent-attendance-empty,body.parent-page .parent-attendance-error{font-size:14px}" +
-      ".admin-parent-preview-surface .parent-attendance-empty,.admin-parent-preview-surface .parent-attendance-error{font-size:16px}" +
-      "body.parent-page .parent-subject-result-value{font-size:14px}" +
-      ".admin-parent-preview-surface .parent-subject-result-value{font-size:20px}" +
-      "body.parent-page .parent-attendance-summary-title{font-size:20px !important}" +
-      "body.parent-page .parent-attendance-stat-label{font-size:16px !important}" +
-      "body.parent-page .parent-attendance-stat-value{font-size:20px !important}" +
-      "body.parent-page .parent-attendance-stat-value small{font-size:20px !important}" +
       "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}}" ;
     document.head.appendChild(attendanceStyle);
   }
