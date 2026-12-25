@@ -144,7 +144,7 @@ test('attendance controls and dynamic student data are 20px', () => {
 
 test('dynamic review counts use 20px while fixed audit notes remain at the 16px baseline', () => {
   assert.match(appStyles, /\.review-summary-value\s*\{\s*font-size:20px;\s*\}/);
-  assert.match(appStyles, /主要文字預設20px；只有固定閱讀註記使用16px/);
+  assert.match(appStyles, /除灰色固定功能說明文字外一律20px；說明文字16px/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.match(appStyles, /\.parent-page \.monthly-review-time \{ font-size:16px; \}/);
@@ -161,6 +161,7 @@ test('selectable calendar days and dynamic month headings use 20px', () => {
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*font-size:20px/);
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:20px; \}/);
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
+  assert.match(sharedStyles, /#appRoot \.bulk-score-entry-table tbody td input\[data-bulk-scope\][\s\S]*?font-size:20px/);
 });
 
 test('admin parent preview attendance headings and labels use the 20px default', () => {
@@ -169,5 +170,5 @@ test('admin parent preview attendance headings and labels use the 20px default',
   }
   assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-summary-title/);
   assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
-  assert.match(appStyles, /主要文字預設20px；只有固定閱讀註記使用16px/);
+  assert.match(appStyles, /除灰色固定功能說明文字外一律20px；說明文字16px/);
 });
