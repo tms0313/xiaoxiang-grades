@@ -107,3 +107,16 @@ test('mobile logged-in dropdowns use a uniform 51px height', () => {
   assert.match(appStyles, /#adminContent \.guardian-filter-toolbar > #guardianClass\s*\{[^}]*height:\s*51px !important[^}]*min-height:\s*51px !important[^}]*max-height:\s*51px !important/s);
   assert.match(appStyles, /\.overview-filter-toolbar > #overviewClass,[\s\S]*?height:\s*51px !important[\s\S]*?min-height:\s*51px !important[\s\S]*?max-height:\s*51px !important/);
 });
+
+test('active JavaScript files never force font sizes with !important', () => {
+  const root = path.join(__dirname, '..');
+  const scripts = fs.readdirSync(root).filter(file => file.endsWith('.js'));
+  const violations = [];
+  for (const file of scripts) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    if (/font-size\\s*:\\s*[^;"'}]*!\\s*important/i.test(source)) {
+      violations.push(file);
+    }
+  }
+  assert.deepEqual(violations, [], 'JavaScript-generated styles must not force font sizes with !important');
+});
