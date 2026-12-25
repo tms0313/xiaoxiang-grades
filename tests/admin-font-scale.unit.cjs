@@ -47,8 +47,8 @@ test('weekly score entry score placeholder uses an explicit 20px font size', () 
 
 test('only grey fixed feature notes use 16px; all other admin and teacher text defaults to 20px', () => {
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
-  assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
+  assert.match(policy, /登入頁及正式家長查詢頁不套用/);
+  assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
   assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
   assert.match(policy, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
   for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary', '.muted']) assert.equal(policy.includes(nonNote), false, nonNote + ' is not a grey fixed feature note');
@@ -123,7 +123,7 @@ test('admin parent preview frame matches the formal parent dashboard dimensions'
 test('teacher and admin pages use 16px static text and 20px interactive controls', () => {
   const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = appStyles.slice(policyStart, appStyles.indexOf('/* 管理者家長預覽：抵銷管理者 dashboard', policyStart));
-  assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
+  assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
   assert.match(appStyles, /font-size:16px;/);
   assert.match(policy, /font-size:20px;/);
   assert.match(policy, /button, input, select, textarea, a, summary/);
@@ -168,13 +168,13 @@ test('dynamic status labels and actions use 20px', () => {
 });
 
 test('attendance controls and dynamic student data are 20px', () => {
-  assert.match(attendanceSource, /attendance-record-table select,.attendance-record-table input\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:20px\}/);
+  assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
+  assert.doesNotMatch(attendanceSource, /font-size\\s*:/i);
 });
 
 test('dynamic review counts use 20px while fixed audit notes remain at the 16px baseline', () => {
   assert.match(appStyles, /\.review-summary-value\s*\{\s*font-size:20px;\s*\}/);
-  assert.match(appStyles, /除灰色固定功能說明文字外一律20px；說明文字16px/);
+  assert.match(appStyles, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.match(appStyles, /\.parent-page \.monthly-review-time \{ font-size:16px; \}/);
@@ -200,5 +200,5 @@ test('admin parent preview attendance headings and labels use the 20px default',
   }
   assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-summary-title/);
   assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
-  assert.match(appStyles, /除灰色固定功能說明文字外一律20px；說明文字16px/);
+  assert.match(appStyles, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
 });
