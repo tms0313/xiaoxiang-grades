@@ -116,8 +116,8 @@ test('mobile guardian class filter keeps 20px select text inside a 49px control'
 
   const mobileStart = css.lastIndexOf('@media (max-width: 600px)');
   const mobileRules = css.slice(mobileStart);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*48px\s*!important/s);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*48px\s*!important/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*49px\s*!important/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*49px\s*!important/s);
   assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*font-size:\s*20px;/s);
   assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*label\s*\{[^}]*align-items:\s*center\s*!important/s);
 });
