@@ -119,3 +119,18 @@ test('admin parent preview uses only 14px and 18px without changing the formal p
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(styles, /body\.parent-page[^{}]*adminParentPreviewSurface/);
 });
+
+
+test('leave and absent grade tags use the same alert colors', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626 !important; background:#fde8e8 !important;/);
+  assert.doesNotMatch(styles, /\.grade-leave\s*\{[^}]*background:#fff0cf/i);
+});
+
+test('admin parent preview class and student selectors stay grouped and readable on mobile', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(adminSource, /<div class='admin-parent-preview-field'>[\s\S]*?<label for='adminParentPreviewClass'>[\s\S]*?<select id='adminParentPreviewClass'>[\s\S]*?<\/div>[\s\S]*?<div class='admin-parent-preview-field'>[\s\S]*?<label for='adminParentPreviewStudent'>[\s\S]*?<select id='adminParentPreviewStudent'>/);
+  assert.match(styles, /\.admin-parent-preview-toolbar\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.admin-parent-preview-field > select\s*\{[^}]*height:46px;[^}]*min-height:46px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-toolbar\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+});
