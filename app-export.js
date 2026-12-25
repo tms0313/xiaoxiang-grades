@@ -55,7 +55,7 @@ function renderExport() {
 
     "</div>" +
 
-    "<p class='muted' style='margin-top:14px;line-height:1.8'>" +
+    "<p class='muted admin-feature-note' style='margin-top:14px;line-height:1.8'>" +
       "匯出欄位：週考區間、班級、學生編號、學生姓名、科目、考試範圍、一般成績、答對題數、模擬考等級。" +
     "</p>";
 
