@@ -1435,20 +1435,6 @@ body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-absent
   font-size:20px;
 }
 
-/* 新增考試日期月曆直接沿用出缺席管理日曆的字級與格線尺寸。 */
-#appRoot #examDateCalendar .attendance-calendar-heading strong { font-size:20px; }
-#appRoot #examDateCalendar .attendance-calendar-heading button {
-  font-size:20px; width:36px; height:34px; min-height:34px;
-}
-#appRoot #examDateCalendar .attendance-calendar-weekdays,
-#appRoot #examDateCalendar .attendance-calendar-weekdays span { font-size:20px; }
-#appRoot #examDateCalendar .attendance-calendar-day {
-  font-size:20px; height:44px; min-height:44px;
-}
-#appRoot #examDateCalendar .attendance-calendar-empty { height:44px; }
-#appRoot #examDateRangeDisplay,
-#appRoot .exam-date-range-field > label { font-size:20px; }
-
 /* 全站唯一字級規範：管理者／教師頁面預設20px；只有灰色固定功能說明使用16px。登入頁及正式家長查詢頁不套用。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *,
