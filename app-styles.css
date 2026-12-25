@@ -1509,7 +1509,6 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(
   .attendance-calendar .attendance-calendar-weekdays,
   .attendance-calendar .attendance-calendar-legend,
-  .attendance-calendar .attendance-calendar-error,
   .login-log-calendar .login-log-calendar-weekdays,
   .attendance-record-table tbody td::before,
   .admin-footer,
