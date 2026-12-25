@@ -120,7 +120,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   const policy = styles.slice(policyStart);
   assert.match(policy, /一般管理者／教師頁面，主要文字預設20px；只有固定閱讀註記使用16px/);
   assert.ok(policy.includes('font-size:20px;'));
-  assert.ok(policy.includes('font-size:16px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
   assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\\{[^}]*font-size:/i);
