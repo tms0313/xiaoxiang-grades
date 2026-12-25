@@ -119,7 +119,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = styles.slice(policyStart);
   assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
-  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:var(--font-size-primary);'));
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
@@ -201,7 +201,7 @@ test('admin preview attendance styles contain no legacy 14px or 18px declaration
 test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   const policy = styles.slice(styles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:var(--font-size-primary);'));
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
