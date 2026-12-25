@@ -71,6 +71,10 @@ const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-e
 const activeScripts = fs.readdirSync(path.join(__dirname, '..')).filter(file => file.endsWith('.js') && !file.startsWith('tests/')).map(file => [file, fs.readFileSync(path.join(__dirname, '..', file), 'utf8')]);
 
 
+test('dynamic score edit context stays 20px while fixed save guidance uses the 16px note class', () => {
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8'), /scoreEditTitle[^<]*<\/h3><p>/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-overview.js'), 'utf8'), /class='score-edit-note admin-feature-note'/);
+});
 test('only explicitly marked grey feature notes use the 16px class', () => {
   assert.match(appStyles, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
   assert.doesNotMatch(appStyles, /\.muted\s*\{[^}]*font-size\s*:\s*16px/);
