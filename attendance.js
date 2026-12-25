@@ -140,7 +140,7 @@ function attendanceInjectStyles() {
     ".attendance-session-content-panel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0}",
     "@media(max-width:760px){.attendance-day-layout{grid-template-columns:minmax(0,1fr);gap:12px}.attendance-left-column{gap:12px}.attendance-calendar{max-width:100%}.attendance-session-content-panel{margin-top:0}}",
     ".attendance-calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}",
-    ".attendance-calendar-heading strong{color:#23466b;font-size:16px}",
+    ".attendance-calendar-heading strong{color:#23466b;font-size:20px}",
     ".attendance-calendar-heading button{width:36px;height:34px;min-height:34px;margin:0;padding:0;border:0;border-radius:7px;background:#edf1f5;color:#315d86;font-size:20px}",
     ".attendance-calendar-weekdays,.attendance-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}",
     ".attendance-calendar-weekdays{margin-bottom:5px;color:#64748b;font-size:16px;font-weight:700}",
