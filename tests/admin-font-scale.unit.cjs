@@ -62,6 +62,17 @@ test('no production CSS or JavaScript forces font size with !important', () => {
   }
 });
 
+test('production CSS and JavaScript do not use !important declarations or CSSOM priority overrides', () => {
+  const forcedPriority = /!\s*important|\.setProperty\s*\([^)]*,\s*["']important["']\s*\)/i;
+  for (const [name, source] of [
+    ['app-styles.css', appStyles],
+    ['style.css', sharedStyles],
+    ...activeScripts
+  ]) {
+    assert.doesNotMatch(source, forcedPriority, name + ' must not force declarations with important priority');
+  }
+});
+
 test('production page scripts do not embed font-size declarations', () => {
   for (const [name, source] of activeScripts) {
     assert.doesNotMatch(source, /font-size\s*:/i, name + ' must inherit typography from shared CSS');
@@ -82,13 +93,15 @@ test('only fixed grey feature notes use the shared 16px class', () => {
     'app-overview.js',
     'app-alumni-mock.js',
     'app-guardians.js',
-    'attendance.js'
+    'attendance.js',
+    'app-teacher-dashboard.js'
   ];
   for (const file of noteFiles) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(source, /admin-feature-note/, file + ' must use the shared fixed-note class');
   }
   assert.match(attendanceSource, /class='attendance-calendar-legend admin-feature-note'/);
+  assert.match(fs.readFileSync(path.join(root, 'app-teacher-dashboard.js'), 'utf8'), /class='muted admin-feature-note'>目前顯示：/);
   assert.match(fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8'), /overviewFilterHint' class='muted admin-feature-note/);
 });
 

@@ -779,14 +779,14 @@ function renderBulkScoreEntryRows() {
   const scoreEntryTable = root.querySelector(".bulk-score-entry-table");
   if (scoreEntryTable) {
     // 直接在表格元素鎖定尺寸，避免全站 table-wrap 的 100% 寬度規則把欄距再次撐開。
-    scoreEntryTable.style.setProperty("width", "700px", "important");
-    scoreEntryTable.style.setProperty("min-width", "700px", "important");
-    scoreEntryTable.style.setProperty("max-width", "none", "important");
-    scoreEntryTable.style.setProperty("table-layout", "fixed", "important");
+    scoreEntryTable.style.setProperty("width", "700px");
+    scoreEntryTable.style.setProperty("min-width", "700px");
+    scoreEntryTable.style.setProperty("max-width", "none");
+    scoreEntryTable.style.setProperty("table-layout", "fixed");
     const columnWidths = [120, 140, 160, 140, 140];
     scoreEntryTable.querySelectorAll("thead th, tbody td").forEach(function (cell) {
       const index = cell.cellIndex;
-      if (columnWidths[index]) cell.style.setProperty("width", columnWidths[index] + "px", "important");
+      if (columnWidths[index]) cell.style.setProperty("width", columnWidths[index] + "px");
     });
   }
   // 等級與出席狀態在同一次 DOM 遍歷中初始化，避免重複查詢相同表格。
@@ -924,14 +924,14 @@ function renderExistingWeeklyScores() {
   if (existingTable) {
     const grade3 = isGrade3Class(className);
     const tableWidth = grade3 ? "1040px" : "900px";
-    existingTable.style.setProperty("width", tableWidth, "important");
-    existingTable.style.setProperty("min-width", tableWidth, "important");
-    existingTable.style.setProperty("max-width", "none", "important");
-    existingTable.style.setProperty("table-layout", "fixed", "important");
+    existingTable.style.setProperty("width", tableWidth);
+    existingTable.style.setProperty("min-width", tableWidth);
+    existingTable.style.setProperty("max-width", "none");
+    existingTable.style.setProperty("table-layout", "fixed");
     const columnWidths = grade3 ? [120, 140, 160, 140, 140, 140, 200] : [120, 140, 160, 140, 140, 200];
     existingTable.querySelectorAll("thead th, tbody td").forEach(function (cell) {
       const width = columnWidths[cell.cellIndex];
-      if (width) cell.style.setProperty("width", width + "px", "important");
+      if (width) cell.style.setProperty("width", width + "px");
     });
   }
   root.querySelectorAll("[data-existing-grade]").forEach(function (select) {

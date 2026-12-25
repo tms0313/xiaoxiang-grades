@@ -70,10 +70,6 @@ async function renderTeacherDashboard() {
   const requestId = ++teacherDashboardRequestId;
   document.body.classList.remove("parent-page");
   document.body.classList.add("teacher-page");
-  // 教師查詢頁背景直接套用至 html、body 與應用根節點，避免外層畫布沿用深藍背景。
-  document.documentElement.style.setProperty("background-color", "#f3f5f8", "important");
-  document.body.style.setProperty("background-color", "#f3f5f8", "important");
-  appRoot.style.setProperty("background-color", "#f3f5f8", "important");
   showLoading("正在載入教師授課資料……");
 
   // 先取得教師授課範圍，後續學生與修課查詢只載入相關班級／科目。
@@ -495,7 +491,7 @@ function renderTeacherResults() {
         : "<div class='teacher-filter-group'><label for='teacherExamSelect'><strong>考試週期</strong></label><select id='teacherExamSelect'>" + (examOptions || "<option value=''>目前沒有考試週期</option>") + "</select></div>" +
           "<div class='teacher-filter-group'><label for='teacherClassSelect'><strong>班級</strong></label><select id='teacherClassSelect'>" + classOptions + "</select></div>") +
       "<button class='btn btn-secondary' id='teacherRefreshButton'>重新整理</button></div>" +
-    (isTermView ? termViewContent : ((selectedExam ? "<p class='muted'>目前顯示：" + escapeHtml(formatDateRange(selectedExam)) + "</p>" : "") +
+    (isTermView ? termViewContent : ((selectedExam ? "<p class='muted admin-feature-note'>目前顯示：" + escapeHtml(formatDateRange(selectedExam)) + "</p>" : "") +
     (classSections || "<div class='empty'>目前選擇的班級沒有授權範圍內的在學學生。</div>"))) +
     "</main><div class='footer'>© 小象文教機構</div>" +
     buildParentBottomNav();
