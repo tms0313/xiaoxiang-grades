@@ -118,7 +118,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
   const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = styles.slice(policyStart);
-  assert.match(policy, /教師成績查詢及管理者家長預覽，只允許 20px／16px/);
+  assert.match(policy, /一般管理者／教師頁面，固定閱讀文字16px；可操作元件20px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
@@ -205,7 +205,7 @@ test('authenticated system pages enforce only 16px and 20px while login and form
   assert.ok(policy.includes('font-size:16px;'));
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
-  assert.match(styles, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
+  assert.match(styles, /登入頁與正式家長查詢頁維持原有字級/);
 });
 
 
