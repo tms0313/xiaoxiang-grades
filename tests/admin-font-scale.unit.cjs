@@ -133,6 +133,13 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
+test('parent preview and official parent page share the same exam-scope badge styles', () => {
+  assert.match(appStyles, /\.parent-page \.parent-subject-scope\s*\{/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{/);
+  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
+  assert.match(fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8'), /if \(previewMode\) content\.classList\.add\("parent-page"\)/);
+});
+
 test('admin topbar logout button keeps its red action styling above tab button defaults', () => {
   assert.match(appStyles, /\.admin-topbar \.logout-action\s*\{[^}]*background:\s*#a83e45;[^}]*color:\s*#fff;/);
   assert.match(appStyles, /\.admin-topbar \.logout-action:hover,[\s\S]*?\.admin-topbar \.logout-action:focus-visible\s*\{[^}]*background:\s*#c04d55;[^}]*color:\s*#fff;/);
