@@ -36,7 +36,7 @@ test('admin preview uses the parent renderer but requires an admin role and a se
 
 test('preview scopes parent page styles to its own container and rejects inactive students', () => {
   assert.match(parentSource, /student\.is_active !== false\)/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body\.parent-page \.parent-subject-result-value\s*\{\s*font-size:14px;\s*\}/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /\.admin-parent-preview-surface \.parent-subject-result-value/);
   assert.doesNotMatch(parentSource, /class='parent-subject-result-value' style='font-size:/);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
@@ -118,7 +118,7 @@ test('admin parent preview uses only 16px and 20px without changing the formal p
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
   const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = styles.slice(policyStart);
-  assert.match(policy, /一般管理者／教師頁面，除灰色固定功能說明文字外一律20px；說明文字16px/);
+  assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
