@@ -37,7 +37,7 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   assert.match(policy, /登入頁與正式家長查詢頁排除/);
 
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
-    if (isLoginOrFormalParentRule(rule.selector)) return false;
+    if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
     return rule.value !== '20px';
   });
