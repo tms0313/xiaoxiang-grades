@@ -975,6 +975,8 @@ input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file])
   text-align:left !important;
   padding-left:16px !important;
 }
+.bulk-score-entry-table tbody td input[data-bulk-score] { font-size:20px; }
+.bulk-score-entry-table tbody td input[data-bulk-score]::placeholder { font-size:20px; }
 .bulk-score-entry-table tbody td:nth-child(3) input[data-bulk-score],.bulk-score-entry-table tbody td:nth-child(4) select[data-bulk-status],.bulk-score-entry-table tbody td:nth-child(4) select[data-bulk-grade] {
   display:block !important;
   width:120px !important;
