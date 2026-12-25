@@ -171,3 +171,18 @@ test('admin parent preview uses the current teaching week while formal parents r
   );
   assert.match(parentSource, /getParentAttendanceWeekPeriod\(taiwanToday, previewMode\)/);
 });
+
+
+test('admin preview attendance styles contain no legacy 16px or 20px declarations while formal parent typography stays scoped', () => {
+  const styleStart = parentSource.indexOf('if (!document.getElementById("parentAttendanceSummaryStyles"))');
+  const styleEnd = parentSource.indexOf('\n  }', styleStart);
+  assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
+  const styleBlock = parentSource.slice(styleStart, styleEnd);
+  assert.doesNotMatch(styleBlock, /font-size\s*:\s*(?:16|20)px/i, 'shared and preview attendance declarations must not contain legacy 16px/20px sizes');
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value small\{font-size:20px !important\}/);
+  assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
+  assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
+});
