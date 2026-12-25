@@ -133,6 +133,11 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
+test('admin topbar logout button keeps its red action styling above tab button defaults', () => {
+  assert.match(appStyles, /\.admin-topbar \.logout-action\s*\{[^}]*background:\s*#a83e45;[^}]*color:\s*#fff;/);
+  assert.match(appStyles, /\.admin-topbar \.logout-action:hover,[\s\S]*?\.admin-topbar \.logout-action:focus-visible\s*\{[^}]*background:\s*#c04d55;[^}]*color:\s*#fff;/);
+});
+
 test('mobile logged-in dropdowns retain a uniform 51px height', () => {
   const mobileRule = appStyles.match(/@media\s*\(max-width:\s*600px\)[\s\S]*?body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot select\s*\{([^}]*)\}/);
   assert.ok(mobileRule, 'global mobile dropdown rule must exist');
