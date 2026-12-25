@@ -73,19 +73,19 @@ input[type="number"]::-webkit-outer-spin-button {
    使用較高選擇器權重，確保可覆蓋 app.js 與 attendance.js 的既有局部字體設定。 */
 
 /* 日期：新增考試、週成績總覽、考試清單、教師週期、出缺席日曆及登入紀錄 */
+#appRoot #examDateCalendar .attendance-calendar-weekdays,
+#appRoot .attendance-calendar .attendance-calendar-weekdays,
+#appRoot .login-log-calendar .login-log-calendar-weekdays {
+  font-size:16px;
+}
 #appRoot #examFormRow .exam-date-range-field > label,
 #appRoot #examFormRow #examDateRangeDisplay,
-#appRoot #examDateCalendar .attendance-calendar-weekdays,
 #appRoot #examDateCalendar .attendance-calendar-day,
 #appRoot .exam-management-table tbody td:nth-child(1),
 #appRoot .exam-management-table tbody td:nth-child(2),
 #appRoot .overview-table tbody td:first-child,
 #appRoot #teacherExamSelect,
 #appRoot #attendanceWeeklyWeekSelect,
-#appRoot .attendance-calendar .attendance-calendar-weekdays,
-#appRoot .login-log-calendar .login-log-calendar-weekdays {
-  font-size:16px;
-}
 #appRoot .attendance-calendar .attendance-calendar-day,
 #appRoot .login-log-calendar .login-log-calendar-day,
 #appRoot .attendance-weekly-detail-table tbody td:first-child,
