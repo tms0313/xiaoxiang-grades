@@ -69,8 +69,7 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0 !important;
 }
 
-/* 全站日期、成績輸入與出缺席欄位統一為 18px。
-   使用較高選擇器權重，確保可覆蓋 app.js 與 attendance.js 的既有局部字體設定。 */
+/* 全站日期、成績輸入與出缺席欄位：可操作／動態資料20px；固定星期標籤16px。 */
 
 /* 日期：新增考試、週成績總覽、考試清單、教師週期、出缺席日曆及登入紀錄 */
 #appRoot #examDateCalendar .attendance-calendar-weekdays,
