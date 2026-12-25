@@ -69,13 +69,13 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0 !important;
 }
 
-/* 全站日期、成績輸入與出缺席欄位：可操作／動態資料20px；固定星期標籤16px。 */
+/* 全站日期、成績輸入與出缺席欄位：資料、標題、星期及選擇項目均為20px；灰色固定說明文字16px。 */
 
-/* 日期：新增考試、週成績總覽、考試清單、教師週期、出缺席日曆及登入紀錄 */
+/* 星期名稱屬於日曆資訊，不是輔助註記，統一20px。 */
 #appRoot #examDateCalendar .attendance-calendar-weekdays,
 #appRoot .attendance-calendar .attendance-calendar-weekdays,
 #appRoot .login-log-calendar .login-log-calendar-weekdays {
-  font-size:16px;
+  font-size:20px;
 }
 #appRoot #examFormRow .exam-date-range-field > label,
 #appRoot #examFormRow #examDateRangeDisplay,
