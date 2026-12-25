@@ -1453,3 +1453,28 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   margin:16px auto;
 }
 .parent-page .parent-score-list { width:100%; min-width:0; }
+
+/* 正式家長頁與管理者預覽共用同一組學生資料呈現框架。 */
+.parent-page .dashboard {
+  box-sizing:border-box;
+  width:100%;
+  max-width:1000px;
+  margin:30px auto;
+  padding:22px 24px;
+}
+.parent-page .student-card {
+  box-sizing:border-box;
+  width:100%;
+  max-width:920px;
+  margin:16px auto;
+}
+.parent-page .parent-score-list { box-sizing:border-box; width:100%; min-width:0; }
+@media(max-width:600px) {
+  .parent-page .dashboard {
+    width:100%;
+    max-width:none;
+    margin:14px 0;
+    padding:14px 12px;
+  }
+  .parent-page .student-card { width:100%; margin:14px 0; }
+}
