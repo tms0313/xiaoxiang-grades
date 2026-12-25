@@ -38,7 +38,7 @@
 #examDateCalendar .attendance-calendar-day.in-range { background:#e7eff8; color:#23466b; }
 #examDateCalendar .attendance-calendar-day.selected.in-range { background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-empty { height:44px; }
-#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; font-size:16px; }
+#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; }
 
 /* 週成績登錄：成績與出席狀態控制項尺寸比照出缺席管理的出席／遲到分鐘欄位 */
 .bulk-score-entry-table input[data-bulk-score],
