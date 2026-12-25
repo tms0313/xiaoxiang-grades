@@ -63,9 +63,9 @@ test('weekly score inputs apply live red semibold warning below 60 and clear it 
   const utils = fs.readFileSync(path.join(__dirname, '..', 'app-utils.js'), 'utf8');
   const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(utils, /function updateScoreInputWarning\(input, enabled\)/);
-  assert.match(utils, /input\.style\.setProperty\("color", "#d32626", "important"\)/);
-  assert.match(utils, /input\.style\.setProperty\("font-weight", "600", "important"\)/);
-  assert.match(utils, /input\.style\.removeProperty\("font-weight"\)/);
+  assert.match(utils, /input\.classList\.toggle\("low-score", isLow\)/);
+  assert.doesNotMatch(utils, /input\.style\.setProperty/);
+  assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626;[\s\S]*?font-weight:\s*600;/);
   assert.match(bulkSource, /root\.querySelectorAll\("\[data-bulk-score\]"\)\.forEach\(function \(input\) \{\s*updateScoreInputWarning/);
   assert.match(bulkSource, /input\.addEventListener\("input", function \(\) \{\s*updateScoreInputWarning\(input, warningEnabled\)/);
   assert.match(styles, /input\[data-bulk-score\]\.low-score[\s\S]*?color:\s*#dc2626;[\s\S]*?font-weight:\s*600;/);
