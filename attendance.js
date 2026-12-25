@@ -151,7 +151,7 @@ function attendanceInjectStyles() {
     ".attendance-calendar-day.has-records:after{content:'';display:block;width:6px;height:6px;border-radius:50%;background:#dc2626}",
     ".attendance-calendar-day.selected.has-records:after{background:#dc2626}",
     ".attendance-calendar-empty{height:44px}",
-    ".attendance-calendar-legend{margin:7px 0 0;color:#64748b;font-size:16px}",
+    ".attendance-calendar-legend{margin:7px 0 0;color:#64748b}",
     ".attendance-calendar-error{margin:8px 0;color:#b32626;font-size:20px}",
     ".attendance-session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}",
     "@media(max-width:480px){.attendance-session-grid{grid-template-columns:minmax(0,1fr)}}",
@@ -258,7 +258,7 @@ function renderAttendanceCalendar(errorText) {
     "</div>" +
     "<div class='attendance-calendar-weekdays'>" + weekdays.map(day => "<span>" + day + "</span>").join("") + "</div>" +
     "<div class='attendance-calendar-days'>" + cells + "</div>" +
-    "<p class='attendance-calendar-legend'>紅點表示當日已有出缺席紀錄</p>" +
+    "<p class='attendance-calendar-legend admin-feature-note'>紅點表示當日已有出缺席紀錄</p>" +
     (errorText ? "<p class='attendance-calendar-error'>" + attendanceEscape(errorText) + "</p>" : "");
 
   calendar.querySelectorAll("[data-attendance-calendar-date]").forEach(button => {
@@ -352,7 +352,7 @@ function renderAttendanceOverviewDateCalendar() {
     "<div class='attendance-calendar-heading'><button type='button' data-attendance-range-nav='-1' aria-label='上個月'>‹</button><strong>" +
     year + " 年 " + (month + 1) + " 月</strong><button type='button' data-attendance-range-nav='1' aria-label='下個月'>›</button></div>" +
     "<div class='attendance-calendar-weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>" +
-    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint'>" +
+    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint admin-feature-note'>" +
     (attendanceWeeklyOverviewCalendarSelectingEnd ? "請選擇結束日期" : "請選擇開始日期") + "</p>";
   panel.hidden = !attendanceWeeklyOverviewCalendarOpen;
 }
