@@ -198,11 +198,11 @@ test('admin preview attendance styles contain no legacy 14px or 18px declaration
 });
 
 
-test('authenticated system pages enforce only 16px and 20px while login and formal parent results are exempt', () => {
+test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   const policy = styles.slice(styles.lastIndexOf('/* 全站唯一字級規範：'));
   assert.ok(policy.includes('font-size:20px;'));
-  assert.ok(policy.includes('font-size:16px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
   assert.match(styles, /登入頁與正式家長查詢頁維持原有字級/);
