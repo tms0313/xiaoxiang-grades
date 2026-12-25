@@ -206,9 +206,14 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
           pageLabel + ' all visible admin table headers must be 20px / 700 weight / 48px high'
         ).toEqual([]);
         expect(
-          headerAudit.map(item => item.fontSize + '/' + item.fontWeight + '/' + item.height),
-          pageLabel + ' table header typography and height must be consistent'
-        ).toEqual(headerAudit.map(() => '20px/700/48'));
+          headerAudit.map(item => item.fontSize + '/' + item.fontWeight),
+          pageLabel + ' table header typography must be consistent'
+        ).toEqual(headerAudit.map(() => '20px/700'));
+        const headerHeights = headerAudit.map(item => item.height);
+        expect(
+          Math.max(...headerHeights) - Math.min(...headerHeights),
+          pageLabel + ' table header heights must remain consistent within half a pixel'
+        ).toBeLessThanOrEqual(0.5);
       }
     }
 
