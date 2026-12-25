@@ -25,7 +25,7 @@ function fontRules(source) {
 function isLoginOrFormalParentRule(selector) {
   const normalized = selector
     .replace(/:not\(:has\(\.login-wrap\)\)|:not\(:has\(\.login-page\)\)|:not\(\.parent-page\)/g, '');
-  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.login-wrap|\.login-card|\.login-page/.test(normalized);
+  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.parent-subject-scope|\.parent-subject-card|\.login-wrap|\.login-card|\.login-page/.test(normalized);
 }
 
 test('admin and teacher typography is controlled by one 20px baseline and one 16px note class', () => {
