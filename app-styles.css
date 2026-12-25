@@ -598,6 +598,12 @@ body.parent-page .parent-subject-card .parent-subject-scope-text { display:inlin
 .parent-subject-result { min-width:104px; max-width:48%; text-align:left; padding-left:17px; border-left:1px solid #e8edf3; color:#263445; }
 .parent-subject-result-label { color:#8491a0; font-size:16px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size:20px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
+
+/* 正式家長頁出缺席摘要字級：沿用既有20px／16px配置，集中由樣式表管理。 */
+body.parent-page .parent-attendance-summary-title { font-size:20px; }
+body.parent-page .parent-attendance-stat-label { font-size:16px; }
+body.parent-page .parent-attendance-stat-value,
+body.parent-page .parent-attendance-stat-value small { font-size:20px; }
 .parent-subject-result-value .parent-score-number { font-size:20px; font-weight:900; white-space:nowrap; }
 .parent-subject-result-value .parent-highest-score-text { display:inline-block; flex:0 0 auto; white-space:nowrap; }
 .parent-subject-result-value .grade-tag { display:inline-block; margin-top:3px; padding:4px 10px; font-size:16px; line-height:1.4; vertical-align:middle; }
