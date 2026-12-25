@@ -1517,3 +1517,21 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 
 
+
+
+/* 管理者家長預覽：抵銷管理者 dashboard 的內距，讓內層家長頁框架與正式家長頁使用相同可視寬度。 */
+.admin-parent-preview-surface > .dashboard {
+  box-sizing:border-box;
+  width:calc(100% + 56px);
+  max-width:1000px;
+  margin:30px 0 30px -28px;
+  padding:22px 24px;
+}
+@media(max-width:600px) {
+  .admin-parent-preview-surface > .dashboard {
+    width:calc(100% + 2 * var(--admin-content-padding-mobile));
+    max-width:none;
+    margin:15px 0 15px calc(-1 * var(--admin-content-padding-mobile));
+    padding:14px 12px;
+  }
+}
