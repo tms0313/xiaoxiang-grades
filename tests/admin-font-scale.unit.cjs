@@ -83,6 +83,15 @@ test('production page scripts do not embed font-size declarations; typography co
     assert.doesNotMatch(source, /font-size\\s*:/i, name + ' must use shared typography classes');
   }
 });
+test('production styles contain no !important declarations', () => {
+  for (const [name, source] of [
+    ['app-styles.css', appStyles],
+    ['style.css', sharedStyles],
+    ...activeScripts
+  ]) {
+    assert.doesNotMatch(source, /!\\s*important/i, name + ' must not use important overrides');
+  }
+});
 test('no production CSS or dynamically injected page styles use font-size !important', () => {
   for (const [name, source] of [
     ['app-styles.css', appStyles],
