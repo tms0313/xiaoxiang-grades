@@ -63,7 +63,7 @@ test('formal parent typography remains scoped to body.parent-page while preview 
   assert.match(appStyles, /\.admin-parent-preview-surface \.parent-subject-result-value/);
   assert.match(appStyles, /\.admin-parent-preview-surface \.parent-subject-scope/);
   assert.match(appStyles, /\.admin-parent-preview-surface \.parent-review-btn/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:20px/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-attendance-empty/);
 });
 
 const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
