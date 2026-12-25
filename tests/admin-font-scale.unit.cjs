@@ -62,6 +62,17 @@ test('no production CSS or JavaScript forces font size with !important', () => {
   }
 });
 
+test('production CSS and JavaScript do not use !important declarations or CSSOM priority overrides', () => {
+  const forcedPriority = /!\\s*important|\\.setProperty\\s*\\([^)]*,\\s*["']important["']\\s*\\)/i;
+  for (const [name, source] of [
+    ['app-styles.css', appStyles],
+    ['style.css', sharedStyles],
+    ...activeScripts
+  ]) {
+    assert.doesNotMatch(source, forcedPriority, name + ' must not force declarations with important priority');
+  }
+});
+
 test('production page scripts do not embed font-size declarations', () => {
   for (const [name, source] of activeScripts) {
     assert.doesNotMatch(source, /font-size\s*:/i, name + ' must inherit typography from shared CSS');
