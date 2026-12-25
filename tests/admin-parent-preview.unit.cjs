@@ -187,3 +187,12 @@ test('admin preview attendance styles contain no legacy 16px or 20px declaration
   assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
   assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
 });
+
+
+test('all non-formal-parent pages enforce only 14px and 18px typography', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /body:not\(\.parent-page\),\s*body:not\(\.parent-page\) \*,\s*body:not\(\.parent-page\) \*::before,\s*body:not\(\.parent-page\) \*::after\s*\{\s*font-size:\s*18px !important;/);
+  assert.match(styles, /body:not\(\.parent-page\) :is\([\s\S]*?small[\s\S]*?\.muted[\s\S]*?\.btn-small[\s\S]*?\)\s*\{\s*font-size:\s*14px !important;/);
+  assert.match(styles, /body:not\(\.parent-page\) :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
+  assert.match(styles, /正式家長頁以 body\.parent-page 為唯一排除範圍/);
+});
