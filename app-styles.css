@@ -575,7 +575,7 @@ body.teacher-page .topbar { background:#23466b; }
 .parent-subject-info { min-width:0; }
 .parent-subject-name {  font-weight:900; color:#23466b; margin-bottom:8px; line-height:1.4; }
 body.parent-page .parent-subject-scope { display:block; font-size:16px; line-height:1.65; overflow-wrap:anywhere; word-break:break-word; }
-body.parent-page .parent-subject-card .parent-subject-scope-text { display:inline-block; min-width:0; max-width:100%; padding:5px 11px; border:1px solid #c8ebd3; border-radius:8px; background:#eaf8ef; color:#267447; font-size: 14px; font-weight:700; line-height:1.55; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+body.parent-page .parent-subject-card .parent-subject-scope-text { display:inline-block; min-width:0; max-width:100%; padding:5px 11px; border:1px solid #c8ebd3; border-radius:8px; background:#eaf8ef; color:#267447; font-size:16px; font-weight:700; line-height:1.55; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .parent-subject-result { min-width:104px; max-width:48%; text-align:left; padding-left:17px; border-left:1px solid #e8edf3; color:#263445; }
 body.parent-page .parent-subject-result-label { color:#8491a0; font-size:16px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px;  font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
