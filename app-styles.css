@@ -1554,3 +1554,49 @@ body.teacher-page #appRoot .teacher-dashboard * {
 body.teacher-page #appRoot .teacher-dashboard .teacher-score-student small {
   font-size:16px;
 }
+
+
+/* 2026-12-25：手機版登入後所有下拉選單統一51px，修正原生控制項文字下緣裁切。 */
+@media (max-width:600px) {
+  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
+    box-sizing:border-box !important;
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
+    padding:0 12px !important;
+    line-height:normal !important;
+    vertical-align:middle !important;
+  }
+  #appRoot .guardian-filter-toolbar > #guardianClass,
+  #appRoot .overview-filter-toolbar > #overviewClass,
+  #appRoot .overview-filter-toolbar > #overviewSubject,
+  #appRoot .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
+  #appRoot .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
+    padding:0 12px !important;
+    line-height:normal !important;
+  }
+}
+
+/* 教師頁請假／缺考狀態標籤不受通用 tag/status 規則影響，固定20px。 */
+body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-tag,
+body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-leave,
+body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-absent {
+  font-size:20px !important;
+}
+
+/* 新增考試日期月曆直接沿用出缺席管理日曆的字級與格線尺寸。 */
+#appRoot #examDateCalendar .attendance-calendar-heading strong { font-size:20px !important; }
+#appRoot #examDateCalendar .attendance-calendar-heading button {
+  font-size:20px !important; width:36px !important; height:34px !important; min-height:34px !important;
+}
+#appRoot #examDateCalendar .attendance-calendar-weekdays,
+#appRoot #examDateCalendar .attendance-calendar-weekdays span { font-size:16px !important; }
+#appRoot #examDateCalendar .attendance-calendar-day {
+  font-size:16px !important; height:44px !important; min-height:44px !important;
+}
+#appRoot #examDateCalendar .attendance-calendar-empty { height:44px !important; }
+#appRoot #examDateRangeDisplay,
+#appRoot .exam-date-range-field > label { font-size:20px !important; }
