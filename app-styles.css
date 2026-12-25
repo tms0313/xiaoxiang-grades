@@ -1353,9 +1353,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box !important;
-    height:49px !important;
-    min-height:49px !important;
-    max-height:49px !important;
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
     padding: 0 10px !important;
     font-size:20px;
     line-height: 1.35 !important;
@@ -1367,12 +1367,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     display: inline-flex !important;
     align-items: center !important;
   }
-  /* 手機版全站下拉選單高度統一49px：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版全站下拉選單高度統一51px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height:49px;
-    min-height:49px;
-    max-height:49px;
+    height:51px;
+    min-height:51px;
+    max-height:51px;
   }
 }
 
@@ -1385,9 +1385,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box !important;
-    height:49px !important;
-    min-height:49px !important;
-    max-height:49px !important;
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
     padding:0 10px !important;
     font-size: 20px;
     line-height:1.35 !important;
@@ -1472,30 +1472,6 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
   }
 }
 
-
-/* 2026-12-25：手機版登入後所有下拉選單統一51px，修正原生控制項文字下緣裁切。 */
-@media (max-width:600px) {
-  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
-    box-sizing:border-box !important;
-    height:51px !important;
-    min-height:51px !important;
-    max-height:51px !important;
-    padding:0 12px !important;
-    line-height:normal !important;
-    vertical-align:middle !important;
-  }
-  #appRoot .guardian-filter-toolbar > #guardianClass,
-  #appRoot .overview-filter-toolbar > #overviewClass,
-  #appRoot .overview-filter-toolbar > #overviewSubject,
-  #appRoot .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
-  #appRoot .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
-    height:51px !important;
-    min-height:51px !important;
-    max-height:51px !important;
-    padding:0 12px !important;
-    line-height:normal !important;
-  }
-}
 
 /* 教師頁請假／缺考狀態標籤不受通用 tag/status 規則影響，固定20px。 */
 body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-tag,
@@ -1600,18 +1576,4 @@ body.teacher-page #appRoot .teacher-dashboard * {
 }
 body.teacher-page #appRoot .teacher-dashboard .teacher-score-student small {
   font-size:16px;
-}
-
-/* 2026-12-25：手機版登入後管理／教師頁下拉選單最終統一51px。
-   此規則置於所有舊版49px篩選器規則之後，避免舊選擇器覆蓋新高度。 */
-@media (max-width:600px) {
-  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
-    box-sizing:border-box !important;
-    height:51px !important;
-    min-height:51px !important;
-    max-height:51px !important;
-    padding-top:0 !important;
-    padding-bottom:0 !important;
-    line-height:normal !important;
-  }
 }
