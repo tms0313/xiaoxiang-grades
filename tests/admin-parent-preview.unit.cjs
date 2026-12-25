@@ -187,9 +187,9 @@ test('parent attendance styles are centralized in shared stylesheet and preserve
   assert.match(styles, /\.parent-attendance-summary-title\s*\{/);
   assert.match(styles, /\.parent-attendance-stat-label\s*\{/);
   assert.match(styles, /\.parent-attendance-stat-value\s*\{/);
-  assert.match(styles, /\.parent-page \.parent-attendance-summary-title \{ font-size:20px; \}/);
+  assert.match(styles, /\.parent-page \.parent-attendance-summary-title,[\s\S]*?\.parent-page \.parent-attendance-stat-value \{ font-size:20px; \}/);
   assert.match(styles, /\.parent-page \.parent-attendance-stat-label \{ font-size:16px; \}/);
-  assert.match(styles, /\.parent-page \.parent-attendance-stat-value \{ font-size:20px; \}/);
+  assert.match(styles, /\.parent-page \.parent-attendance-summary-title,[\s\S]*?font-size:20px;/);
 });
 test('all class-highest values keep score and grade badge on one unbroken line', () => {
   const parentSource = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
