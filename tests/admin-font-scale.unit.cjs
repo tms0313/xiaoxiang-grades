@@ -25,7 +25,7 @@ test('all non-exempt stylesheet font declarations use 16px or 20px without impor
   for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles]]) {
     const invalid = fontRules(source).filter(rule =>
       !isExempt(rule.selector) &&
-      !['16px', '20px', 'inherit'].includes(rule.value)
+      !['16px', '20px'].includes(rule.value)
     );
     assert.deepEqual(invalid, [], name + ' must use only 16px/20px outside login and formal parent pages');
     const important = fontRules(source).filter(rule => /!important/.test(rule.value));
