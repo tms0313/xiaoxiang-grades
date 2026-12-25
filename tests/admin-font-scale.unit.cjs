@@ -198,8 +198,8 @@ test('interactive controls and their placeholders use 20px on admin and teacher 
 test('selectable calendar days and dynamic month headings use 20px', () => {
   assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*font-size:20px/);
-  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:20px; \}/);
-  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
+  assert.match(sharedStyles, /#examDateCalendar \.attendance-calendar-heading strong \{ color:#23466b; font-size:20px; \}/);
+  assert.match(sharedStyles, /#examDateCalendar \.attendance-calendar-day\s*\{[^}]*font-size:20px/);
   assert.match(sharedStyles, /#appRoot \.bulk-score-entry-table tbody td input\[data-bulk-scope\][\s\S]*?font-size:20px/);
 });
 
