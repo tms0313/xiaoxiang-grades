@@ -1487,14 +1487,14 @@ body.teacher-page #appRoot .teacher-dashboard .teacher-score-value .grade-absent
 }
 
 /* 新增考試日期月曆直接沿用出缺席管理日曆的字級與格線尺寸。 */
-#appRoot #examDateCalendar .attendance-calendar-heading strong { font-size:20px; }
+#appRoot #examDateCalendar .attendance-calendar-heading strong { font-size:16px; }
 #appRoot #examDateCalendar .attendance-calendar-heading button {
   font-size:20px; width:36px !important; height:34px !important; min-height:34px !important;
 }
 #appRoot #examDateCalendar .attendance-calendar-weekdays,
 #appRoot #examDateCalendar .attendance-calendar-weekdays span { font-size:16px; }
 #appRoot #examDateCalendar .attendance-calendar-day {
-  font-size:16px; height:44px !important; min-height:44px !important;
+  font-size:20px; height:44px !important; min-height:44px !important;
 }
 #appRoot #examDateCalendar .attendance-calendar-empty { height:44px !important; }
 #appRoot #examDateRangeDisplay,
@@ -1513,6 +1513,9 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   small,
   .muted,
   .review-summary-value,
+  .parent-attendance-summary-title,
+  .parent-attendance-stat-label,
+  .parent-attendance-stat-value,
   .footer,
   .hint,
   [class*="hint"],
