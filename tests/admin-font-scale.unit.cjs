@@ -79,13 +79,15 @@ test('only fixed grey feature notes use the shared 16px class', () => {
     'app-teachers.js',
     'app-admin-audit.js',
     'app-overview.js',
+    'app-alumni-mock.js',
+    'app-guardians.js',
     'attendance.js'
   ];
   for (const file of noteFiles) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(source, /admin-feature-note/, file + ' must use the shared fixed-note class');
   }
-  assert.match(attendanceSource, /class='muted admin-feature-note'>已找到本堂既有紀錄/);
+  assert.match(attendanceSource, /class='attendance-calendar-legend admin-feature-note'/);
   assert.match(fs.readFileSync(path.join(root, 'app-overview.js'), 'utf8'), /overviewFilterHint' class='muted admin-feature-note/);
 });
 
