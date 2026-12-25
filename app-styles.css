@@ -1195,7 +1195,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 /* 管理端全頁面資料表：使用單一共用規則統一表頭高度與垂直對齊，不干涉各表欄寬。 */
 #adminContent table thead th {
   box-sizing:border-box !important;
-  height:49px !important;
+  height:48px !important;
   padding-top:8px !important;
   padding-bottom:8px !important;
   line-height:1.4 !important;
