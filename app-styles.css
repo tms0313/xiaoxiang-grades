@@ -580,6 +580,14 @@ body.parent-page .parent-subject-card .parent-subject-scope-text { display:inlin
 body.parent-page .parent-subject-result-label { color:#8491a0; font-size:16px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px;  font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
 
+/* 正式家長頁原本20px的標題、學生姓名與導覽操作，明確限定在正式家長頁。 */
+body.parent-page .topbar h1,
+body.parent-page .parent-action-btn,
+body.parent-page .section-title,
+body.parent-page .parent-brand h1,
+body.parent-page .parent-subject-name,
+body.parent-page .parent-bottom-nav .parent-action-btn { font-size:20px; }
+
 /* 家長正式查詢頁維持既有字級；管理者家長預覽沿用管理者頁20px規範。 */
 body.parent-page .parent-attendance-empty,
 body.parent-page .parent-attendance-error,
