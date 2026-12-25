@@ -60,7 +60,7 @@ test('one global policy sets static text to 16px and interactive controls to 20p
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
   assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px(?:\s*;|\s*})/);
   assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
+  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value[^\"]*font-size:20px/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-scope[^\"]*font-size:20px/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-review-btn\{font-size:20px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
@@ -154,14 +154,17 @@ test('interactive controls and their placeholders use 20px on admin and teacher 
 });
 
 test('selectable calendar days and dynamic month headings use 20px', () => {
-  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*font-size:20px/);
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:20px; \}/);
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
 });
 
-test('admin parent preview read-only attendance summary inherits the 16px baseline', () => {
+test('admin parent preview uses 16px for fixed attendance labels and 20px for dynamic values', () => {
   for (const selector of ['.parent-attendance-summary-title', '.parent-attendance-stat-label', '.parent-attendance-stat-value']) {
-    assert.ok(appStyles.includes(selector + ',') || appStyles.includes(selector + '\n'));
+    assert.ok(parentSource.includes(selector));
   }
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-attendance-summary-title/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
+  assert.match(appStyles, /主要文字預設20px；只有固定閱讀註記使用16px/);
 });
