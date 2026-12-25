@@ -349,7 +349,7 @@ test('desktop and mobile rendered audits exempt login and formal parent results 
     assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
   }
 });
-, () => {
+test('official parent page and admin preview share the same student dashboard frame', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
   assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
