@@ -71,7 +71,7 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
   assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
-  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:20px/);
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
@@ -146,10 +146,10 @@ test('interactive controls and their placeholders use 20px on admin and teacher 
   assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
 });
 
-test('selectable calendar days use 20px while fixed calendar headings use 16px', () => {
+test('selectable calendar days and dynamic month headings use 20px', () => {
   assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:16px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*font-size:20px/);
-  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:16px; \}/);
+  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:20px; \}/);
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
 });
 
