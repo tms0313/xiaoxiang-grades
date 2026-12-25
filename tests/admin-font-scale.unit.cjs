@@ -134,9 +134,9 @@ test('admin parent preview inherits the 20px admin baseline without changing the
 });
 
 test('parent preview and official parent page share the same exam-scope badge styles', () => {
-  assert.match(appStyles, /\.parent-page \.parent-subject-scope\s*\{/);
-  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{/);
-  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
+  assert.match(appStyles, /\.parent-subject-scope\s*\{/);
+  assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{/);
+  assert.doesNotMatch(appStyles, /(?:body|\.parent-page) \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
   assert.match(fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8'), /if \(previewMode\) content\.classList\.add\("parent-page"\)/);
 });
 
