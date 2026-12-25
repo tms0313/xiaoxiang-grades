@@ -580,6 +580,7 @@ body.teacher-page .topbar { background:#23466b !important; }
 .teacher-score-value .low-score { color:#d32626 !important; font-weight:600 !important; }
 .teacher-score-value .grade-tag { padding:4px 10px; font-size:20px; }
 .teacher-score-value .grade-missing { padding:4px 10px; font-size:20px; }
+.review-summary-value { font-size:16px; }
 /* 教師查詢頁只有學生編號使用16px，其餘所有可見文字沿用全站20px基準。 */
 body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
 /* 教師成績文字固定使用可讀色彩，避免繼承白色造成成績／未登錄狀態消失 */
