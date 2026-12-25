@@ -740,8 +740,7 @@ body.teacher-page .topbar { background:#23466b !important; }
 .low-score { color:#d32626; font-weight:600; }
 .parent-score-list .low-score { color:#d32626 !important; font-weight:800 !important; }
 .grade-tag { display:inline-block; padding:4px 9px; border-radius:6px; background:#e8eff8; color:#315d86; font-weight:800; white-space:nowrap; }
-.grade-absent { color:#d32626 !important; background:#fde8e8 !important; font-weight:600 !important; }
-.grade-leave { color:#d32626 !important; background:#fff0cf !important; font-weight:600 !important; }
+.grade-absent,.grade-leave { color:#d32626 !important; background:#fde8e8 !important; font-weight:600 !important; }
 .grade-select-absent { color:#d32626 !important; font-weight:600 !important; }
 .grade-select-leave { color:#d32626 !important; font-weight:600 !important; }
 #grade3MathGrade, #gradeLevel, #scoreEditGrade, .bulk-score-entry-table select[data-bulk-grade] { border-radius:9px !important; }
@@ -1463,4 +1462,44 @@ body.teacher-page #appRoot .footer
 #appRoot #adminContent #adminParentPreviewSurface .parent-attendance-error,
 #appRoot #adminContent #adminParentPreviewSurface .grade-tag {
   font-size:14px !important;
+}
+
+
+/* 管理者家長預覽選擇器：標籤與選單成組排列，避免手機窄螢幕換行錯位。 */
+.admin-parent-preview-toolbar {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:12px 16px;
+}
+.admin-parent-preview-field {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
+  min-width:0;
+  width:100%;
+}
+.admin-parent-preview-field > label {
+  display:block;
+  margin:0;
+  line-height:1.4;
+}
+.admin-parent-preview-field > select {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:46px;
+  min-height:46px;
+  margin:0;
+  padding:8px 12px;
+  line-height:1.4;
+}
+@media(max-width:600px) {
+  .admin-parent-preview-toolbar {
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
 }
