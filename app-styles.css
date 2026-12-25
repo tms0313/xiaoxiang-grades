@@ -1345,7 +1345,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     margin:0 !important;
   }
 
-  /* iPhone Safari：家長綁定清單班級篩選選單 18px 文字下緣裁切修正。 */
+  /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box !important;
     height: 48px !important;
@@ -1366,7 +1366,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 
 /* iPhone Safari：週成績總覽四個篩選選單文字下緣曾被 40px 原生控制項裁切。
-   僅提高這四個選單的可用高度，保留兩欄排列及 18px 管理端字級。 */
+   僅提高這四個選單的可用高度，保留兩欄排列及 20px 管理端字級。 */
 @media (max-width:600px) {
   .overview-filter-toolbar > #overviewClass,
   .overview-filter-toolbar > #overviewSubject,
@@ -1377,7 +1377,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     min-height:48px !important;
     max-height:48px !important;
     padding:0 10px !important;
-    font-size:16px;
+    font-size: 20px;
     line-height:1.35 !important;
     vertical-align:middle !important;
   }
@@ -1388,7 +1388,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 系統錯誤畫面沿用下方全站 14px／18px 規範；登入頁與正式家長頁仍明確排除。 */
+/* 系統錯誤畫面沿用下方全站 16px／20px 規範；登入頁與正式家長頁仍明確排除。 */
 
 
 /* 登入頁密碼提醒維持獨立樣式，不依賴系統內頁字級限制 class。 */
