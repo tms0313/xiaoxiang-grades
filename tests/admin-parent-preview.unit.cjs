@@ -194,7 +194,7 @@ test('authenticated system pages enforce only 14px and 18px while login and form
   assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3},\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*,\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::before,\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::after\s*\{\s*font-size:\s*18px !important;/);
   assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\([\s\S]*?small[\s\S]*?\.muted[\s\S]*?\.btn-small[\s\S]*?\)\s*\{\s*font-size:\s*14px !important;/);
   assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
-  assert.match(styles, /登入頁與正式家長成績查詢頁完全排除/);
+  assert.match(styles, /登入頁（.login-wrap）與正式家長成績查詢頁完全排除/);
 });
 
 
