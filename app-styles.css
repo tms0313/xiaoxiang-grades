@@ -1195,7 +1195,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 /* 管理端全頁面資料表：使用單一共用規則統一表頭高度與垂直對齊，不干涉各表欄寬。 */
 #adminContent table thead th {
   box-sizing:border-box !important;
-  height:48px !important;
+  height:49px !important;
   padding-top:8px !important;
   padding-bottom:8px !important;
   line-height:1.4 !important;
@@ -1351,9 +1351,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box !important;
-    height: 48px !important;
-    min-height: 48px !important;
-    max-height: 48px !important;
+    height:49px !important;
+    min-height:49px !important;
+    max-height:49px !important;
     padding: 0 10px !important;
     font-size:20px;
     line-height: 1.35 !important;
@@ -1365,12 +1365,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     display: inline-flex !important;
     align-items: center !important;
   }
-  /* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版全站下拉選單高度統一49px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height: 48.5px;
-    min-height: 48.5px;
-    max-height: 48.5px;
+    height:49px;
+    min-height:49px;
+    max-height:49px;
   }
 }
 
@@ -1383,9 +1383,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box !important;
-    height:48px !important;
-    min-height:48px !important;
-    max-height:48px !important;
+    height:49px !important;
+    min-height:49px !important;
+    max-height:49px !important;
     padding:0 10px !important;
     font-size: 20px;
     line-height:1.35 !important;
