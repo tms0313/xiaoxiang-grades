@@ -37,7 +37,7 @@ button { cursor:pointer; }
 .btn-small { padding:5px 9px; font-size:20px; margin:0; white-space:nowrap; }
 .login-card .btn { width:100%; padding:13px; }
 .btn:disabled { opacity:.6; cursor:not-allowed; }
-.forgot-password { margin-top:18px; padding:13px; border-radius:8px; background:#f1f5f9; color:#526477; font-size:16px; line-height:1.8; text-align:center; }
+.login-wrap .forgot-password { margin-top:18px; padding:13px; border-radius:8px; background:#f1f5f9; color:#526477; font-size:16px; line-height:1.8; text-align:center; }
 .system-message { display:none; padding:12px 15px; border-radius:8px; margin-bottom:16px; background:#fff3cd; color:#765b13; }
 .system-message.error { background:#fde8e8; color:#a32626; }
 .system-message.success { background:#e3f5e9; color:#20683d; }
