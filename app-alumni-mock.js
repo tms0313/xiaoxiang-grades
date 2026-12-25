@@ -23,7 +23,7 @@ async function renderAlumniMockScores() {
   const content = $("adminContent");
   content.innerHTML =
     "<h2 class='section-title'>模考成績</h2>" +
-    "<p class='muted'>此區資料獨立保存，不會影響目前在籍學生、家長查詢或教師查詢。</p>" +
+    "<p class='muted admin-feature-note'>此區資料獨立保存，不會影響目前在籍學生、家長查詢或教師查詢。</p>" +
     "<div class='alumni-score-form'>" +
       "<h3 id='alumniFormTitle' style='margin:0 0 7px;color:#23466b'>新增模考成績</h3>" +
       "<form id='alumniScoreForm'>" +
