@@ -278,6 +278,8 @@ button { cursor:pointer; }
   }
 }
 :root {
+  --font-size-primary:20px;
+  --font-size-note:16px;
   /* 管理端共用版面尺度：外層容器、面板與區塊間距集中管理。 */
   --admin-content-max-width:1440px;
   --admin-content-gutter:24px;
