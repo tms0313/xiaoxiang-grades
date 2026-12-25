@@ -84,7 +84,7 @@ test('only explicitly marked grey feature notes use the 16px class', () => {
 });
 test('production page scripts do not embed font-size declarations; typography comes from shared CSS', () => {
   for (const [name, source] of activeScripts) {
-    assert.doesNotMatch(source, /font-size\\s*:/i, name + ' must use shared typography classes');
+    assert.doesNotMatch(source, /font-size\s*:/i, name + ' must use shared typography classes');
   }
 });
 test('production styles contain no !important declarations', () => {
@@ -93,7 +93,7 @@ test('production styles contain no !important declarations', () => {
     ['style.css', sharedStyles],
     ...activeScripts
   ]) {
-    assert.doesNotMatch(source, /!\\s*important/i, name + ' must not use important overrides');
+    assert.doesNotMatch(source, /!\s*important/i, name + ' must not use important overrides');
   }
 });
 test('no production CSS or dynamically injected page styles use font-size !important', () => {
@@ -102,12 +102,12 @@ test('no production CSS or dynamically injected page styles use font-size !impor
     ['style.css', sharedStyles],
     ...activeScripts
   ]) {
-    assert.doesNotMatch(source, /font-size\\s*:[^;}"']*!\\s*important/i, name + ' must not force font size');
+    assert.doesNotMatch(source, /font-size\s*:[^;}"']*!\s*important/i, name + ' must not force font size');
   }
 });
 
 test('attendance components inherit typography from the shared 20px/16px policy', () => {
-  assert.doesNotMatch(attendanceSource, /font-size\\s*:/i);
+  assert.doesNotMatch(attendanceSource, /font-size\s*:/i);
   assert.match(appStyles, /body:has\\(#appRoot\\)[\\s\\S]*?font-size:20px;/);
   assert.match(appStyles, /#appRoot \\.admin-feature-note \\{\\s*font-size:16px;/);
 });
@@ -182,7 +182,7 @@ test('dynamic status labels and actions use 20px', () => {
 
 test('attendance controls and dynamic student data are 20px', () => {
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?font-size:20px;/);
-  assert.doesNotMatch(attendanceSource, /font-size\\s*:/i);
+  assert.doesNotMatch(attendanceSource, /font-size\s*:/i);
 });
 
 test('dynamic review counts use 20px while fixed audit notes remain at the 16px baseline', () => {
@@ -241,6 +241,6 @@ test('fixed grey instructions across admin and teacher modules use the shared no
 
 test('all active page styles avoid !important declarations', () => {
   for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles], ...activeScripts]) {
-    assert.doesNotMatch(source, /!\\s*important/i, name + ' must use the normal CSS cascade without !important');
+    assert.doesNotMatch(source, /!\s*important/i, name + ' must use the normal CSS cascade without !important');
   }
 });
