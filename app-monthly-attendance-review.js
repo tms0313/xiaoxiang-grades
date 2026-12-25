@@ -153,6 +153,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "parent-review-btn parent-monthly-review-btn";
+      if (existingResult.data) button.classList.add("is-reviewed");
       button.textContent = existingResult.data
         ? "已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計"
         : "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
@@ -199,6 +200,7 @@
           if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           button.textContent = "已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
           button.disabled = true;
+          button.classList.add("is-reviewed");
           const time = document.createElement("small");
           time.textContent = "檢閱時間：" + formatReviewedAt(new Date().toISOString());
           time.className = "monthly-review-time";

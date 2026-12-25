@@ -25,7 +25,7 @@ function fontRules(source) {
 function isLoginOrFormalParentRule(selector) {
   const normalized = selector
     .replace(/:not\(:has\(\.login-wrap\)\)|:not\(:has\(\.login-page\)\)|:not\(\.parent-page\)/g, '');
-  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.login-wrap|\.login-card|\.login-page/.test(normalized);
+  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.parent-subject-scope|\.parent-subject-card|\.login-wrap|\.login-card|\.login-page/.test(normalized);
 }
 
 test('admin and teacher typography is controlled by one 20px baseline and one 16px note class', () => {
@@ -37,7 +37,7 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   assert.match(policy, /登入頁與正式家長查詢頁排除/);
 
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
-    if (isLoginOrFormalParentRule(rule.selector)) return false;
+    if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
     return rule.value !== '20px';
   });
@@ -46,8 +46,8 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
 
 test('login and formal parent typography remain explicitly exempt from the admin baseline', () => {
   assert.match(appStyles, /\.login-card h1\s*\{[^}]*font-size:\s*24px/);
-  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
-  assert.doesNotMatch(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
+  assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
+  assert.doesNotMatch(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value,body\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*font-size:\s*18px/);
   assert.match(sharedStyles, /body\.parent-page small\s*\{[^}]*font-size:\s*14px/);
 });
@@ -133,10 +133,21 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
+test('completed monthly parent review button is gray and disabled', () => {
+  assert.match(appStyles, /body\.parent-page \.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;[^}]*color:#64748b;/);
+  assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /if \(existingResult\.data\) button\.classList\.add\("is-reviewed"\)/);
+  assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /button\.classList\.add\("is-reviewed"\)/);
+});
+test('admin parent preview dashboard aligns within its surface without negative margins or overflow width', () => {
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:100%;[^}]*margin:30px auto;/);
+  assert.doesNotMatch(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+/);
+  assert.doesNotMatch(appStyles, /margin:30px 0 30px -28px/);
+});
+
 test('parent preview and official parent page share the same exam-scope badge styles', () => {
-  assert.match(appStyles, /\.parent-page \.parent-subject-scope\s*\{/);
-  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{/);
-  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
+  assert.match(appStyles, /\.parent-subject-scope\s*\{/);
+  assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{/);
+  assert.doesNotMatch(appStyles, /(?:body|\.parent-page) \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
   assert.match(fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8'), /if \(previewMode\) content\.classList\.add\("parent-page"\)/);
 });
 
