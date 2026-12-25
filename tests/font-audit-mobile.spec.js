@@ -371,6 +371,33 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.scoreStatusCenterDistance).toBe(140);
       expect(alignment.scoreInputHeight).toBe(40);
       expect(alignment.statusSelectHeight).toBe(40);
+
+      // 新增考試日期區間與月曆必須比照出缺席管理的共用日曆字級。
+      await page.locator('#examDateRangeDisplay').click();
+      await expect(page.locator('#examDateCalendar')).toBeVisible();
+      const examCalendarTypography = await page.evaluate(() => {
+        const style = selector => {
+          const element = document.querySelector(selector);
+          if (!element) return null;
+          const computed = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return { fontSize: computed.fontSize, height: Number(rect.height.toFixed(2)) };
+        };
+        return {
+          label: style('.exam-date-range-field > label'),
+          rangeDisplay: style('#examDateRangeDisplay'),
+          monthTitle: style('#examDateCalendar .attendance-calendar-heading strong'),
+          weekday: style('#examDateCalendar .attendance-calendar-weekdays span'),
+          day: style('#examDateCalendar .attendance-calendar-day')
+        };
+      });
+      console.log('EXAM DATE CALENDAR TYPOGRAPHY', JSON.stringify(examCalendarTypography));
+      expect(examCalendarTypography.label.fontSize).toBe('20px');
+      expect(examCalendarTypography.rangeDisplay.fontSize).toBe('20px');
+      expect(examCalendarTypography.monthTitle.fontSize).toBe('20px');
+      expect(examCalendarTypography.weekday.fontSize).toBe('16px');
+      expect(examCalendarTypography.day.fontSize).toBe('16px');
+      expect(examCalendarTypography.day.height).toBe(44);
     }
 
     if (tab === 'alumni') {
@@ -396,6 +423,20 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   // Dedicated teacher account: audit teacher view independently.
   await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
+  await expect(page.locator('.teacher-dashboard')).toBeVisible();
+  const teacherLeaveAbsentTypography = await page.locator(
+    '.teacher-dashboard .teacher-score-value .grade-tag'
+  ).evaluateAll(elements => elements
+    .filter(element => ['請假', '缺考'].includes((element.textContent || '').trim()))
+    .map(element => ({
+      text: (element.textContent || '').trim(),
+      fontSize: getComputedStyle(element).fontSize
+    })));
+  console.log('TEACHER LEAVE / ABSENT TYPOGRAPHY', JSON.stringify(teacherLeaveAbsentTypography));
+  expect(teacherLeaveAbsentTypography.length,
+    'Teacher mobile audit must render leave/absent labels to verify their actual font size').toBeGreaterThan(0);
+  expect(teacherLeaveAbsentTypography.every(item => item.fontSize === '20px'),
+    'Teacher leave and absent labels must render at 20px').toBeTruthy();
   await collect('teacher', 'teacher-home');
 
   const grouped = {};
@@ -428,7 +469,6 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
-    mobileSelectHeight: 51,
     mobileSelectHeight: 51,
     mobileSelectCount: mobileSelectControls.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
