@@ -1440,16 +1440,16 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::before,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::after {
-  font-size:20px;
+  font-size:var(--font-size-primary);
 }
 
 /* 唯一的16px文字類別：灰色、固定、不承載操作或動態資料的功能說明。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note {
-  font-size:16px;
+  font-size:var(--font-size-note);
 }
 
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
-  font-size:16px;
+  font-size:var(--font-size-note);
 }
 
 /* 所有可操作元件及其文字明確維持20px。 */
@@ -1462,10 +1462,10 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   button, a, summary, [role="button"], [role="combobox"],
   label[for], label:has(input), label:has(select), label:has(textarea)
 ) * {
-  font-size:20px;
+  font-size:var(--font-size-primary);
 }
 
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select option,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(input, textarea)::placeholder {
-  font-size:20px;
+  font-size:var(--font-size-primary);
 }
