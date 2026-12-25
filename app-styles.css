@@ -1200,6 +1200,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
+.overview-filter-toolbar > .overview-status-filters {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:nowrap;
+}
+
 /* 手機版週成績總覽篩選列：使用 Grid 明確分配欄位，避免 Flex 換行受原生 select 寬度影響。 */
 @media (max-width: 600px) {
   .overview-filter-toolbar {
