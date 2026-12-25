@@ -133,6 +133,17 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
+test('completed monthly parent review button is gray and disabled', () => {
+  assert.match(appStyles, /body\.parent-page \.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;[^}]*color:#64748b;/);
+  assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /if \(existingResult\.data\) button\.classList\.add\("is-reviewed"\)/);
+  assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /button\.classList\.add\("is-reviewed"\)/);
+});
+test('admin parent preview dashboard aligns within its surface without negative margins or overflow width', () => {
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:100%;[^}]*margin:30px auto;/);
+  assert.doesNotMatch(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+/);
+  assert.doesNotMatch(appStyles, /margin:30px 0 30px -28px/);
+});
+
 test('parent preview and official parent page share the same exam-scope badge styles', () => {
   assert.match(appStyles, /\.parent-subject-scope\s*\{/);
   assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{/);
