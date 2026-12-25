@@ -1385,6 +1385,7 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
   max-width:100%;
   height:46px;
   min-height:46px;
+  max-height:46px;
   margin:0;
   padding:8px 12px;
   line-height:1.4;
