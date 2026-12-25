@@ -51,7 +51,7 @@ test('one global policy sets static text to 16px and interactive controls to 20p
   assert.match(policy, /固定閱讀文字16px；可操作元件20px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
-  assert.doesNotMatch(policy, /font-size\\s*:[^;]*!important|font-policy-exempt/);
+  assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
 });
 
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
@@ -116,12 +116,26 @@ test('active JavaScript files never force font sizes with !important', () => {
   assert.deepEqual(violations, [], 'JavaScript-generated styles must not force font sizes with !important');
 });
 
+test('dynamic status labels and actions use 20px', () => {
+  for (const selector of [
+    /\.btn-small\s*\{[^}]*font-size:20px;/,
+    /\.grade-missing\s*\{[^}]*font-size:20px;/,
+    /\.guardian-status-unbound\s*\{[^}]*font-size:20px;/,
+    /\.overview-status-button\s*\{[^}]*font-size:20px;/,
+    /\.student-status-active,\.student-status-inactive\s*\{[^}]*font-size:20px;/,
+    /\.teacher-term-score-item strong\s*\{[^}]*font-size:20px;/
+  ]) assert.match(appStyles, selector);
+  assert.match(sharedStyles, /#appRoot \.score-edit-dialog \.field select\s*\{\s*font-size:20px;/);
+  assert.match(sharedStyles, /#appRoot \.term-bulk-table tbody td\.term-student-name small\s*\{\s*font-size:20px;/);
+});
+
 test('attendance controls and dynamic student data are 20px', () => {
   assert.match(attendanceSource, /attendance-record-table select,.attendance-record-table input\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:20px\}/);
 });
 
-test('read-only review summary values inherit the 16px static-text baseline', () => {
+test('dynamic review counts use 20px while fixed audit notes remain at the 16px baseline', () => {
+  assert.match(appStyles, /\.review-summary-value\s*\{\s*font-size:20px;\s*\}/);
   assert.match(appStyles, /固定閱讀文字16px；可操作元件20px/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
