@@ -196,3 +196,14 @@ test('all non-formal-parent pages enforce only 14px and 18px typography', () => 
   assert.match(styles, /body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
   assert.match(styles, /正式家長頁以 body\.parent-page 為唯一排除範圍/);
 });
+
+
+test('desktop and mobile rendered audits cover login, teacher and admin parent preview while excluding formal parent results', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /row\.role !== 'parent' && !ADMIN_ALLOWED_FONT_SIZES\.has\(row\.fontSize\)/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
+});
