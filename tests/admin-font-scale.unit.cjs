@@ -81,6 +81,7 @@ test('teacher score page uses 20px for all visible text except student ID at 16p
   assert.match(appStyles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\):not\(:has\(\.teacher-page\)\) :is\(/);
   assert.match(appStyles, /\.teacher-scope-heading\s*\{[^}]*font-size:20px/);
   assert.match(appStyles, /\.teacher-score-value \.grade-tag\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-value \.grade-tag\s*\{\s*font-size:20px;\s*\}/, 'teacher leave/absent status tags must remain 20px');
   assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-student small\s*\{\s*font-size:16px;\s*\}/);
   assert.match(appStyles, /\.parent-bottom-nav \.parent-action-btn\s*\{[^}]*font-size:20px/);
   assert.match(appStyles, /\.teacher-toolbar/);
