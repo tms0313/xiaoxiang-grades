@@ -188,10 +188,11 @@ test('admin preview attendance styles contain no legacy 14px or 18px declaration
   const styleBlock = parentSource.slice(styleStart, styleEnd);
   const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
   assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
-  assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
-  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
-  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
-  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value small\{font-size:20px !important\}/);
+  assert.doesNotMatch(styleBlock, /font-size\s*:[^;]*!important/i, 'dynamic parent styles must not force font sizes');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /body\.parent-page \.parent-attendance-summary-title \{ font-size:20px; \}/);
+  assert.match(styles, /body\.parent-page \.parent-attendance-stat-label \{ font-size:16px; \}/);
+  assert.match(styles, /body\.parent-page \.parent-attendance-stat-value,[\s\S]*?font-size:20px;/);
   assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
   assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
 });
