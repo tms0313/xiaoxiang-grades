@@ -6,8 +6,8 @@ test.afterEach(async ({ page }) => {
 });
 const fs = require('fs');
 
-const ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
-const ADMIN_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
+const ALLOWED_FONT_SIZES = new Set(['16px', '20px']);
+const ADMIN_ALLOWED_FONT_SIZES = new Set(['16px', '20px']);
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.FONT_AUDIT_ADMIN_PASSWORD;
@@ -141,7 +141,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
         tableFound: true,
         rowCount: rows.length,
         checkedElements,
-        violations: checkedElements.filter(element => element.fontSize !== '18px')
+        violations: checkedElements.filter(element => element.fontSize !== '20px')
       };
     }, { tableSelector: target.table, columns: target.columns });
 
@@ -155,9 +155,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     }, null, 2));
 
     expect(audit.tableFound, target.label + ' table must render').toBeTruthy();
-    expect(audit.rowCount, target.label + ' must render data rows for a real 18px check').toBeGreaterThan(0);
+    expect(audit.rowCount, target.label + ' must render data rows for a real 20px check').toBeGreaterThan(0);
     expect(audit.checkedElements.length, target.label + ' must contain visible data text').toBeGreaterThan(0);
-    expect(audit.violations, target.label + ' every visible data value must render at exactly 18px on mobile').toEqual([]);
+    expect(audit.violations, target.label + ' every visible data value must render at exactly 20px on mobile').toEqual([]);
   }
 
   async function collect(role, pageLabel) {
@@ -201,14 +201,14 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
         }));
       } else {
         expect(
-          headerAudit.filter(item => item.fontSize !== '18px' || item.fontWeight !== '700' ||
+          headerAudit.filter(item => item.fontSize !== '20px' || item.fontWeight !== '700' ||
             Math.abs(item.height - 48) > 0.5),
-          pageLabel + ' all visible admin table headers must be 18px / 700 weight / 48px high'
+          pageLabel + ' all visible admin table headers must be 20px / 700 weight / 48px high'
         ).toEqual([]);
         expect(
           headerAudit.map(item => item.fontSize + '/' + item.fontWeight + '/' + item.height),
           pageLabel + ' table header typography and height must be consistent'
-        ).toEqual(headerAudit.map(() => '18px/700/48'));
+        ).toEqual(headerAudit.map(() => '20px/700/48'));
       }
     }
 
@@ -482,9 +482,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
   expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible authenticated non-parent input/select/textarea text, placeholders and select options must use only 14px or 18px; login and formal parent controls are exempt').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible authenticated non-parent input/select/textarea text, placeholders and select options must use only 16px or 20px; login and formal parent controls are exempt').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
-  expect(fontSizeViolations, 'Every authenticated system page, including admin preview and teacher score pages, is restricted to 14px or 18px; login and formal parent results are exempt').toEqual([]);
+  expect(fontSizeViolations, 'Every authenticated system page, including admin preview and teacher score pages, is restricted to 16px or 20px; login and formal parent results are exempt').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);

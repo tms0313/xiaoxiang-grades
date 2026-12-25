@@ -481,7 +481,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         };
         const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
           (statusStyles[reviewStatusLabel] || "background:#eef1f5;color:#526174") +
-          ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+          ";font-size:20px;line-height:30px;font-weight:800;white-space:nowrap'>" +
           escapeHtml(reviewStatusLabel) + "</span>";
         const reviewedAt = autoCompleted && !storedRecord
           ? "系統自動完成"

@@ -810,14 +810,14 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
           "<option value='open'>查看已排除提醒</option>" +
         "</select>" +
       "</div>" +
-      "<span class='muted' style='font-size: 14px;white-space:nowrap'>每 60 秒自動更新</span>" +
+      "<span class='muted' style='font-size:16px;white-space:nowrap'>每 60 秒自動更新</span>" +
     "</div>" +
     "<p id='overviewFilterHint' class='muted' style='margin:0 0 10px'>選擇考試週期及科目後，系統會依已登錄的科目範圍比對同班修課學生。</p>" +
     "<div class='toolbar' id='overviewMissingBatchBar' style='margin:0 0 12px;gap:8px'>" +
       "<button class='btn btn-secondary btn-small' type='button' id='selectAllMissingButton'>選取目前顯示的未登錄項目</button>" +
       "<button class='btn btn-secondary btn-small' type='button' id='clearMissingSelectionButton'>取消所有勾選</button>" +
       "<button class='btn btn-danger btn-small' type='button' id='batchExcludeMissingButton' disabled>排除已選取提醒（0）</button>" +
-      "<span class='muted' style='font-size: 14px'>排除後只會從未登錄清單隱藏；不會刪除成績，且可隨時恢復提醒。</span>" +
+      "<span class='muted' style='font-size:16px'>排除後只會從未登錄清單隱藏；不會刪除成績，且可隨時恢復提醒。</span>" +
     "</div>" +
     "<div id='excludedRemindersPanel' class='panel' style='display:none;margin-top:18px'>" +
       "<h3>已排除的未登錄提醒</h3>" +
@@ -831,7 +831,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     "</table></div>" +
     "<div id='overviewPagination' class='toolbar' style='justify-content:center;align-items:center;gap:12px;margin-top:12px'>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewPrevPage'>上一頁</button>" +
-      "<span id='overviewPageInfo' class='muted' style='font-size: 14px'>第 1 頁</span>" +
+      "<span id='overviewPageInfo' class='muted' style='font-size:16px'>第 1 頁</span>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewNextPage'>下一頁</button>" +
     "</div>";
 
