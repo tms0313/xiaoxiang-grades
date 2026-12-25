@@ -649,13 +649,15 @@ async function renderParentDashboard(options) {
             "</span>";
         }
         const highestText = !isMakeupScore && classHighest && classHighest.highest_score != null
-          ? "<span class='parent-highest-score-text'>" +
-              escapeHtml(classHighest.highest_score) +
-              (classHighest.value_unit === "題" ? " 題" : " 分") +
-            "</span>" +
-            (grade3 && classHighest.highest_grade_level
-              ? " " + gradeTag(classHighest.highest_grade_level)
-              : "")
+          ? "<span class='parent-highest-score-line'>" +
+              "<span class='parent-highest-score-text'>" +
+                escapeHtml(classHighest.highest_score) +
+                (classHighest.value_unit === "題" ? " 題" : " 分") +
+              "</span>" +
+              (grade3 && classHighest.highest_grade_level
+                ? gradeTag(classHighest.highest_grade_level)
+                : "") +
+            "</span>"
           : "—";
         return (
           "<div class='parent-subject-card'>" +
