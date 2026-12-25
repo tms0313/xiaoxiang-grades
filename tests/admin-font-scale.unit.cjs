@@ -114,7 +114,7 @@ test('active JavaScript files never force font sizes with !important', () => {
   const violations = [];
   for (const file of scripts) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
-    if (/font-size\\s*:\\s*[^;"'}]*!\\s*important/i.test(source)) {
+    if (/font-size\s*:\s*[^;"'}]*!\s*important/i.test(source)) {
       violations.push(file);
     }
   }
