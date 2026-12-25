@@ -258,3 +258,9 @@ test('all active page styles avoid !important declarations', () => {
     assert.doesNotMatch(source, /!\s*important/i, name + ' must use the normal CSS cascade without !important');
   }
 });
+
+test('production CSS writes explicit pixel font sizes rather than font-size variables', () => {
+  for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles]]) {
+    assert.doesNotMatch(source, /font-size\s*:\s*var\(/i, name + ' must use explicit px font-size values');
+  }
+});
