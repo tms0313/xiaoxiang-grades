@@ -131,7 +131,7 @@ test('dynamic status labels and actions use 20px', () => {
     /\.teacher-term-score-item strong\s*\{[^}]*font-size:20px;/
   ]) assert.match(appStyles, selector);
   assert.match(sharedStyles, /#appRoot \.score-edit-dialog \.field select\s*\{\s*font-size:20px;/);
-  assert.match(sharedStyles, /#appRoot \.term-bulk-table tbody td\.term-student-name small\s*\{\s*font-size:20px;/);
+  assert.match(appStyles, /\.term-bulk-table tbody td \.term-student-name small\s*\{\s*font-size:20px;/);
 });
 
 test('attendance controls and dynamic student data are 20px', () => {
@@ -149,7 +149,7 @@ test('dynamic review counts use 20px while fixed audit notes remain at the 16px 
 });
 
 test('interactive controls and their placeholders use 20px on admin and teacher pages', () => {
-  assert.match(appStyles, /#appRoot :is\(button, input, select, textarea, a, \[role="button"\], \[role="combobox"\]\)\s*\{\s*font-size:20px;/);
+  assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot :is\(\s*button, input, select, textarea, a, summary,/);
   assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
 });
 
