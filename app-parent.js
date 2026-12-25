@@ -225,21 +225,25 @@ async function renderParentDashboard(options) {
     attendanceStyle.id = "parentAttendanceSummaryStyles";
     attendanceStyle.textContent =
       ".parent-attendance-summary{margin:0 0 18px;padding:0}" +
-      ".parent-attendance-summary-title{margin:0 0 10px;color:#315d86;font-size:20px !important;font-weight:850;line-height:1.45}" +
+      ".parent-attendance-summary-title{margin:0 0 10px;color:#315d86;font-weight:850;line-height:1.45}" +
       ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #f1d8c2;border-radius:14px;background:#fff3e8}" +
       ".parent-monthly-attendance .parent-attendance-summary-title{color:#89532f}" +
       ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#f1d8c2}" +
       ".parent-weekly-attendance .parent-attendance-summary-title{margin-top:0}"+
       ".parent-attendance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
       ".parent-attendance-stat{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:12px 14px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb}" +
-      " .parent-attendance-stat-label{color:#647487;font-size: 16px !important;font-weight:700;line-height:1.45}" +
-      ".parent-attendance-stat-value{color:#31506c;font-size: 20px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}" +
-      " .parent-attendance-stat-value small{font-size: 20px !important;font-weight:800 !important}" +
+      " .parent-attendance-stat-label{color:#647487;font-weight:700;line-height:1.45}" +
+      ".parent-attendance-stat-value{color:#31506c;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}" +
       ".parent-attendance-stat-value.attendance-alert{color:#bd3030;font-weight:600}" +
       ".parent-attendance-stat-value.attendance-alert small{color:inherit !important;font-weight:600 !important;opacity:1 !important}" +
-      ".parent-attendance-empty,.parent-attendance-error{margin:0 0 16px;padding:11px 13px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb;color:#647487;font-size: 14px;line-height:1.6}" +
+      ".parent-attendance-empty,.parent-attendance-error{margin:0 0 16px;padding:11px 13px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb;color:#647487;font-size:14px;line-height:1.6}" +
       ".parent-attendance-error{border-color:#f0d0d0;background:#fff5f5;color:#a32626}" +
-      "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}.parent-attendance-stat-label{font-size: 16px}.parent-attendance-stat-value{font-size: 20px}.parent-attendance-stat-value small{font-size: 16px}}";
+      "/* 正式家長頁保留既有字級；管理者預覽由 adminParentPreviewSurface 限定為 14px／18px。 */" +
+      "body.parent-page .parent-attendance-summary-title{font-size:20px !important}" +
+      "body.parent-page .parent-attendance-stat-label{font-size:16px !important}" +
+      "body.parent-page .parent-attendance-stat-value{font-size:20px !important}" +
+      "body.parent-page .parent-attendance-stat-value small{font-size:20px !important}" +
+      "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}}" ;
     document.head.appendChild(attendanceStyle);
   }
 
