@@ -68,6 +68,18 @@ test('formal parent typography remains scoped to body.parent-page while preview 
 
 const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
 const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
+const activeScripts = fs.readdirSync(path.join(__dirname, '..')).filter(file => file.endsWith('.js') && !file.startsWith('tests/')).map(file => [file, fs.readFileSync(path.join(__dirname, '..', file), 'utf8')]);
+
+
+test('no production CSS or dynamically injected page styles use font-size !important', () => {
+  for (const [name, source] of [
+    ['app-styles.css', appStyles],
+    ['style.css', sharedStyles],
+    ...activeScripts
+  ]) {
+    assert.doesNotMatch(source, /font-size\\s*:[^;}"']*!\\s*important/i, name + ' must not force font size');
+  }
+});
 
 test('exam date range and calendar match attendance date range and calendar dimensions', () => {
   assert.match(attendanceSource, /attendance-weekly-date-range-control input\{[^}]*height:40px[^}]*font-size:20px/);
