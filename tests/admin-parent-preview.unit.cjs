@@ -119,3 +119,71 @@ test('admin parent preview uses only 14px and 18px without changing the formal p
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(styles, /body\.parent-page[^{}]*adminParentPreviewSurface/);
 });
+
+
+test('leave and absent grade tags use the same alert colors', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.grade-absent,\.grade-leave\s*\{\s*color:#d32626 !important; background:#fde8e8 !important;/);
+  assert.doesNotMatch(styles, /\.grade-leave\s*\{[^}]*background:#fff0cf/i);
+});
+
+test('admin parent preview class and student selectors stay grouped and readable on mobile', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(adminSource, /<div class='admin-parent-preview-field'>[\s\S]*?<label for='adminParentPreviewClass'>[\s\S]*?<select id='adminParentPreviewClass'>[\s\S]*?<\/div>[\s\S]*?<div class='admin-parent-preview-field'>[\s\S]*?<label for='adminParentPreviewStudent'>[\s\S]*?<select id='adminParentPreviewStudent'>/);
+  assert.match(styles, /\.admin-parent-preview-toolbar\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.admin-parent-preview-field > select\s*\{[^}]*height:46px;[^}]*min-height:46px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-toolbar\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+});
+
+
+test('admin parent preview uses the current teaching week while formal parents retain the Saturday 18:00 release gate', () => {
+  const start = parentSource.indexOf('function getParentAttendanceWeekPeriod(');
+  const end = parentSource.indexOf('\n\n// 依學生直接彙總月出缺席資料', start);
+  assert.ok(start >= 0 && end > start, 'attendance week period helper must exist');
+  const sandbox = {};
+  vm.runInNewContext(parentSource.slice(start, end) + '\nglobalThis.getPeriod = getParentAttendanceWeekPeriod;', sandbox);
+
+  const friday = { year: '2026', month: '12', day: '25', hour: '10' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(friday, true))),
+    { start: '2026-12-21', end: '2026-12-26' },
+    'admin preview on Friday shows the current Monday-to-Saturday teaching week'
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(friday, false))),
+    { start: '2026-12-14', end: '2026-12-19' },
+    'formal parent page still shows the latest released week before Saturday 18:00'
+  );
+
+  const saturdayBeforeRelease = { year: '2026', month: '12', day: '26', hour: '17' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayBeforeRelease, true))),
+    { start: '2026-12-21', end: '2026-12-26' }
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayBeforeRelease, false))),
+    { start: '2026-12-14', end: '2026-12-19' }
+  );
+  const saturdayAfterRelease = { year: '2026', month: '12', day: '26', hour: '18' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sandbox.getPeriod(saturdayAfterRelease, false))),
+    { start: '2026-12-21', end: '2026-12-26' }
+  );
+  assert.match(parentSource, /getParentAttendanceWeekPeriod\(taiwanToday, previewMode\)/);
+});
+
+
+test('admin preview attendance styles contain no legacy 16px or 20px declarations while formal parent typography stays scoped', () => {
+  const styleStart = parentSource.indexOf('if (!document.getElementById("parentAttendanceSummaryStyles"))');
+  const styleEnd = parentSource.indexOf('\n  }', styleStart);
+  assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
+  const styleBlock = parentSource.slice(styleStart, styleEnd);
+  const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
+  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:16|20)px/i, 'shared and preview attendance declarations must not contain legacy 16px/20px sizes');
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
+  assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value small\{font-size:20px !important\}/);
+  assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
+  assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
+});

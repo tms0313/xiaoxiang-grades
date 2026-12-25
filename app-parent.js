@@ -73,11 +73,25 @@ function canParentReviewExam(examReleased) {
   return !!examReleased;
 }
 
-function getParentAttendanceWeekPeriod(taiwanDateTime) {
+function getParentAttendanceWeekPeriod(taiwanDateTime, previewMode) {
   const todayISO = taiwanDateTime.year + "-" + taiwanDateTime.month + "-" + taiwanDateTime.day;
   const currentDate = new Date(todayISO + "T00:00:00Z");
   const weekday = currentDate.getUTCDay();
-  // 家長端持續顯示最近一次週六 18:00 已發布的出缺席週，統計範圍為週一至週六。
+
+  // 管理者預覽比照本週成績，直接顯示目前教學週（週一至週六），不等待家長端週六 18:00 發布。
+  if (previewMode) {
+    const daysSinceMonday = (weekday + 6) % 7;
+    const weekStartDate = new Date(currentDate);
+    weekStartDate.setUTCDate(weekStartDate.getUTCDate() - daysSinceMonday);
+    const weekEndDate = new Date(weekStartDate);
+    weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 5);
+    return {
+      start: weekStartDate.toISOString().slice(0, 10),
+      end: weekEndDate.toISOString().slice(0, 10)
+    };
+  }
+
+  // 正式家長端持續顯示最近一次週六 18:00 已發布的出缺席週，統計範圍為週一至週六。
   const latestReleasedSaturday = new Date(currentDate);
   const daysSinceSaturday = (weekday + 1) % 7;
   latestReleasedSaturday.setUTCDate(latestReleasedSaturday.getUTCDate() - daysSinceSaturday);
@@ -211,21 +225,25 @@ async function renderParentDashboard(options) {
     attendanceStyle.id = "parentAttendanceSummaryStyles";
     attendanceStyle.textContent =
       ".parent-attendance-summary{margin:0 0 18px;padding:0}" +
-      ".parent-attendance-summary-title{margin:0 0 10px;color:#315d86;font-size:20px !important;font-weight:850;line-height:1.45}" +
+      ".parent-attendance-summary-title{margin:0 0 10px;color:#315d86;font-weight:850;line-height:1.45}" +
       ".parent-monthly-attendance{margin:0 0 16px;padding:14px;border:1px solid #f1d8c2;border-radius:14px;background:#fff3e8}" +
       ".parent-monthly-attendance .parent-attendance-summary-title{color:#89532f}" +
       ".parent-monthly-attendance .parent-attendance-stat{background:#fff;border-color:#f1d8c2}" +
       ".parent-weekly-attendance .parent-attendance-summary-title{margin-top:0}"+
       ".parent-attendance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
       ".parent-attendance-stat{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:12px 14px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb}" +
-      " .parent-attendance-stat-label{color:#647487;font-size: 16px !important;font-weight:700;line-height:1.45}" +
-      ".parent-attendance-stat-value{color:#31506c;font-size: 20px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}" +
-      " .parent-attendance-stat-value small{font-size: 20px !important;font-weight:800 !important}" +
+      " .parent-attendance-stat-label{color:#647487;font-weight:700;line-height:1.45}" +
+      ".parent-attendance-stat-value{color:#31506c;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}" +
       ".parent-attendance-stat-value.attendance-alert{color:#bd3030;font-weight:600}" +
       ".parent-attendance-stat-value.attendance-alert small{color:inherit !important;font-weight:600 !important;opacity:1 !important}" +
-      ".parent-attendance-empty,.parent-attendance-error{margin:0 0 16px;padding:11px 13px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb;color:#647487;font-size: 14px;line-height:1.6}" +
+      ".parent-attendance-empty,.parent-attendance-error{margin:0 0 16px;padding:11px 13px;border:1px solid #dce5ed;border-radius:10px;background:#f5f8fb;color:#647487;font-size:14px;line-height:1.6}" +
       ".parent-attendance-error{border-color:#f0d0d0;background:#fff5f5;color:#a32626}" +
-      "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}.parent-attendance-stat-label{font-size: 16px}.parent-attendance-stat-value{font-size: 20px}.parent-attendance-stat-value small{font-size: 16px}}";
+      "/* 正式家長頁保留既有字級；管理者預覽由 adminParentPreviewSurface 限定為 14px／18px。 */" +
+      "body.parent-page .parent-attendance-summary-title{font-size:20px !important}" +
+      "body.parent-page .parent-attendance-stat-label{font-size:16px !important}" +
+      "body.parent-page .parent-attendance-stat-value{font-size:20px !important}" +
+      "body.parent-page .parent-attendance-stat-value small{font-size:20px !important}" +
+      "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}}" ;
     document.head.appendChild(attendanceStyle);
   }
 
@@ -373,7 +391,7 @@ async function renderParentDashboard(options) {
 
   // 家長端僅顯示本週彙總，不呈現每日或逐堂明細。
   const taiwanToday = getTaiwanDateTime();
-  const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday);
+  const attendanceWeekPeriod = getParentAttendanceWeekPeriod(taiwanToday, previewMode);
   const weekStartISO = attendanceWeekPeriod.start;
   const weekEndISO = attendanceWeekPeriod.end;
   const monthlyAttendancePeriod = getParentAttendanceMonthlyPeriod(taiwanToday);
