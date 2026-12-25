@@ -50,3 +50,19 @@ test('formal parent typography remains scoped to body.parent-page while preview 
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
 });
+
+const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
+
+test('exam date range and calendar match attendance date range and calendar dimensions', () => {
+  assert.match(attendanceSource, /attendance-weekly-date-range-control input\{[^}]*height:40px[^}]*font-size:20px/);
+  assert.match(appStyles, /#examFormRow #examDateRangeDisplay\s*\{[^}]*height:40px[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-weekly-date-range-control>button\{[^}]*width:36px;height:36px/);
+  assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
+  assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
+  assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:16px/);
+  assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
+});
