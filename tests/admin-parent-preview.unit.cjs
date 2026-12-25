@@ -108,3 +108,14 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
   ], true);
   assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), true, 'admin preview shows scores before the parent release time');
 });
+
+
+test('admin parent preview uses only 14px and 18px without changing the formal parent page', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
+  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface,\s*#appRoot #adminContent #adminParentPreviewSurface \*\s*\{\s*font-size:18px !important;/);
+  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface small,[\s\S]*?#appRoot #adminContent #adminParentPreviewSurface \.grade-tag\s*\{\s*font-size:14px !important;/);
+  assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\{[^}]*font-size:(?:16|20|24)px/i);
+  assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
+  assert.doesNotMatch(styles, /body\.parent-page[^{}]*adminParentPreviewSurface/);
+});
