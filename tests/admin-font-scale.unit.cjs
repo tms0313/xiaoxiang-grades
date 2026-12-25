@@ -51,7 +51,7 @@ test('only grey fixed feature notes use 16px; all other admin and teacher text d
   assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
   assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
   assert.match(policy, /\.muted[\s\S]*?font-size:16px;/);
-  for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary']) assert.doesNotMatch(policy, new RegExp(nonNote.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.match(appStyles, /\.attendance-calendar \.attendance-calendar-weekdays,[\s\S]*?\.attendance-record-table tbody td::before,[\s\S]*?font-size:16px;/);')));
+  for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary']) assert.equal(policy.includes(nonNote), false, nonNote + ' is not a grey fixed feature note');
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
@@ -78,6 +78,8 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-calendar-error\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-record-table tbody td::before\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:20px/);
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
 });
@@ -91,7 +93,7 @@ test('admin parent preview frame matches the formal parent dashboard dimensions'
 test('teacher and admin pages use 16px static text and 20px interactive controls', () => {
   const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = appStyles.slice(policyStart, appStyles.indexOf('/* 管理者家長預覽：抵銷管理者 dashboard', policyStart));
-  assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
+  assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
   assert.match(appStyles, /font-size:16px;/);
   assert.match(policy, /font-size:20px;/);
   assert.match(policy, /button, input, select, textarea, a, summary/);
@@ -161,7 +163,7 @@ test('selectable calendar days and dynamic month headings use 20px', () => {
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
 });
 
-test('admin parent preview attendance headings and labels use 20px', () => {
+test('admin parent preview attendance headings and labels use the 20px default', () => {
   for (const selector of ['.parent-attendance-summary-title', '.parent-attendance-stat-label', '.parent-attendance-stat-value']) {
     assert.ok(parentSource.includes(selector));
   }
