@@ -1508,15 +1508,15 @@ body.teacher-page #appRoot .footer
 /* 全站字級硬性規範：
    非正式家長成績查詢頁面一律只允許 18px／14px。
    正式家長頁以 body.parent-page 為唯一排除範圍，保留原有字級。 */
-body:not(.parent-page),
-body:not(.parent-page) *,
-body:not(.parent-page) *::before,
-body:not(.parent-page) *::after {
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt),
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) *,
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) *::before,
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) *::after {
   font-size: 18px !important;
 }
 
 /* 輔助、提示、次要資訊統一為 14px。 */
-body:not(.parent-page) :is(
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) :is(
   small,
   .muted,
   .footer,
@@ -1550,6 +1550,6 @@ body:not(.parent-page) :is(
   font-size: 14px !important;
 }
 
-body:not(.parent-page) :is(input, textarea)::placeholder {
+body:not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) :is(input, textarea)::placeholder {
   font-size: 14px !important;
 }
