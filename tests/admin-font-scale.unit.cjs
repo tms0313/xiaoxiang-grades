@@ -50,3 +50,38 @@ test('formal parent typography remains scoped to body.parent-page while preview 
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
 });
+
+const attendanceSource = fs.readFileSync(path.join(__dirname, '..', 'attendance.js'), 'utf8');
+const scoreEntrySource = fs.readFileSync(path.join(__dirname, '..', 'app-score-entry.js'), 'utf8');
+
+test('exam date range and calendar match attendance date range and calendar dimensions', () => {
+  assert.match(attendanceSource, /attendance-weekly-date-range-control input\{[^}]*height:40px[^}]*font-size:20px/);
+  assert.match(appStyles, /#examFormRow #examDateRangeDisplay\s*\{[^}]*height:40px[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-weekly-date-range-control>button\{[^}]*width:36px;height:36px/);
+  assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
+  assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
+  assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:16px/);
+  assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
+});
+
+
+test('admin parent preview frame matches the formal parent dashboard dimensions', () => {
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 56px\)[^}]*max-width:1000px[^}]*margin:30px 0 30px -28px[^}]*padding:22px 24px/s);
+  assert.match(appStyles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 2 \* var\(--admin-content-padding-mobile\)\)[^}]*max-width:none[^}]*padding:14px 12px/s);
+});
+
+test('teacher score page uses 20px for all visible text except student ID at 16px', () => {
+  const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
+  const baselineRule = appStyles.indexOf('body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),', policyStart);
+  assert.ok(policyStart >= 0 && baselineRule > policyStart, 'global 20px baseline must be active, not inside a comment');
+  assert.match(appStyles.slice(policyStart, baselineRule), /只允許 20px／16px[\s\S]*?\*\//);
+  assert.match(appStyles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\):not\(:has\(\.teacher-page\)\) :is\(/);
+  assert.match(appStyles, /\.teacher-scope-heading\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /\.teacher-score-value \.grade-tag\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-student small\s*\{\s*font-size:16px;\s*\}/);
+  assert.match(appStyles, /\.parent-bottom-nav \.parent-action-btn\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /\.teacher-toolbar/);
+});

@@ -18,10 +18,11 @@ button { cursor:pointer; }
 #examFormRow { display:flex !important; align-items:flex-end !important; flex-wrap:wrap !important; gap:10px !important; }
 #examFormRow .exam-date-range-field { flex:0 1 420px !important; width:420px !important; max-width:100% !important; min-width:260px !important; margin:0 !important; }
 #examFormRow .exam-date-range-control { position:relative !important; width:100% !important; }
-#examFormRow #examDateRangeDisplay { display:block !important; width:100% !important; height:40px !important; min-height:40px !important; box-sizing:border-box !important; padding:0 42px 0 12px !important; }
-#examFormRow .exam-calendar-trigger { position:absolute !important; right:1px !important; top:1px !important; height:38px !important; min-height:38px !important; width:38px !important; padding:0 !important; border-radius:0 7px 7px 0 !important; }
-#examFormRow > button[type=submit], #examFormRow > button#examCancel { flex:0 0 auto !important; height:40px !important; min-height:40px !important; margin:0 0 0 0 !important; white-space:nowrap !important; }
-@media(max-width:600px) { #examFormRow { align-items:flex-end !important; gap:8px !important; } #examFormRow .exam-date-range-field { flex:1 1 100% !important; width:100% !important; min-width:0 !important; } }
+#examFormRow #examDateRangeDisplay { display:block !important; width:100% !important; height:40px !important; min-height:40px !important; box-sizing:border-box !important; padding:0 42px 0 11px !important; border:1px solid #ccd4df !important; border-radius:7px !important; background:#fff !important; color:#263445 !important; cursor:pointer !important; font-size:20px; }
+#examFormRow .exam-calendar-trigger { position:absolute !important; right:2px !important; top:2px !important; width:36px !important; height:36px !important; min-height:36px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:#edf1f5 !important; color:#315d86 !important; font-size:20px; }
+#examFormRow .exam-date-calendar { width:100% !important; max-width:400px !important; margin:6px 0 10px !important; padding:10px !important; border:1px solid #d7e0e9 !important; border-radius:9px !important; background:#fff !important; box-sizing:border-box !important; position:relative !important; z-index:5 !important; }
+#examFormRow > button[type=submit], #examFormRow > button#examCancel { flex:0 0 auto !important; height:40px !important; min-height:40px !important; margin:0 !important; white-space:nowrap !important; }
+@media(max-width:600px) { #examFormRow { align-items:flex-end !important; gap:8px !important; } #examFormRow .exam-date-range-field { flex:1 1 100% !important; width:100% !important; min-width:0 !important; } #examFormRow .exam-date-calendar { max-width:100% !important; } }
 .field input,.field select { width:100%; padding:12px; border:1px solid #ccd4df; border-radius:8px; background:#fff; }
 .student-subject-field > label { display:block; margin-bottom:9px; }
 .student-subject-options { display:flex; align-items:center; flex-wrap:nowrap; gap:26px; }
@@ -568,7 +569,7 @@ body.teacher-page .topbar { background:#23466b !important; }
 .teacher-class-heading { margin:0 0 9px; padding-bottom:7px; border-bottom:2px solid #dce7f1; color:#23466b; font-size:20px; }
 .teacher-subject-section { margin:8px 0 10px; }
 .teacher-scope-group { margin:0 0 7px; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
-.teacher-scope-heading { padding:7px 10px; background:#edf5f0; color:#267447; font-size:16px; font-weight:800; line-height:1.45; }
+.teacher-scope-heading { padding:7px 10px; background:#edf5f0; color:#267447; font-size:20px; font-weight:800; line-height:1.45; }
 .teacher-score-rows { padding:0 9px; }
 .teacher-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:14px; min-height:48px; padding:7px 4px; border-bottom:1px solid #edf0f3; }
 .teacher-score-row:last-child { border-bottom:0; }
@@ -577,8 +578,10 @@ body.teacher-page .topbar { background:#23466b !important; }
 .teacher-score-value { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; justify-self:end; flex-wrap:nowrap; gap:6px; width:150px; min-width:150px; max-width:none; flex-shrink:0; padding-left:14px; border-left:1px solid #e8edf3; text-align:left; white-space:nowrap; font-size:20px; font-weight:600; }
 .teacher-score-value .parent-score-number { font-size:20px; font-weight:600; }
 .teacher-score-value .low-score { color:#d32626 !important; font-weight:600 !important; }
-.teacher-score-value .grade-tag { padding:4px 10px; font-size:16px; }
+.teacher-score-value .grade-tag { padding:4px 10px; font-size:20px; }
 .teacher-score-value .grade-missing { padding:4px 10px; font-size:20px; }
+/* 教師查詢頁只有學生編號使用16px，其餘所有可見文字沿用全站20px基準。 */
+body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
 /* 教師成績文字固定使用可讀色彩，避免繼承白色造成成績／未登錄狀態消失 */
 .teacher-page .teacher-score-value { color:#263445 !important; }
 .teacher-page .teacher-score-value .parent-score-number { color:#263445 !important; }
@@ -1362,6 +1365,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     display: inline-flex !important;
     align-items: center !important;
   }
+  /* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
+  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
+    box-sizing: border-box;
+    height: 48.5px;
+    min-height: 48.5px;
+    max-height: 48.5px;
+  }
 }
 
 
@@ -1461,7 +1471,7 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 }
 
 
-/* 全站唯一字級規範：登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除；其餘所有登入後頁面，包括教師成績查詢及管理者家長預覽，只允許 20px／16px。
+/* 全站唯一字級規範：登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除；其餘所有登入後頁面，包括教師成績查詢及管理者家長預覽，只允許 20px／16px。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) *::before,
@@ -1470,7 +1480,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 
 /* 輔助、提示、次要資訊統一為 16px；其他可見文字及控制項統一為 20px。 */
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) :is(
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(:has(.teacher-page)) :is(
   small,
   .muted,
   .footer,
@@ -1506,4 +1516,24 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) :is(input, textarea)::placeholder {
   font-size:16px;
+}
+
+
+
+
+/* 管理者家長預覽：抵銷管理者 dashboard 的內距，讓內層家長頁框架與正式家長頁使用相同可視寬度。 */
+.admin-parent-preview-surface > .dashboard {
+  box-sizing:border-box;
+  width:calc(100% + 56px);
+  max-width:1000px;
+  margin:30px 0 30px -28px;
+  padding:22px 24px;
+}
+@media(max-width:600px) {
+  .admin-parent-preview-surface > .dashboard {
+    width:calc(100% + 2 * var(--admin-content-padding-mobile));
+    max-width:none;
+    margin:15px 0 15px calc(-1 * var(--admin-content-padding-mobile));
+    padding:14px 12px;
+  }
 }
