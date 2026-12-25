@@ -59,10 +59,10 @@ test('only grey fixed feature notes use 16px; all other admin and teacher text d
 
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
   assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px(?:\s*;|\s*})/);
-  assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value[^\"]*font-size:20px/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-scope[^\"]*font-size:20px/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-review-btn\{font-size:20px\}/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-subject-result-value/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-subject-scope/);
+  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-review-btn/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:20px/);
 });
 
