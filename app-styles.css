@@ -594,7 +594,7 @@ body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
 .parent-subject-info { min-width:0; }
 .parent-subject-name { font-size:20px; font-weight:900; color:#23466b; margin-bottom:8px; line-height:1.4; }
 .parent-subject-scope { display:block; font-size:16px; line-height:1.65; overflow-wrap:anywhere; word-break:break-word; }
-body.parent-page .parent-subject-card .parent-subject-scope-text { display:inline-block !important; min-width:0; max-width:100%; padding:5px 11px !important; border:1px solid #c8ebd3 !important; border-radius:8px !important; background:#eaf8ef !important; color:#267447 !important; font-size: 14px !important; font-weight:700 !important; line-height:1.55; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+body.parent-page .parent-subject-card .parent-subject-scope-text { display:inline-block !important; min-width:0; max-width:100%; padding:5px 11px !important; border:1px solid #c8ebd3 !important; border-radius:8px !important; background:#eaf8ef !important; color:#267447 !important; font-size: 14px; font-weight:700 !important; line-height:1.55; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .parent-subject-result { min-width:104px; max-width:48%; text-align:left; padding-left:17px; border-left:1px solid #e8edf3; color:#263445; }
 .parent-subject-result-label { color:#8491a0; font-size:16px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size:20px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
@@ -914,7 +914,7 @@ body:not(.teacher-page):not(.parent-page) .topbar h1 { font-size:20px; }
 .parent-subject-card { grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:14px 12px; border-radius:11px; }
 .parent-subject-name { font-size:20px; margin-bottom:7px; }
 .parent-subject-scope { font-size:16px; line-height:1.6; }
-body.parent-page .parent-subject-card .parent-subject-scope-text { padding:4px 9px !important; font-size: 14px !important; }
+body.parent-page .parent-subject-card .parent-subject-scope-text { padding:4px 9px !important; font-size: 14px; }
 .parent-subject-result-value { display:flex; align-items:center; justify-content:flex-start; flex-wrap:nowrap; gap:6px; }
 .parent-subject-result-value .grade-tag { margin-top:0; padding:3px 8px; font-size:16px; line-height:1.35; vertical-align:middle; }
 .parent-subject-result { min-width:82px; max-width:45%; padding-left:10px; }
@@ -1403,7 +1403,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 
 /* 登入頁密碼提醒維持獨立樣式，不依賴系統內頁字級限制 class。 */
 #appRoot .login-wrap .forgot-password .login-password-reminder {
-  font-size:14px !important;
+  font-size:14px;
   color:#c62828 !important;
   font-weight:600 !important;
 }
