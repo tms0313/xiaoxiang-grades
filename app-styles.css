@@ -1362,6 +1362,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     display: inline-flex !important;
     align-items: center !important;
   }
+  /* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
+  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
+    box-sizing: border-box;
+    height: 48.5px;
+    min-height: 48.5px;
+    max-height: 48.5px;
+  }
 }
 
 
@@ -1508,12 +1515,4 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   font-size:16px;
 }
 
-/* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
-@media (max-width: 600px) {
-  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
-    box-sizing: border-box;
-    height: 48.5px;
-    min-height: 48.5px;
-    max-height: 48.5px;
-  }
-}
+
