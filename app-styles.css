@@ -1372,10 +1372,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   }
   /* 手機版全站下拉選單高度統一51px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
-    box-sizing: border-box;
-    height:51px;
-    min-height:51px;
-    max-height:51px;
+    box-sizing: border-box !important;
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
+    padding-top:0 !important;
+    padding-bottom:0 !important;
+    line-height:normal !important;
   }
 }
 
