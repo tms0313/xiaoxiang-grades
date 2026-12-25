@@ -481,7 +481,7 @@ async function renderStudentReviewRecords(selectedExamId) {
         };
         const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
           (statusStyles[reviewStatusLabel] || "background:#eef1f5;color:#526174") +
-          ";font-size:20px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+          ";line-height:30px;font-weight:800;white-space:nowrap'>" +
           escapeHtml(reviewStatusLabel) + "</span>";
         const reviewedAt = autoCompleted && !storedRecord
           ? "系統自動完成"
@@ -515,9 +515,9 @@ async function renderStudentReviewRecords(selectedExamId) {
       if (requestId !== latestReviewLoadRequestId) return;
       recordContent.innerHTML =
         "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
-          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>已檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
-          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>未檢閱</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
-          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>完成率</div><div style='font-size: 20px;line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
+          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>已檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
+          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>未檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
+          "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2;font-weight:600'>完成率</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
         "</div>" +
         "<p class='muted'>本班在學學生共 " + visibleCount + " 人，其中整週請假 " + leaveCount + " 人；所有在學學生均須由家長查詢後按下檢閱按鈕，才列入已檢閱。沒有考試或沒有成績的學生亦同。</p>" +
         "<div class='table-wrap'><table class='student-record-table review-record-table' style='min-width:620px'><thead><tr>" +
