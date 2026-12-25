@@ -1505,6 +1505,19 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   font-size:20px;
 }
 
+/* 固定閱讀註記與欄位標籤維持16px；動態資料與可操作內容仍以20px為預設。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(
+  .attendance-calendar .attendance-calendar-weekdays,
+  .attendance-calendar .attendance-calendar-legend,
+  .attendance-calendar .attendance-calendar-error,
+  .login-log-calendar .login-log-calendar-weekdays,
+  .attendance-record-table tbody td::before,
+  .admin-footer,
+  .footer
+) {
+  font-size:16px;
+}
+
 /* 所有可操作元件及其文字統一20px，避免輔助文字選擇器縮小按鈕／輸入／下拉內容。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(
   button, input, select, textarea, a, summary,
