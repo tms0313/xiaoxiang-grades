@@ -268,7 +268,7 @@ function renderAdminParentPreview() {
 
   content.innerHTML =
     "<h2 class='section-title'>家長頁面預覽</h2>" +
-    "<p class='muted'>選擇班級與學生後，即時顯示所選學生最新成績與出缺席資訊，不受家長端週六 18:00 成績開放時間限制。預覽為唯讀，不提供家長檢閱操作。</p>" +
+    "<p class='muted admin-feature-note'>選擇班級與學生後，即時顯示所選學生最新成績與出缺席資訊，不受家長端週六 18:00 成績開放時間限制。預覽為唯讀，不提供家長檢閱操作。</p>" +
     "<div class='toolbar admin-parent-preview-toolbar'>" +
       "<div class='admin-parent-preview-field'>" +
         "<label for='adminParentPreviewClass'><strong>選擇班級</strong></label>" +
@@ -519,7 +519,7 @@ function renderAdminClassHighestPreview() {
 
   content.innerHTML =
     "<h2 class='section-title'>班級最高分預覽</h2>" +
-    "<p class='muted'>管理員測試功能：可提前查看計算結果，不受家長端週六 18:00 開放時間限制。此頁只顯示各班各科各範圍的最高成績，不列出其他學生的個別成績。</p>" +
+    "<p class='muted admin-feature-note'>管理員測試功能：可提前查看計算結果，不受家長端週六 18:00 開放時間限制。此頁只顯示各班各科各範圍的最高成績，不列出其他學生的個別成績。</p>" +
     "<div class='toolbar'>" +
       "<label for='classHighestPreviewExam'><strong>考試週期</strong></label>" +
       "<select id='classHighestPreviewExam'>" + examOptions + "</select>" +
