@@ -831,7 +831,7 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
     "</table></div>" +
     "<div id='overviewPagination' class='toolbar' style='justify-content:center;align-items:center;gap:12px;margin-top:12px'>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewPrevPage'>上一頁</button>" +
-      "<span id='overviewPageInfo' class='muted' style='font-size:16px'>第 1 頁</span>" +
+      "<span id='overviewPageInfo' class='muted' style='font-size:20px'>第 1 頁</span>" +
       "<button class='btn btn-secondary btn-small' type='button' id='overviewNextPage'>下一頁</button>" +
     "</div>";
 
