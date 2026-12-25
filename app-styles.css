@@ -1446,3 +1446,21 @@ body.teacher-page #appRoot .footer
 {
   font-size:14px !important;
 }
+
+
+/* 管理者家長頁面預覽：獨立遵守管理後台 18px 主文字／14px 輔助文字規範。
+   以預覽容器 ID 限定範圍，不改變正式家長查詢頁面的既有字級。 */
+#appRoot #adminContent #adminParentPreviewSurface,
+#appRoot #adminContent #adminParentPreviewSurface * {
+  font-size:18px !important;
+}
+#appRoot #adminContent #adminParentPreviewSurface small,
+#appRoot #adminContent #adminParentPreviewSurface .muted,
+#appRoot #adminContent #adminParentPreviewSurface .parent-subject-scope,
+#appRoot #adminContent #adminParentPreviewSurface .parent-subject-scope-text,
+#appRoot #adminContent #adminParentPreviewSurface .parent-subject-result-label,
+#appRoot #adminContent #adminParentPreviewSurface .parent-attendance-empty,
+#appRoot #adminContent #adminParentPreviewSurface .parent-attendance-error,
+#appRoot #adminContent #adminParentPreviewSurface .grade-tag {
+  font-size:14px !important;
+}
