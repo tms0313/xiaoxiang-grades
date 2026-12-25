@@ -129,7 +129,7 @@ function buildAdminParentClassHighestScores(studentIds, latestThreeExams, previe
   const examById = new Map((latestThreeExams || []).map(exam => [String(exam.id), exam]));
   const allowedExamIds = new Set(
     (latestThreeExams || [])
-      .filter(exam => isExamReleasedAt(exam, new Date()))
+      .filter(exam => previewMode || isExamReleasedAt(exam, new Date()))
       .map(exam => String(exam.id))
   );
   const groups = new Map();
