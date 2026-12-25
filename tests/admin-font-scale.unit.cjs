@@ -234,3 +234,9 @@ test('fixed grey instructions across admin and teacher modules use the shared no
     assert.match(source, /admin-feature-note/, file + ' must use the shared 16px note class');
   }
 });
+
+test('all active page styles avoid !important declarations', () => {
+  for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles], ...activeScripts]) {
+    assert.doesNotMatch(source, /!\\s*important/i, name + ' must use the normal CSS cascade without !important');
+  }
+});
