@@ -89,6 +89,14 @@ test('fixed grey feature guidance uses 16px while dynamic labels and status valu
   assert.doesNotMatch(scoreEntry, /id='weeklyScoreEntryStatus' class='muted admin-feature-note'/);
   assert.doesNotMatch(audit, /class='muted admin-feature-note' style='line-height:1\.2;font-weight:600'>已檢閱/);
 });
+test('16px declarations are limited to fixed grey notes and exempt login/parent pages', () => {
+  const sixteen = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule =>
+    rule.value === '16px' &&
+    !isExempt(rule.selector) &&
+    !rule.selector.includes('.admin-feature-note')
+  );
+  assert.deepEqual(sixteen, []);
+});
 test('only explicitly marked grey feature notes use the 16px class', () => {
   assert.match(appStyles, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
   assert.doesNotMatch(appStyles, /\.muted\s*\{[^}]*font-size\s*:\s*16px/);
