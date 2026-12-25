@@ -575,14 +575,14 @@ body.teacher-page .topbar { background:#23466b !important; }
 .teacher-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:14px; min-height:48px; padding:7px 4px; border-bottom:1px solid #edf0f3; }
 .teacher-score-row:last-child { border-bottom:0; }
 .teacher-score-student { display:flex; align-items:baseline; flex-wrap:nowrap; white-space:nowrap; gap:7px; min-width:0; color:#263445; font-size:20px; font-weight:700; }
-.teacher-score-student small { color:#8a96a5; font-size:16px; font-weight:500; white-space:nowrap; }
+.teacher-score-student small { color:#8a96a5; font-size:20px; font-weight:500; white-space:nowrap; }
 .teacher-score-value { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; justify-self:end; flex-wrap:nowrap; gap:6px; width:150px; min-width:150px; max-width:none; flex-shrink:0; padding-left:14px; border-left:1px solid #e8edf3; text-align:left; white-space:nowrap; font-size:20px; font-weight:600; }
 .teacher-score-value .parent-score-number { font-size:20px; font-weight:600; }
 .teacher-score-value .low-score { color:#d32626 !important; font-weight:600 !important; }
 .teacher-score-value .grade-tag { padding:4px 10px; font-size:20px; }
 .teacher-score-value .grade-missing { padding:4px 10px; font-size:20px; }
 /* 教師查詢頁只有學生編號使用16px，其餘所有可見文字沿用全站20px基準。 */
-body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
+body.teacher-page #appRoot .teacher-score-student small { font-size:20px; }
 /* 教師成績文字固定使用可讀色彩，避免繼承白色造成成績／未登錄狀態消失 */
 .teacher-page .teacher-score-value { color:#263445 !important; }
 .teacher-page .teacher-score-value .parent-score-number { color:#263445 !important; }
