@@ -1386,3 +1386,8 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(input, textarea)::placeholder {
   font-size:20px;
 }
+
+
+/* 新增／補登週成績：分數輸入值與「分數」placeholder 統一20px。 */
+#appRoot .bulk-score-entry-table tbody td input[data-bulk-score] { font-size:20px; }
+#appRoot .bulk-score-entry-table tbody td input[data-bulk-score]::placeholder { font-size:20px; }
