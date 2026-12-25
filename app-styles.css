@@ -586,6 +586,7 @@ body.parent-page .parent-action-btn,
 body.parent-page .section-title,
 body.parent-page .parent-brand h1,
 body.parent-page .parent-subject-name,
+body.parent-page .parent-subject-result-value .grade-absent,
 body.parent-page .parent-bottom-nav .parent-action-btn { font-size:20px; }
 
 /* 家長正式查詢頁維持既有字級；管理者家長預覽沿用管理者頁20px規範。 */
