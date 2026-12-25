@@ -242,7 +242,7 @@ async function renderParentDashboard(options) {
       "body.parent-page .parent-attendance-empty,body.parent-page .parent-attendance-error{font-size:14px}" +
       ".admin-parent-preview-surface .parent-attendance-empty,.admin-parent-preview-surface .parent-attendance-error{font-size:16px}" +
       "body.parent-page .parent-subject-result-value{font-size:14px}" +
-      ".admin-parent-preview-surface .parent-subject-result-value{font-size:20px}" +
+      ".admin-parent-preview-surface .parent-subject-result-value,.admin-parent-preview-surface .parent-subject-scope,.admin-parent-preview-surface .parent-subject-result-value .grade-tag,.admin-parent-preview-surface .parent-review-btn{font-size:20px}" +
       "@media(max-width:380px){.parent-attendance-summary-grid{gap:7px}.parent-attendance-stat{padding:10px}}" ;
     document.head.appendChild(attendanceStyle);
   }
