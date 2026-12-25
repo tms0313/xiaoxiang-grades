@@ -116,6 +116,7 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
   assert.match(appStyles, /body\.parent-page \.topbar h1,[\s\S]*?body\.parent-page \.parent-subject-name[\s\S]*?font-size:20px;/);
+  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
 test('mobile logged-in dropdowns retain a uniform 51px height', () => {
