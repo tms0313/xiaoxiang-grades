@@ -78,6 +78,11 @@ test('only explicitly marked grey feature notes use the 16px class', () => {
     if (/admin-feature-note/.test(source)) assert.ok(source.includes('admin-feature-note'), name + ' must use the shared note class');
   }
 });
+test('production page scripts do not embed font-size declarations; typography comes from shared CSS', () => {
+  for (const [name, source] of activeScripts) {
+    assert.doesNotMatch(source, /font-size\\s*:/i, name + ' must use shared typography classes');
+  }
+});
 test('no production CSS or dynamically injected page styles use font-size !important', () => {
   for (const [name, source] of [
     ['app-styles.css', appStyles],
