@@ -600,6 +600,17 @@ body.parent-page .parent-subject-card .parent-subject-scope-text { display:inlin
 .parent-subject-result-label { color:#8491a0; font-size:16px; font-weight:800; margin-bottom:5px; }
 .parent-subject-result-value { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size:20px; font-weight:900; line-height:1.4; color:#173f68; overflow-wrap:anywhere; }
 
+/* 家長正式查詢頁維持既有字級；管理者家長預覽沿用管理者頁20px規範。 */
+body.parent-page .parent-attendance-empty,
+body.parent-page .parent-attendance-error,
+body.parent-page .parent-subject-result-value { font-size:14px; }
+.admin-parent-preview-surface .parent-attendance-empty,
+.admin-parent-preview-surface .parent-attendance-error,
+.admin-parent-preview-surface .parent-subject-result-value,
+.admin-parent-preview-surface .parent-subject-scope,
+.admin-parent-preview-surface .parent-subject-result-value .grade-tag,
+.admin-parent-preview-surface .parent-review-btn { font-size:20px; }
+
 /* 正式家長頁出缺席摘要字級：沿用既有20px／16px配置，集中由樣式表管理。 */
 body.parent-page .parent-attendance-summary-title { font-size:20px; }
 body.parent-page .parent-attendance-stat-label { font-size:16px; }
