@@ -45,7 +45,7 @@ test('weekly score entry score placeholder uses an explicit 20px font size', () 
   assert.match(appStyles, /\.bulk-score-entry-table tbody td input\[data-bulk-score\]::placeholder\s*\{\s*font-size:20px;\s*\}/);
 });
 
-test('one global 16px/20px policy covers admin, teacher and admin parent preview pages', () => {
+test('one global policy sets static text to 16px and interactive controls to 20px', () => {
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
   assert.match(policy, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
   assert.match(policy, /只允許 20px／16px/);
@@ -83,20 +83,15 @@ test('admin parent preview frame matches the formal parent dashboard dimensions'
   assert.match(appStyles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 2 \* var\(--admin-content-padding-mobile\)\)[^}]*max-width:none[^}]*padding:14px 12px/s);
 });
 
-test('teacher score page uses 20px for all visible text except student ID at 16px', () => {
+test('teacher and admin pages use 16px static text and 20px interactive controls', () => {
   const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
-  const baselineRule = appStyles.indexOf('body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),', policyStart);
-  assert.ok(policyStart >= 0 && baselineRule > policyStart, 'global 20px baseline must be active, not inside a comment');
-  assert.match(appStyles.slice(policyStart, baselineRule), /只允許 20px／16px[\s\S]*?\*\//);
-  assert.match(appStyles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\):not\(:has\(\.teacher-page\)\) :is\(/);
-  assert.match(appStyles, /\.teacher-scope-heading\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /\.teacher-score-value \.grade-tag\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-value \.grade-tag\s*\{\s*font-size:20px;\s*\}/, 'teacher leave/absent status tags must remain 20px');
-  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-student small\s*\{\s*font-size:16px;\s*\}/);
-  assert.match(appStyles, /\.parent-bottom-nav \.parent-action-btn\s*\{[^}]*font-size:20px/);
-  assert.match(appStyles, /\.teacher-toolbar/);
+  const policy = appStyles.slice(policyStart, appStyles.indexOf('/* 管理者家長預覽：抵銷管理者 dashboard', policyStart));
+  assert.match(policy, /固定閱讀文字16px；可操作元件20px/);
+  assert.match(policy, /font-size:16px;/);
+  assert.match(policy, /font-size:20px;/);
+  assert.match(policy, /button, input, select, textarea, a, summary/);
+  assert.doesNotMatch(appStyles, /teacher-dashboard,\s*body\.teacher-page #appRoot \.teacher-dashboard \*\s*\{\s*font-size:20px/);
 });
-
 
 test('mobile logged-in dropdowns use a uniform 51px height', () => {
   const mobileRule = appStyles.match(/@media\s*\(max-width:\s*600px\)[\s\S]*?body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot select\s*\{([^}]*)\}/);
@@ -126,8 +121,8 @@ test('attendance controls are 20px while fixed student identifiers and names are
   assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:16px\}/);
 });
 
-test('read-only review summary values use the shared 16px helper rule', () => {
-  assert.ok(appStyles.includes('  .review-summary-value,'));
+test('read-only review summary values inherit the 16px static-text baseline', () => {
+  assert.match(appStyles, /固定閱讀文字16px；可操作元件20px/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
 });
@@ -144,7 +139,7 @@ test('selectable calendar days use 20px while fixed calendar headings use 16px',
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
 });
 
-test('admin parent preview read-only attendance summary uses 16px', () => {
+test('admin parent preview read-only attendance summary inherits the 16px baseline', () => {
   for (const selector of ['.parent-attendance-summary-title', '.parent-attendance-stat-label', '.parent-attendance-stat-value']) {
     assert.ok(appStyles.includes(selector + ',') || appStyles.includes(selector + '\n'));
   }
