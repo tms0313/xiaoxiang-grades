@@ -28,11 +28,21 @@ test('all non-exempt stylesheet font declarations use 16px or 20px without impor
       !['16px', '20px', 'inherit'].includes(rule.value)
     );
     assert.deepEqual(invalid, [], name + ' must use only 16px/20px outside login and formal parent pages');
-    const important = fontRules(source).filter(rule =>
-      !isExempt(rule.selector) && /!important/.test(rule.value)
-    );
+    const important = fontRules(source).filter(rule => /!important/.test(rule.value));
     assert.deepEqual(important, [], name + ' must not use !important to force typography');
   }
+});
+
+test('all pages use direct font-size declarations without !important', () => {
+  for (const [name, source] of [['app-styles.css', appStyles], ['style.css', sharedStyles]]) {
+    const forced = fontRules(source).filter(rule => /!important/.test(rule.value));
+    assert.deepEqual(forced, [], name + ' must not force any font size with !important');
+  }
+});
+
+test('weekly score entry score placeholder uses an explicit 20px font size', () => {
+  assert.match(appStyles, /\.bulk-score-entry-table tbody td input\[data-bulk-score\]\s*\{\s*font-size:20px;\s*\}/);
+  assert.match(appStyles, /\.bulk-score-entry-table tbody td input\[data-bulk-score\]::placeholder\s*\{\s*font-size:20px;\s*\}/);
 });
 
 test('one global 16px/20px policy covers admin, teacher and admin parent preview pages', () => {
