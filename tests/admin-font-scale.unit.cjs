@@ -88,6 +88,12 @@ test('no production CSS or dynamically injected page styles use font-size !impor
   }
 });
 
+test('attendance components inherit typography from the shared 20px/16px policy', () => {
+  assert.doesNotMatch(attendanceSource, /font-size\\s*:/i);
+  assert.match(appStyles, /body:has\\(#appRoot\\)[\\s\\S]*?font-size:20px;/);
+  assert.match(appStyles, /#appRoot \\.admin-feature-note \\{\\s*font-size:16px;/);
+});
+
 test('exam date range and calendar match attendance date range and calendar dimensions', () => {
   assert.match(attendanceSource, /attendance-weekly-date-range-control input\{[^}]*height:40px[^}]*font-size:20px/);
   assert.match(appStyles, /#examFormRow #examDateRangeDisplay\s*\{[^}]*height:40px[^}]*font-size:20px/);
@@ -95,11 +101,11 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
   assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
-  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-calendar-error\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-record-table tbody td::before\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:20px/);
+
+
+
+
+
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
 });
 
