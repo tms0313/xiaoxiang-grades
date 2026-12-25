@@ -163,7 +163,8 @@
       if (existingResult.data && existingResult.data.reviewed_at) {
         const time = document.createElement("small");
         time.textContent = "檢閱時間：" + formatReviewedAt(existingResult.data.reviewed_at);
-        time.style.cssText = "color:#647487;font-size:16px";
+        time.className = "monthly-review-time";
+        time.style.color = "#647487";
         action.appendChild(time);
       }
       section.appendChild(action);
@@ -200,7 +201,8 @@
           button.disabled = true;
           const time = document.createElement("small");
           time.textContent = "檢閱時間：" + formatReviewedAt(new Date().toISOString());
-          time.style.cssText = "color:#647487;font-size:16px";
+          time.className = "monthly-review-time";
+        time.style.color = "#647487";
           action.appendChild(time);
           restoreScrollPosition();
         } catch (error) {
