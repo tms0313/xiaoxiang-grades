@@ -420,7 +420,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     const expectedHeight = isIntentionalOverviewSelect || isIntentionalGuardianSelect ? 48 : 40;
     return row.renderedHeight !== expectedHeight;
   });
-  const controlFontSizeViolations = controlRows.filter(row => {
+  const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
     const allowedSizes = row.role === 'parent' ? null : ADMIN_ALLOWED_FONT_SIZES;
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
