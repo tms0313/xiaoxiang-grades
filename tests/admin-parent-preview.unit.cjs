@@ -267,11 +267,11 @@ test('desktop and mobile rendered audits exempt login and formal parent results 
 });
 test('official parent student typography inherits the admin preview rules without overrides or !important', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value\\s*\\{[^}]*font-size:/);
-  assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value[^}]*font-size:18px/);
-  assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value \\.grade-tag[^}]*font-size:/);
-  assert.doesNotMatch(styles, /font-size\\s*:[^;}]+!important/i);
-  assert.match(styles, /\\.parent-review-btn:disabled\\s*\\{[^}]*background:#e2e7ec;/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value\s*\{[^}]*font-size:/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value[^}]*font-size:18px/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value \.grade-tag[^}]*font-size:/);
+  assert.doesNotMatch(styles, /font-size\s*:[^;}]+!important/i);
+  assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
   assert.match(styles, /parent-monthly-attendance/);
 });
 test('official parent page and admin preview share the same student dashboard frame', () => {
