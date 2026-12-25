@@ -81,7 +81,19 @@ test('teacher score page uses 20px for all visible text except student ID at 16p
   assert.match(appStyles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\):not\(:has\(\.teacher-page\)\) :is\(/);
   assert.match(appStyles, /\.teacher-scope-heading\s*\{[^}]*font-size:20px/);
   assert.match(appStyles, /\.teacher-score-value \.grade-tag\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-value \.grade-tag\s*\{\s*font-size:20px;\s*\}/, 'teacher leave/absent status tags must remain 20px');
   assert.match(appStyles, /body\.teacher-page #appRoot \.teacher-score-student small\s*\{\s*font-size:16px;\s*\}/);
   assert.match(appStyles, /\.parent-bottom-nav \.parent-action-btn\s*\{[^}]*font-size:20px/);
   assert.match(appStyles, /\.teacher-toolbar/);
+});
+
+
+test('mobile logged-in dropdowns use a uniform 49px height', () => {
+  const mobileRule = appStyles.match(/@media\s*\(max-width:\s*600px\)[\s\S]*?body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot select\s*\{([^}]*)\}/);
+  assert.ok(mobileRule, 'global mobile dropdown rule must exist');
+  assert.match(mobileRule[1], /height:\s*49px/);
+  assert.match(mobileRule[1], /min-height:\s*49px/);
+  assert.match(mobileRule[1], /max-height:\s*49px/);
+  assert.match(appStyles, /#adminContent \.guardian-filter-toolbar > #guardianClass\s*\{[^}]*height:\s*49px !important[^}]*min-height:\s*49px !important[^}]*max-height:\s*49px !important/s);
+  assert.match(appStyles, /\.overview-filter-toolbar > #overviewClass,[\s\S]*?height:\s*49px !important[\s\S]*?min-height:\s*49px !important[\s\S]*?max-height:\s*49px !important/);
 });

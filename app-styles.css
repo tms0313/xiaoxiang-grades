@@ -1351,9 +1351,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box !important;
-    height: 48px !important;
-    min-height: 48px !important;
-    max-height: 48px !important;
+    height:49px !important;
+    min-height:49px !important;
+    max-height:49px !important;
     padding: 0 10px !important;
     font-size:20px;
     line-height: 1.35 !important;
@@ -1365,12 +1365,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
     display: inline-flex !important;
     align-items: center !important;
   }
-  /* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版全站下拉選單高度統一49px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height: 48.5px;
-    min-height: 48.5px;
-    max-height: 48.5px;
+    height:49px;
+    min-height:49px;
+    max-height:49px;
   }
 }
 
@@ -1383,9 +1383,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box !important;
-    height:48px !important;
-    min-height:48px !important;
-    max-height:48px !important;
+    height:49px !important;
+    min-height:49px !important;
+    max-height:49px !important;
     padding:0 10px !important;
     font-size: 20px;
     line-height:1.35 !important;
@@ -1536,4 +1536,21 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
     margin:15px 0 15px calc(-1 * var(--admin-content-padding-mobile));
     padding:14px 12px;
   }
+}
+
+
+/* 教師成績查詢：請假／缺考狀態標籤固定為20px，避免被一般標籤樣式縮小。 */
+body.teacher-page #appRoot .teacher-score-value .grade-tag {
+  font-size:20px;
+}
+
+
+/* 教師成績查詢頁字級最終覆蓋：內容區所有文字固定20px，僅學生編號16px。
+   明確涵蓋考試週期標籤、下拉選單、目前顯示日期、段考範圍與狀態文字。 */
+body.teacher-page #appRoot .teacher-dashboard,
+body.teacher-page #appRoot .teacher-dashboard * {
+  font-size:20px;
+}
+body.teacher-page #appRoot .teacher-dashboard .teacher-score-student small {
+  font-size:16px;
 }

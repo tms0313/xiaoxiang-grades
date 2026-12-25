@@ -413,22 +413,22 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const overviewSelectIds = new Set([
     'overviewClass', 'overviewSubject', 'overviewStatus', 'toggleExcludedReminders'
   ]);
-  const intentional48pxOverviewSelects = singleLineControls.filter(row =>
+  const intentional49pxOverviewSelects = singleLineControls.filter(row =>
     row.role === 'admin' && row.page === 'overview' && row.tag === 'select' &&
     overviewSelectIds.has(row.id)
   );
-  const intentional48pxGuardianSelects = singleLineControls.filter(row =>
+  const intentional49pxGuardianSelects = singleLineControls.filter(row =>
     row.role === 'admin' && row.page === 'guardians' && row.tag === 'select' &&
     row.id === 'guardianClass'
   );
   const controlHeightViolations = singleLineControls.filter(row => {
-    // 48px exceptions belong only to the admin filters; parent pages may reuse
+    // 49px exceptions belong only to the admin filters; parent pages may reuse
     // the same element IDs but must follow their own independent 40px contract.
     const isIntentionalOverviewSelect = row.role === 'admin' && row.page === 'overview' &&
       row.tag === 'select' && overviewSelectIds.has(row.id);
     const isIntentionalGuardianSelect = row.role === 'admin' && row.page === 'guardians' &&
       row.tag === 'select' && row.id === 'guardianClass';
-    const expectedHeight = isIntentionalOverviewSelect || isIntentionalGuardianSelect ? 48 : 40;
+    const expectedHeight = isIntentionalOverviewSelect || isIntentionalGuardianSelect ? 49 : 40;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -443,10 +443,10 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardHeight: 40,
-    intentionalOverviewSelectHeight: 48,
-    intentionalOverviewSelectCount: intentional48pxOverviewSelects.length,
-    intentionalGuardianClassSelectHeight: 48,
-    intentionalGuardianClassSelectCount: intentional48pxGuardianSelects.length,
+    intentionalOverviewSelectHeight: 49,
+    intentionalOverviewSelectCount: intentional49pxOverviewSelects.length,
+    intentionalGuardianClassSelectHeight: 49,
+    intentionalGuardianClassSelectCount: intentional49pxGuardianSelects.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlRows.filter(row => row.multiline).length,
@@ -484,11 +484,11 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
-  expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
+  expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 49px').toEqual([]);
+  expect(intentional49pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 49px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Visible authenticated non-parent input/select/textarea text, placeholders and select options must use only 16px or 20px; login and formal parent controls are exempt').toEqual([]);
-  expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
+  expect(intentional49pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 49px').toEqual([...overviewSelectIds].sort());
   expect(fontSizeViolations, 'Every authenticated system page, including admin preview and teacher score pages, is restricted to 16px or 20px; login and formal parent results are exempt').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
