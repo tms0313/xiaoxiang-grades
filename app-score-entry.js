@@ -165,7 +165,7 @@ function renderScoreEntry() {
     "<div class='toolbar'><button class='btn btn-secondary' type='button' id='saveWeeklyScoreEntryButton'>預先儲存考試範圍</button>" +
     "<button class='btn btn-success' type='button' id='saveBulkScoresButton'>儲存已填寫的成績</button>" +
     "<button class='btn btn-primary' type='button' id='completeWeeklyScoreEntryButton'>完成登錄</button></div>" +
-    "<p id='weeklyScoreEntryStatus' class='muted' role='status'>請先選擇考試週期、班級、科目及考試範圍。</p>" +
+    "<p id='weeklyScoreEntryStatus' class='muted admin-feature-note' role='status'>請先選擇考試週期、班級、科目及考試範圍。</p>" +
     "<div id='bulkScoreEntryMessage' class='system-message' role='status'></div></div>";
   setDefaultExamDates();
   initializeWeeklyScoreEntryPanels();
