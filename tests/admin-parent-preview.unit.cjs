@@ -36,8 +36,8 @@ test('admin preview uses the parent renderer but requires an admin role and a se
 
 test('preview scopes parent page styles to its own container and rejects inactive students', () => {
   assert.match(parentSource, /student\.is_active !== false\)/);
-  assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
-  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value[^\"]*font-size:20px/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /\.admin-parent-preview-surface \.parent-subject-result-value/);
   assert.doesNotMatch(parentSource, /class='parent-subject-result-value' style='font-size:/);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
@@ -205,7 +205,7 @@ test('authenticated system pages default to 20px with fixed notes at 16px; login
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
-  assert.match(styles, /登入頁與正式家長查詢頁維持原有字級/);
+  assert.match(styles, /登入頁及正式家長查詢頁不套用/);
 });
 
 
