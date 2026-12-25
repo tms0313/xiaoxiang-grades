@@ -265,7 +265,7 @@ test('desktop and mobile rendered audits exempt login and formal parent results 
     assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
   }
 });
-, () => {
+test('official parent student typography inherits the admin preview rules without overrides or !important', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value\\s*\\{[^}]*font-size:/);
   assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value[^}]*font-size:18px/);
