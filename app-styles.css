@@ -1501,3 +1501,40 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); gap:6px; padding:10px 8px; }
   .parent-page .parent-subject-result { padding-left:6px; }
 }
+
+/* 國三各科班級最高成績與等第必須同一行，不受右側欄位內部換行影響。 */
+.parent-page .parent-class-highest-value {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:5px;
+  min-width:max-content;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:keep-all;
+  color:#315d86;
+  font-weight:800;
+}
+.parent-page .parent-class-highest-value .parent-highest-score-line {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:5px;
+  white-space:nowrap;
+}
+.parent-page .parent-class-highest-value .parent-highest-score-text,
+.parent-page .parent-class-highest-value .grade-tag {
+  display:inline-block;
+  flex:0 0 auto;
+  white-space:nowrap;
+  word-break:keep-all;
+  margin-top:0;
+}
+.parent-page .parent-subject-result:has(.parent-class-highest-value) { min-width:max-content; }
+@media(max-width:600px) {
+  .parent-page .parent-subject-card:has(.parent-class-highest-value) {
+    grid-template-columns:minmax(0,1fr) minmax(132px,44%);
+  }
+}
