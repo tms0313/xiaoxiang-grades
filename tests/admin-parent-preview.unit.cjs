@@ -37,7 +37,7 @@ test('admin preview uses the parent renderer but requires an admin role and a se
 test('preview scopes parent page styles to its own container and rejects inactive students', () => {
   assert.match(parentSource, /student\.is_active !== false\)/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body\.parent-page \.parent-subject-result-value\s*\{\s*font-size:14px;\s*\}/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /\.admin-parent-preview-surface \.parent-subject-result-value/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
   assert.doesNotMatch(parentSource, /class='parent-subject-result-value' style='font-size:/);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
@@ -116,9 +116,9 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
 test('admin parent preview uses only 16px and 20px without changing the formal parent page', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
-  const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
+  const policyStart = styles.lastIndexOf('/* 全站統一字級：');
   const policy = styles.slice(policyStart);
-  assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
+  assert.match(policy, /管理者／教師頁面一般文字20px；灰色固定功能說明16px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
@@ -200,12 +200,12 @@ test('admin preview attendance styles contain no legacy 14px or 18px declaration
 
 test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  const policy = styles.slice(styles.lastIndexOf('/* 全站唯一字級規範：'));
+  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
   assert.doesNotMatch(policy, /!important/);
-  assert.match(styles, /登入頁及正式家長查詢頁不套用/);
+  assert.match(styles, /登入頁與正式家長查詢頁排除/);
 });
 
 
