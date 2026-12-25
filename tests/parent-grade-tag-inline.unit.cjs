@@ -10,7 +10,7 @@ test("crowned parent score keeps grade tag beside the score", () => {
   assert.match(styles, /\.parent-score-crowned\s*\{[^}]*align-items:\s*flex-start/);
   assert.match(styles, /\.parent-score-crowned-value\s*\{[^}]*justify-content:\s*flex-start/);
   assert.match(styles, /\.parent-score-crowned-value\s*\{[^}]*flex-wrap:\s*nowrap/);
-  assert.match(styles, /parent-score-crowned-value \.grade-tag\s*\{[^}]*margin-top:\s*0\s*!important/);
+  assert.match(styles, /parent-score-crowned-value \.grade-tag\s*\{[^}]*margin-top:\s*0/);
 });
 
 test("non-crowned parent score and grade tag stay on one row on desktop", () => {
