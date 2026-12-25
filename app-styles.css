@@ -546,13 +546,13 @@ tr:hover td { background:#fafbfd; }
   height:27px !important;
   min-height:27px !important;
   padding:0 7px !important;
-  font-size:16px;
+  font-size:20px;
   font-weight:700 !important;
   line-height:27px !important;
   border-radius:5px !important;
   white-space:nowrap;
 }
-/* 週考檢閱紀錄：檢閱時間欄位統一 18px，手機與桌面一致 */
+/* 週考檢閱紀錄：檢閱時間欄位統一20px，手機與桌面一致 */
 #appRoot #reviewRecordContent .student-record-table th:last-child,#appRoot #reviewRecordContent .student-record-table td:last-child,#appRoot #monthlyReviewContent .student-record-table th:last-child,#appRoot #monthlyReviewContent .student-record-table td:last-child { font-size:20px; }
 .review-summary-value { font-size:20px; }
 .action-cell { min-width:155px; white-space:nowrap; }
@@ -1037,7 +1037,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 .teacher-term-score-item small {
   color:#64748b;
-  font-size:16px;
+  font-size:20px;
 }
 .teacher-term-score-item strong {
   font-size:20px;
@@ -1045,7 +1045,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 .teacher-term-empty {
   color:#8994a3;
-  font-size:16px;
+  font-size:20px;
 }
 
 
@@ -1276,7 +1276,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 管理端手機版與桌面版採用相同字級：一般內容 18px，提示與輔助資訊 14px。 */
+/* 管理端手機版與桌面版採用相同字級：主要內容20px，固定提示與輔助資訊16px。 */
 @media(max-width:600px) {
   #appRoot .admin-dashboard,
   #appRoot .admin-dashboard *,
@@ -1298,7 +1298,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   #appRoot #adminContent .login-log-legend,
   #appRoot #adminContent .term-roster-toolbar,
   #appRoot #adminContent .muted,
-  #appRoot #adminContent .export-summary,
   #appRoot .admin-topbar small,
   #appRoot .admin-footer {
     font-size:16px;
