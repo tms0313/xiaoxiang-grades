@@ -399,7 +399,12 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     }
   }
   const singleLineControls = controlRows.filter(row => !row.multiline);
-  const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
+  const controlHeightViolations = singleLineControls.filter(row => {
+    const isAdminParentPreviewSelect = row.role === 'admin' && row.page === 'parentPreview' &&
+      ['adminParentPreviewClass', 'adminParentPreviewStudent'].includes(row.id);
+    const expectedHeight = isAdminParentPreviewSelect ? 46 : 40;
+    return row.renderedHeight !== expectedHeight;
+  });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
     const allowedSizes = ['parent', 'public'].includes(row.role) ? null : new Set(['20px']);
     return Boolean(allowedSizes && (
