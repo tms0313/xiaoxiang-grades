@@ -197,14 +197,14 @@ function renderGuardians() {
     "<h2 class='section-title'>家長帳號管理</h2>" +
 
     "<div class='panel'><h3>新增家長帳號</h3>" +
-      "<p class='muted'>可選擇使用 Email 或手機號碼建立家長帳號。手機帳號不需要簡訊驗證。</p>" +
+      "<p class='muted admin-feature-note'>可選擇使用 Email 或手機號碼建立家長帳號。手機帳號不需要簡訊驗證。</p>" +
       "<form id='createParentForm'><div class='form-grid'>" +
         "<div class='field'><label>帳號類型</label><select id='newParentAccountType'><option value='email'>Email 登入</option><option value='phone'>手機號碼登入</option></select></div>" +
         "<div class='field'><label>家長 Email／手機號碼</label><input id='newParentAccount' type='text' placeholder='請輸入 Email 或 0912345678' autocomplete='off' required></div>" +
         "<div class='field'><label>班級</label><select id='newParentClass' required><option value=''>請先選擇班級</option>" + guardianClassOptions + "</select></div>" +
         "<div class='field'><label>綁定學生</label><select id='newParentStudent' required disabled><option value=''>請先選擇班級</option></select></div>" +
       "</div>" +
-      "<p class='muted'>家長帳號初始密碼為 123456。首次登入時，必須先設定至少 8 個字元的新密碼。</p>" +
+      "<p class='muted admin-feature-note'>家長帳號初始密碼為 123456。首次登入時，必須先設定至少 8 個字元的新密碼。</p>" +
       "<button class='btn btn-success' type='submit' id='createParentButton'>建立家長帳號</button>" +
       "</form></div>" +
 
