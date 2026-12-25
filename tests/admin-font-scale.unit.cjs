@@ -120,3 +120,19 @@ test('active JavaScript files never force font sizes with !important', () => {
   }
   assert.deepEqual(violations, [], 'JavaScript-generated styles must not force font sizes with !important');
 });
+
+test('attendance controls are 20px while fixed student identifiers and names are 16px', () => {
+  assert.match(attendanceSource, /attendance-record-table select,.attendance-record-table input\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:16px\}/);
+});
+
+test('read-only review summary values use the shared 16px helper rule', () => {
+  assert.ok(appStyles.includes('  .review-summary-value,'));
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-admin-audit.js'), 'utf8'), /font-size\s*:\s*20px/i);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8'), /font-size\s*:\s*20px/i);
+});
+
+test('interactive controls and their placeholders use 20px on admin and teacher pages', () => {
+  assert.match(appStyles, /#appRoot :is\(button, input, select, textarea, a, \[role="button"\], \[role="combobox"\]\)\s*\{\s*font-size:20px;/);
+  assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
+});
