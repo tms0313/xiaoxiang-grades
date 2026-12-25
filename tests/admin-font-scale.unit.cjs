@@ -55,7 +55,7 @@ test('one global 16px/20px policy covers admin, teacher and admin parent preview
 });
 
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
-  assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px\s*!important/);
+  assert.match(appStyles, /body\\.parent-page \\.parent-subject-card \\.parent-subject-scope-text\\s*\\{[^}]*font-size:\\s*14px(?:\\s*;|\\s*})/);
   assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
   assert.match(parentSource, /\.admin-parent-preview-surface \.parent-attendance-empty[^"]*font-size:16px/);
