@@ -1507,3 +1507,13 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) :is(input, textarea)::placeholder {
   font-size:16px;
 }
+
+/* 手機版全站下拉選單高度：登入頁與正式家長成績查詢頁維持原設計。 */
+@media (max-width: 600px) {
+  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
+    box-sizing: border-box !important;
+    height: 48.5px !important;
+    min-height: 48.5px !important;
+    max-height: 48.5px !important;
+  }
+}
