@@ -1444,7 +1444,7 @@ async function editScore(scoreId, missingEntry) {
   modal.className = "score-edit-overlay";
   modal.innerHTML =
     "<div class='score-edit-dialog' role='dialog' aria-modal='true' aria-labelledby='scoreEditTitle'>" +
-      "<div class='score-edit-header'><div><h3 id='scoreEditTitle'>" + (isNewScore ? "新增未登錄成績" : "修改成績") + "</h3><p class='admin-feature-note'>" +
+      "<div class='score-edit-header'><div><h3 id='scoreEditTitle'>" + (isNewScore ? "新增未登錄成績" : "修改成績") + "</h3><p>" +
         escapeHtml(student.full_name) + "｜" + escapeHtml(student.class_name) + "｜" + escapeHtml(formatWeeklyExamDateRange(exam)) +
       "</p></div><button type='button' class='score-edit-close' id='scoreEditClose' aria-label='關閉'>×</button></div>" +
       "<form id='scoreEditForm'>" +
