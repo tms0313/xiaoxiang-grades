@@ -8,7 +8,7 @@
   background: #fff;
   color: #263445;
   cursor: pointer;
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 
 /* 新增考試操作按鈕間距 */
@@ -27,12 +27,12 @@
   background: #fff;
 }
 #examDateCalendar .attendance-calendar-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-#examDateCalendar .attendance-calendar-heading strong { color:#23466b; font-size:var(--font-size-primary); }
-#examDateCalendar .attendance-calendar-heading button { width:36px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; background:#edf1f5; color:#315d86; font-size:var(--font-size-primary); }
+#examDateCalendar .attendance-calendar-heading strong { color:#23466b; font-size:20px; }
+#examDateCalendar .attendance-calendar-heading button { width:36px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; background:#edf1f5; color:#315d86; font-size:20px; }
 #examDateCalendar .attendance-calendar-weekdays,#examDateCalendar .attendance-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
-#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:var(--font-size-primary); font-weight:700; }
+#examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:20px; font-weight:700; }
 #examDateCalendar .attendance-calendar-weekdays span { padding:3px 0; }
-#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:var(--font-size-primary); }
+#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:20px; }
 #examDateCalendar .attendance-calendar-day:hover { background:#edf3f9; }
 #examDateCalendar .attendance-calendar-day.selected { border-color:#315d86; background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-day.in-range { background:#e7eff8; color:#23466b; }
@@ -75,7 +75,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot #examDateCalendar .attendance-calendar-weekdays,
 #appRoot .attendance-calendar .attendance-calendar-weekdays,
 #appRoot .login-log-calendar .login-log-calendar-weekdays {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 #appRoot #examFormRow .exam-date-range-field > label,
 #appRoot #examFormRow #examDateRangeDisplay,
@@ -89,7 +89,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .login-log-calendar .login-log-calendar-day,
 #appRoot .attendance-weekly-detail-table tbody td:first-child,
 #appRoot .login-log-table tbody td:first-child {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 
 /* 成績登錄：週成績、段考成績、單筆成績編輯 */
@@ -103,7 +103,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .score-entry-fields select,
 #appRoot .score-edit-dialog .field input,
 #appRoot .score-edit-dialog .field select {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 
 /* 出缺席管理：日期／課程資料、出席狀態、遲到分鐘、打卡狀態及每週摘要 */
@@ -120,7 +120,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .attendance-weekly-detail-table th,
 #appRoot .attendance-weekly-detail-table tbody td,
 #appRoot .attendance-parent-summary {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 
 /* 以上字體規格同時套用於手機與桌面，不變更欄位高度及版面尺寸。 */
@@ -156,11 +156,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* 段考成績登錄：學生姓名與學生編號皆為20px，姓名維持純黑 */
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name .term-student-name-text {
-  font-size:var(--font-size-primary);
+  font-size:20px;
   color: #000000;
 }
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name small {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 
 /* 週成績登錄：既有成績查詢與修改，沿用全站表格留白及表單控制項樣式 */
@@ -171,7 +171,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 #appRoot .existing-weekly-scores-table thead th,
 #appRoot .existing-weekly-scores-table tbody td {
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 /* 列距完全比照出缺席紀錄表格：5px 8px、1.3 行高 */
 #appRoot .existing-weekly-scores-table thead th {
@@ -203,10 +203,10 @@ input[type="number"]::-webkit-outer-spin-button {
   color: #263445;
   line-height: 1.4;
   font-family: inherit;
-  font-size:var(--font-size-primary);
+  font-size:20px;
 }
 #appRoot .existing-weekly-scores-table tbody td button[data-save-existing-score] {
-  font-size:var(--font-size-primary);
+  font-size:20px;
   min-height: 32px;
   border-radius: 8px;
 }
@@ -219,9 +219,9 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* 週成績登錄：既有與新增成績表格共用欄位及列距規格 */
 #appRoot .weekly-score-layout-table { border-collapse:collapse; table-layout:fixed; max-width:none; }
-#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px; line-height:1.2; vertical-align:middle; font-size:var(--font-size-primary); }
-#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box; height:40px; min-height:40px; max-height:40px; margin:0; border-radius:8px; font-size:var(--font-size-primary); }
-#appRoot .weekly-score-layout-table tbody button { font-size:var(--font-size-primary); border-radius:8px; }
+#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px; line-height:1.2; vertical-align:middle; font-size:20px; }
+#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box; height:40px; min-height:40px; max-height:40px; margin:0; border-radius:8px; font-size:20px; }
+#appRoot .weekly-score-layout-table tbody button { font-size:20px; border-radius:8px; }
 /* 新增／補登成績的考試範圍：唯讀、可反白複製，沿用全站 40px 控制項高度 */
 #appRoot .bulk-score-entry-table tbody td input[data-bulk-scope] {
   display:block;
@@ -236,7 +236,7 @@ input[type="number"]::-webkit-outer-spin-button {
   border:1px solid #c5d9eb;
   background:#E6F4FF;
   color:#315D86;
-  font-size:var(--font-size-primary);
+  font-size:20px;
   font-weight:400;
   line-height:1.2;
   cursor:text;
@@ -262,7 +262,7 @@ body.parent-page small { font-size: 14px; }
   #appRoot .attendance-weekly-detail-table th,
   #appRoot .attendance-weekly-detail-table tbody td {
     padding: 8px 10px;
-    font-size:var(--font-size-primary);
+    font-size:20px;
   }
 }
 
