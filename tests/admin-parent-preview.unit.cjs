@@ -214,7 +214,7 @@ test('desktop and mobile rendered audits exempt login and formal parent results 
   const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
   for (const source of [desktop, mobile]) {
     assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
-    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\) && !ADMIN_ALLOWED_FONT_SIZES\.has\(row\.fontSize\)/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
     assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
   }
 });
