@@ -391,7 +391,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   }
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
-  const controlFontSizeViolations = controlRows.filter(row => {
+  const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
     const allowedSizes = row.role === 'parent' ? null : ADMIN_ALLOWED_FONT_SIZES;
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
