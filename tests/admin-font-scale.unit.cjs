@@ -45,13 +45,13 @@ test('weekly score entry score placeholder uses an explicit 20px font size', () 
   assert.match(appStyles, /\.bulk-score-entry-table tbody td input\[data-bulk-score\]::placeholder\s*\{\s*font-size:20px;\s*\}/);
 });
 
-test('one global policy sets static text to 16px and interactive controls to 20px', () => {
+test('only grey fixed feature notes use 16px; all other admin and teacher text defaults to 20px', () => {
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
   assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
-  assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
+  assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
   assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
-  assert.match(appStyles, /#appRoot #adminContent \.muted[\s\S]*?font-size:16px;/);
-  assert.match(appStyles, /\.attendance-calendar \.attendance-calendar-weekdays,[\s\S]*?\.attendance-record-table tbody td::before,[\s\S]*?font-size:16px;/);
+  assert.match(policy, /\.muted[\s\S]*?font-size:16px;/);
+  for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary']) assert.doesNotMatch(policy, new RegExp(nonNote.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.match(appStyles, /\.attendance-calendar \.attendance-calendar-weekdays,[\s\S]*?\.attendance-record-table tbody td::before,[\s\S]*?font-size:16px;/);')));
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
@@ -77,7 +77,7 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:20px/);
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:20px/);
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
 });
@@ -161,11 +161,11 @@ test('selectable calendar days and dynamic month headings use 20px', () => {
   assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
 });
 
-test('admin parent preview uses 16px for fixed attendance labels and 20px for dynamic values', () => {
+test('admin parent preview attendance headings and labels use 20px', () => {
   for (const selector of ['.parent-attendance-summary-title', '.parent-attendance-stat-label', '.parent-attendance-stat-value']) {
     assert.ok(parentSource.includes(selector));
   }
-  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-attendance-summary-title/);
-  assert.match(appStyles, /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
+  assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-summary-title/);
+  assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
   assert.match(appStyles, /主要文字預設20px；只有固定閱讀註記使用16px/);
 });
