@@ -73,7 +73,7 @@ const activeScripts = fs.readdirSync(path.join(__dirname, '..')).filter(file => 
 
 test('only explicitly marked grey feature notes use the 16px class', () => {
   assert.match(appStyles, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
-  assert.doesNotMatch(appStyles, /#appRoot :is\([\s\S]*?\.muted[\s\S]*?font-size:16px;/);
+  assert.doesNotMatch(appStyles, /\.muted\s*\{[^}]*font-size\s*:\s*16px/);
   for (const [name, source] of activeScripts) {
     if (/admin-feature-note/.test(source)) assert.ok(source.includes('admin-feature-note'), name + ' must use the shared note class');
   }
