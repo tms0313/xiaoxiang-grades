@@ -46,8 +46,8 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
 
 test('login and formal parent typography remain explicitly exempt from the admin baseline', () => {
   assert.match(appStyles, /\.login-card h1\s*\{[^}]*font-size:\s*24px/);
-  assert.match(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
-  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
+  assert.doesNotMatch(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value,body\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*font-size:\s*18px/);
   assert.match(sharedStyles, /body\.parent-page small\s*\{[^}]*font-size:\s*14px/);
 });
@@ -131,6 +131,13 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \{ font-size:14px; \}/);
   assert.match(appStyles, /body\.parent-page \.topbar h1,[\s\S]*?body\.parent-page \.parent-subject-name[\s\S]*?font-size:20px;/);
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
+});
+
+test('parent preview and official parent page share the same exam-scope badge styles', () => {
+  assert.match(appStyles, /\.parent-page \.parent-subject-scope\s*\{/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{/);
+  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-(?:scope|card \.parent-subject-scope-text)/);
+  assert.match(fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8'), /if \(previewMode\) content\.classList\.add\("parent-page"\)/);
 });
 
 test('admin topbar logout button keeps its red action styling above tab button defaults', () => {
