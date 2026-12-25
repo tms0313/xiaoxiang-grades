@@ -113,9 +113,9 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
 test('admin parent preview uses only 14px and 18px without changing the formal parent page', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
-  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface,\s*#appRoot #adminContent #adminParentPreviewSurface \*\s*\{\s*font-size:18px !important;/);
-  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface small,[\s\S]*?#appRoot #adminContent #adminParentPreviewSurface \.grade-tag\s*\{\s*font-size:14px !important;/);
-  assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\{[^}]*font-size:(?:16|20|24)px/i);
+  assert.match(styles, /全站唯一字級規範：[\\s\\S]*教師成績查詢及管理者家長預覽，只允許 18px／14px/);
+  assert.match(styles, /body:has\\(#appRoot\\):not\\(:has\\(\\.login-wrap\\)\\):not\\(\\.parent-page\\)[\\s\\S]*font-size:\\s*18px !important;/);
+  assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\\{[^}]*font-size:/i);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(styles, /body\.parent-page[^{}]*adminParentPreviewSurface/);
 });
@@ -194,7 +194,7 @@ test('authenticated system pages enforce only 14px and 18px while login and form
   assert.match(styles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3},\s*body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*,\s*body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::before,\s*body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::after\s*\{\s*font-size:\s*18px !important;/);
   assert.match(styles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\([\s\S]*?small[\s\S]*?\.muted[\s\S]*?\.btn-small[\s\S]*?\)\s*\{\s*font-size:\s*14px !important;/);
   assert.match(styles, /body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
-  assert.match(styles, /登入頁（.login-wrap）與正式家長成績查詢頁完全排除/);
+  assert.match(styles, /登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除/);
 });
 
 
