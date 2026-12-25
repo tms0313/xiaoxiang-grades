@@ -109,7 +109,7 @@ test('mobile weekly overview filters use bounded two-column grid tracks', () => 
 });
 
 // The guardian selector shares the existing mobile breakpoint to preserve legacy layout contracts.
-test('mobile guardian class filter keeps 20px select text inside a 48px control', () => {
+test('mobile guardian class filter keeps 20px select text inside a 49px control', () => {
   const guardians = fs.readFileSync(path.join(__dirname, '..', 'app-guardians.js'), 'utf8');
   assert.match(guardians, /class='toolbar guardian-filter-toolbar'/);
   assert.match(guardians, /<select id='guardianClass'>/);
