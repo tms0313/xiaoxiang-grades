@@ -802,10 +802,10 @@ function renderOverview(preservedFilters, keepExcludedPanelOpen, preservedPage) 
         SUBJECTS.map(subject => "<option value='" + escapeHtml(subject) + "'>" + escapeHtml(subject) + "</option>").join("") +
       "</select>" +
       "<div class='overview-status-filters'>" +
-        "<select id='overviewStatus' aria-label='成績狀態篩選' style='height:40px;min-height:40px;box-sizing:border-box;align-self:center'>" +
+        "<select id='overviewStatus' aria-label='成績狀態篩選'>" +
           "<option value='all'>全部狀態</option><option value='low'>低於 60 分</option><option value='leave'>請假</option><option value='absent'>缺考</option><option value='missing'>未登錄</option>" +
         "</select>" +
-        "<select id='toggleExcludedReminders' aria-label='已排除提醒' style='height:40px;min-height:40px;box-sizing:border-box;align-self:center;min-width:150px'>" +
+        "<select id='toggleExcludedReminders' aria-label='已排除提醒'>" +
           "<option value='closed'>已排除提醒（" + missingExclusionsCache.length + "）</option>" +
           "<option value='open'>查看已排除提醒</option>" +
         "</select>" +
