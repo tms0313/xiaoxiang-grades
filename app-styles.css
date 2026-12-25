@@ -1478,3 +1478,20 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   }
   .parent-page .student-card { width:100%; margin:14px 0; }
 }
+
+/* 國三班級最高答對題數與等第標籤視為同一組，禁止在數字與等第間換行。 */
+.parent-highest-score-line {
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:5px;
+  white-space:nowrap;
+}
+.parent-highest-score-line .parent-highest-score-text { flex:0 0 auto; white-space:nowrap; }
+.parent-highest-score-line .grade-tag { flex:0 0 auto; margin-top:0; }
+@media(max-width:600px) {
+  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(124px,44%); }
+}
+@media(max-width:360px) {
+  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); }
+}
