@@ -207,7 +207,141 @@ test('official parent student typography inherits the admin preview rules withou
   assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
   assert.match(styles, /parent-monthly-attendance/);
 });
+test('official parent student cards use shared preview typography and no legacy overrides', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.parent-subject-name\s*\{\s*font-size:20px;/);
+  assert.match(styles, /\.parent-page \.parent-subject-scope,[\s\S]*?\.parent-page \.parent-attendance-stat-label \{ font-size:16px; \}/);
+  assert.match(styles, /\.parent-page \.parent-subject-result-value,[\s\S]*?font-size:20px;/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value[^}]*font-size:18px/);
+  assert.doesNotMatch(styles, /\.parent-page \.parent-subject-result-value\s*\{[^}]*flex-wrap:wrap/);
+  assert.doesNotMatch(styles, /font-size\s*:[^;}]+!important/i);
+});
 test('official parent page and admin preview share the same student dashboard frame', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
+  assert.match(styles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;/);
+  assert.match(styles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
+});
+
+
+test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.match(styles, /登入頁與正式家長查詢頁排除/);
+});
+
+
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
+});
+test('official parent page and admin preview share the same student dashboard frame', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
+  assert.match(styles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;/);
+  assert.match(styles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
+});
+
+
+test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.match(styles, /登入頁與正式家長查詢頁排除/);
+});
+
+
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
+});
+test('official parent student typography inherits the admin preview rules without overrides or !important', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value\s*\{[^}]*font-size:/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value[^}]*font-size:18px/);
+  assert.doesNotMatch(styles, /body\.parent-page \.parent-subject-result-value \.grade-tag[^}]*font-size:/);
+  assert.doesNotMatch(styles, /font-size\s*:[^;}]+!important/i);
+  assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
+  assert.match(styles, /parent-monthly-attendance/);
+});
+test('official parent page and admin preview share the same student dashboard frame', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
+  assert.match(styles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;/);
+  assert.match(styles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
+});
+
+
+test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.match(styles, /登入頁與正式家長查詢頁排除/);
+});
+
+
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
+});
+test('official parent page and admin preview share the same student dashboard frame', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
+  assert.match(styles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;/);
+  assert.match(styles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
+});
+
+
+test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.match(styles, /登入頁與正式家長查詢頁排除/);
+});
+
+
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
+});
+, () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
   assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
