@@ -1601,3 +1601,17 @@ body.teacher-page #appRoot .teacher-dashboard * {
 body.teacher-page #appRoot .teacher-dashboard .teacher-score-student small {
   font-size:16px;
 }
+
+/* 2026-12-25：手機版登入後管理／教師頁下拉選單最終統一51px。
+   此規則置於所有舊版49px篩選器規則之後，避免舊選擇器覆蓋新高度。 */
+@media (max-width:600px) {
+  body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
+    box-sizing:border-box !important;
+    height:51px !important;
+    min-height:51px !important;
+    max-height:51px !important;
+    padding-top:0 !important;
+    padding-bottom:0 !important;
+    line-height:normal !important;
+  }
+}
