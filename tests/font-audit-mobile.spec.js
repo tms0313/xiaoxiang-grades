@@ -6,7 +6,7 @@ test.afterEach(async ({ page }) => {
 });
 const fs = require('fs');
 
-const ALLOWED_FONT_SIZES = new Set(['14px', '16px', '18px', '20px', '24px']);
+const ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
 const ADMIN_ALLOWED_FONT_SIZES = new Set(['14px', '18px']);
 
 const ADMIN_EMAIL = process.env.FONT_AUDIT_ADMIN_EMAIL;
@@ -19,7 +19,7 @@ const TEACHER_PASSWORD = process.env.FONT_AUDIT_TEACHER_PASSWORD;
 const ADMIN_TABS = [
   ['overview', '週成績總覽'],
   ['reviews', '週考檢閱紀錄'], ['scores', '週成績登錄'],
-  ['termScores', '段考成績登錄'], ['students', '學生管理'],
+  ['termScores', '段考成績登錄'], ['parentPreview', '家長頁面預覽'], ['students', '學生管理'],
   ['attendance', '出缺席管理'], ['guardians', '家長帳號管理'],
   ['teachers', '教師管理'], ['alumni', '模考成績'],
   ['export', '成績匯出'], ['logs', '登入紀錄']
@@ -421,7 +421,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = controlRows.filter(row => {
-    const allowedSizes = row.role === 'admin' ? ADMIN_ALLOWED_FONT_SIZES : null;
+    const allowedSizes = row.role === 'parent' ? null : ADMIN_ALLOWED_FONT_SIZES;
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
@@ -468,7 +468,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row =>
-    row.role === 'admin' && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
+    row.role !== 'parent' && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
   );
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
@@ -476,9 +476,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   expect(controlViolations, 'Single-line controls must render at 40px, except the four weekly-overview filters and the guardian class filter at 48px').toEqual([]);
   expect(intentional48pxGuardianSelects.map(row => row.id), 'The guardian class filter must be audited at 48px').toEqual(['guardianClass']);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible admin input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
+  expect(controlFontSizeViolations, 'Visible non-parent input/select/textarea text, placeholders and select options must use only 14px or 18px').toEqual([]);
   expect(intentional48pxOverviewSelects.map(row => row.id).sort(), 'All four weekly-overview filters must be audited at 48px').toEqual([...overviewSelectIds].sort());
-  expect(fontSizeViolations, 'Only system pages (admin and generic system-error screens) are restricted to 14px or 18px; login, teacher and parent typography is independent').toEqual([]);
+  expect(fontSizeViolations, 'Every non-formal-parent page, including public login, admin and teacher pages, is restricted to 14px or 18px').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
