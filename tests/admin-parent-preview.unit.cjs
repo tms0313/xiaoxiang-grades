@@ -52,7 +52,7 @@ test('admin preview bypasses the parent release gate and omits review controls',
   assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0 \|\| studentIds\.length === 0/);
   assert.match(parentSource, /const reviewRecord = previewMode \? null : findReviewRecord\(student, exam\)/);
   assert.match(parentSource, /const reviewButton = !previewMode && canReview/);
-  assert.match(parentSource, /previewMode \? "" : "<div class='footer'>"[\s\S]*?buildParentBottomNav\(\)/);
+  assert.match(parentSource, /\(previewMode \? "" : "<div class='footer'>© 小象文教機構<\/div>" \+ buildParentBottomNav\(\)\)/);
   assert.match(monthlyReviewSource, /if \(adminPreviewMode\) \{[\s\S]*?section\.dataset\.monthlyReviewReady = "true";[\s\S]*?return;/);
   assert.match(adminSource, /即時顯示所選學生最新成績與出缺席資訊，不受家長端週六 18:00 成績開放時間限制/);
 });
@@ -106,5 +106,5 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
     { id: 'e1', released: true },
     { id: 'e2', released: false }
   ], true);
-  assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), false, 'admin preview hides scores until the parent release time');
+  assert.equal(livePreviewRows.some(row => row.exam_id === 'e2'), true, 'admin preview shows scores before the parent release time');
 });
