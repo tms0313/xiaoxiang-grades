@@ -781,8 +781,8 @@ async function loadAttendanceSessionStudents() {
       attendanceEscape(attendanceSelectedSession.className) + "　" +
       attendanceEscape(attendanceSelectedSession.subject) + "</h3>" +
     (attendanceSavedSessionId
-      ? "<p class='muted'>已找到本堂既有紀錄；儲存時會更新原紀錄，不會重複新增。</p>"
-      : "<p class='muted'>這堂課尚未儲存紀錄，完成登錄後可一次儲存全班。</p>") +
+      ? "<p class='muted admin-feature-note'>已找到本堂既有紀錄；儲存時會更新原紀錄，不會重複新增。</p>"
+      : "<p class='muted admin-feature-note'>這堂課尚未儲存紀錄，完成登錄後可一次儲存全班。</p>") +
     (attendanceLoadedStudents.length
       ? "<div class='table-wrap attendance-record-table-wrap'><table class='attendance-record-table'>" +
           "<thead><tr><th>學生編號</th><th>學生姓名</th><th>出缺席</th><th>遲到分鐘</th><th>打卡狀態</th></tr></thead>" +
