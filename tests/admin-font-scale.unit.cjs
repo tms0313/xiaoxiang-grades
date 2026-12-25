@@ -120,9 +120,9 @@ test('admin parent preview frame matches the formal parent dashboard dimensions'
   assert.match(appStyles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 2 \* var\(--admin-content-padding-mobile\)\)[^}]*max-width:none[^}]*padding:14px 12px/s);
 });
 
-test('teacher and admin pages use 16px static text and 20px interactive controls', () => {
+test('teacher and admin pages use one 16px note class and 20px default controls', () => {
   const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
-  const policy = appStyles.slice(policyStart, appStyles.indexOf('/* 管理者家長預覽：抵銷管理者 dashboard', policyStart));
+  const policy = appStyles.slice(policyStart);
   assert.match(policy, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
   assert.match(appStyles, /font-size:16px;/);
   assert.match(policy, /font-size:20px;/);
