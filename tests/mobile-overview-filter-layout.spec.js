@@ -27,7 +27,7 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
                   <option>已排除提醒（0）</option>
                 </select>
               </div>
-              <span class="muted" style="font-size:14px;white-space:nowrap">每 60 秒自動更新</span>
+              <span class="muted" style="font-size:16px;white-space:nowrap">每 60 秒自動更新</span>
             </div>
           </section>
         </main>`;
@@ -98,7 +98,7 @@ test('mobile weekly overview filter controls stay inside grid tracks without ove
     expect(metrics.controls.overviewStatus.top).toBeGreaterThan(metrics.controls.overviewSubject.bottom);
     for (const id of ['overviewClass','overviewSubject','overviewStatus','toggleExcludedReminders']) {
       expect(metrics.selectTypography[id].height, id + ' must provide enough vertical room for iOS Safari text').toBe('48px');
-      expect(metrics.selectTypography[id].fontSize, id + ' must preserve admin typography').toBe('18px');
+      expect(metrics.selectTypography[id].fontSize, id + ' must preserve admin typography').toBe('20px');
     }
     expect(metrics.hint.top).toBeGreaterThan(metrics.status.bottom);
   }

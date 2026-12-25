@@ -36,6 +36,9 @@ test('admin preview uses the parent renderer but requires an admin role and a se
 
 test('preview scopes parent page styles to its own container and rejects inactive students', () => {
   assert.match(parentSource, /student\.is_active !== false\)/);
+  assert.match(parentSource, /body\.parent-page \.parent-subject-result-value\{font-size:14px\}/);
+  assert.match(parentSource, /\.admin-parent-preview-surface \.parent-subject-result-value\{font-size:20px\}/);
+  assert.doesNotMatch(parentSource, /class='parent-subject-result-value' style='font-size:/);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
 });
@@ -110,12 +113,17 @@ test('admin highest-score summary matches the parent RPC class, release, exclusi
 });
 
 
-test('admin parent preview uses only 14px and 18px without changing the formal parent page', () => {
+test('admin parent preview uses only 16px and 20px without changing the formal parent page', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(adminSource, /id='adminParentPreviewSurface' class='admin-parent-preview-surface'/);
-  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface,\s*#appRoot #adminContent #adminParentPreviewSurface \*\s*\{\s*font-size:18px !important;/);
-  assert.match(styles, /#appRoot #adminContent #adminParentPreviewSurface small,[\s\S]*?#appRoot #adminContent #adminParentPreviewSurface \.grade-tag\s*\{\s*font-size:14px !important;/);
-  assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\{[^}]*font-size:(?:16|20|24)px/i);
+  const policyStart = styles.lastIndexOf('/* 全站唯一字級規範：');
+  const policy = styles.slice(policyStart);
+  assert.match(policy, /教師成績查詢及管理者家長預覽，只允許 20px／16px/);
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:16px;'));
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.doesNotMatch(styles, /#appRoot #adminContent #adminParentPreviewSurface[^{}]*\\{[^}]*font-size:/i);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(styles, /body\.parent-page[^{}]*adminParentPreviewSurface/);
 });
@@ -173,17 +181,39 @@ test('admin parent preview uses the current teaching week while formal parents r
 });
 
 
-test('admin preview attendance styles contain no legacy 16px or 20px declarations while formal parent typography stays scoped', () => {
+test('admin preview attendance styles contain no legacy 14px or 18px declarations while formal parent typography stays scoped', () => {
   const styleStart = parentSource.indexOf('if (!document.getElementById("parentAttendanceSummaryStyles"))');
   const styleEnd = parentSource.indexOf('\n  }', styleStart);
   assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
   const styleBlock = parentSource.slice(styleStart, styleEnd);
   const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
-  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:16|20)px/i, 'shared and preview attendance declarations must not contain legacy 16px/20px sizes');
+  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value small\{font-size:20px !important\}/);
   assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
   assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
+});
+
+
+test('authenticated system pages enforce only 16px and 20px while login and formal parent results are exempt', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const policy = styles.slice(styles.lastIndexOf('/* 全站唯一字級規範：'));
+  assert.ok(policy.includes('font-size:20px;'));
+  assert.ok(policy.includes('font-size:16px;'));
+  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
+  assert.doesNotMatch(policy, /!important/);
+  assert.match(styles, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
+});
+
+
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
+  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
+  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
+  for (const source of [desktop, mobile]) {
+    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\) && !ADMIN_ALLOWED_FONT_SIZES\.has\(row\.fontSize\)/);
+    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
+  }
 });

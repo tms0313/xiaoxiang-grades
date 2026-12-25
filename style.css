@@ -8,7 +8,7 @@
   background: #fff;
   color: #263445;
   cursor: pointer;
-  font-size: 16px;
+  font-size:20px;
 }
 
 /* 新增考試操作按鈕間距 */
@@ -32,13 +32,13 @@
 #examDateCalendar .attendance-calendar-weekdays,#examDateCalendar .attendance-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
 #examDateCalendar .attendance-calendar-weekdays { margin-bottom:5px; color:#64748b; font-size:16px; font-weight:700; }
 #examDateCalendar .attendance-calendar-weekdays span { padding:3px 0; }
-#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:16px; }
+#examDateCalendar .attendance-calendar-day { display:flex; align-items:center; justify-content:center; width:100%; height:44px; min-height:44px; margin:0; padding:2px; border:1px solid transparent; border-radius:6px; background:#fff; color:#263445; font-size:20px; }
 #examDateCalendar .attendance-calendar-day:hover { background:#edf3f9; }
 #examDateCalendar .attendance-calendar-day.selected { border-color:#315d86; background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-day.in-range { background:#e7eff8; color:#23466b; }
 #examDateCalendar .attendance-calendar-day.selected.in-range { background:#315d86; color:#fff; }
 #examDateCalendar .attendance-calendar-empty { height:44px; }
-#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; font-size:14px; }
+#examDateCalendar .exam-calendar-hint { margin:7px 0 0; color:#64748b; font-size:16px; }
 
 /* 週成績登錄：成績與出席狀態控制項尺寸比照出缺席管理的出席／遲到分鐘欄位 */
 .bulk-score-entry-table input[data-bulk-score],
@@ -88,7 +88,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .login-log-calendar .login-log-calendar-weekdays,
 #appRoot .login-log-calendar .login-log-calendar-day,
 #appRoot .login-log-table tbody td:first-child {
-  font-size: 18px !important;
+  font-size:16px;
 }
 
 /* 成績登錄：週成績、段考成績、單筆成績編輯 */
@@ -102,7 +102,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .score-entry-fields select,
 #appRoot .score-edit-dialog .field input,
 #appRoot .score-edit-dialog .field select {
-  font-size: 18px !important;
+  font-size:16px;
 }
 
 /* 出缺席管理：日期／課程資料、出席狀態、遲到分鐘、打卡狀態及每週摘要 */
@@ -119,7 +119,7 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .attendance-weekly-detail-table th,
 #appRoot .attendance-weekly-detail-table tbody td,
 #appRoot .attendance-parent-summary {
-  font-size: 18px !important;
+  font-size:20px;
 }
 
 /* 以上字體規格同時套用於手機與桌面，不變更欄位高度及版面尺寸。 */
@@ -153,13 +153,13 @@ input[type="number"]::-webkit-outer-spin-button {
 #appRoot .review-record-table td:nth-child(5) { width: 30.5% !important; }
 
 
-/* 段考成績登錄：學生姓名 18px 純黑；學生編號維持 14px 及原有顏色 */
+/* 段考成績登錄：學生姓名 20px 純黑；學生編號維持 16px 及原有顏色 */
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name .term-student-name-text {
-  font-size: 18px !important;
+  font-size:20px;
   color: #000000 !important;
 }
 #appRoot #termExamRoster .term-bulk-table tbody td.term-student-name small {
-  font-size: 14px !important;
+  font-size:16px;
 }
 
 /* 週成績登錄：既有成績查詢與修改，沿用全站表格留白及表單控制項樣式 */
@@ -170,7 +170,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 #appRoot .existing-weekly-scores-table thead th,
 #appRoot .existing-weekly-scores-table tbody td {
-  font-size: 18px !important;
+  font-size:20px;
 }
 /* 列距完全比照出缺席紀錄表格：5px 8px、1.3 行高 */
 #appRoot .existing-weekly-scores-table thead th {
@@ -202,10 +202,10 @@ input[type="number"]::-webkit-outer-spin-button {
   color: #263445;
   line-height: 1.4 !important;
   font-family: inherit;
-  font-size: 18px !important;
+  font-size:16px;
 }
 #appRoot .existing-weekly-scores-table tbody td button[data-save-existing-score] {
-  font-size: 18px !important;
+  font-size:20px;
   min-height: 32px;
   border-radius: 8px;
 }
@@ -218,9 +218,9 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* 週成績登錄：既有與新增成績表格共用欄位及列距規格 */
 #appRoot .weekly-score-layout-table { border-collapse:collapse; table-layout:fixed!important; max-width:none!important; }
-#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px!important; line-height:1.2!important; vertical-align:middle; font-size:18px!important; }
-#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box!important; height:40px!important; min-height:40px!important; max-height:40px!important; margin:0!important; border-radius:8px!important; font-size:18px!important; }
-#appRoot .weekly-score-layout-table tbody button { font-size:18px!important; border-radius:8px!important; }
+#appRoot .weekly-score-layout-table thead th,#appRoot .weekly-score-layout-table tbody td { padding:2px 8px!important; line-height:1.2!important; vertical-align:middle; font-size:20px; }
+#appRoot .weekly-score-layout-table tbody input,#appRoot .weekly-score-layout-table tbody select { display:block; box-sizing:border-box!important; height:40px!important; min-height:40px!important; max-height:40px!important; margin:0!important; border-radius:8px!important; font-size:20px; }
+#appRoot .weekly-score-layout-table tbody button { font-size:20px; border-radius:8px!important; }
 /* 新增／補登成績的考試範圍：唯讀、可反白複製，沿用全站 40px 控制項高度 */
 #appRoot .bulk-score-entry-table tbody td input[data-bulk-scope] {
   display:block;
@@ -235,7 +235,7 @@ input[type="number"]::-webkit-outer-spin-button {
   border:1px solid #c5d9eb;
   background:#E6F4FF;
   color:#315D86;
-  font-size:18px !important;
+  font-size:16px;
   font-weight:400 !important;
   line-height:1.2;
   cursor:text;
@@ -253,16 +253,16 @@ input[type="number"]::-webkit-outer-spin-button {
 /* 每月出席檢閱直接沿用週考檢閱紀錄的 .student-record-table 樣式，不另設欄位間距。 */
 
 
-/* 家長頁可見的輔助文字至少維持 14px；出缺席數值沿用既有 20px 規格。 */
-.parent-page small { font-size: 14px !important; }
-.parent-page .parent-attendance-stat-value small { font-size: 20px !important; }
+/* 正式家長頁可見的輔助文字維持原有字級；出缺席數值沿用既有 20px 規格。 */
+body.parent-page small { font-size: 14px !important; }
+body.parent-page .parent-attendance-stat-value small { font-size: 20px !important; }
 
 /* 手機版每週出缺席明細：日期欄保留完整寬度，避免日期與科目文字相連。 */
 @media (max-width: 600px) {
   #appRoot .attendance-weekly-detail-table th,
   #appRoot .attendance-weekly-detail-table tbody td {
     padding: 8px 10px !important;
-    font-size: 16px !important;
+    font-size:20px;
   }
 }
 

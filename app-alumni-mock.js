@@ -57,7 +57,7 @@ async function renderAlumniMockScores() {
       "<select id='alumniTypeFilter' aria-label='依類型篩選'><option value=''>全部類型</option><option value='班內模考'>班內模考</option><option value='正式模考'>北北基模考</option><option value='會考'>會考</option></select>" +
       "<select id='alumniRangeFilter' aria-label='依考試範圍篩選'><option value=''>全部考試範圍</option></select>" +
       "<select id='alumniSubjectFilter' aria-label='依考試科目篩選'><option value=''>全部考試科目</option><option value='chinese'>國文</option><option value='math'>數學</option><option value='english'>英文</option><option value='social_studies'>社會</option><option value='natural_science'>自然</option></select>" +
-      "<button type='button' class='btn btn-success' id='alumniFilteredExportButton' style='height:40px;min-height:40px;padding:0 10px;font-size: 14px;white-space:nowrap'>匯出成績</button>" +
+      "<button type='button' class='btn btn-success' id='alumniFilteredExportButton' style='height:40px;min-height:40px;padding:0 10px;font-size:20px;white-space:nowrap'>匯出成績</button>" +
     "</div>" +
     "<div id='alumniScoreTableArea'><div class='muted'>資料載入中……</div></div>";
 
@@ -505,4 +505,5 @@ async function renderAlumniMockScores() {
 // ==================================================
 // 模考成績管理結束
 // ==================================================
+
 

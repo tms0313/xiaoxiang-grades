@@ -163,7 +163,7 @@
       if (existingResult.data && existingResult.data.reviewed_at) {
         const time = document.createElement("small");
         time.textContent = "檢閱時間：" + formatReviewedAt(existingResult.data.reviewed_at);
-        time.style.cssText = "color:#647487;font-size:12px";
+        time.style.cssText = "color:#647487;font-size:16px";
         action.appendChild(time);
       }
       section.appendChild(action);
@@ -200,7 +200,7 @@
           button.disabled = true;
           const time = document.createElement("small");
           time.textContent = "檢閱時間：" + formatReviewedAt(new Date().toISOString());
-          time.style.cssText = "color:#647487;font-size:12px";
+          time.style.cssText = "color:#647487;font-size:16px";
           action.appendChild(time);
           restoreScrollPosition();
         } catch (error) {
@@ -328,7 +328,7 @@
             ? "background:#e3f5e9;color:#20683d"
             : "background:#fde8e8;color:#a32626";
           const status = "<span class='review-status-badge' style='display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 7px;border-radius:6px;" +
-            statusStyle + ";font-size:18px;line-height:30px;font-weight:800;white-space:nowrap'>" +
+            statusStyle + ";font-size:20px;line-height:30px;font-weight:800;white-space:nowrap'>" +
             escapeHtml(statusLabel) + "</span>";
           const reviewedAt = autoCompleted && !storedRecord
             ? "系統自動完成"
