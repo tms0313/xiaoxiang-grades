@@ -132,6 +132,7 @@ test('dynamic status labels and actions use 20px', () => {
   ]) assert.match(appStyles, selector);
   assert.match(sharedStyles, /#appRoot \.score-edit-dialog \.field select\s*\{\s*font-size:20px;/);
   assert.match(appStyles, /\.term-bulk-table tbody td \.term-student-name small\s*\{\s*font-size:20px;/);
+  assert.match(sharedStyles, /#appRoot #termExamRoster \.term-bulk-table tbody td\.term-student-name small\s*\{\s*font-size:20px;/);
 });
 
 test('attendance controls and dynamic student data are 20px', () => {
