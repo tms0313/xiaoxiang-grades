@@ -211,3 +211,26 @@ test('admin parent preview attendance headings and labels use the 20px default',
   assert.doesNotMatch(appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：')), /\.admin-parent-preview-surface \.parent-attendance-stat-label/);
   assert.match(appStyles, /管理者／教師頁面預設20px；只有灰色固定功能說明使用16px/);
 });
+
+test('runtime-generated styles never use !important to force font sizes', () => {
+  for (const [name, source] of activeScripts) {
+    assert.doesNotMatch(source, /font-size\\s*:[^;}]*!\\s*important/i, name + ' must not force font sizes with !important');
+  }
+});
+
+test('fixed grey instructions across admin and teacher modules use the shared note class', () => {
+  const noteFiles = [
+    'app-admin-dashboard.js',
+    'app-export.js',
+    'app-monthly-attendance-review.js',
+    'app-score-entry-bulk.js',
+    'app-score-entry.js',
+    'app-students.js',
+    'app-teachers.js',
+    'app-admin-audit.js'
+  ];
+  for (const file of noteFiles) {
+    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.match(source, /admin-feature-note/, file + ' must use the shared 16px note class');
+  }
+});
