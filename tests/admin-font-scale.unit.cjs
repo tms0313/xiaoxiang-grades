@@ -50,8 +50,8 @@ test('only grey fixed feature notes use 16px; all other admin and teacher text d
   assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
   assert.match(policy, /除灰色固定功能說明文字外一律20px；說明文字16px/);
   assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
-  assert.match(policy, /\.muted[\s\S]*?font-size:16px;/);
-  for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary']) assert.equal(policy.includes(nonNote), false, nonNote + ' is not a grey fixed feature note');
+  assert.match(policy, /#appRoot \.admin-feature-note \{\s*font-size:16px;/);
+  for (const nonNote of ['.attendance-calendar-weekdays', '.attendance-record-table tbody td::before', '.parent-attendance-summary-title', '.parent-attendance-stat-label', '.admin-footer', '.footer', '.term-roster-toolbar', '.export-summary', '.muted']) assert.equal(policy.includes(nonNote), false, nonNote + ' is not a grey fixed feature note');
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
