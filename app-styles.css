@@ -1388,20 +1388,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
 }
 
 
-/* 公開登入頁、家長頁及教師頁均為獨立版面，不套用系統內頁的 14px／18px 限制。 */
-
-/* 一般系統錯誤畫面屬於系統內頁，僅允許 18px 主要文字及 14px 輔助文字；公開登入頁不套用此 class。 */
-#appRoot.standard-font-screen,
-#appRoot.standard-font-screen * {
-  font-size:18px !important;
-}
-#appRoot.standard-font-screen .system-message,
-#appRoot.standard-font-screen .forgot-password,
-#appRoot.standard-font-screen .footer,
-#appRoot.standard-font-screen .muted {
-  font-size:14px !important;
-}
-
+/* 系統錯誤畫面沿用下方全站 14px／18px 規範；登入頁與正式家長頁仍明確排除。 */
 
 
 /* 登入頁密碼提醒維持獨立樣式，不依賴系統內頁字級限制 class。 */
@@ -1432,38 +1419,7 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
   font-weight: 600 !important;
 }
 
-/* 教師成績查詢頁字級規範：主要文字固定 18px，輔助資訊固定 14px。
-   僅作用於教師頁，涵蓋標題、成績、等級、篩選控制項及手機版。 */
-body.teacher-page #appRoot *,
-body.teacher-page .teacher-bottom-nav *
-{
-  font-size:18px !important;
-}
-body.teacher-page #appRoot small,
-body.teacher-page #appRoot .muted,
-body.teacher-page #appRoot .footer
-{
-  font-size:14px !important;
-}
-
-
-/* 管理者家長頁面預覽：獨立遵守管理後台 18px 主文字／14px 輔助文字規範。
-   以預覽容器 ID 限定範圍，不改變正式家長查詢頁面的既有字級。 */
-#appRoot #adminContent #adminParentPreviewSurface,
-#appRoot #adminContent #adminParentPreviewSurface * {
-  font-size:18px !important;
-}
-#appRoot #adminContent #adminParentPreviewSurface small,
-#appRoot #adminContent #adminParentPreviewSurface .muted,
-#appRoot #adminContent #adminParentPreviewSurface .parent-subject-scope,
-#appRoot #adminContent #adminParentPreviewSurface .parent-subject-scope-text,
-#appRoot #adminContent #adminParentPreviewSurface .parent-subject-result-label,
-#appRoot #adminContent #adminParentPreviewSurface .parent-attendance-empty,
-#appRoot #adminContent #adminParentPreviewSurface .parent-attendance-error,
-#appRoot #adminContent #adminParentPreviewSurface .grade-tag {
-  font-size:14px !important;
-}
-
+/* 管理者家長預覽的字級統一由下方全站規範管理；此處僅保留預覽版面配置。 */
 
 /* 管理者家長預覽選擇器：標籤與選單成組排列，避免手機窄螢幕換行錯位。 */
 .admin-parent-preview-toolbar {
@@ -1505,9 +1461,7 @@ body.teacher-page #appRoot .footer
 }
 
 
-/* 全站字級硬性規範：
-   登入頁（.login-wrap）與正式家長成績查詢頁完全排除；登入後所有系統頁面（含教師及管理者家長預覽）只允許 18px／14px。
-   #appRoot 會在登入表單前建立，因此必須明確排除 .login-wrap；正式家長頁以 body.parent-page 為排除範圍。 */
+/* 全站唯一字級規範：登入頁（.login-wrap）與正式家長成績查詢頁（body.parent-page）完全排除；其餘所有登入後頁面，包括教師成績查詢及管理者家長預覽，只允許 18px／14px。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt),
 body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) *,
 body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) *::before,
@@ -1515,7 +1469,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exe
   font-size: 18px !important;
 }
 
-/* 輔助、提示、次要資訊統一為 14px。 */
+/* 輔助、提示、次要資訊統一為 14px；其他可見文字及控制項統一為 18px。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(.parent-page):not(#font-policy-exempt):not(#font-policy-exempt):not(#font-policy-exempt) :is(
   small,
   .muted,
