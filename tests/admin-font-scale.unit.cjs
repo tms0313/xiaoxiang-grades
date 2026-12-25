@@ -133,6 +133,18 @@ test('admin parent preview inherits the 20px admin baseline without changing the
   assert.match(appStyles, /body\.parent-page \.parent-subject-result-value \.grade-absent/);
 });
 
+test('parent attendance styles are defined in the shared stylesheet, not injected at runtime', () => {
+  const parentSource = fs.readFileSync(path.join(root, 'app-parent.js'), 'utf8');
+  assert.doesNotMatch(parentSource, /parentAttendanceSummaryStyles/);
+  for (const selector of ['.parent-attendance-summary', '.parent-monthly-attendance', '.parent-attendance-summary-grid', '.parent-attendance-stat', '.parent-attendance-empty']) {
+    assert.ok(appStyles.includes(selector), 'missing shared parent selector: ' + selector);
+  }
+});
+test('official parent and admin preview student cards use the shared full-width centered frame', () => {
+  assert.match(appStyles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;[^}]*margin:16px auto;/);
+  assert.match(appStyles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
+});
+
 test('completed monthly parent review button is gray and disabled', () => {
   assert.match(appStyles, /body\.parent-page \.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;[^}]*color:#64748b;/);
   assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /if \(existingResult\.data\) button\.classList\.add\("is-reviewed"\)/);
