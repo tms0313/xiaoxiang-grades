@@ -1243,8 +1243,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }@media(max-width:6
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box;
-    font-size:20px;
-    height:51px;
+        height:51px;
     min-height:51px;
     max-height:51px;
     padding: 0 10px;
@@ -1332,9 +1331,6 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
   max-width:1000px;
   margin:30px 0 30px -28px;
   padding:22px 24px;
-}
-.admin-parent-preview-surface .parent-subject-result-value {
-  font-size:20px;
 }
 @media(max-width:600px) {
   .admin-parent-preview-surface > .dashboard {
