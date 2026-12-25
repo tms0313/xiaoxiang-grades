@@ -178,7 +178,8 @@ test('admin preview attendance styles contain no legacy 16px or 20px declaration
   const styleEnd = parentSource.indexOf('\n  }', styleStart);
   assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
   const styleBlock = parentSource.slice(styleStart, styleEnd);
-  assert.doesNotMatch(styleBlock, /font-size\s*:\s*(?:16|20)px/i, 'shared and preview attendance declarations must not contain legacy 16px/20px sizes');
+  const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
+  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:16|20)px/i, 'shared and preview attendance declarations must not contain legacy 16px/20px sizes');
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-summary-title\{font-size:20px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-label\{font-size:16px !important\}/);
   assert.match(styleBlock, /body\.parent-page \.parent-attendance-stat-value\{font-size:20px !important\}/);
