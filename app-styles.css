@@ -1373,3 +1373,25 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
   font-size:16px;
 }
+
+
+/* 全站統一字級：管理者／教師頁面一般文字20px；灰色固定功能說明16px。
+   登入頁與正式家長查詢頁排除，維持各自原有字級。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::before,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::after {
+  font-size:20px;
+}
+
+/* 唯一16px類別：灰色、固定的功能說明。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
+  font-size:16px;
+}
+
+/* 輸入欄位提示文字也屬於可操作欄位，固定20px。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(input, textarea)::placeholder {
+  font-size:20px;
+}
