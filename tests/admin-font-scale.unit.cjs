@@ -66,3 +66,9 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:16px/);
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
 });
+
+
+test('admin parent preview frame matches the formal parent dashboard dimensions', () => {
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 56px\)[^}]*max-width:1000px[^}]*margin:30px 0 30px -28px[^}]*padding:22px 24px/s);
+  assert.match(appStyles, /@media\(max-width:600px\)\s*\{\s*\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+ 2 \* var\(--admin-content-padding-mobile\)\)[^}]*max-width:none[^}]*padding:14px 12px/s);
+});
