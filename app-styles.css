@@ -1326,6 +1326,24 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 
 /* 管理者家長預覽的字級統一由下方全站規範管理；此處僅保留預覽版面配置。 */
 
+.admin-parent-preview-surface > .dashboard {
+  width:calc(100% + 56px);
+  max-width:1000px;
+  margin:30px 0 30px -28px;
+  padding:22px 24px;
+}
+.admin-parent-preview-surface .parent-subject-result-value {
+  font-size:20px;
+}
+@media(max-width:600px) {
+  .admin-parent-preview-surface > .dashboard {
+    width:calc(100% + 2 * var(--admin-content-padding-mobile));
+    max-width:none;
+    padding:14px 12px;
+  }
+}
+
+
 /* 管理者家長預覽選擇器：標籤與選單成組排列，避免手機窄螢幕換行錯位。 */
 .admin-parent-preview-toolbar {
   display:grid;
