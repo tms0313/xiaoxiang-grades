@@ -580,7 +580,6 @@ body.teacher-page .topbar { background:#23466b !important; }
 .teacher-score-value .low-score { color:#d32626 !important; font-weight:600 !important; }
 .teacher-score-value .grade-tag { padding:4px 10px; font-size:20px; }
 .teacher-score-value .grade-missing { padding:4px 10px; font-size:20px; }
-.review-summary-value { font-size:16px; }
 /* 教師查詢頁只有學生編號使用16px，其餘所有可見文字沿用全站20px基準。 */
 body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
 /* 教師成績文字固定使用可讀色彩，避免繼承白色造成成績／未登錄狀態消失 */
@@ -1513,6 +1512,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page):not(:has(.teacher-page)) :is(
   small,
   .muted,
+  .review-summary-value,
   .footer,
   .hint,
   [class*="hint"],
@@ -1538,14 +1538,18 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   .parent-subject-scope,
   .parent-attendance-empty,
   .parent-attendance-error,
-  .btn-small,
   .teacher-term-score-item small
 ) {
   font-size:16px;
 }
 
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) :is(input, textarea)::placeholder {
-  font-size:16px;
+  font-size:20px;
+}
+ 
+/* 操作元件統一20px：按鈕、輸入、下拉、連結及可操作角色不受輔助文字選擇器影響。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot :is(button, input, select, textarea, a, [role="button"], [role="combobox"]) {
+  font-size:20px;
 }
 
 
