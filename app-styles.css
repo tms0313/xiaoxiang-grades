@@ -14,11 +14,11 @@ button { cursor:pointer; }
 .attendance-weekly-filter { display:flex; flex-direction:column; align-items:stretch; gap:0; min-width:0; }
 .attendance-weekly-filter > label { display:block !important; text-align:left !important; margin:0 0 7px 0 !important; padding:0 !important; line-height:1.5 !important; }
 .attendance-weekly-filter > select { display:block; margin:0 !important; }
-.exam-date-range-field > label { font-size:18px; font-weight:700 !important; line-height:1.5 !important; }
+.exam-date-range-field > label { font-size:20px; font-weight:700 !important; line-height:1.5 !important; }
 #examFormRow { display:flex !important; align-items:flex-end !important; flex-wrap:wrap !important; gap:10px !important; }
 #examFormRow .exam-date-range-field { flex:0 1 420px !important; width:420px !important; max-width:100% !important; min-width:260px !important; margin:0 !important; }
 #examFormRow .exam-date-range-control { position:relative !important; width:100% !important; }
-#examFormRow #examDateRangeDisplay { display:block !important; width:100% !important; height:40px !important; font-size:18px !important; min-height:40px !important; box-sizing:border-box !important; padding:0 42px 0 12px !important; }
+#examFormRow #examDateRangeDisplay { display:block !important; width:100% !important; height:40px !important; font-size:20px; min-height:40px !important; box-sizing:border-box !important; padding:0 42px 0 12px !important; }
 #examFormRow .exam-calendar-trigger { position:absolute !important; right:1px !important; top:1px !important; height:38px !important; min-height:38px !important; width:38px !important; padding:0 !important; border-radius:0 7px 7px 0 !important; }
 #examFormRow > button[type=submit], #examFormRow > button#examCancel { flex:0 0 auto !important; height:40px !important; min-height:40px !important; margin:0 0 0 0 !important; white-space:nowrap !important; }
 @media(max-width:600px) { #examFormRow { align-items:flex-end !important; gap:8px !important; } #examFormRow .exam-date-range-field { flex:1 1 100% !important; width:100% !important; min-width:0 !important; } }
