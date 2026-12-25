@@ -51,6 +51,7 @@ test('one global policy sets static text to 16px and interactive controls to 20p
   assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
   assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
   assert.match(appStyles, /#appRoot #adminContent \.muted[\s\S]*?font-size:16px;/);
+  assert.match(appStyles, /\.attendance-calendar \.attendance-calendar-weekdays,[\s\S]*?\.attendance-record-table tbody td::before,[\s\S]*?font-size:16px;/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
