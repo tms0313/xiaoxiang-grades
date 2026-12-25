@@ -34,7 +34,7 @@ button { cursor:pointer; }
 .btn-secondary { background:#64748b; }
 .btn-danger { background:#bd4242; }
 .btn-success { background:#27845b; }
-.btn-small { padding:5px 9px; font-size:16px; margin:0; white-space:nowrap; }
+.btn-small { padding:5px 9px; font-size:20px; margin:0; white-space:nowrap; }
 .login-card .btn { width:100%; padding:13px; }
 .btn:disabled { opacity:.6; cursor:not-allowed; }
 .forgot-password { margin-top:18px; padding:13px; border-radius:8px; background:#f1f5f9; color:#526477; font-size:16px; line-height:1.8; text-align:center; }
@@ -323,9 +323,9 @@ tr:hover td { background:#fafbfd; }
 .login-log-table th:first-child,.login-log-table td:first-child { width:40%; }
 .login-log-table th:last-child,.login-log-table td:last-child { width:60%; white-space:nowrap; }
 .login-log-table th,.login-log-table td { padding:9px 8px; }
-.login-log-table td:first-child { font-size:16px; }
-.login-log-table .login-role-badge { font-size:16px; }
-.login-role-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:16px; font-weight:800; white-space:nowrap; }
+.login-log-table td:first-child { font-size:20px; }
+.login-log-table .login-role-badge { font-size:20px; }
+.login-role-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:20px; font-weight:800; white-space:nowrap; }
 .login-role-admin { color:#1d4b91; background:#d4e3ff !important; }
 .login-role-parent { color:#814600; background:#ffe3bf !important; }
 .login-role-teacher { color:#1e633b; background:#ccebd8 !important; }
@@ -359,7 +359,7 @@ tr:hover td { background:#fafbfd; }
   margin:0;
   padding:0 9px;
   border-radius:6px;
-  font-size:16px;
+  font-size:20px;
   font-weight:800;
   line-height:30px;
   white-space:nowrap;
@@ -374,7 +374,7 @@ tr:hover td { background:#fafbfd; }
   gap:4px;
   height:30px;
   margin-right:6px;
-  font-size:16px;
+  font-size:20px;
   line-height:30px;
   white-space:nowrap;
   box-sizing:border-box;
@@ -530,7 +530,7 @@ tr:hover td { background:#fafbfd; }
   height:27px !important;
   min-height:27px !important;
   padding:0 7px !important;
-  font-size:16px;
+  font-size:20px;
   font-weight:700 !important;
   line-height:27px !important;
   border-radius:5px !important;
@@ -588,7 +588,7 @@ body.teacher-page #appRoot .teacher-score-student small { font-size:16px; }
 .teacher-page .teacher-score-value .parent-score-number.low-score { color:#d32626 !important; }
 .teacher-page .teacher-score-value .grade-missing { color:#a35b08 !important; }
 @media(max-width:600px) { .teacher-class-panel { padding:10px; } .teacher-score-row { min-height:46px; column-gap:10px; padding:6px 2px; } .teacher-score-value { justify-self:end; justify-content:flex-start; width:136px; min-width:136px; margin-left:auto; padding-left:10px; text-align:left; } }
-.grade-missing { display:inline-block; padding:5px 9px; border-radius:7px; background:#fff4df; color:#a35b08; font-size:16px; font-weight:800; white-space:nowrap; }
+.grade-missing { display:inline-block; padding:5px 9px; border-radius:7px; background:#fff4df; color:#a35b08; font-size:20px; font-weight:800; white-space:nowrap; }
 .parent-score-list { display:flex; flex-direction:column; gap:6px; width:100%; max-width:820px; margin:0 auto; }
 .parent-subject-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; border:1px solid #dfe7ef; border-radius:13px; padding:16px 18px; margin:0; background:#fff; }
 .parent-subject-info { min-width:0; }
@@ -647,7 +647,7 @@ body.parent-page .parent-attendance-stat-value small { font-size:20px; }
   display:inline-block;
   padding:4px 8px;
   border-radius:6px;
-  font-size:16px;
+  font-size:20px;
   font-weight:800;
   white-space:nowrap;
 }
@@ -739,13 +739,13 @@ body.parent-page .parent-attendance-stat-value small { font-size:20px; }
   font-size:20px;
 }
 #appRoot .guardian-management-table .guardian-status-unbound {
-  font-size:16px;
+  font-size:20px;
 }
 .guardian-management-table td {
   vertical-align:middle;
 }
 .guardian-unbound-row td { background:#fffaf0; }
-.guardian-status-unbound { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:58px; height:30px; min-height:30px; margin:0; padding:0 9px; border-radius:6px; font-size:16px; font-weight:800; line-height:30px; white-space:nowrap; vertical-align:middle; background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
+.guardian-status-unbound { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:58px; height:30px; min-height:30px; margin:0; padding:0 9px; border-radius:6px; font-size:20px; font-weight:800; line-height:30px; white-space:nowrap; vertical-align:middle; background:#e8f1fb !important; color:#1d4e89 !important; border:1px solid #b8d1ed; }
 .low-score { color:#d32626; font-weight:600; }
 .parent-score-list .low-score { color:#d32626 !important; font-weight:800 !important; }
 .grade-tag { display:inline-block; padding:4px 9px; border-radius:6px; background:#e8eff8; color:#315d86; font-weight:800; white-space:nowrap; }
@@ -820,9 +820,9 @@ option[value='請假'] { color:#d32626; font-weight:600; }
   cursor:pointer;
 }
 .export-period-date { font-weight:700; color:#34475b; }
-.export-summary { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:15px 2px; color:#64748b; font-size:16px; }
+.export-summary { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:15px 2px; color:#64748b; font-size:20px; }
 .export-count { font-weight:800; color:#315d86; }
-.export-download { width:100%; padding:13px 18px; font-size:16px; }
+.export-download { width:100%; padding:13px 18px; font-size:20px; }
 .export-download:disabled { opacity:.45; cursor:not-allowed; }
 .export-empty { padding:25px; text-align:center; color:#8491a0; background:#f8fafc; border-radius:9px; }
 .overview-table .action-buttons .btn,.student-management-table .action-buttons .btn,.exam-management-table .action-buttons .btn {
@@ -876,7 +876,7 @@ option[value='請假'] { color:#d32626; font-weight:600; }
   white-space:nowrap !important;
 }
 .teacher-account-table .action-buttons .btn,[data-save-bulk-row] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:30px !important; min-height:30px !important; padding:0 7px !important; font-size:20px; font-weight:800 !important; line-height:30px !important; border-radius:6px !important; white-space:nowrap; }
-.term-roster-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 12px; color:#526477; font-size:16px; } .term-draft-status { color:#237344; font-weight:700; } .term-roster-wrap { max-height:68vh; overflow:auto; border:1px solid #e2e8ef; border-radius:9px; } .term-bulk-table { min-width:1120px; table-layout:fixed; } .term-bulk-table th,.term-bulk-table td { padding:7px 6px; text-align:center; white-space:nowrap; } .term-bulk-table tbody td { padding-top:4px !important; padding-bottom:4px !important; font-size:20px; } .term-bulk-table th:first-child,.term-bulk-table td:first-child { width:150px; text-align:left; position:sticky; left:0; z-index:2; background:#fff; } .term-bulk-table th:first-child { z-index:3; background:#f1f5f9; } .term-bulk-table tbody td.term-student-name,.term-bulk-table tbody tr:hover td.term-student-name,.term-bulk-table tbody tr:focus-within td.term-student-name { background:#fff !important; background-color:#fff !important; } .term-bulk-table th { position:sticky; top:0; z-index:1; background:#f1f5f9; } .term-bulk-table input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { width:76px; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 8px; text-align:center; border:1px solid #ccd4df; border-radius:8px !important; } .term-bulk-table input[data-term-score],.term-bulk-table input[data-term-class-rank],.term-bulk-table input[data-term-school-rank] { font-size:inherit; } .term-bulk-table .term-student-name { box-sizing:border-box; display:flex; align-items:center !important; gap:6px; height:40px; min-height:40px; padding:4px 6px !important; line-height:1.2 !important; margin:0; color:#23466b; font-weight:400 !important; white-space:nowrap; vertical-align:middle !important; } .term-student-name-text { flex:0 0 auto; font-weight:400 !important; } .term-student-name small { display:inline; color:#8491a0; font-size:16px; font-weight:500; } .term-completion-mark { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:14px; height:14px; margin:0; padding:0; font-size:16px; font-weight:900; line-height:1; } .term-completion-mark.is-complete { color:#168447; } .term-completion-mark.is-incomplete { color:#d32626; font-size:16px; } .term-total-cell,.term-bulk-table tbody tr:hover .term-total-cell,.term-bulk-table tbody tr:focus-within .term-total-cell { font-weight:500; color:#23466b; background:#fff !important; background-color:#fff !important; box-shadow:none !important; filter:none !important; transition:none !important; } .term-bulk-actions { justify-content:flex-end; } .term-bulk-actions .btn { width:auto; min-width:150px; margin:0; }
+.term-roster-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 12px; color:#526477; font-size:16px; } .term-draft-status { color:#237344; font-weight:700; } .term-roster-wrap { max-height:68vh; overflow:auto; border:1px solid #e2e8ef; border-radius:9px; } .term-bulk-table { min-width:1120px; table-layout:fixed; } .term-bulk-table th,.term-bulk-table td { padding:7px 6px; text-align:center; white-space:nowrap; } .term-bulk-table tbody td { padding-top:4px !important; padding-bottom:4px !important; font-size:20px; } .term-bulk-table th:first-child,.term-bulk-table td:first-child { width:150px; text-align:left; position:sticky; left:0; z-index:2; background:#fff; } .term-bulk-table th:first-child { z-index:3; background:#f1f5f9; } .term-bulk-table tbody td.term-student-name,.term-bulk-table tbody tr:hover td.term-student-name,.term-bulk-table tbody tr:focus-within td.term-student-name { background:#fff !important; background-color:#fff !important; } .term-bulk-table th { position:sticky; top:0; z-index:1; background:#f1f5f9; } .term-bulk-table input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { width:76px; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 8px; text-align:center; border:1px solid #ccd4df; border-radius:8px !important; } .term-bulk-table input[data-term-score],.term-bulk-table input[data-term-class-rank],.term-bulk-table input[data-term-school-rank] { font-size:inherit; } .term-bulk-table .term-student-name { box-sizing:border-box; display:flex; align-items:center !important; gap:6px; height:40px; min-height:40px; padding:4px 6px !important; line-height:1.2 !important; margin:0; color:#23466b; font-weight:400 !important; white-space:nowrap; vertical-align:middle !important; } .term-student-name-text { flex:0 0 auto; font-weight:400 !important; } .term-student-name small { display:inline; color:#8491a0; font-size:20px; font-weight:500; } .term-completion-mark { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:14px; height:14px; margin:0; padding:0; font-size:16px; font-weight:900; line-height:1; } .term-completion-mark.is-complete { color:#168447; } .term-completion-mark.is-incomplete { color:#d32626; font-size:16px; } .term-total-cell,.term-bulk-table tbody tr:hover .term-total-cell,.term-bulk-table tbody tr:focus-within .term-total-cell { font-weight:500; color:#23466b; background:#fff !important; background-color:#fff !important; box-shadow:none !important; filter:none !important; transition:none !important; } .term-bulk-actions { justify-content:flex-end; } .term-bulk-actions .btn { width:auto; min-width:150px; margin:0; }
 @media (max-width:600px) {
   .export-panel-title,.export-select-all span,.export-period-date {
     font-size:20px;
