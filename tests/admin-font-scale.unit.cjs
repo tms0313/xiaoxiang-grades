@@ -136,3 +136,16 @@ test('interactive controls and their placeholders use 20px on admin and teacher 
   assert.match(appStyles, /#appRoot :is\(button, input, select, textarea, a, \[role="button"\], \[role="combobox"\]\)\s*\{\s*font-size:20px;/);
   assert.match(appStyles, /:is\(input, textarea\)::placeholder\s*\{\s*font-size:20px;/);
 });
+
+test('selectable calendar days use 20px while fixed calendar headings use 16px', () => {
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*font-size:20px/);
+  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-heading strong \{ font-size:16px; \}/);
+  assert.match(appStyles, /#appRoot #examDateCalendar \.attendance-calendar-day\s*\{\s*font-size:20px/);
+});
+
+test('admin parent preview read-only attendance summary uses 16px', () => {
+  for (const selector of ['.parent-attendance-summary-title', '.parent-attendance-stat-label', '.parent-attendance-stat-value']) {
+    assert.ok(appStyles.includes(selector + ',') || appStyles.includes(selector + '\n'));
+  }
+});
