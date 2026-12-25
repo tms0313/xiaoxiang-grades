@@ -604,6 +604,7 @@ body.parent-page .parent-subject-card .parent-subject-scope-text { display:inlin
 body.parent-page .parent-attendance-empty,
 body.parent-page .parent-attendance-error,
 body.parent-page .parent-subject-result-value { font-size:14px; }
+.admin-parent-preview-surface .parent-subject-result-label { font-size:20px; }
 .admin-parent-preview-surface .parent-attendance-empty,
 .admin-parent-preview-surface .parent-attendance-error,
 .admin-parent-preview-surface .parent-subject-result-value,
