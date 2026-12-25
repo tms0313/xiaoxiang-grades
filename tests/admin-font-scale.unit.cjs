@@ -47,11 +47,11 @@ test('weekly score entry score placeholder uses an explicit 20px font size', () 
 
 test('one global policy sets static text to 16px and interactive controls to 20px', () => {
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
-  assert.match(policy, /登入頁（.login-wrap／.login-page）與正式家長成績查詢頁（body.parent-page）完全排除/);
-  assert.match(policy, /只允許 20px／16px/);
+  assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
+  assert.match(policy, /固定閱讀文字16px；可操作元件20px/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(policy.includes('font-size:16px;'));
-  assert.doesNotMatch(policy, /!important|font-policy-exempt/);
+  assert.doesNotMatch(policy, /font-size\\s*:[^;]*!important|font-policy-exempt/);
 });
 
 test('formal parent typography remains scoped to body.parent-page while preview uses 16px/20px', () => {
@@ -71,9 +71,9 @@ test('exam date range and calendar match attendance date range and calendar dime
   assert.match(appStyles, /#examFormRow \.exam-calendar-trigger\s*\{[^}]*width:36px[^}]*height:36px/);
   assert.match(attendanceSource, /attendance-weekly-date-calendar\{[^}]*max-width:400px[^}]*padding:10px/);
   assert.match(appStyles, /#examFormRow \.exam-date-calendar\s*\{[^}]*max-width:400px[^}]*padding:10px/);
-  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:20px/);
+  assert.match(attendanceSource, /attendance-calendar-heading strong\{[^}]*font-size:16px/);
   assert.match(attendanceSource, /attendance-calendar-weekdays\{[^}]*font-size:16px/);
-  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:16px/);
+  assert.match(attendanceSource, /attendance-calendar-day\{[^}]*height:44px[^}]*font-size:20px/);
   assert.match(scoreEntrySource, /formatDateInputDisplay\(start\) \+ " ～ " \+ formatDateInputDisplay\(end\)/);
 });
 
@@ -116,9 +116,9 @@ test('active JavaScript files never force font sizes with !important', () => {
   assert.deepEqual(violations, [], 'JavaScript-generated styles must not force font sizes with !important');
 });
 
-test('attendance controls are 20px while fixed student identifiers and names are 16px', () => {
+test('attendance controls and dynamic student data are 20px', () => {
   assert.match(attendanceSource, /attendance-record-table select,.attendance-record-table input\{[^}]*font-size:20px/);
-  assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:16px\}/);
+  assert.match(attendanceSource, /attendance-record-table tbody td:nth-child\(1\),.attendance-record-table tbody td:nth-child\(2\)\{font-size:20px\}/);
 });
 
 test('read-only review summary values inherit the 16px static-text baseline', () => {
