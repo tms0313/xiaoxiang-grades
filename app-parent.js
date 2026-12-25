@@ -672,7 +672,7 @@ async function renderParentDashboard(options) {
               "<div class='parent-subject-result-value'>" + resultText + "</div>" +
               (isMakeupScore ? "" :
                 "<div class='parent-subject-result-label' style='margin-top:7px'>班級最高</div>" +
-                "<div class='parent-subject-result-value' style='color:#315d86;font-weight:800'>" + highestText + "</div>") +
+                "<div class='parent-subject-result-value parent-class-highest-value'>" + highestText + "</div>") +
             "</div>" +
           "</div>"
         );
