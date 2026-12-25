@@ -189,21 +189,21 @@ test('admin preview attendance styles contain no legacy 16px or 20px declaration
 });
 
 
-test('all non-formal-parent pages enforce only 14px and 18px typography', () => {
+test('authenticated system pages enforce only 14px and 18px while login and formal parent results are exempt', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  assert.match(styles, /body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3},\s*body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*,\s*body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::before,\s*body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::after\s*\{\s*font-size:\s*18px !important;/);
-  assert.match(styles, /body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\([\s\S]*?small[\s\S]*?\.muted[\s\S]*?\.btn-small[\s\S]*?\)\s*\{\s*font-size:\s*14px !important;/);
-  assert.match(styles, /body:not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
-  assert.match(styles, /正式家長頁以 body\.parent-page 為唯一排除範圍/);
+  assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3},\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*,\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::before,\s*body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} \*::after\s*\{\s*font-size:\s*18px !important;/);
+  assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\([\s\S]*?small[\s\S]*?\.muted[\s\S]*?\.btn-small[\s\S]*?\)\s*\{\s*font-size:\s*14px !important;/);
+  assert.match(styles, /body:has\(#appRoot\):not\(\.parent-page\)(?::not\(#font-policy-exempt\)){3} :is\(input, textarea\)::placeholder\s*\{\s*font-size:\s*14px !important;/);
+  assert.match(styles, /登入頁與正式家長成績查詢頁完全排除/);
 });
 
 
-test('desktop and mobile rendered audits cover login, teacher and admin parent preview while excluding formal parent results', () => {
+test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
   const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
   const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
   for (const source of [desktop, mobile]) {
     assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
-    assert.match(source, /row\.role !== 'parent' && !ADMIN_ALLOWED_FONT_SIZES\.has\(row\.fontSize\)/);
+    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\) && !ADMIN_ALLOWED_FONT_SIZES\.has\(row\.fontSize\)/);
     assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
   }
 });
