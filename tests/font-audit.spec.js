@@ -119,6 +119,9 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
             role, page: pageLabel, tag: el.tagName.toLowerCase(),
             className: typeof el.className === 'string' ? el.className : '',
             id: el.id || '', text: directText.slice(0, 180),
+            noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend')
+              ? (el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend').className || 'fixed-note')
+              : '',
             fontSize: style.fontSize, fontWeight: style.fontWeight,
             lineHeight: style.lineHeight, letterSpacing: style.letterSpacing,
             width: Math.round(rect.width), height: Math.round(rect.height)
@@ -398,7 +401,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => row.renderedHeight !== 40);
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
-    const allowedSizes = ['parent', 'public'].includes(row.role) ? null : ADMIN_ALLOWED_FONT_SIZES;
+    const allowedSizes = ['parent', 'public'].includes(row.role) ? null : new Set(['20px']);
     return Boolean(allowedSizes && (
       !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
@@ -441,7 +444,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     pages: summary.pages, pageErrors
   }, null, 2));
   const fontSizeViolations = allRows.filter(row =>
-    !['parent', 'public'].includes(row.role) && !ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize)
+    !['parent', 'public'].includes(row.role) &&
+    (!ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize) || (row.fontSize === '16px' && !row.noteContext))
   );
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
