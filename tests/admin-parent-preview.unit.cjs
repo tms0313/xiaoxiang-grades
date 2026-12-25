@@ -181,20 +181,22 @@ test('admin parent preview uses the current teaching week while formal parents r
 });
 
 
-test('admin preview attendance styles contain no legacy 14px or 18px declarations while formal parent typography stays scoped', () => {
-  const styleStart = parentSource.indexOf('if (!document.getElementById("parentAttendanceSummaryStyles"))');
-  const styleEnd = parentSource.indexOf('\n  }', styleStart);
-  assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
-  const styleBlock = parentSource.slice(styleStart, styleEnd);
-  const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
-  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
-  assert.doesNotMatch(styleBlock, /font-size\s*:[^;]*!important/i, 'dynamic parent styles must not force font sizes');
+test('parent attendance styles are centralized in shared stylesheet and preserve 16px/20px typography', () => {
+  assert.doesNotMatch(parentSource, /parentAttendanceSummaryStyles/);
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-attendance-summary-title\s*\{/);
+  assert.match(styles, /\.parent-attendance-stat-label\s*\{/);
+  assert.match(styles, /\.parent-attendance-stat-value\s*\{/);
   assert.match(styles, /body\.parent-page \.parent-attendance-summary-title \{ font-size:20px; \}/);
   assert.match(styles, /body\.parent-page \.parent-attendance-stat-label \{ font-size:16px; \}/);
   assert.match(styles, /body\.parent-page \.parent-attendance-stat-value,[\s\S]*?font-size:20px;/);
-  assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
-  assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
+});
+test('official parent page and admin preview share the same student dashboard frame', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:1000px;[^}]*margin:30px auto;[^}]*padding:22px 24px;/);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{[\s\S]*?\.parent-page \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:14px 0;[^}]*padding:14px 12px;/);
+  assert.match(styles, /\.parent-page \.student-card\s*\{[^}]*box-sizing:border-box;[^}]*width:100%;[^}]*max-width:920px;/);
+  assert.match(styles, /\.parent-page \.parent-score-list\s*\{[^}]*width:100%;[^}]*min-width:0;/);
 });
 
 
