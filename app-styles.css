@@ -1537,3 +1537,9 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
     padding:14px 12px;
   }
 }
+
+
+/* 教師成績查詢：請假／缺考狀態標籤固定為20px，避免被一般標籤樣式縮小。 */
+body.teacher-page #appRoot .teacher-score-value .grade-tag {
+  font-size:20px;
+}
