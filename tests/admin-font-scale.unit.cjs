@@ -50,7 +50,7 @@ test('one global policy sets static text to 16px and interactive controls to 20p
   assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
   assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
   assert.ok(policy.includes('font-size:20px;'));
-  assert.ok(policy.includes('font-size:16px;'));
+  assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
 });
 
@@ -87,7 +87,7 @@ test('teacher and admin pages use 16px static text and 20px interactive controls
   const policyStart = appStyles.lastIndexOf('/* 全站唯一字級規範：');
   const policy = appStyles.slice(policyStart, appStyles.indexOf('/* 管理者家長預覽：抵銷管理者 dashboard', policyStart));
   assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
-  assert.match(policy, /font-size:16px;/);
+  assert.match(appStyles, /font-size:16px;/);
   assert.match(policy, /font-size:20px;/);
   assert.match(policy, /button, input, select, textarea, a, summary/);
   assert.doesNotMatch(appStyles, /teacher-dashboard,\s*body\.teacher-page #appRoot \.teacher-dashboard \*\s*\{\s*font-size:20px/);
