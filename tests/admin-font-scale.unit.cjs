@@ -49,6 +49,8 @@ test('one global policy sets static text to 16px and interactive controls to 20p
   const policy = appStyles.slice(appStyles.lastIndexOf('/* 全站唯一字級規範：'));
   assert.match(policy, /登入頁與正式家長查詢頁維持原有字級/);
   assert.match(policy, /主要文字預設20px；只有固定閱讀註記使用16px/);
+  assert.match(policy, /body:has\(#appRoot\)[\s\S]*?\*::after \{\s*font-size:20px;/);
+  assert.match(appStyles, /#appRoot #adminContent \.muted[\s\S]*?font-size:16px;/);
   assert.ok(policy.includes('font-size:20px;'));
   assert.ok(appStyles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
   assert.doesNotMatch(policy, /font-size\s*:[^;]*!important|font-policy-exempt/);
