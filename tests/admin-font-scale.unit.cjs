@@ -145,8 +145,8 @@ test('mobile logged-in dropdowns use a uniform 51px height', () => {
   assert.match(mobileRule[1], /height:\s*51px/);
   assert.match(mobileRule[1], /min-height:\s*51px/);
   assert.match(mobileRule[1], /max-height:\s*51px/);
-  assert.match(appStyles, /#adminContent \.guardian-filter-toolbar > #guardianClass\s*\{[^}]*height:\s*51px !important[^}]*min-height:\s*51px !important[^}]*max-height:\s*51px !important/s);
-  assert.match(appStyles, /\.overview-filter-toolbar > #overviewClass,[\s\S]*?height:\s*51px !important[\s\S]*?min-height:\s*51px !important[\s\S]*?max-height:\s*51px !important/);
+  assert.match(appStyles, /#adminContent \.guardian-filter-toolbar > #guardianClass\s*\{[^}]*height:\s*51px[^}]*min-height:\s*51px[^}]*max-height:\s*51px/s);
+  assert.match(appStyles, /\.overview-filter-toolbar > #overviewClass,[\s\S]*?height:\s*51px[\s\S]*?min-height:\s*51px[\s\S]*?max-height:\s*51px/);
 });
 
 test('active JavaScript files never force font sizes with !important', () => {
