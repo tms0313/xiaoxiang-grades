@@ -409,3 +409,9 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/record-session-activity-checked.integration.sql
+
+      - name: Run production role idle session timeout PostgreSQL integration tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/role-idle-session-timeout.integration.sql
