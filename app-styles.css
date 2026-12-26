@@ -1317,17 +1317,12 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 .admin-parent-preview-surface > .dashboard {
   box-sizing:border-box;
   width:100%;
-  max-width:1000px;
-  margin:30px auto;
-  padding:22px 24px;
-}
-@media(max-width:600px) {
-  .admin-parent-preview-surface > .dashboard {
-    width:100%;
-    max-width:none;
-    margin:14px 0;
-    padding:14px 12px;
-  }
+  max-width:none;
+  margin:0;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
 }
 
 
@@ -1380,6 +1375,11 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::before,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::after {
   font-size:20px;
+}
+
+/* 管理者家長預覽的綠色考試範圍標籤屬輔助資訊，覆蓋管理者頁20px基準，固定16px。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-parent-preview-surface .parent-subject-card .parent-subject-scope-text {
+  font-size:16px;
 }
 
 /* 唯一16px類別：灰色、固定的功能說明。 */
@@ -1450,13 +1450,16 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   padding-left:17px;
 }
 .parent-page .parent-subject-name { font-size:20px; }
-.parent-page .parent-subject-scope,
-.parent-page .parent-subject-card .parent-subject-scope-text,
-.parent-page .parent-subject-result-label,
-.parent-page .parent-attendance-stat-label { font-size:16px; }
-.parent-page .parent-subject-result-value,
-.parent-page .parent-attendance-summary-title,
+/* 正式家長頁學生成績文字與管理者預覽完全一致：僅綠色考試範圍16px，其餘指定項目20px。 */
+.parent-page .parent-subject-scope { font-size:16px; }
+.parent-page .parent-subject-card .parent-subject-scope-text { font-size:16px; }
+.parent-page .parent-subject-name { font-size:20px; }
+.parent-page .parent-subject-result-label { font-size:20px; }
+.parent-page .parent-subject-result-value { font-size:20px; }
+.parent-page .parent-class-highest-value { font-size:20px; }
+.parent-page .parent-attendance-summary-title { font-size:20px; }
 .parent-page .parent-attendance-stat-value { font-size:20px; }
+.parent-page .parent-attendance-stat-label { font-size:16px; }
 .parent-page .parent-attendance-stat { flex-wrap:nowrap; }
 .parent-page .parent-class-highest-value {
   display:flex;
