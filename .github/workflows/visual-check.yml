@@ -341,7 +341,7 @@ jobs:
           TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: |
           missing=0
-          for name in ADMIN_EMAIL ADMIN_PASSWORD TEACHER_EMAIL TEACHER_PASSWORD; do
+          for name in ADMIN_EMAIL ADMIN_PASSWORD PARENT_EMAIL PARENT_PASSWORD TEACHER_EMAIL TEACHER_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing repository secret corresponding to ${name}"
               missing=1
@@ -351,15 +351,11 @@ jobs:
           done
           if [ "$missing" -ne 0 ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Typography audits skipped: configure admin and teacher FONT_AUDIT_* repository secrets."
+            echo "::warning::Typography audits skipped: configure admin, isolated parent, and teacher FONT_AUDIT_* repository secrets."
           else
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
-          if [ -n "$PARENT_EMAIL" ] && [ -n "$PARENT_PASSWORD" ]; then
-            echo "isolated parent audit credentials: configured"
-          else
-            echo "::warning::Parent role visual and typography audits are skipped until FONT_AUDIT_PARENT_TEST_EMAIL and FONT_AUDIT_PARENT_TEST_PASSWORD are configured. Production parent credentials are intentionally not used by automation."
-          fi
+          echo "isolated parent audit credentials: required for full-site typography verification; production parent credentials are never used."
       - name: Run desktop and mobile rendered font-size audits across roles and admin tabs
         if: steps.audit-secrets.outputs.available == 'true'
         env:
