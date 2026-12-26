@@ -228,3 +228,11 @@ test('formal parent page and admin preview share identical student and weekly ex
   assert.match(styles, /\.parent-page \.parent-weekly-exam-card\s*\{[^}]*border:1px solid #e2e8ef;[^}]*border-radius:12px;[^}]*background:#fff;/);
   assert.match(styles, /\.parent-page \.parent-subject-card\s*\{[^}]*border:1px solid #dfe7ef;[^}]*border-radius:13px;[^}]*background:#fff;/);
 });
+
+
+test('mobile admin parent preview surface breaks out of admin dashboard gutters to match formal parent viewport width', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(styles, /#appRoot \.dashboard\.admin-dashboard > \.admin-parent-preview-surface\s*\{[^}]*width:calc\(100% \+ 2 \* \(var\(--admin-content-gutter-mobile\) \+ var\(--admin-content-padding-mobile\)\)\);[^}]*margin-left:calc\(-1 \* \(var\(--admin-content-gutter-mobile\) \+ var\(--admin-content-padding-mobile\)\)\);/);
+  assert.match(adminSource, /class='admin-parent-preview-surface'/);
+  assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\)/);
+});
