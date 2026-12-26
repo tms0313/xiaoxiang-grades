@@ -1513,3 +1513,12 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); gap:6px; padding:10px 8px; }
   .parent-page .parent-subject-result { padding-left:6px; }
 }
+
+
+/* 2026-12-26：教師頁底部帳號操作文字16px；正式家長頁標題20px。 */
+body.teacher-page .parent-bottom-nav .parent-action-btn {
+  font-size:16px;
+}
+body.parent-page .parent-brand h1 {
+  font-size:20px;
+}

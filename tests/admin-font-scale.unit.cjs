@@ -39,6 +39,8 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
     if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
+    if (rule.selector === 'body.teacher-page .parent-bottom-nav .parent-action-btn') return rule.value !== '16px';
+    if (rule.selector === 'body.parent-page .parent-brand h1') return rule.value !== '20px';
     return rule.value !== '20px';
   });
   assert.deepEqual(invalid, [], 'admin/teacher pages must use the shared 20px baseline; only fixed grey notes use 16px');
