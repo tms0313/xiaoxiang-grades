@@ -1317,17 +1317,12 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 .admin-parent-preview-surface > .dashboard {
   box-sizing:border-box;
   width:100%;
-  max-width:1000px;
-  margin:30px auto;
-  padding:22px 24px;
-}
-@media(max-width:600px) {
-  .admin-parent-preview-surface > .dashboard {
-    width:100%;
-    max-width:none;
-    margin:14px 0;
-    padding:14px 12px;
-  }
+  max-width:none;
+  margin:0;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
 }
 
 
