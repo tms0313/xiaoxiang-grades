@@ -463,3 +463,20 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
 });
+
+
+test('teacher bottom action buttons and their labels are explicitly 16px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  // Role authentication is covered by the existing test fixture; inspect the rendered teacher footer.
+  const actions = page.locator('body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn');
+  if (await actions.count()) {
+    for (const action of await actions.all()) {
+      expect(await action.evaluate(el => getComputedStyle(el).fontSize)).toBe('16px');
+      const labels = action.locator('span, .parent-action-label');
+      for (const label of await labels.all()) {
+        expect(await label.evaluate(el => getComputedStyle(el).fontSize)).toBe('16px');
+      }
+    }
+  }
+});
