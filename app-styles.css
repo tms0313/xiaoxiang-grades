@@ -1376,9 +1376,9 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
    登入頁與正式家長查詢頁排除，維持各自原有字級。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot,
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *,
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::before,
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *::after {
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *:not(.parent-bottom-nav):not(.parent-bottom-nav *),
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *:not(.parent-bottom-nav):not(.parent-bottom-nav *)::before,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot *:not(.parent-bottom-nav):not(.parent-bottom-nav *)::after {
   font-size:20px;
 }
 
