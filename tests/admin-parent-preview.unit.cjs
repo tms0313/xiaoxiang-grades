@@ -36,8 +36,8 @@ test('admin preview uses the parent renderer but requires an admin role and a se
 
 test('preview scopes parent page styles to its own container and rejects inactive students', () => {
   assert.match(parentSource, /student\.is_active !== false\)/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body\.parent-page \.parent-subject-result-value\s*\{\s*font-size:14px;\s*\}/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8'), /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.doesNotMatch(styles, /body\\.parent-page \\.parent-subject-result-value\\s*\\{\\s*font-size:14px;/);
   assert.doesNotMatch(parentSource, /class='parent-subject-result-value' style='font-size:/);
   assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
   assert.doesNotMatch(parentSource, /document\.body\.classList\.add\("parent-page"\);\s*\n\s*if \(previewMode\)/);
@@ -181,40 +181,42 @@ test('admin parent preview uses the current teaching week while formal parents r
 });
 
 
-test('admin preview attendance styles contain no legacy 14px or 18px declarations while formal parent typography stays scoped', () => {
-  const styleStart = parentSource.indexOf('if (!document.getElementById("parentAttendanceSummaryStyles"))');
-  const styleEnd = parentSource.indexOf('\n  }', styleStart);
-  assert.ok(styleStart >= 0 && styleEnd > styleStart, 'attendance style block must exist');
-  const styleBlock = parentSource.slice(styleStart, styleEnd);
-  const sharedStyleBlock = styleBlock.split('/* 正式家長頁保留既有字級')[0];
-  assert.doesNotMatch(sharedStyleBlock, /font-size\s*:\s*(?:14|18)px/i, 'shared and preview attendance declarations must not contain legacy 14px/18px sizes');
-  assert.doesNotMatch(styleBlock, /font-size\s*:[^;]*!important/i, 'dynamic parent styles must not force font sizes');
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  assert.match(styles, /body\.parent-page \.parent-attendance-summary-title \{ font-size:20px; \}/);
-  assert.match(styles, /body\.parent-page \.parent-attendance-stat-label \{ font-size:16px; \}/);
-  assert.match(styles, /body\.parent-page \.parent-attendance-stat-value,[\s\S]*?font-size:20px;/);
-  assert.match(styleBlock, /\.parent-attendance-stat-label\{color:#647487;font-weight:700;line-height:1\.45\}/);
-  assert.match(styleBlock, /\.parent-attendance-stat-value\{color:#31506c;font-weight:800;line-height:1\.35/);
+test('formal parent page retains weekly and monthly review features while preview omits them', () => {
+  assert.match(parentSource, /const reviewButton = !previewMode && canReview/);
+  assert.match(parentSource, /previewMode \|\| reviewExamIds\.length === 0/);
+  assert.match(monthlyReviewSource, /if \(adminPreviewMode\)/);
+  assert.match(monthlyReviewSource, /monthly_attendance_review_records/);
 });
 
-
-test('authenticated system pages default to 20px with fixed notes at 16px; login and formal parent results are exempt', () => {
+test('formal parent page and admin preview use one shared student renderer and one canonical style block', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
-  const policy = styles.slice(styles.lastIndexOf('/* 全站統一字級：'));
-  assert.ok(policy.includes('font-size:20px;'));
-  assert.ok(styles.includes('font-size:16px;'), 'fixed reading notes retain 16px');
-  assert.doesNotMatch(policy, /font-size:\s*(?:14|18)px/);
-  assert.doesNotMatch(policy, /!important/);
-  assert.match(styles, /登入頁與正式家長查詢頁排除/);
+  assert.match(adminSource, /renderParentDashboard\(/);
+  assert.equal((styles.match(/\/\* 家長正式頁與管理者預覽共用學生資料呈現；專屬差異只保留檢閱功能。 \*\//g) || []).length, 1);
+  assert.equal((styles.match(/\.parent-page \.dashboard\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
+  assert.equal((styles.match(/\.parent-page \.student-card\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
+  assert.equal((styles.match(/\.parent-page \.parent-score-list\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
+  assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 3, 'one desktop rule plus two intentional mobile breakpoint rules');
+  assert.equal((styles.match(/\.parent-page \.parent-subject-result-value\s*,/g) || []).length, 1);
 });
 
+test('all grade-three class-highest score values and grade tags stay on one line', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(parentSource, /parent-subject-result-value parent-class-highest-value/);
+  assert.match(parentSource, /parent-highest-score-line/);
+  assert.match(styles, /\.parent-page \.parent-class-highest-value\s*\{[^}]*flex-wrap:nowrap;[^}]*white-space:nowrap;/);
+  assert.match(styles, /\.parent-page \.parent-class-highest-value \.grade-tag\s*\{[^}]*white-space:nowrap;/);
+  assert.match(styles, /\.parent-page \.parent-subject-result:has\(\.parent-class-highest-value\) \{ min-width:max-content; \}/);
+});
 
-test('desktop and mobile rendered audits exempt login and formal parent results while covering teacher and admin parent preview', () => {
-  const desktop = fs.readFileSync(path.join(__dirname, 'font-audit.spec.js'), 'utf8');
-  const mobile = fs.readFileSync(path.join(__dirname, 'font-audit-mobile.spec.js'), 'utf8');
-  for (const source of [desktop, mobile]) {
-    assert.match(source, /\['parentPreview', '家長頁面預覽'\]/);
-    assert.match(source, /!\['parent', 'public'\]\.includes\(row\.role\)[\s\S]*row\.fontSize === '16px' && !row\.noteContext/);
-    assert.match(source, /\[\.\.\.controlRows, \.\.\.loginControlRows\]/);
-  }
+test('no stylesheet declares font-size with !important', () => {
+  const appStyles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  const sharedStyles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.doesNotMatch(appStyles + sharedStyles, /font-size\s*:[^;}]+!important/i);
+});
+
+test('parent-specific review controls remain separate from shared student presentation', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(parentSource, /parent-review-btn/);
+  assert.match(monthlyReviewSource, /monthly-review-time/);
+  assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
 });

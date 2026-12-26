@@ -75,8 +75,8 @@ test('admin dashboard desktop and mobile containers use the shared layout tokens
 });
 
 test('parent and teacher presentation overrides remain role-scoped', () => {
-  assert.equal(ruleBlocks('.parent-page .panel').length, 2,
-    'parent panel override should remain explicitly parent-scoped');
+  assert.equal(ruleBlocks('.parent-page .panel').length, 0,
+    'parent page should inherit the shared panel rule without a duplicate override');
   assert.equal(ruleBlocks('.teacher-page .teacher-class-panel').length, 1,
     'teacher class panel override must remain explicitly teacher-scoped');
   assert.equal(ruleBlocks('.teacher-page .panel').length, 0,
