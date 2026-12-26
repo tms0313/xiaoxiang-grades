@@ -350,11 +350,10 @@ jobs:
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Typography audits skipped: configure admin, isolated parent, and teacher FONT_AUDIT_* repository secrets."
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Full-site typography audit cannot be skipped: configure admin, isolated parent, and teacher FONT_AUDIT_* repository secrets."
+            exit 1
           fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
           echo "isolated parent audit credentials: required for full-site typography verification; production parent credentials are never used."
       - name: Run desktop and mobile rendered font-size audits across roles and admin tabs
         if: steps.audit-secrets.outputs.available == 'true'
