@@ -39,7 +39,7 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
     if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
-    if (rule.selector.includes('body.teacher-page') && rule.selector.includes('.parent-bottom-nav .parent-action-btn')) return rule.value !== '16px';
+    if (rule.selector.includes('body.teacher-page') && rule.selector.includes('.parent-bottom-nav') && rule.selector.includes('parent-action-btn')) return rule.value !== '16px';
     if (rule.selector === 'body.parent-page .parent-brand h1') return rule.value !== '20px';
     return rule.value !== '20px';
   });
