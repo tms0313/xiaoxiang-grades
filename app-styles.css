@@ -1501,6 +1501,9 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
     gap:8px;
     padding:14px 12px;
   }
+  .parent-page .parent-subject-card:has(.parent-class-highest-value) {
+    grid-template-columns:minmax(0,1fr) minmax(132px,44%);
+  }
   .parent-page .parent-subject-result { min-width:0; max-width:none; padding-left:8px; }
   .parent-page .parent-subject-result-value { flex-wrap:nowrap; gap:6px; }
   .parent-page .parent-attendance-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
