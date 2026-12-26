@@ -1451,13 +1451,13 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 .parent-page .parent-subject-name { font-size:20px; }
 /* 正式家長頁學生成績文字與管理者預覽完全一致：僅綠色考試範圍16px，其餘指定項目20px。 */
-.parent-page .parent-subject-scope,
+.parent-page .parent-subject-scope { font-size:16px; }
 .parent-page .parent-subject-card .parent-subject-scope-text { font-size:16px; }
-.parent-page .parent-subject-name,
-.parent-page .parent-subject-result-label,
-.parent-page .parent-subject-result-value,
-.parent-page .parent-class-highest-value,
-.parent-page .parent-attendance-summary-title,
+.parent-page .parent-subject-name { font-size:20px; }
+.parent-page .parent-subject-result-label { font-size:20px; }
+.parent-page .parent-subject-result-value { font-size:20px; }
+.parent-page .parent-class-highest-value { font-size:20px; }
+.parent-page .parent-attendance-summary-title { font-size:20px; }
 .parent-page .parent-attendance-stat-value { font-size:20px; }
 .parent-page .parent-attendance-stat-label { font-size:16px; }
 .parent-page .parent-attendance-stat { flex-wrap:nowrap; }
