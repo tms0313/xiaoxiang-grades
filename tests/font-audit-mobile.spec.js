@@ -238,7 +238,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             role, page: pageLabel, tag: el.tagName.toLowerCase(),
             className: typeof el.className === 'string' ? el.className : '',
             id: el.id || '', text: directText.slice(0, 180),
-            noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend')
+            noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend, .parent-subject-scope-text')
               ? (el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend').className || 'fixed-note')
               : '',
             fontSize: style.fontSize, fontWeight: style.fontWeight,
