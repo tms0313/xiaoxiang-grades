@@ -195,7 +195,7 @@ test('formal parent page and admin preview use one shared student renderer and o
   assert.equal((styles.match(/\.parent-page \.dashboard\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
   assert.equal((styles.match(/\.parent-page \.student-card\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
   assert.equal((styles.match(/\.parent-page \.parent-score-list\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
-  assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 3, 'one desktop rule plus two intentional mobile breakpoint rules');
+  assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 4, 'base desktop/mobile layout rules plus one shared border-parity rule');
   assert.equal((styles.match(/\.parent-page \.parent-subject-result-value\s*\{[^}]*font-size:\s*20px/g) || []).length, 1, 'formal parent score value has one explicit 20px typography rule');
 });
 
@@ -219,4 +219,12 @@ test('parent-specific review controls remain separate from shared student presen
   assert.match(parentSource, /parent-review-btn/);
   assert.match(monthlyReviewSource, /monthly-review-time/);
   assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
+});
+
+
+test('formal parent page and admin preview share identical student and weekly exam card borders', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
+  assert.match(styles, /\.parent-page \.parent-weekly-exam-card\s*\{[^}]*border:1px solid #e2e8ef;[^}]*border-radius:12px;[^}]*background:#fff;/);
+  assert.match(styles, /\.parent-page \.parent-subject-card\s*\{[^}]*border:1px solid #dfe7ef;[^}]*border-radius:13px;[^}]*background:#fff;/);
 });

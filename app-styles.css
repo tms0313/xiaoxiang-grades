@@ -1418,6 +1418,16 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 
 
 /* 家長正式頁與管理者預覽共用學生資料呈現；專屬差異只保留檢閱功能。 */
+.parent-page .parent-weekly-exam-card {
+  border:1px solid #e2e8ef;
+  border-radius:12px;
+  background:#fff;
+}
+.parent-page .parent-subject-card {
+  border:1px solid #dfe7ef;
+  border-radius:13px;
+  background:#fff;
+}
 .parent-page .dashboard {
   box-sizing:border-box;
   width:100%;
