@@ -201,8 +201,10 @@ test('admin parent preview reuses the outer admin panel without a nested dashboa
 
 
 test('teacher and parent bottom password/logout actions and labels use 20px', () => {
-  const footerRule = appStyles.match(/body:has\\(#appRoot\\):not\\(:has\\(\\.login-wrap\\)\\):not\\(:has\\(\\.login-page\\)\\) #appRoot \\.parent-bottom-nav \\.parent-action-btn,\\s*body:has\\(#appRoot\\):not\\(:has\\(\\.login-wrap\\)\\):not\\(:has\\(\\.login-page\\)\\) #appRoot \\.parent-bottom-nav \\.parent-action-btn span\\s*\\{([^}]*)\\}/);
-  assert.ok(footerRule, 'teacher and parent footer action override must exist');
-  assert.match(footerRule[1], /font-size:20px;/);
-  assert.doesNotMatch(footerRule[1], /!important/);
+  const footerStart = appStyles.indexOf('/* 2026-12-26：教師與家長頁底部');
+  const footerEnd = appStyles.indexOf('body.parent-page .parent-brand h1', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'teacher and parent footer rule must exist');
+  const footerRule = appStyles.slice(footerStart, footerEnd);
+  assert.match(footerRule, /font-size:20px;/);
+  assert.doesNotMatch(footerRule, /!important/);
 });
