@@ -1540,8 +1540,10 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 
 
-/* 2026-12-26：教師頁底部帳號操作文字16px；正式家長頁標題20px。 */
-body.teacher-page .parent-bottom-nav .parent-action-btn {
+/* 教師頁底部操作列位於 #appRoot 內，必須與全站20px規則相同層級的選擇器明確覆寫。
+   按鈕及內層文字分別指定，確保「修改密碼／登出」實際計算字級都是16px。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .parent-bottom-nav .parent-action-btn,
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .parent-bottom-nav .parent-action-btn span {
   font-size:16px;
 }
 body.parent-page .parent-brand h1 {
