@@ -179,3 +179,8 @@ test('mobile logged-in dropdowns retain a uniform 51px height', () => {
   assert.match(mobileRule[1], /min-height:\s*51px/);
   assert.match(mobileRule[1], /max-height:\s*51px/);
 });
+
+
+test('admin parent preview green exam-scope label is explicitly 16px', () => {
+  assert.match(appStyles, /#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
+});
