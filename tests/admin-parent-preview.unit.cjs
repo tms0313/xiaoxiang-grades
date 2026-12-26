@@ -196,7 +196,7 @@ test('formal parent page and admin preview use one shared student renderer and o
   assert.equal((styles.match(/\.parent-page \.student-card\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
   assert.equal((styles.match(/\.parent-page \.parent-score-list\s*\{/g) || []).length, 2, 'one desktop rule plus one mobile breakpoint rule');
   assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 3, 'one desktop rule plus two intentional mobile breakpoint rules');
-  assert.equal((styles.match(/\.parent-page \.parent-subject-result-value\s*\{/g) || []).length, 1, 'formal parent score value has one explicit 20px rule');
+  assert.equal((styles.match(/\.parent-page \.parent-subject-result-value\s*\{[^}]*font-size:\s*20px/g) || []).length, 1, 'formal parent score value has one explicit 20px typography rule');
 });
 
 test('all grade-three class-highest score values and grade tags stay on one line', () => {
