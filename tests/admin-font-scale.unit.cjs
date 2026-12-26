@@ -39,7 +39,6 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
     if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
-    if (rule.selector === 'body.teacher-page .parent-bottom-nav .parent-action-btn') return rule.value !== '16px';
     if (rule.selector === 'body.parent-page .parent-brand h1') return rule.value !== '20px';
     return rule.value !== '20px';
   });
@@ -198,4 +197,14 @@ test('preview and formal parent score typography match the requested 20px/16px c
 test('admin parent preview reuses the outer admin panel without a nested dashboard frame', () => {
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*background:transparent;[^}]*box-shadow:none/);
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*margin:0;[^}]*padding:0/);
+});
+
+
+test('teacher and parent bottom password/logout actions and labels use 20px', () => {
+  const footerStart = appStyles.indexOf('/* 2026-12-26：教師與家長頁底部');
+  const footerEnd = appStyles.indexOf('body.parent-page .parent-brand h1', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'teacher and parent footer rule must exist');
+  const footerRule = appStyles.slice(footerStart, footerEnd);
+  assert.match(footerRule, /font-size:20px;/);
+  assert.doesNotMatch(footerRule, /!important/);
 });
