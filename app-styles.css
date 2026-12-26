@@ -1515,6 +1515,13 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 
 
+/* 教師頁底部固定操作列：按鈕與所有文字節點明確使用16px，避免繼承其他頁面20px規則。 */
+body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn,
+body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn span,
+body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn .parent-action-label {
+  font-size:16px;
+}
+
 /* 2026-12-26：教師頁底部帳號操作文字16px；正式家長頁標題20px。 */
 body.teacher-page .parent-bottom-nav .parent-action-btn {
   font-size:16px;
