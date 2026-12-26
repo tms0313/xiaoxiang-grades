@@ -1529,3 +1529,9 @@ body.teacher-page .parent-bottom-nav .parent-action-btn {
 body.parent-page .parent-brand h1 {
   font-size:20px;
 }
+
+/* 教師頁固定操作列：以頁面、導覽列及按鈕元素完整限定16px。 */
+html body.teacher-page #appRoot nav.parent-bottom-nav button.parent-action-btn,
+html body.teacher-page #appRoot nav.parent-bottom-nav button.parent-action-btn span {
+  font-size:16px;
+}
