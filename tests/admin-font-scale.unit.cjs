@@ -188,11 +188,13 @@ test('admin parent preview green exam-scope label is explicitly 16px', () => {
 test('preview and formal parent score typography match the requested 20px/16px contract', () => {
   assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:16px/);
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{\s*font-size:16px/);
-  for (const selector of ['.parent-subject-name', '.parent-subject-result-label', '.parent-subject-result-value', '.parent-class-highest-value']) {
-    assert.match(appStyles, new RegExp('\\.parent-page ' + selector.replaceAll('.', '\\\\.') + '\\\\s*\\\\{[^}]*font-size:20px'));
-  }
-  assert.match(appStyles, /\.parent-page \.parent-subject-scope-text\s*\{[^}]*font-size:16px/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-name\s*\{\s*font-size:20px/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-result-label\s*\{\s*font-size:20px/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-result-value\s*\{\s*font-size:20px/);
+  assert.match(appStyles, /\.parent-page \.parent-class-highest-value\s*\{[^}]*font-size:20px/);
+  assert.match(appStyles, /\.parent-page \.parent-subject-card \.parent-subject-scope-text\s*\{\s*font-size:16px/);
 });
+
 test('admin parent preview reuses the outer admin panel without a nested dashboard frame', () => {
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*background:transparent;[^}]*box-shadow:none/);
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*margin:0;[^}]*padding:0/);
