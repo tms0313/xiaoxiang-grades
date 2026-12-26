@@ -297,7 +297,6 @@ button { cursor:pointer; }
   margin:var(--admin-content-top-gap) auto;
   padding:var(--admin-content-padding);
 }
-.parent-page .panel { padding:20px 22px; margin:0 0 18px; border-radius:13px; }
 .parent-page .panel h3 { margin:0 0 17px; color:#315d86; font-size:20px; font-weight:850; line-height:1.45; }
 .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
 table { border-collapse:collapse; width:100%; min-width:650px; }
@@ -988,8 +987,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 
 
 
-/* 家長端學生區塊：移除最外層卡片邊框，保留內部成績與統計卡片樣式。 */
-.parent-page .student-card { border:0; }
 
 /* 教師查詢頁：移除班級成績區塊最外層框線，保留範圍分組及成績列分隔線。 */
 .teacher-page .teacher-class-panel { border:0; box-shadow:none; }
@@ -1419,16 +1416,8 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   .parent-attendance-stat { padding:10px; }
 }
 
-/* 正式家長頁與管理者預覽的學生資料外框採相同盒模型及左右內距。 */
-.parent-page .student-card {
-  box-sizing:border-box;
-  width:100%;
-  max-width:920px;
-  margin:16px auto;
-}
-.parent-page .parent-score-list { width:100%; min-width:0; }
 
-/* 正式家長頁與管理者預覽共用同一組學生資料呈現框架。 */
+/* 家長正式頁與管理者預覽共用學生資料呈現；專屬差異只保留檢閱功能。 */
 .parent-page .dashboard {
   box-sizing:border-box;
   width:100%;
@@ -1441,42 +1430,25 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   width:100%;
   max-width:920px;
   margin:16px auto;
+  border:0;
 }
-.parent-page .parent-score-list { box-sizing:border-box; width:100%; min-width:0; }
-@media(max-width:600px) {
-  .parent-page .dashboard {
-    width:100%;
-    max-width:none;
-    margin:14px 0;
-    padding:14px 12px;
-  }
-  .parent-page .student-card { width:100%; margin:14px 0; }
+.parent-page .parent-score-list {
+  box-sizing:border-box;
+  width:100%;
+  max-width:820px;
+  min-width:0;
+  margin:0 auto;
 }
-
-/* 國三班級最高答對題數與等第標籤視為同一組，禁止在數字與等第間換行。 */
-.parent-highest-score-line {
-  display:inline-flex;
-  align-items:center;
-  flex-wrap:nowrap;
-  gap:5px;
-  white-space:nowrap;
+.parent-page .parent-subject-card {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:16px;
+  padding:16px 18px;
 }
-.parent-highest-score-line .parent-highest-score-text { flex:0 0 auto; white-space:nowrap; }
-.parent-highest-score-line .grade-tag { flex:0 0 auto; margin-top:0; }
-@media(max-width:600px) {
-  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(124px,44%); }
+.parent-page .parent-subject-result {
+  min-width:104px;
+  max-width:48%;
+  padding-left:17px;
 }
-@media(max-width:360px) {
-  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); }
-}
-
-
-/* 正式家長頁與管理者預覽共用學生資料樣式；差異僅保留檢閱功能。 */
-.parent-page .dashboard { box-sizing:border-box; width:100%; max-width:1000px; margin:30px auto; padding:22px 24px; }
-.parent-page .student-card { box-sizing:border-box; width:100%; max-width:920px; margin:16px auto; border:0; }
-.parent-page .parent-score-list { box-sizing:border-box; width:100%; max-width:820px; min-width:0; margin:0 auto; }
-.parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) auto; gap:16px; padding:16px 18px; }
-.parent-page .parent-subject-result { min-width:104px; max-width:48%; padding-left:17px; }
 .parent-page .parent-subject-name { font-size:20px; }
 .parent-page .parent-subject-scope,
 .parent-page .parent-subject-card .parent-subject-scope-text,
@@ -1485,24 +1457,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 .parent-page .parent-subject-result-value,
 .parent-page .parent-attendance-summary-title,
 .parent-page .parent-attendance-stat-value { font-size:20px; }
-.parent-page .parent-attendance-summary-title { line-height:1.45; }
 .parent-page .parent-attendance-stat { flex-wrap:nowrap; }
-@media(max-width:600px) {
-  .parent-page .dashboard { max-width:none; margin:14px 0; padding:14px 12px; }
-  .parent-page .student-card { width:100%; margin:14px 0; }
-  .parent-page .parent-score-list { max-width:none; gap:6px; }
-  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(124px,44%); gap:8px; padding:14px 12px; }
-  .parent-page .parent-subject-result { min-width:0; max-width:none; padding-left:8px; }
-  .parent-page .parent-subject-result-value { flex-wrap:nowrap; gap:6px; }
-  .parent-page .parent-attendance-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .parent-page .parent-attendance-stat { min-width:0; gap:5px; padding:10px 8px; }
-}
-@media(max-width:360px) {
-  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); gap:6px; padding:10px 8px; }
-  .parent-page .parent-subject-result { padding-left:6px; }
-}
-
-/* 國三各科班級最高成績與等第必須同一行，不受右側欄位內部換行影響。 */
 .parent-page .parent-class-highest-value {
   display:flex;
   flex-direction:row;
@@ -1534,7 +1489,24 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 }
 .parent-page .parent-subject-result:has(.parent-class-highest-value) { min-width:max-content; }
 @media(max-width:600px) {
-  .parent-page .parent-subject-card:has(.parent-class-highest-value) {
-    grid-template-columns:minmax(0,1fr) minmax(132px,44%);
+  .parent-page .dashboard {
+    max-width:none;
+    margin:14px 0;
+    padding:14px 12px;
   }
+  .parent-page .student-card { width:100%; margin:14px 0; }
+  .parent-page .parent-score-list { max-width:none; gap:6px; }
+  .parent-page .parent-subject-card {
+    grid-template-columns:minmax(0,1fr) minmax(132px,44%);
+    gap:8px;
+    padding:14px 12px;
+  }
+  .parent-page .parent-subject-result { min-width:0; max-width:none; padding-left:8px; }
+  .parent-page .parent-subject-result-value { flex-wrap:nowrap; gap:6px; }
+  .parent-page .parent-attendance-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .parent-page .parent-attendance-stat { min-width:0; gap:5px; padding:10px 8px; }
+}
+@media(max-width:360px) {
+  .parent-page .parent-subject-card { grid-template-columns:minmax(0,1fr) minmax(112px,42%); gap:6px; padding:10px 8px; }
+  .parent-page .parent-subject-result { padding-left:6px; }
 }
