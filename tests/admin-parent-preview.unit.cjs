@@ -192,7 +192,7 @@ test('formal parent page and admin preview use one shared student renderer and o
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(adminSource, /renderParentDashboard\(/);
   assert.equal((styles.match(/\/\* 家長正式頁與管理者預覽共用學生資料呈現；專屬差異只保留檢閱功能。 \*\//g) || []).length, 1);
-  assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 1);
+  assert.equal((styles.match(/\.parent-page \.parent-subject-card\s*\{/g) || []).length, 3, 'one desktop rule plus two intentional mobile breakpoint rules');
   assert.equal((styles.match(/\.parent-page \.parent-subject-result-value\s*,/g) || []).length, 1);
 });
 
@@ -214,6 +214,6 @@ test('no stylesheet declares font-size with !important', () => {
 test('parent-specific review controls remain separate from shared student presentation', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(parentSource, /parent-review-btn/);
-  assert.match(parentSource, /monthly-review-time/);
+  assert.match(monthlyReviewSource, /monthly-review-time/);
   assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
 });
