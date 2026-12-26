@@ -220,3 +220,11 @@ test('parent-specific review controls remain separate from shared student presen
   assert.match(monthlyReviewSource, /monthly-review-time/);
   assert.match(styles, /\.parent-review-btn:disabled\s*\{[^}]*background:#e2e7ec;/);
 });
+
+
+test('formal parent page and admin preview share identical student and weekly exam card borders', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
+  assert.match(parentSource, /if \(previewMode\) content\.classList\.add\("parent-page"\);\s*else document\.body\.classList\.add\("parent-page"\)/);
+  assert.match(styles, /\.parent-page \.parent-weekly-exam-card\s*\{[^}]*border:1px solid #e2e8ef;[^}]*border-radius:12px;[^}]*background:#fff;/);
+  assert.match(styles, /\.parent-page \.parent-subject-card\s*\{[^}]*border:1px solid #dfe7ef;[^}]*border-radius:13px;[^}]*background:#fff;/);
+});
