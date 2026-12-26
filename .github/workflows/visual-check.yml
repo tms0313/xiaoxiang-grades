@@ -313,8 +313,8 @@ jobs:
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
-          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL || secrets.FONT_AUDIT_PARENT_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD || secrets.FONT_AUDIT_PARENT_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:visual-webkit-roles
@@ -325,8 +325,8 @@ jobs:
         run: npx playwright test tests/admin-tab-performance.spec.js
       - name: Run teacher and parent dashboard performance baseline
         env:
-          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
-          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL || secrets.FONT_AUDIT_PARENT_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD || secrets.FONT_AUDIT_PARENT_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:role-dashboard-performance
@@ -335,8 +335,8 @@ jobs:
         env:
           ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
-          PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
+          PARENT_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL || secrets.FONT_AUDIT_PARENT_EMAIL }}
+          PARENT_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD || secrets.FONT_AUDIT_PARENT_PASSWORD }}
           TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: |
@@ -360,8 +360,8 @@ jobs:
         env:
           FONT_AUDIT_ADMIN_EMAIL: ${{ secrets.FONT_AUDIT_ADMIN_EMAIL }}
           FONT_AUDIT_ADMIN_PASSWORD: ${{ secrets.FONT_AUDIT_ADMIN_PASSWORD }}
-          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL }}
-          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD }}
+          FONT_AUDIT_PARENT_TEST_EMAIL: ${{ secrets.FONT_AUDIT_PARENT_TEST_EMAIL || secrets.FONT_AUDIT_PARENT_EMAIL }}
+          FONT_AUDIT_PARENT_TEST_PASSWORD: ${{ secrets.FONT_AUDIT_PARENT_TEST_PASSWORD || secrets.FONT_AUDIT_PARENT_PASSWORD }}
           FONT_AUDIT_TEACHER_EMAIL: ${{ secrets.FONT_AUDIT_TEACHER_EMAIL }}
           FONT_AUDIT_TEACHER_PASSWORD: ${{ secrets.FONT_AUDIT_TEACHER_PASSWORD }}
         run: npm run test:font-audit
