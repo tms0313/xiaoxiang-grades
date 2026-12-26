@@ -1382,6 +1382,11 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
   font-size:20px;
 }
 
+/* 管理者家長預覽的綠色考試範圍標籤屬輔助資訊，覆蓋管理者頁20px基準，固定16px。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-parent-preview-surface .parent-subject-card .parent-subject-scope-text {
+  font-size:16px;
+}
+
 /* 唯一16px類別：灰色、固定的功能說明。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note,
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note * {
