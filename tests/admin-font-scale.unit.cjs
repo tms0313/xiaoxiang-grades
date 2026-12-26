@@ -155,7 +155,7 @@ test('completed monthly parent review button is gray and disabled', () => {
   assert.match(fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 'utf8'), /button\.classList\.add\("is-reviewed"\)/);
 });
 test('admin parent preview dashboard aligns within its surface without negative margins or overflow width', () => {
-  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:100%;[^}]*margin:30px auto;/);
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:100%;[^}]*max-width:none;[^}]*margin:0;[^}]*padding:0;[^}]*background:transparent;[^}]*box-shadow:none;/);
   assert.doesNotMatch(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*width:calc\(100% \+/);
   assert.doesNotMatch(appStyles, /margin:30px 0 30px -28px/);
 });
@@ -185,6 +185,14 @@ test('admin parent preview green exam-scope label is explicitly 16px', () => {
   assert.match(appStyles, /#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
 });
 
+test('preview and formal parent score typography match the requested 20px/16px contract', () => {
+  assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:16px/);
+  assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{\s*font-size:16px/);
+  for (const selector of ['.parent-subject-name', '.parent-subject-result-label', '.parent-subject-result-value', '.parent-class-highest-value']) {
+    assert.match(appStyles, new RegExp('\\.parent-page ' + selector.replaceAll('.', '\\\\.') + '\\\\s*\\\\{[^}]*font-size:20px'));
+  }
+  assert.match(appStyles, /\.parent-page \.parent-subject-scope-text\s*\{[^}]*font-size:16px/);
+});
 test('admin parent preview reuses the outer admin panel without a nested dashboard frame', () => {
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*background:transparent;[^}]*box-shadow:none/);
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*margin:0;[^}]*padding:0/);
