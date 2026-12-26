@@ -385,6 +385,12 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   // Dedicated teacher account: audit teacher view independently.
   await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
+  const teacherFooterActions = page.locator('body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn');
+  await expect(teacherFooterActions).toHaveCount(2);
+  for (const action of await teacherFooterActions.all()) {
+    expect(await action.evaluate(el => getComputedStyle(el).fontSize),
+      'Teacher bottom password/logout button text must render at 16px').toBe('16px');
+  }
   await collect('teacher', 'teacher-home');
 
   const grouped = {};
@@ -463,3 +469,4 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
 });
+
