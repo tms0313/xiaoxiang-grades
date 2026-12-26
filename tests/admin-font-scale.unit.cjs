@@ -184,3 +184,8 @@ test('mobile logged-in dropdowns retain a uniform 51px height', () => {
 test('admin parent preview green exam-scope label is explicitly 16px', () => {
   assert.match(appStyles, /#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
 });
+
+test('admin parent preview reuses the outer admin panel without a nested dashboard frame', () => {
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*background:transparent;[^}]*box-shadow:none/);
+  assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*margin:0;[^}]*padding:0/);
+});
