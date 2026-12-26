@@ -385,6 +385,12 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   // Dedicated teacher account: audit teacher view independently.
   await logoutAuditSession(page);
   await login(TEACHER_EMAIL, TEACHER_PASSWORD);
+  const teacherFooterActions = page.locator('body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn');
+  await expect(teacherFooterActions).toHaveCount(2);
+  for (const action of await teacherFooterActions.all()) {
+    expect(await action.evaluate(el => getComputedStyle(el).fontSize),
+      'Teacher bottom password/logout button text must render at 16px').toBe('16px');
+  }
   await collect('teacher', 'teacher-home');
 
   const grouped = {};
@@ -464,19 +470,3 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
 });
 
-
-test('teacher bottom action buttons and their labels are explicitly 16px', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  // Role authentication is covered by the existing test fixture; inspect the rendered teacher footer.
-  const actions = page.locator('body.teacher-page #appRoot .parent-bottom-nav .parent-action-btn');
-  if (await actions.count()) {
-    for (const action of await actions.all()) {
-      expect(await action.evaluate(el => getComputedStyle(el).fontSize)).toBe('16px');
-      const labels = action.locator('span, .parent-action-label');
-      for (const label of await labels.all()) {
-        expect(await label.evaluate(el => getComputedStyle(el).fontSize)).toBe('16px');
-      }
-    }
-  }
-});
