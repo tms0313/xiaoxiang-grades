@@ -28,10 +28,8 @@ const ADMIN_TABS = [
 
 test('rendered typography inventory across admin, parent and teacher pages', async ({ page }) => {
   test.setTimeout(180000);
-  expect([ADMIN_EMAIL, ADMIN_PASSWORD, TEACHER_EMAIL, TEACHER_PASSWORD].every(Boolean),
-    'Admin and teacher FONT_AUDIT GitHub Secrets must be configured').toBeTruthy();
-  expect(Boolean(PARENT_EMAIL) === Boolean(PARENT_PASSWORD),
-    'Optional isolated parent audit credentials must be configured as a complete pair').toBeTruthy();
+  expect([ADMIN_EMAIL, ADMIN_PASSWORD, PARENT_EMAIL, PARENT_PASSWORD, TEACHER_EMAIL, TEACHER_PASSWORD].every(Boolean),
+    'Admin, isolated parent, and teacher FONT_AUDIT GitHub Secrets must all be configured for a complete site audit').toBeTruthy();
 
   fs.mkdirSync('font-audit', { recursive: true });
   const allRows = [];
@@ -373,14 +371,10 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     await collect('admin', tab);
   }
 
-  // Parent visual/font audit only runs with a separately provisioned test account.
-  if (PARENT_EMAIL && PARENT_PASSWORD) {
-    await logoutAuditSession(page);
-    await login(PARENT_EMAIL, PARENT_PASSWORD);
-    await collect('parent', 'parent-home');
-  } else {
-    console.log('PARENT TYPOGRAPHY AUDIT SKIPPED: isolated FONT_AUDIT_PARENT_TEST credentials are not configured.');
-  }
+  // The isolated parent test account is mandatory: the official parent page must be audited.
+  await logoutAuditSession(page);
+  await login(PARENT_EMAIL, PARENT_PASSWORD);
+  await collect('parent', 'parent-home');
 
   // Dedicated teacher account: audit teacher view independently.
   await logoutAuditSession(page);
@@ -406,12 +400,11 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
-    const allowedSizes = ['parent', 'public'].includes(row.role) ? null : new Set(['20px']);
-    return Boolean(allowedSizes && (
-      !allowedSizes.has(row.fontSize) ||
+    if (row.role === 'public') return false; // Login is the sole page-level exception.
+    const allowedSizes = row.role === 'parent' ? ALLOWED_FONT_SIZES : new Set(['20px']);
+    return !allowedSizes.has(row.fontSize) ||
       (row.placeholderFontSize && !allowedSizes.has(row.placeholderFontSize)) ||
-      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize))
-    ));
+      row.optionFontSizes.some(option => !allowedSizes.has(option.fontSize));
   });
   const controlViolations = controlHeightViolations;
   const controlReport = {
@@ -448,17 +441,20 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     fontSizes: Object.fromEntries(Object.entries(grouped).map(([size, value]) => [size, value.count])),
     pages: summary.pages, pageErrors
   }, null, 2));
-  const fontSizeViolations = allRows.filter(row =>
-    !['parent', 'public'].includes(row.role) &&
-    (!ADMIN_ALLOWED_FONT_SIZES.has(row.fontSize) || (row.fontSize === '16px' && !row.noteContext))
-  );
+  const fontSizeViolations = allRows.filter(row => {
+    if (row.role === 'public') return false; // Preserve the complete existing login typography.
+    if (!ALLOWED_FONT_SIZES.has(row.fontSize)) return true;
+    // Admin and teacher 16px is reserved for fixed system notes; parent page content
+    // may use either approved size according to its own UI hierarchy.
+    return ['admin', 'teacher'].includes(row.role) && row.fontSize === '16px' && !row.noteContext;
+  });
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
   expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
-  expect(controlFontSizeViolations, 'Visible authenticated admin and teacher input/select/textarea text, placeholders and select options must use only 16px or 20px; login and formal parent controls are exempt').toEqual([]);
-  expect(fontSizeViolations, 'Every authenticated system page, including admin preview and teacher score pages, is restricted to 16px or 20px; login and formal parent results are exempt').toEqual([]);
+  expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
+  expect(fontSizeViolations, 'Every authenticated page, including the official parent page and admin parent preview, must use only 16px or 20px; only login is exempt').toEqual([]);
   console.log('HTTP ERROR RESPONSE SUMMARY', JSON.stringify(httpErrors, null, 2));
   expect(httpErrors, 'No HTTP responses with status 400 or higher across audited roles and pages').toEqual([]);
   expect(pageErrors, 'No JavaScript or console errors across audited roles and pages').toEqual([]);
