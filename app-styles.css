@@ -1326,6 +1326,18 @@ body.teacher-page #appRoot .teacher-score-value .grade-missing
 }
 
 
+/* 管理者家長預覽學生資料區：手機版突破管理者面板內距，
+   讓內層家長 dashboard 與正式家長頁使用相同的 viewport 寬度。 */
+@media(max-width:600px) {
+  #appRoot .dashboard.admin-dashboard > .admin-parent-preview-surface {
+    box-sizing:border-box;
+    width:calc(100% + 2 * (var(--admin-content-gutter-mobile) + var(--admin-content-padding-mobile)));
+    max-width:none;
+    margin-left:calc(-1 * (var(--admin-content-gutter-mobile) + var(--admin-content-padding-mobile)));
+    margin-right:calc(-1 * (var(--admin-content-gutter-mobile) + var(--admin-content-padding-mobile)));
+  }
+}
+
 /* 管理者家長預覽選擇器：標籤與選單成組排列，避免手機窄螢幕換行錯位。 */
 .admin-parent-preview-toolbar {
   display:grid;
