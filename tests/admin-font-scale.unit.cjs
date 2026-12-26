@@ -39,7 +39,7 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
     if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
-    if (rule.selector === 'body.teacher-page .parent-bottom-nav .parent-action-btn') return rule.value !== '16px';
+    if (rule.selector.includes('#appRoot .parent-bottom-nav .parent-action-btn') || rule.selector.includes('#appRoot .parent-bottom-nav .parent-action-btn span')) return rule.value !== '16px';
     if (rule.selector === 'body.parent-page .parent-brand h1') return rule.value !== '20px';
     return rule.value !== '20px';
   });
@@ -198,4 +198,12 @@ test('preview and formal parent score typography match the requested 20px/16px c
 test('admin parent preview reuses the outer admin panel without a nested dashboard frame', () => {
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*background:transparent;[^}]*box-shadow:none/);
   assert.match(appStyles, /\.admin-parent-preview-surface > \.dashboard\s*\{[^}]*margin:0;[^}]*padding:0/);
+});
+
+
+test('teacher bottom password and logout button text explicitly override the global 20px baseline at 16px', () => {
+  const footerRule = appStyles.match(/body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot \.parent-bottom-nav \.parent-action-btn,\s*body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot \.parent-bottom-nav \.parent-action-btn span\s*\{([^}]*)\}/);
+  assert.ok(footerRule, 'teacher footer override must match the global typography selector specificity');
+  assert.match(footerRule[1], /font-size:16px;/);
+  assert.doesNotMatch(appStyles, /font-size:16px;[^}]*!important/);
 });
