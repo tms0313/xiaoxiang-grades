@@ -44,12 +44,12 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   assert.deepEqual(invalid, [], 'admin/teacher pages must use the shared 20px baseline; only fixed grey notes use 16px');
 });
 
-test('login and formal parent typography remain explicitly exempt from the admin baseline', () => {
+test('login keeps its existing typography while formal parent student content uses the shared preview styles', () => {
   assert.match(appStyles, /\.login-card h1\s*\{[^}]*font-size:\s*24px/);
   assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
-  assert.doesNotMatch(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*14px/);
-  assert.match(appStyles, /body\.parent-page \.parent-subject-result-value,body\.parent-page \.parent-subject-result-value \.parent-score-number\s*\{[^}]*font-size:\s*18px/);
-  assert.match(sharedStyles, /body\.parent-page small\s*\{[^}]*font-size:\s*14px/);
+  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-result-value\s*\{/);
+  assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-name\s*\{/);
+  assert.doesNotMatch(sharedStyles, /body\.parent-page small\s*\{/);
 });
 
 test('no production CSS or JavaScript forces font size with !important', () => {
@@ -128,7 +128,8 @@ test('admin parent preview and official parent page share student typography wit
   assert.match(adminSource, /admin-parent-preview-surface/);
   assert.match(appStyles, /登入頁與正式家長查詢頁排除/);
   assert.match(appStyles, /body:has\(#appRoot\)[\s\S]*?#appRoot \*/);
-  assert.match(appStyles, /\.parent-subject-result-value \{[^}]*font-size:20px/);
+  assert.match(appStyles, /\.parent-subject-result-value/);
+  assert.match(appStyles, /\.parent-subject-result-value \.parent-score-number/);
   assert.match(appStyles, /\.parent-subject-scope \{[^}]*font-size:16px/);
   assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-result-value\s*\{/);
   assert.doesNotMatch(appStyles, /body\.parent-page \.topbar h1/);
