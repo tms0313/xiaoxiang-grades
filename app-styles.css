@@ -1619,28 +1619,28 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(bu
 }
 
 
-/* 2026-12-27：所有登入後頁面單行輸入框與多行文字區統一48px；排除登入頁及非文字輸入控制項。 */
+/* 2026-12-27：所有登入後頁面文字輸入框與多行文字區統一45px；排除登入頁及非文字輸入控制項。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]),
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot textarea {
   box-sizing:border-box;
-  height:48px;
-  min-height:48px;
-  max-height:48px;
-  padding-top:8px;
-  padding-bottom:8px;
+  height:45px;
+  min-height:45px;
+  max-height:45px;
+  padding-top:6px;
+  padding-bottom:6px;
   line-height:1.2;
 }
 
 
-/* 2026-12-27：每月出席檢閱統計月份選擇器維持48px，避免橫向撐滿整個內容區。 */
+/* 2026-12-27：每月出席檢閱統計月份選擇器統一45px，避免橫向撐滿整個內容區。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .monthly-review-month-input {
   display:block;
   box-sizing:border-box;
   width:240px;
   max-width:100%;
-  height:48px;
-  min-height:48px;
-  max-height:48px;
+  height:45px;
+  min-height:45px;
+  max-height:45px;
   padding:0 10px;
   border:1px solid #ccd4df;
   border-radius:8px;
