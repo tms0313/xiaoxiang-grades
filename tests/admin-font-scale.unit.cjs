@@ -242,7 +242,7 @@ test('teacher and parent bottom password/logout actions and labels use 20px', ()
 
 
 test('all authenticated-page buttons and button inputs use a fixed 48px height; login remains excluded', () => {
-  const selector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"])';
+  const selector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"])';
   const selectorStart = appStyles.indexOf(selector);
   assert.ok(selectorStart >= 0, 'shared authenticated button rule must exist outside media queries');
   const ruleStart = appStyles.indexOf('{', selectorStart);
