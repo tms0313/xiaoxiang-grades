@@ -7,10 +7,20 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const repoRoot = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 
+// GitHub Actions tests pull requests against a synthetic merge commit.
+// Use the PR head (second parent) as source history so the synthetic merge
+// itself is not mistaken for a source-file change after the cache bump.
+const headParents = execFileSync(
+  'git',
+  ['rev-list', '--parents', '-n', '1', 'HEAD'],
+  { cwd: repoRoot, encoding: 'utf8' }
+).trim().split(/\s+/);
+const sourceHistoryRef = headParents.length > 2 ? headParents[2] : 'HEAD';
+
 function latestCommitForFile(filePath) {
   return execFileSync(
     'git',
-    ['log', '-1', '--format=%H', 'HEAD', '--', filePath],
+    ['log', '-1', '--format=%H', sourceHistoryRef, '--', filePath],
     { cwd: repoRoot, encoding: 'utf8' }
   ).trim();
 }
@@ -42,7 +52,7 @@ test('all local stylesheets and scripts use the single declared asset version', 
   // URL and could therefore be served from a visitor's stale browser cache.
   const versionBumpCommit = execFileSync(
     'git',
-    ['log', '-1', '--format=%H', '-G', 'asset-version', 'HEAD', '--', 'index.html'],
+    ['log', '-1', '--format=%H', '-G', 'asset-version', sourceHistoryRef, '--', 'index.html'],
     { cwd: repoRoot, encoding: 'utf8' }
   ).trim();
   assert.ok(versionBumpCommit, 'git history must contain an asset-version update');

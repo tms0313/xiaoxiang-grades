@@ -253,7 +253,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
       expect(alignment.scoreInputHeight).toBe(40);
-      expect(alignment.statusSelectHeight).toBe(40);
+      expect(alignment.statusSelectHeight).toBe(50);
     }
 
     // Measure alumni mock-score controls in the same Chromium session and compare with term-score controls.
@@ -394,9 +394,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   }
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => {
-    const isAdminParentPreviewSelect = row.role === 'admin' && row.page === 'parentPreview' &&
-      ['adminParentPreviewClass', 'adminParentPreviewStudent'].includes(row.id);
-    const expectedHeight = isAdminParentPreviewSelect ? 46 : 40;
+    // Authenticated-page selects are uniformly 50px; text inputs retain their existing 40px height.
+    const expectedHeight = row.tag === 'select' ? 50 : 40;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -409,7 +408,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
-    standardHeight: 40,
+    standardInputHeight: 40,
+    standardSelectHeight: 50,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlRows.filter(row => row.multiline).length,
@@ -419,7 +419,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   };
   fs.writeFileSync('font-audit/form-control-height-audit.json', JSON.stringify(controlReport, null, 2));
   console.log('SITE FORM CONTROL HEIGHT AUDIT', JSON.stringify({
-    standardHeight: 40,
+    standardInputHeight: 40,
+    standardSelectHeight: 50,
     totalSingleLineControls: singleLineControls.length,
     totalTextareas: controlReport.totalTextareas,
     violationCount: controlViolations.length,
@@ -451,7 +452,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All visible single-line dropdowns and manual inputs must render at exactly 40px').toEqual([]);
+  expect(controlViolations, 'All authenticated-page selects must render at 50px and single-line inputs must retain 40px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
   expect(fontSizeViolations, 'Every authenticated page, including the official parent page and admin parent preview, must use only 16px or 20px; only login is exempt').toEqual([]);
