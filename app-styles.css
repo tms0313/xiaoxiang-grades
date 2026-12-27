@@ -1434,7 +1434,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 
 
 /* 登入紀錄說明區內的重新整理按鈕仍是可操作控制項，維持20px。 */
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .login-log-legend button {
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .login-log-legend.admin-feature-note button {
   font-size:20px;
 }
 
