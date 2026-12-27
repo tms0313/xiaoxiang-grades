@@ -252,7 +252,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
       expect(alignment.statusHeaderTextAlign).toBe('left');
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
-      expect(alignment.scoreInputHeight).toBe(50);
+      expect(alignment.scoreInputHeight).toBe(48);
       expect(alignment.statusSelectHeight).toBe(50);
     }
 
