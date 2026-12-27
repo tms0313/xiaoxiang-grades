@@ -121,7 +121,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
           for (const element of elements) {
             const style = getComputedStyle(element);
             const rect = element.getBoundingClientRect();
-            const text = (element.innerText || element.textContent || '').replace(/\\s+/g, ' ').trim();
+            const text = (element.innerText || element.textContent || '').replace(/\s+/g, ' ').trim();
             if (!text || !element.getClientRects().length || style.display === 'none' ||
                 style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
             checkedElements.push({
@@ -175,7 +175,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             const style = getComputedStyle(element);
             const rect = element.getBoundingClientRect();
             return {
-              text: (element.innerText || element.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 80),
+              text: (element.innerText || element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80),
               fontSize: style.fontSize,
               fontWeight: style.fontWeight,
               lineHeight: style.lineHeight,
@@ -451,7 +451,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const mobileSelectControls = auditedControls.filter(row => row.tag === 'select');
   const controlHeightViolations = auditedControls.filter(row => {
     // Authenticated selects and buttons render at 45px; text inputs and textareas remain 48px.
-    const isButton = row.tag === 'button' || ['submit','button','reset'].includes(row.type) || /(^|\\s)(btn|parent-action-btn)(\\s|$)/.test(row.className) || row.elementRole === 'button';
+    const isButton = row.tag === 'button' || ['submit','button','reset'].includes(row.type) || /(^|\s)(btn|parent-action-btn)(\s|$)/.test(row.className) || row.elementRole === 'button';
     const expectedHeight = row.tag === 'select' || isButton ? 45 : 48;
     return row.renderedHeight !== expectedHeight;
   });
