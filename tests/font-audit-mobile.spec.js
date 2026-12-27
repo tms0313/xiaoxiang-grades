@@ -371,7 +371,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
       expect(alignment.scoreInputHeight).toBe(48);
-      expect(alignment.statusSelectHeight).toBe(51);
+      expect(alignment.statusSelectHeight).toBe(48);
 
       // 新增考試日期區間與月曆必須比照出缺席管理的共用日曆字級。
       await page.locator('#examDateRangeDisplay').click();
