@@ -1583,3 +1583,14 @@ body.parent-page .parent-brand h1 {
 .parent-page .parent-attendance-stat-value small {
   font-size:16px;
 }
+
+/* 2026-12-27：所有登入後頁面下拉選單統一 50px，登入頁維持原設計。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select {
+  box-sizing:border-box;
+  height:50px;
+  min-height:50px;
+  max-height:50px;
+  padding-top:0;
+  padding-bottom:0;
+  line-height:normal;
+}
