@@ -395,7 +395,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const controlHeightViolations = singleLineControls.filter(row => {
     // Authenticated-page selects are uniformly 50px; text inputs retain their existing 40px height.
-    const expectedHeight = row.tag === 'SELECT' ? 50 : 40;
+    const expectedHeight = row.tag === 'select' ? 50 : 40;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
