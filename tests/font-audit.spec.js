@@ -114,7 +114,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return {
-            role, page: pageLabel, tag: el.tagName.toLowerCase(),
+            role, page: pageLabel, tag: el.tagName.toLowerCase(), elementRole: el.getAttribute('role') || '',
             className: typeof el.className === 'string' ? el.className : '',
             id: el.id || '', text: directText.slice(0, 180),
             noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend, .parent-subject-scope-text')
@@ -129,7 +129,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
     allRows.push(...rows);
 
     const controls = await page.evaluate(({ role, pageLabel }) => {
-      const excludedTypes = new Set(['hidden','checkbox','radio','file','submit','button','reset','image','range','color']);
+      const excludedTypes = new Set(['hidden','checkbox','radio','file','image','range','color']);
       const visible = el => {
         const s = getComputedStyle(el);
         return el.getClientRects().length > 0 && s.display !== 'none' &&
@@ -395,7 +395,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const auditedControls = controlRows;
   const controlHeightViolations = auditedControls.filter(row => {
     // All authenticated selects, buttons are audited separately; text inputs and textareas are 48px.
-    const expectedHeight = row.tag === 'select' ? 48 : 48;
+    const isButton = row.tag === 'button' || ['submit','button','reset'].includes(row.type) || /(^|\\s)(btn|parent-action-btn)(\\s|$)/.test(row.className) || row.elementRole === 'button';
+    const expectedHeight = row.tag === 'select' || isButton ? 45 : 48;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -409,7 +410,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const controlReport = {
     auditedAt: new Date().toISOString(),
     standardInputHeight: 48,
-    standardSelectHeight: 48,
+    standardSelectHeight: 45,
+    standardButtonHeight: 45,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
     totalTextareas: auditedControls.filter(row => row.multiline).length,
@@ -420,7 +422,8 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   fs.writeFileSync('font-audit/form-control-height-audit.json', JSON.stringify(controlReport, null, 2));
   console.log('SITE FORM CONTROL HEIGHT AUDIT', JSON.stringify({
     standardInputHeight: 48,
-    standardSelectHeight: 48,
+    standardSelectHeight: 45,
+    standardButtonHeight: 45,
     totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
     totalTextareas: controlReport.totalTextareas,
     violationCount: controlViolations.length,
@@ -452,7 +455,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All authenticated-page selects, single-line inputs and textareas must render at 48px').toEqual([]);
+  expect(controlViolations, 'All authenticated-page selects and buttons must render at 45px; text inputs and textareas remain 48px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
   expect(fontSizeViolations, 'Every authenticated page, including the official parent page and admin parent preview, must use only 16px or 20px; only login is exempt').toEqual([]);
