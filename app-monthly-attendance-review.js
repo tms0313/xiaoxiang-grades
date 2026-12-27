@@ -256,7 +256,7 @@
       "<div class='toolbar review-record-toolbar' style='align-items:flex-end'>" +
         "<div class='field' style='margin:0;min-width:220px;flex:1'>" +
           "<label for='monthlyReviewMonth'>統計月份</label>" +
-          "<input id='monthlyReviewMonth' type='month' value='" + defaultMonth + "' style='width:100%;padding:10px;border:1px solid #ccd4df;border-radius:8px'>" +
+          "<input id='monthlyReviewMonth' class='monthly-review-month-input' type='month' value='" + defaultMonth + "'>" +
         "</div>" +
         "<div class='field' style='margin:0;min-width:150px;flex:1'>" +
           "<label for='monthlyReviewClass'>班級</label>" +
