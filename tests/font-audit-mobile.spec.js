@@ -228,7 +228,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
             .filter(n => n.nodeType === Node.TEXT_NODE)
             .map(n => n.textContent || '')
             .join(' ')
-            .replace(/\\s+/g, ' ').trim();
+            .replace(/\s+/g, ' ').trim();
           if (!directText) return null;
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
