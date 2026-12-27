@@ -213,7 +213,7 @@ test('teacher page bottom password/logout buttons and their labels remain 20px',
   assert.doesNotMatch(appStyles, /\.teacher-page\s+\.parent-bottom-nav\s+\.parent-action-btn\s*\{[^}]*font-size:16px/);
 });
 
-test('teacher and parent bottom password/logout actions and labels use 20px', () => {') + '\\\\s*,\\\\s*' + labelSelector.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\test('teacher and parent bottom password/logout actions and labels use 20px', () => {') + '\\\\s*\\\\{\\\\s*font-size:20px;'));
+test('teacher and parent bottom password/logout actions and labels use 20px', () => {') + '\\\\s*\\\\{\\\\s*font-size:20px;'));
   assert.doesNotMatch(appStyles, /\.teacher-page\s+\.parent-bottom-nav\s+\.parent-action-btn\s*\{[^}]*font-size:16px/);
 });
 
