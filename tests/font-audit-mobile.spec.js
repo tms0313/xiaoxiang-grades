@@ -398,7 +398,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(examCalendarTypography.monthTitle.fontSize).toBe('20px');
       expect(examCalendarTypography.weekday.fontSize).toBe('20px');
       expect(examCalendarTypography.day.fontSize).toBe('20px');
-      expect(examCalendarTypography.day.height).toBe(44);
+      expect(examCalendarTypography.day.height).toBe(48);
     }
 
     if (tab === 'alumni') {
