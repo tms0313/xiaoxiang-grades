@@ -20,7 +20,20 @@ button { cursor:pointer; }
 #examFormRow #examDateRangeDisplay { display:block; width:100%; height:40px; min-height:40px; box-sizing:border-box; padding:0 42px 0 11px; border:1px solid #ccd4df; border-radius:7px; background:#fff; color:#263445; cursor:pointer;  }
 #examFormRow .exam-calendar-trigger { position:absolute; right:2px; top:2px; width:36px; height:36px; min-height:36px; margin:0; padding:0; border:0; border-radius:6px; background:#edf1f5; color:#315d86;  }
 #examFormRow .exam-date-calendar { width:100%; max-width:400px; margin:6px 0 10px; padding:10px; border:1px solid #d7e0e9; border-radius:9px; background:#fff; box-sizing:border-box; position:relative; z-index:5; }
-#examFormRow > button[type=submit], #examFormRow > button#examCancel { flex:0 0 auto; height:40px; min-height:40px; margin:0; white-space:nowrap; }
+#examFormRow > button[type=submit], #examFormRow > button#examCancel {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  height:48px;
+  min-height:48px;
+  margin:0;
+  padding:0 16px;
+  line-height:1.2;
+  white-space:nowrap;
+  vertical-align:middle;
+}
 @media(max-width:600px) { #examFormRow { align-items:flex-end; gap:8px; } #examFormRow .exam-date-range-field { flex:1 1 100%; width:100%; min-width:0; } #examFormRow .exam-date-calendar { max-width:100%; } }
 .field input,.field select { width:100%; padding:12px; border:1px solid #ccd4df; border-radius:8px; background:#fff; }
 .student-subject-field > label { display:block; margin-bottom:9px; }
@@ -1231,9 +1244,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box;
-        height:51px;
-    min-height:51px;
-    max-height:51px;
+        height:48px;
+    min-height:48px;
+    max-height:48px;
     padding: 0 10px;
     
     line-height: 1.35;
@@ -1245,12 +1258,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     display: inline-flex;
     align-items: center;
   }
-  /* 手機版全站下拉選單高度統一51px：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版全站下拉選單高度統一48px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height:51px;
-    min-height:51px;
-    max-height:51px;
+    height:48px;
+    min-height:48px;
+    max-height:48px;
     padding-top:0;
     padding-bottom:0;
     line-height:normal;
@@ -1266,9 +1279,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box;
-    height:51px;
-    min-height:51px;
-    max-height:51px;
+    height:48px;
+    min-height:48px;
+    max-height:48px;
     padding:0 10px;
     
     line-height:1.35;
@@ -1418,6 +1431,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-pag
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-parent-preview-surface .parent-subject-card .parent-subject-scope-text {
   font-size:16px;
 }
+
 
 /* 唯一16px類別：灰色、固定的功能說明。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot .admin-feature-note,
@@ -1584,25 +1598,36 @@ body.parent-page .parent-brand h1 {
   font-size:16px;
 }
 
-/* 2026-12-27：所有登入後頁面下拉選單統一 50px，登入頁維持原設計。 */
+/* 2026-12-27：所有登入後頁面下拉選單與按鈕統一48px；登入頁維持原設計。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select {
   box-sizing:border-box;
-  height:50px;
-  min-height:50px;
-  max-height:50px;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
   padding-top:0;
   padding-bottom:0;
   line-height:normal;
 }
-
-
-/* 2026-12-27：所有登入後頁面單行輸入框統一 50px；排除登入頁及非文字輸入控制項。 */
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]) {
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"]) {
   box-sizing:border-box;
-  height:50px;
-  min-height:50px;
-  max-height:50px;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
   padding-top:0;
   padding-bottom:0;
-  line-height:normal;
+  line-height:1.2;
+  vertical-align:middle;
+}
+
+
+/* 2026-12-27：所有登入後頁面單行輸入框與多行文字區統一48px；排除登入頁及非文字輸入控制項。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]),
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot textarea {
+  box-sizing:border-box;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
+  padding-top:8px;
+  padding-bottom:8px;
+  line-height:1.2;
 }
