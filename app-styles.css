@@ -1647,3 +1647,13 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .month
   background:#fff;
   line-height:normal;
 }
+
+/* 2026-12-28：教師、管理者及家長頁底部修改密碼／登出按鈕，圖示固定置於文字左側。 */
+.parent-bottom-nav .parent-action-btn {
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  white-space:nowrap;
+}
