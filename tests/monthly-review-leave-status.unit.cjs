@@ -9,7 +9,7 @@ const monthlySource = fs.readFileSync(
 );
 
 test('monthly review status is limited to reviewed or pending', () => {
-  assert.match(monthlySource, /const statusLabel = record \? "已檢閱" : "尚未檢閱"/);
+  assert.match(monthlySource, /const statusLabel = record \? "已檢閱" : "未檢閱"/);
   assert.doesNotMatch(monthlySource, /請假／已檢閱|請假／未檢閱|整月請假/);
 });
 
