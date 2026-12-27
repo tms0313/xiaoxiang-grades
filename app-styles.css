@@ -1607,7 +1607,7 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select
   padding-bottom:0;
   line-height:normal;
 }
-body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"]) {
   box-sizing:border-box;
   height:48px;
   min-height:48px;
