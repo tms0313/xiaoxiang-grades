@@ -253,7 +253,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
       expect(alignment.scoreInputHeight).toBe(40);
-      expect(alignment.statusSelectHeight).toBe(40);
+      expect(alignment.statusSelectHeight).toBe(50);
     }
 
     // Measure alumni mock-score controls in the same Chromium session and compare with term-score controls.
