@@ -213,10 +213,6 @@ test('teacher page bottom password/logout buttons and their labels remain 20px',
   assert.doesNotMatch(appStyles, /\.teacher-page\s+\.parent-bottom-nav\s+\.parent-action-btn\s*\{[^}]*font-size:16px/);
 });
 
-test('teacher and parent bottom password/logout actions and labels use 20px', () => {') + '\\\\s*\\\\{\\\\s*font-size:20px;'));
-  assert.doesNotMatch(appStyles, /\.teacher-page\s+\.parent-bottom-nav\s+\.parent-action-btn\s*\{[^}]*font-size:16px/);
-});
-
 test('teacher and parent bottom password/logout actions and labels use 20px', () => {
   const footerStart = appStyles.indexOf('/* 2026-12-26：教師與家長頁底部');
   const footerEnd = appStyles.indexOf('body.parent-page .parent-brand h1', footerStart);
