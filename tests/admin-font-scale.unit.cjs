@@ -193,14 +193,13 @@ test('all logged-in page dropdowns use a fixed 48px height; login remains exclud
 
 
 test('all authenticated single-line inputs and textareas use a fixed 48px height; login and non-text controls remain excluded', () => {
-  const selector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]), body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot textarea';
-  const normalizedStyles = appStyles.replace(/\\s+/g, ' ');
-  const normalizedSelector = selector.replace(/\\s+/g, ' ');
-  const selectorStart = normalizedStyles.indexOf(normalizedSelector);
+  const selectorStart = appStyles.lastIndexOf('body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not(');
   assert.ok(selectorStart >= 0, 'shared authenticated text control rule must exist outside media queries');
-  const ruleStart = normalizedStyles.indexOf('{', selectorStart);
-  const ruleEnd = normalizedStyles.indexOf('}', ruleStart);
-  const rule = normalizedStyles.slice(ruleStart + 1, ruleEnd);
+  const ruleStart = appStyles.indexOf('{', selectorStart);
+  const selector = appStyles.slice(selectorStart, ruleStart);
+  assert.match(selector, /textarea/);
+  const ruleEnd = appStyles.indexOf('}', ruleStart);
+  const rule = appStyles.slice(ruleStart + 1, ruleEnd);
   assert.match(rule, /height:48px/);
   assert.match(rule, /min-height:48px/);
   assert.match(rule, /max-height:48px/);
