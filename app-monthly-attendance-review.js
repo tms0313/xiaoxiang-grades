@@ -307,7 +307,7 @@
         if (requestId !== latestRequestId) return;
         // 每月出席檢閱名單以所有明確啟用的學生為準，
         // 不依家長是否綁定，也不依學生是否有啟用修課科目篩選。
-        // 未綁定家長或尚無檢閱紀錄的學生仍列入名單，狀態顯示「尚未檢閱」。
+        // 未綁定家長或尚無檢閱紀錄的學生仍列入名單，狀態顯示「未檢閱」。
         const activeStudents = getSortedStudentReviewStudents(
           (Array.isArray(studentsCache) ? studentsCache : [])
             .filter(student =>
@@ -327,7 +327,7 @@
             isStudentAutoReviewCompleted(student);
           const record = storedRecord || (autoCompleted ? { reviewed_at: null } : null);
           if (record) reviewedCount++;
-          const statusLabel = record ? "已檢閱" : "尚未檢閱";
+          const statusLabel = record ? "已檢閱" : "未檢閱";
           const statusStyle = record
             ? "background:#e3f5e9;color:#20683d"
             : "background:#fde8e8;color:#a32626";
@@ -351,7 +351,7 @@
         resultBox.innerHTML =
           "<div class='grid' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px'>" +
             "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>已檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#27845b'>" + reviewedCount + "</div></div>" +
-            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>尚未檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
+            "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>未檢閱</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#bd4242'>" + pendingCount + "</div></div>" +
             "<div class='panel' style='margin:0;padding:7px 10px;text-align:center'><div class='muted' style='line-height:1.2'>完成率</div><div class='review-summary-value' style='line-height:1.2;font-weight:900;color:#315d86'>" + completionRate + "%</div></div>" +
           "</div>" +
           "<p class='muted admin-feature-note'>符合條件的在學學生共 " + visibleCount + " 人；檢閱狀態依家長實際檢閱紀錄計算。</p>" +
