@@ -94,7 +94,7 @@ test('admin weekly overview keeps exam period column compact beside class column
 
 
 test('term exam roster input sizing is not redeclared by the shared bulk-entry rule', () => {
-  const termInputSelector = '.term-bulk-table input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file])';
+  const termInputSelector = '.term-bulk-table input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"])';
   assert.equal(css.split(termInputSelector).length - 1, 1,
     'term roster input sizing must remain in its dedicated base rule only');
 });
