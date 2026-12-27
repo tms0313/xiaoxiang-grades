@@ -1597,15 +1597,25 @@ body.parent-page .parent-brand h1 {
   font-size:16px;
 }
 
-/* 2026-12-27：所有登入後頁面下拉選單統一 50px，登入頁維持原設計。 */
+/* 2026-12-27：所有登入後頁面下拉選單與按鈕統一48px；登入頁維持原設計。 */
 body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select {
   box-sizing:border-box;
-  height:50px;
-  min-height:50px;
-  max-height:50px;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
   padding-top:0;
   padding-bottom:0;
   line-height:normal;
+}
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+  box-sizing:border-box;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
+  padding-top:0;
+  padding-bottom:0;
+  line-height:1.2;
+  vertical-align:middle;
 }
 
 
