@@ -179,14 +179,14 @@ test('admin topbar logout button keeps its red action styling above tab button d
   assert.match(appStyles, /\.admin-topbar \.logout-action:hover,[\s\S]*?\.admin-topbar \.logout-action:focus-visible\s*\{[^}]*background:\s*#c04d55;[^}]*color:\s*#fff;/);
 });
 
-test('all logged-in page dropdowns use a fixed 48px height; login remains excluded', () => {
+test('all logged-in page dropdowns use a fixed 45px height; login remains excluded', () => {
   const rule = appStyles.match(/body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\) #appRoot select\s*\{([^}]*)\}/);
   assert.ok(rule, 'shared logged-in dropdown rule must exist outside any media query');
-  assert.match(rule[1], /height:\s*48px/);
-  assert.match(rule[1], /min-height:\s*48px/);
-  assert.match(rule[1], /max-height:\s*48px/);
+  assert.match(rule[1], /height:\s*45px/);
+  assert.match(rule[1], /min-height:\s*45px/);
+  assert.match(rule[1], /max-height:\s*45px/);
   assert.doesNotMatch(rule[1], /!important/i);
-  assert.match(appStyles, /2026-12-27：所有登入後頁面下拉選單與按鈕統一48px[，；]登入頁維持原設計/);
+  assert.match(appStyles, /2026-12-27：所有登入後頁面下拉選單與功能按鈕統一45px[，；]登入頁維持原設計/);
   assert.match(appStyles, /\.admin-parent-preview-field > select\s*\{/);
   assert.match(appStyles, /\.parent-page/);
 });
@@ -200,9 +200,9 @@ test('all authenticated single-line inputs and textareas use a fixed 48px height
   assert.match(selector, /textarea/);
   const ruleEnd = appStyles.indexOf('}', ruleStart);
   const rule = appStyles.slice(ruleStart + 1, ruleEnd);
-  assert.match(rule, /height:48px/);
-  assert.match(rule, /min-height:48px/);
-  assert.match(rule, /max-height:48px/);
+  assert.match(rule, /height:45px/);
+  assert.match(rule, /min-height:45px/);
+  assert.match(rule, /max-height:45px/);
   assert.doesNotMatch(rule, /!important/i);
   assert.match(appStyles, /2026-12-27：所有登入後頁面單行輸入框與多行文字區統一48px/);
 });
@@ -242,16 +242,16 @@ test('teacher and parent bottom password/logout actions and labels use 20px', ()
 });
 
 
-test('all authenticated-page buttons and button inputs use a fixed 48px height; login remains excluded', () => {
+test('all authenticated-page buttons and button inputs use a fixed 45px height; login remains excluded', () => {
   const selector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"])';
   const selectorStart = appStyles.indexOf(selector);
   assert.ok(selectorStart >= 0, 'shared authenticated button rule must exist outside media queries');
   const ruleStart = appStyles.indexOf('{', selectorStart);
   const ruleEnd = appStyles.indexOf('}', ruleStart);
   const rule = appStyles.slice(ruleStart + 1, ruleEnd);
-  assert.match(rule, /height:48px/);
-  assert.match(rule, /min-height:48px/);
-  assert.match(rule, /max-height:48px/);
+  assert.match(rule, /height:45px/);
+  assert.match(rule, /min-height:45px/);
+  assert.match(rule, /max-height:45px/);
   assert.match(rule, /line-height:1\.2/);
   assert.doesNotMatch(rule, /!important/i);
   assert.match(appStyles, /登入後頁面下拉選單與按鈕統一48px[，；]登入頁維持原設計/);
