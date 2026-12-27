@@ -26,8 +26,8 @@ button { cursor:pointer; }
   justify-content:center;
   box-sizing:border-box;
   flex:0 0 auto;
-  height:48px;
-  min-height:48px;
+  height:45px;
+  min-height:45px;
   margin:0;
   padding:0 16px;
   line-height:1.2;
@@ -1076,8 +1076,8 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   align-items:center;
   justify-content:center;
   box-sizing:border-box;
-  min-height:48px;
-  padding:10px 16px;
+  min-height:45px;
+  padding:0 16px;
   
   line-height:1.4;
   white-space:nowrap;
@@ -1241,12 +1241,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     margin:0;
   }
 
-  /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
+  /* iPhone Safari：家長綁定清單班級篩選選單統一45px，保留20px文字垂直置中。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box;
-        height:48px;
-    min-height:48px;
-    max-height:48px;
+        height:45px;
+    min-height:45px;
+    max-height:45px;
     padding: 0 10px;
     
     line-height: 1.35;
@@ -1258,12 +1258,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     display: inline-flex;
     align-items: center;
   }
-  /* 手機版全站下拉選單高度統一48px：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版登入後頁面下拉選單統一45px；登入頁排除。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height:48px;
-    min-height:48px;
-    max-height:48px;
+    height:45px;
+    min-height:45px;
+    max-height:45px;
     padding-top:0;
     padding-bottom:0;
     line-height:normal;
@@ -1271,17 +1271,16 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 }
 
 
-/* iPhone Safari：週成績總覽四個篩選選單文字下緣曾被 40px 原生控制項裁切。
-   僅提高這四個選單的可用高度，保留兩欄排列及 20px 管理端字級。 */
+/* iPhone Safari：週成績總覽四個篩選選單統一45px，保留兩欄排列及20px管理端字級。 */
 @media (max-width:600px) {
   .overview-filter-toolbar > #overviewClass,
   .overview-filter-toolbar > #overviewSubject,
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box;
-    height:48px;
-    min-height:48px;
-    max-height:48px;
+    height:45px;
+    min-height:45px;
+    max-height:45px;
     padding:0 10px;
     
     line-height:1.35;
