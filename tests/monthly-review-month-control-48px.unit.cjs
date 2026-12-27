@@ -8,7 +8,7 @@ const js = fs.readFileSync(path.join(root, 'app-monthly-attendance-review.js'), 
 const css = fs.readFileSync(path.join(root, 'app-styles.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('monthly attendance review month picker uses a compact 48px control', () => {
+test('monthly attendance review month picker uses a compact 45px control', () => {
   assert.match(js, /id='monthlyReviewMonth' class='monthly-review-month-input' type='month'/);
   assert.doesNotMatch(js, /id='monthlyReviewMonth'[^>]*style=/);
 
@@ -18,9 +18,9 @@ test('monthly attendance review month picker uses a compact 48px control', () =>
   const rule = match[1];
   assert.match(rule, /width:\s*240px/);
   assert.match(rule, /max-width:\s*100%/);
-  assert.match(rule, /height:\s*48px/);
-  assert.match(rule, /min-height:\s*48px/);
-  assert.match(rule, /max-height:\s*48px/);
+  assert.match(rule, /height:\s*45px/);
+  assert.match(rule, /min-height:\s*45px/);
+  assert.match(rule, /max-height:\s*45px/);
   assert.match(rule, /padding:\s*0\s+10px/);
   assert.doesNotMatch(rule, /!important/);
 });

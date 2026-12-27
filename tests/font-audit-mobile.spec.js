@@ -233,7 +233,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return {
-            role, page: pageLabel, tag: el.tagName.toLowerCase(),
+            role, page: pageLabel, tag: el.tagName.toLowerCase(), elementRole: el.getAttribute('role') || '',
             className: typeof el.className === 'string' ? el.className : '',
             id: el.id || '', text: directText.slice(0, 180),
             noteContext: el.closest('.score-edit-header p, .score-edit-note, .exam-calendar-hint, .login-log-legend, .muted, .attendance-calendar-legend, .parent-subject-scope-text')
@@ -248,7 +248,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
     allRows.push(...rows);
 
     const controls = await page.evaluate(({ role, pageLabel }) => {
-      const excludedTypes = new Set(['hidden','checkbox','radio','file','submit','button','reset','image','range','color']);
+      const excludedTypes = new Set(['hidden','checkbox','radio','file','image','range','color']);
       const visible = el => {
         const s = getComputedStyle(el);
         return el.getClientRects().length > 0 && s.display !== 'none' &&
@@ -370,8 +370,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.statusHeaderTextAlign).toBe('left');
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
-      expect(alignment.scoreInputHeight).toBe(48);
-      expect(alignment.statusSelectHeight).toBe(48);
+      expect(alignment.scoreInputHeight).toBe(45);
+      expect(alignment.statusSelectHeight).toBe(45);
 
       // 新增考試日期區間與月曆必須比照出缺席管理的共用日曆字級。
       await page.locator('#examDateRangeDisplay').click();
@@ -398,7 +398,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(examCalendarTypography.monthTitle.fontSize).toBe('20px');
       expect(examCalendarTypography.weekday.fontSize).toBe('20px');
       expect(examCalendarTypography.day.fontSize).toBe('20px');
-      expect(examCalendarTypography.day.height).toBe(48);
+      expect(examCalendarTypography.day.height).toBe(45);
     }
 
     if (tab === 'alumni') {
@@ -450,8 +450,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const auditedControls = controlRows;
   const mobileSelectControls = auditedControls.filter(row => row.tag === 'select');
   const controlHeightViolations = auditedControls.filter(row => {
-    // Authenticated controls, including mobile dropdowns and textareas, must render at 48px.
-    const expectedHeight = 48;
+    // Authenticated selects, buttons, text inputs and textareas all render at 45px.
+    const isButton = row.tag === 'button' || ['submit','button','reset'].includes(row.type) || /(^|\s)(btn|parent-action-btn)(\s|$)/.test(row.className) || row.elementRole === 'button';
+    const expectedHeight = 45;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -464,8 +465,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
-    standardHeight: 48,
-    mobileSelectHeight: 48,
+    standardHeight: 45,
+    mobileSelectHeight: 45,
+    standardButtonHeight: 45,
     mobileSelectCount: mobileSelectControls.length,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
     totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
@@ -476,7 +478,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   };
   fs.writeFileSync('font-audit-mobile/form-control-height-audit.json', JSON.stringify(controlReport, null, 2));
   console.log('SITE FORM CONTROL HEIGHT AUDIT', JSON.stringify({
-    standardHeight: 48,
+    standardHeight: 45,
+    mobileSelectHeight: 45,
+    standardButtonHeight: 45,
     totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
     totalTextareas: controlReport.totalTextareas,
     violationCount: controlViolations.length,
@@ -508,7 +512,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All authenticated mobile selects, single-line inputs and textareas must render at 48px').toEqual([]);
+  expect(controlViolations, 'All authenticated mobile selects, buttons, text inputs and textareas must render at 45px').toEqual([]);
   expect(mobileSelectControls.length, 'The mobile typography audit must include dropdown controls').toBeGreaterThan(0);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);

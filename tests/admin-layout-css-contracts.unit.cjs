@@ -115,15 +115,15 @@ test('mobile weekly overview filters use bounded two-column grid tracks', () => 
 });
 
 // The guardian selector shares the existing mobile breakpoint to preserve legacy layout contracts.
-test('mobile guardian class filter keeps 20px select text inside a 48px control', () => {
+test('mobile guardian class filter keeps 20px select text inside a 45px control', () => {
   const guardians = fs.readFileSync(path.join(__dirname, '..', 'app-guardians.js'), 'utf8');
   assert.match(guardians, /class='toolbar guardian-filter-toolbar'/);
   assert.match(guardians, /<select id='guardianClass'>/);
 
   const mobileStart = css.lastIndexOf('@media (max-width: 600px)');
   const mobileRules = css.slice(mobileStart);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*48px/s);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*45px/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*45px/s);
   const typography = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(typography, /全站統一字級[\s\S]*?font-size:20px;/);
   assert.doesNotMatch(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*font-size:/s);
@@ -137,7 +137,28 @@ test('new exam form save and clear buttons vertically center their labels', () =
   assert.match(blocks[0], /display:\s*inline-flex/);
   assert.match(blocks[0], /align-items:\s*center/);
   assert.match(blocks[0], /justify-content:\s*center/);
-  assert.match(blocks[0], /height:\s*48px/);
+  assert.match(blocks[0], /height:\s*45px/);
   assert.match(blocks[0], /line-height:\s*1\.2/);
   assert.doesNotMatch(blocks[0], /!important/);
+});
+
+
+test('all authenticated dropdowns, buttons and text fields use 45px', () => {
+  const selectSelector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select';
+  const buttonSelector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"])';
+  const select = ruleBlocks(selectSelector);
+  const button = ruleBlocks(buttonSelector);
+  const inputMatch = css.match(/body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\) #appRoot input:not\(\[type="hidden"\]\)[\s\S]*?,\s*body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\) #appRoot textarea\s*\{([^{}]*)\}/);
+  assert.equal(select.length, 1, 'authenticated dropdown rule must be unique');
+  assert.equal(button.length, 1, 'authenticated functional button rule must be unique');
+  assert.ok(inputMatch, 'authenticated text input and textarea rule must exist');
+  for (const block of [select[0], button[0]]) {
+    assert.match(block, /height:\s*45px/);
+    assert.match(block, /min-height:\s*45px/);
+    assert.match(block, /max-height:\s*45px/);
+    assert.doesNotMatch(block, /!important/);
+  }
+  assert.match(inputMatch[1], /height:\s*45px/);
+  assert.match(inputMatch[1], /min-height:\s*45px/);
+  assert.match(inputMatch[1], /max-height:\s*45px/);
 });
