@@ -132,10 +132,10 @@ async function renderLoginLogs(forceReload) {
     content.innerHTML =
       "<h2 class='section-title'>登入紀錄</h2>" +
       "<p class='muted admin-feature-note' style='margin:0'>最近 200 筆登入紀錄（包含管理員、家長及教師）。</p>" +
-      "<div class='login-log-legend admin-feature-note'>" +
-        "<span class='login-log-legend-item'><i class='login-log-legend-swatch login-log-legend-admin'></i>管理員</span>" +
-        "<span class='login-log-legend-item'><i class='login-log-legend-swatch login-log-legend-parent'></i>家長</span>" +
-        "<span class='login-log-legend-item'><i class='login-log-legend-swatch login-log-legend-teacher'></i>老師</span>" +
+      "<div class='login-log-legend'>" +
+        "<span class='login-log-legend-item admin-feature-note'><i class='login-log-legend-swatch login-log-legend-admin'></i>管理員</span>" +
+        "<span class='login-log-legend-item admin-feature-note'><i class='login-log-legend-swatch login-log-legend-parent'></i>家長</span>" +
+        "<span class='login-log-legend-item admin-feature-note'><i class='login-log-legend-swatch login-log-legend-teacher'></i>老師</span>" +
         "<button class='btn btn-secondary btn-small' type='button' id='refreshLoginLogsButton'>重新整理</button>" +
       "</div>" +
       "<div class='toolbar' style='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0'>" +
