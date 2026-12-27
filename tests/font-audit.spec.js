@@ -452,7 +452,7 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   fs.writeFileSync('font-audit/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All authenticated-page single-line inputs and selects must render selects at 48px and single-line inputs at 50px').toEqual([]);
+  expect(controlViolations, 'All authenticated-page selects, single-line inputs and textareas must render at 48px').toEqual([]);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
   expect(fontSizeViolations, 'Every authenticated page, including the official parent page and admin parent preview, must use only 16px or 20px; only login is exempt').toEqual([]);
