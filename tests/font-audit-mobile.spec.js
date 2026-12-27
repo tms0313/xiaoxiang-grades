@@ -450,9 +450,9 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const auditedControls = controlRows;
   const mobileSelectControls = auditedControls.filter(row => row.tag === 'select');
   const controlHeightViolations = auditedControls.filter(row => {
-    // Authenticated selects and buttons render at 45px; text inputs and textareas remain 48px.
+    // Authenticated selects, buttons, text inputs and textareas all render at 45px.
     const isButton = row.tag === 'button' || ['submit','button','reset'].includes(row.type) || /(^|\s)(btn|parent-action-btn)(\s|$)/.test(row.className) || row.elementRole === 'button';
-    const expectedHeight = row.tag === 'select' || isButton ? 45 : 48;
+    const expectedHeight = 45;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -465,7 +465,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
-    standardHeight: 48,
+    standardHeight: 45,
     mobileSelectHeight: 45,
     standardButtonHeight: 45,
     mobileSelectCount: mobileSelectControls.length,
@@ -478,7 +478,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   };
   fs.writeFileSync('font-audit-mobile/form-control-height-audit.json', JSON.stringify(controlReport, null, 2));
   console.log('SITE FORM CONTROL HEIGHT AUDIT', JSON.stringify({
-    standardHeight: 48,
+    standardHeight: 45,
     mobileSelectHeight: 45,
     standardButtonHeight: 45,
     totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
@@ -512,7 +512,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All authenticated mobile selects and buttons must render at 45px; text inputs and textareas remain 48px').toEqual([]);
+  expect(controlViolations, 'All authenticated mobile selects, buttons, text inputs and textareas must render at 45px').toEqual([]);
   expect(mobileSelectControls.length, 'The mobile typography audit must include dropdown controls').toBeGreaterThan(0);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
