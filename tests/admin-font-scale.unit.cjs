@@ -192,7 +192,7 @@ test('all logged-in page dropdowns use a fixed 45px height; login remains exclud
 });
 
 
-test('all authenticated single-line inputs and textareas use a fixed 48px height; login and non-text controls remain excluded', () => {
+test('all authenticated single-line inputs and textareas use a fixed 45px height; login and non-text controls remain excluded', () => {
   const selectorStart = appStyles.lastIndexOf('body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not(');
   assert.ok(selectorStart >= 0, 'shared authenticated text control rule must exist outside media queries');
   const ruleStart = appStyles.indexOf('{', selectorStart);
@@ -200,11 +200,11 @@ test('all authenticated single-line inputs and textareas use a fixed 48px height
   assert.match(selector, /textarea/);
   const ruleEnd = appStyles.indexOf('}', ruleStart);
   const rule = appStyles.slice(ruleStart + 1, ruleEnd);
-  assert.match(rule, /height:48px/);
-  assert.match(rule, /min-height:48px/);
-  assert.match(rule, /max-height:48px/);
+  assert.match(rule, /height:45px/);
+  assert.match(rule, /min-height:45px/);
+  assert.match(rule, /max-height:45px/);
   assert.doesNotMatch(rule, /!important/i);
-  assert.match(appStyles, /2026-12-27：所有登入後頁面單行輸入框與多行文字區統一48px/);
+  assert.match(appStyles, /2026-12-27：所有登入後頁面文字輸入框與多行文字區統一45px/);
 });
 
 test('admin parent preview green exam-scope label is explicitly 16px', () => {
