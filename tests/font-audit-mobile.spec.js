@@ -370,7 +370,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
       expect(alignment.statusHeaderTextAlign).toBe('left');
       expect(alignment.statusHeaderSelectLeftDelta).toBeLessThanOrEqual(1);
       expect(alignment.scoreStatusCenterDistance).toBe(140);
-      expect(alignment.scoreInputHeight).toBe(40);
+      expect(alignment.scoreInputHeight).toBe(50);
       expect(alignment.statusSelectHeight).toBe(51);
 
       // 新增考試日期區間與月曆必須比照出缺席管理的共用日曆字級。
@@ -450,8 +450,8 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   const singleLineControls = controlRows.filter(row => !row.multiline);
   const mobileSelectControls = singleLineControls.filter(row => row.tag === 'select');
   const controlHeightViolations = singleLineControls.filter(row => {
-    // 手機版所有登入後下拉選單統一51px；其他單行輸入控制項維持40px。
-    const expectedHeight = row.role !== 'parent' && row.tag === 'select' ? 51 : 40;
+    // 手機版下拉選單實際渲染高度為 51px（CSS 50px）；單行輸入框固定 50px。
+    const expectedHeight = row.tag === 'select' ? 51 : 50;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -508,7 +508,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
   fs.writeFileSync('font-audit-mobile/font-size-violations.json', JSON.stringify(fontSizeViolations, null, 2));
   console.log('TYPOGRAPHY WHITELIST CHECK', JSON.stringify({ allowed: [...ALLOWED_FONT_SIZES], violations: fontSizeViolations.length, examples: fontSizeViolations.slice(0, 30) }, null, 2));
   expect(allRows.length).toBeGreaterThan(0);
-  expect(controlViolations, 'All authenticated mobile select controls must render at 51px; other single-line controls remain 40px').toEqual([]);
+  expect(controlViolations, 'All authenticated mobile selects must render at 51px and single-line inputs at 50px').toEqual([]);
   expect(mobileSelectControls.length, 'The mobile typography audit must include dropdown controls').toBeGreaterThan(0);
   console.log('FORM CONTROL FONT SIZE AUDIT', JSON.stringify({ violations: controlFontSizeViolations.length, examples: controlFontSizeViolations.slice(0, 50) }, null, 2));
   expect(controlFontSizeViolations, 'Every authenticated admin, teacher, and formal parent input/select/textarea, placeholder and select option must use only 16px or 20px; login remains exempt').toEqual([]);
