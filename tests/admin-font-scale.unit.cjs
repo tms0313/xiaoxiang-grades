@@ -22,10 +22,10 @@ function fontRules(source) {
   });
 }
 
-function isLoginOrFormalParentRule(selector) {
+function isLoginRule(selector) {
   const normalized = selector
-    .replace(/:not\(:has\(\.login-wrap\)\)|:not\(:has\(\.login-page\)\)|:not\(\.parent-page\)/g, '');
-  return /body\.parent-page|(^|[,\s])\.parent-page(?:[.#\s:[\]]|$)|\.parent-subject-scope|\.parent-subject-card|\.login-wrap|\.login-card|\.login-page/.test(normalized);
+    .replace(/:not\(:has\(\.login-wrap\)\)|:not\(:has\(\.login-page\)\)/g, '');
+  return /(^|[,\s])\.login-wrap(?:[.#\s:[\]]|$)|\.login-card|\.login-page/.test(normalized);
 }
 
 test('admin and teacher typography is controlled by one 20px baseline and one 16px note class', () => {
@@ -37,15 +37,23 @@ test('admin and teacher typography is controlled by one 20px baseline and one 16
   assert.match(policy, /登入頁與正式家長查詢頁排除/);
 
   const invalid = [...fontRules(appStyles), ...fontRules(sharedStyles)].filter(rule => {
-    if (isLoginOrFormalParentRule(rule.selector) || rule.selector.includes('.parent-subject-scope') || rule.selector.includes('.parent-subject-card')) return false;
+    if (isLoginRule(rule.selector)) return false;
     if (rule.selector.includes('.admin-feature-note')) return rule.value !== '16px';
-    if (rule.selector === 'body.parent-page .parent-brand h1') return rule.value !== '20px';
+    if (rule.selector.includes('.parent-')) return !['16px', '20px'].includes(rule.value);
     return rule.value !== '20px';
   });
   assert.deepEqual(invalid, [], 'admin/teacher pages must use the shared 20px baseline; only fixed grey notes use 16px');
 });
 
-test('login keeps its existing typography while formal parent student content uses the shared preview styles', () => {
+test('login is the sole CSS typography exception; all parent and preview declarations stay within 16px/20px', () => {
+  const outsideLogin = [...fontRules(appStyles), ...fontRules(sharedStyles)]
+    .filter(rule => !isLoginRule(rule.selector));
+  assert.ok(outsideLogin.length > 0);
+  assert.deepEqual(
+    outsideLogin.filter(rule => !['16px', '20px'].includes(rule.value)),
+    [],
+    'every non-login CSS font-size declaration must be 16px or 20px'
+  );
   assert.match(appStyles, /\.login-card h1\s*\{[^}]*font-size:\s*24px/);
   assert.match(appStyles, /\.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
   assert.doesNotMatch(appStyles, /body\.parent-page \.parent-subject-result-value\s*\{/);

@@ -1573,3 +1573,13 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .paren
 body.parent-page .parent-brand h1 {
   font-size:20px;
 }
+
+
+/* 全站字級稽核：家長正式頁與預覽頁的未明確指定文字固定落在16px／20px白名單。 */
+.parent-page .student-card .student-name,
+.parent-page .student-card .student-class {
+  font-size:20px;
+}
+.parent-page .parent-attendance-stat-value small {
+  font-size:16px;
+}
