@@ -143,7 +143,7 @@ test('new exam form save and clear buttons vertically center their labels', () =
 });
 
 
-test('all authenticated dropdowns and functional buttons use 45px while text fields remain 48px', () => {
+test('all authenticated dropdowns, buttons and text fields use 45px', () => {
   const selectSelector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select';
   const buttonSelector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot :is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .parent-action-btn, [role="button"])';
   const select = ruleBlocks(selectSelector);
@@ -158,7 +158,7 @@ test('all authenticated dropdowns and functional buttons use 45px while text fie
     assert.match(block, /max-height:\s*45px/);
     assert.doesNotMatch(block, /!important/);
   }
-  assert.match(inputMatch[1], /height:\s*48px/);
-  assert.match(inputMatch[1], /min-height:\s*48px/);
-  assert.match(inputMatch[1], /max-height:\s*48px/);
+  assert.match(inputMatch[1], /height:\s*45px/);
+  assert.match(inputMatch[1], /min-height:\s*45px/);
+  assert.match(inputMatch[1], /max-height:\s*45px/);
 });
