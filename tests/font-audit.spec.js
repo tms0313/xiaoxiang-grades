@@ -392,10 +392,10 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
       });
     }
   }
-  const singleLineControls = controlRows.filter(row => !row.multiline);
-  const controlHeightViolations = singleLineControls.filter(row => {
-    // Authenticated-page selects are 48px and single-line inputs are 50px.
-    const expectedHeight = row.tag === 'textarea' ? null : (row.tag === 'select' ? 48 : 50);
+  const auditedControls = controlRows;
+  const controlHeightViolations = auditedControls.filter(row => {
+    // All authenticated selects, buttons are audited separately; text inputs and textareas are 48px.
+    const expectedHeight = row.tag === 'select' ? 48 : 48;
     return row.renderedHeight !== expectedHeight;
   });
   const controlFontSizeViolations = [...controlRows, ...loginControlRows].filter(row => {
@@ -408,20 +408,20 @@ test('rendered typography inventory across admin, parent and teacher pages', asy
   const controlViolations = controlHeightViolations;
   const controlReport = {
     auditedAt: new Date().toISOString(),
-    standardInputHeight: 50,
+    standardInputHeight: 48,
     standardSelectHeight: 48,
     auditedPages: [...new Set(controlRows.map(row => row.role + ':' + row.page))],
-    totalSingleLineControls: singleLineControls.length,
-    totalTextareas: controlRows.filter(row => row.multiline).length,
+    totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
+    totalTextareas: auditedControls.filter(row => row.multiline).length,
     violationCount: controlViolations.length,
     controls: controlRows,
     violations: controlViolations
   };
   fs.writeFileSync('font-audit/form-control-height-audit.json', JSON.stringify(controlReport, null, 2));
   console.log('SITE FORM CONTROL HEIGHT AUDIT', JSON.stringify({
-    standardInputHeight: 50,
+    standardInputHeight: 48,
     standardSelectHeight: 48,
-    totalSingleLineControls: singleLineControls.length,
+    totalSingleLineControls: auditedControls.filter(row => !row.multiline).length,
     totalTextareas: controlReport.totalTextareas,
     violationCount: controlViolations.length,
     violations: controlViolations.slice(0, 100)
