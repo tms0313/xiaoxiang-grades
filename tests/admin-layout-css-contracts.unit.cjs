@@ -167,12 +167,12 @@ test('bottom navigation action icons appear left of their labels on teacher, adm
   const navRule = ruleBlocks('.parent-bottom-nav .parent-action-btn');
   assert.ok(navRule.length >= 1, 'bottom navigation action button layout rule must exist');
   const finalRule = navRule[navRule.length - 1];
-  assert.match(finalRule, /flex-direction:\\s*row/);
-  assert.match(finalRule, /align-items:\\s*center/);
-  assert.match(finalRule, /justify-content:\\s*center/);
-  assert.match(finalRule, /gap:\\s*8px/);
+  assert.match(finalRule, /flex-direction:\s*row/);
+  assert.match(finalRule, /align-items:\s*center/);
+  assert.match(finalRule, /justify-content:\s*center/);
+  assert.match(finalRule, /gap:\s*8px/);
 
   const parent = fs.readFileSync(path.join(__dirname, '..', 'app-parent.js'), 'utf8');
-  assert.match(parent, /<svg class='parent-action-icon'[\\s\\S]*?<span>修改密碼<\\/span>/);
-  assert.match(parent, /<svg class='parent-action-icon'[\\s\\S]*?<span>登出<\\/span>/);
+  assert.match(parent, /<svg class='parent-action-icon'[\s\S]*?<span>修改密碼<\/span>/);
+  assert.match(parent, /<svg class='parent-action-icon'[\s\S]*?<span>登出<\/span>/);
 });
