@@ -1244,9 +1244,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   /* iPhone Safari：家長綁定清單班級篩選選單 20px 文字下緣裁切修正。 */
   #adminContent .guardian-filter-toolbar > #guardianClass {
     box-sizing: border-box;
-        height:51px;
-    min-height:51px;
-    max-height:51px;
+        height:48px;
+    min-height:48px;
+    max-height:48px;
     padding: 0 10px;
     
     line-height: 1.35;
@@ -1258,12 +1258,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     display: inline-flex;
     align-items: center;
   }
-  /* 手機版全站下拉選單高度統一51px：登入頁與正式家長成績查詢頁維持原設計。 */
+  /* 手機版全站下拉選單高度統一48px：登入頁與正式家長成績查詢頁維持原設計。 */
   body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)):not(.parent-page) #appRoot select {
     box-sizing: border-box;
-    height:51px;
-    min-height:51px;
-    max-height:51px;
+    height:48px;
+    min-height:48px;
+    max-height:48px;
     padding-top:0;
     padding-bottom:0;
     line-height:normal;
@@ -1279,9 +1279,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   .overview-filter-toolbar > .overview-status-filters > #overviewStatus,
   .overview-filter-toolbar > .overview-status-filters > #toggleExcludedReminders {
     box-sizing:border-box;
-    height:51px;
-    min-height:51px;
-    max-height:51px;
+    height:48px;
+    min-height:48px;
+    max-height:48px;
     padding:0 10px;
     
     line-height:1.35;
