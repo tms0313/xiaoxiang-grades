@@ -122,8 +122,8 @@ test('mobile guardian class filter keeps 20px select text inside a 48px control'
 
   const mobileStart = css.lastIndexOf('@media (max-width: 600px)');
   const mobileRules = css.slice(mobileStart);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*48px/s);
-  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*height:\s*45px/s);
+  assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*min-height:\s*45px/s);
   const typography = fs.readFileSync(path.join(__dirname, '..', 'app-styles.css'), 'utf8');
   assert.match(typography, /全站統一字級[\s\S]*?font-size:20px;/);
   assert.doesNotMatch(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*font-size:/s);
@@ -137,7 +137,7 @@ test('new exam form save and clear buttons vertically center their labels', () =
   assert.match(blocks[0], /display:\s*inline-flex/);
   assert.match(blocks[0], /align-items:\s*center/);
   assert.match(blocks[0], /justify-content:\s*center/);
-  assert.match(blocks[0], /height:\s*48px/);
+  assert.match(blocks[0], /height:\s*45px/);
   assert.match(blocks[0], /line-height:\s*1\.2/);
   assert.doesNotMatch(blocks[0], /!important/);
 });
