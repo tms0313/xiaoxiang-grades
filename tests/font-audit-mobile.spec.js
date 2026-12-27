@@ -254,7 +254,7 @@ test('MOBILE typography inventory across admin, parent and teacher pages', async
         return el.getClientRects().length > 0 && s.display !== 'none' &&
           s.visibility !== 'hidden' && Number(s.opacity) !== 0;
       };
-      return [...document.querySelectorAll('input,select,textarea')]
+      return [...document.querySelectorAll('input,select,textarea,button,.btn,.parent-action-btn,[role="button"]')]
         .filter(el => visible(el) && !(el.tagName === 'INPUT' && excludedTypes.has((el.type || 'text').toLowerCase())))
         .map(el => {
           const s = getComputedStyle(el);
