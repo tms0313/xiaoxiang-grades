@@ -179,12 +179,16 @@ test('admin topbar logout button keeps its red action styling above tab button d
   assert.match(appStyles, /\.admin-topbar \.logout-action:hover,[\s\S]*?\.admin-topbar \.logout-action:focus-visible\s*\{[^}]*background:\s*#c04d55;[^}]*color:\s*#fff;/);
 });
 
-test('mobile logged-in dropdowns retain a uniform 51px height', () => {
-  const mobileRule = appStyles.match(/@media\s*\(max-width:\s*600px\)[\s\S]*?body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\):not\(\.parent-page\) #appRoot select\s*\{([^}]*)\}/);
-  assert.ok(mobileRule, 'global mobile dropdown rule must exist');
-  assert.match(mobileRule[1], /height:\s*51px/);
-  assert.match(mobileRule[1], /min-height:\s*51px/);
-  assert.match(mobileRule[1], /max-height:\s*51px/);
+test('all logged-in page dropdowns use a fixed 50px height; login remains excluded', () => {
+  const rule = appStyles.match(/body:has\(#appRoot\):not\(:has\(\.login-wrap\)\):not\(:has\(\.login-page\)\) #appRoot select\s*\{([^}]*)\}/);
+  assert.ok(rule, 'shared logged-in dropdown rule must exist outside any media query');
+  assert.match(rule[1], /height:\s*50px/);
+  assert.match(rule[1], /min-height:\s*50px/);
+  assert.match(rule[1], /max-height:\s*50px/);
+  assert.doesNotMatch(rule[1], /!important/i);
+  assert.match(appStyles, /2026-12-27：所有登入後頁面下拉選單統一 50px，登入頁維持原設計/);
+  assert.match(appStyles, /\.admin-parent-preview-field > select\s*\{/);
+  assert.match(appStyles, /\.parent-page/);
 });
 
 
