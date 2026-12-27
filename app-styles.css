@@ -1594,3 +1594,15 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot select
   padding-bottom:0;
   line-height:normal;
 }
+
+
+/* 2026-12-27：所有登入後頁面單行輸入框統一 50px；排除登入頁及非文字輸入控制項。 */
+body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]) {
+  box-sizing:border-box;
+  height:50px;
+  min-height:50px;
+  max-height:50px;
+  padding-top:0;
+  padding-bottom:0;
+  line-height:normal;
+}
