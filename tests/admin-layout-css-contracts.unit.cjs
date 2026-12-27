@@ -129,3 +129,15 @@ test('mobile guardian class filter keeps 20px select text inside a 51px control'
   assert.doesNotMatch(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*#guardianClass\s*\{[^}]*font-size:/s);
   assert.match(mobileRules, /#adminContent \.guardian-filter-toolbar\s*>\s*label\s*\{[^}]*align-items:\s*center/s);
 });
+
+
+test('new exam form save and clear buttons vertically center their labels', () => {
+  const blocks = ruleBlocks('#examFormRow > button[type=submit], #examFormRow > button#examCancel');
+  assert.equal(blocks.length, 1, 'save and clear buttons must share one alignment rule');
+  assert.match(blocks[0], /display:\s*inline-flex/);
+  assert.match(blocks[0], /align-items:\s*center/);
+  assert.match(blocks[0], /justify-content:\s*center/);
+  assert.match(blocks[0], /height:\s*40px/);
+  assert.match(blocks[0], /line-height:\s*1\.2/);
+  assert.doesNotMatch(blocks[0], /!important/);
+});
