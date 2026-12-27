@@ -192,6 +192,20 @@ test('all logged-in page dropdowns use a fixed 50px height; login remains exclud
 });
 
 
+test('all authenticated single-line inputs use a fixed 50px height; login and non-text controls remain excluded', () => {
+  const selector = 'body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"])';
+  const selectorStart = appStyles.indexOf(selector);
+  assert.ok(selectorStart >= 0, 'shared authenticated single-line input rule must exist outside media queries');
+  const ruleStart = appStyles.indexOf('{', selectorStart);
+  const ruleEnd = appStyles.indexOf('}', ruleStart);
+  const rule = appStyles.slice(ruleStart + 1, ruleEnd);
+  assert.match(rule, /height:50px/);
+  assert.match(rule, /min-height:50px/);
+  assert.match(rule, /max-height:50px/);
+  assert.doesNotMatch(rule, /!important/i);
+  assert.match(appStyles, /2026-12-27：所有登入後頁面單行輸入框統一 50px/);
+});
+
 test('admin parent preview green exam-scope label is explicitly 16px', () => {
   assert.match(appStyles, /#appRoot \.admin-parent-preview-surface \.parent-subject-card \.parent-subject-scope-text\s*\{[^}]*font-size:\s*16px/);
 });
