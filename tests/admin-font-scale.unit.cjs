@@ -199,9 +199,9 @@ test('all authenticated single-line inputs use a fixed 50px height; login and no
   const ruleStart = appStyles.indexOf('{', selectorStart);
   const ruleEnd = appStyles.indexOf('}', ruleStart);
   const rule = appStyles.slice(ruleStart + 1, ruleEnd);
-  assert.match(rule, /height:\\s*50px/);
-  assert.match(rule, /min-height:\\s*50px/);
-  assert.match(rule, /max-height:\\s*50px/);
+  assert.match(rule, /height:50px/);
+  assert.match(rule, /min-height:50px/);
+  assert.match(rule, /max-height:50px/);
   assert.doesNotMatch(rule, /!important/i);
   assert.match(appStyles, /2026-12-27：所有登入後頁面單行輸入框統一 50px/);
 });
