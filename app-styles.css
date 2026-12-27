@@ -20,7 +20,20 @@ button { cursor:pointer; }
 #examFormRow #examDateRangeDisplay { display:block; width:100%; height:40px; min-height:40px; box-sizing:border-box; padding:0 42px 0 11px; border:1px solid #ccd4df; border-radius:7px; background:#fff; color:#263445; cursor:pointer;  }
 #examFormRow .exam-calendar-trigger { position:absolute; right:2px; top:2px; width:36px; height:36px; min-height:36px; margin:0; padding:0; border:0; border-radius:6px; background:#edf1f5; color:#315d86;  }
 #examFormRow .exam-date-calendar { width:100%; max-width:400px; margin:6px 0 10px; padding:10px; border:1px solid #d7e0e9; border-radius:9px; background:#fff; box-sizing:border-box; position:relative; z-index:5; }
-#examFormRow > button[type=submit], #examFormRow > button#examCancel { flex:0 0 auto; height:40px; min-height:40px; margin:0; white-space:nowrap; }
+#examFormRow > button[type=submit], #examFormRow > button#examCancel {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  height:40px;
+  min-height:40px;
+  margin:0;
+  padding:0 16px;
+  line-height:1.2;
+  white-space:nowrap;
+  vertical-align:middle;
+}
 @media(max-width:600px) { #examFormRow { align-items:flex-end; gap:8px; } #examFormRow .exam-date-range-field { flex:1 1 100%; width:100%; min-width:0; } #examFormRow .exam-date-calendar { max-width:100%; } }
 .field input,.field select { width:100%; padding:12px; border:1px solid #ccd4df; border-radius:8px; background:#fff; }
 .student-subject-field > label { display:block; margin-bottom:9px; }
