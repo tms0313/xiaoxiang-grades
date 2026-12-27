@@ -186,7 +186,7 @@ test('all logged-in page dropdowns use a fixed 48px height; login remains exclud
   assert.match(rule[1], /min-height:\s*48px/);
   assert.match(rule[1], /max-height:\s*48px/);
   assert.doesNotMatch(rule[1], /!important/i);
-  assert.match(appStyles, /2026-12-27：所有登入後頁面下拉選單與按鈕統一48px，登入頁維持原設計/);
+  assert.match(appStyles, /2026-12-27：所有登入後頁面下拉選單與按鈕統一48px[，；]登入頁維持原設計/);
   assert.match(appStyles, /\.admin-parent-preview-field > select\s*\{/);
   assert.match(appStyles, /\.parent-page/);
 });
@@ -253,5 +253,5 @@ test('all authenticated-page buttons and button inputs use a fixed 48px height; 
   assert.match(rule, /max-height:48px/);
   assert.match(rule, /line-height:1\.2/);
   assert.doesNotMatch(rule, /!important/i);
-  assert.match(appStyles, /登入後頁面下拉選單與按鈕統一48px，登入頁維持原設計/);
+  assert.match(appStyles, /登入後頁面下拉選單與按鈕統一48px[，；]登入頁維持原設計/);
 });
