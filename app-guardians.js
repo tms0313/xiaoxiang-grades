@@ -662,8 +662,7 @@ async function saveGuardianBinding(event) {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "建立中……";
+  const restoreButtonState = beginButtonLoadingState(button, "建立中……", "建立綁定");
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
   try {
@@ -690,9 +689,8 @@ async function saveGuardianBinding(event) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     showMessage("建立綁定失敗：" + error.message, "error");
   } finally {
-    if (isCurrentAppSession(sessionGeneration, sessionUserId) && button.isConnected) {
-      button.disabled = false;
-      button.textContent = "建立綁定";
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
+      restoreButtonState();
     }
   }
 }
