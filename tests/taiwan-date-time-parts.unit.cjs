@@ -67,21 +67,10 @@ test('alumni mock CSV export uses the shared Taiwan date for its filename', () =
   assert.doesNotMatch(alumniMockSource, /toLocaleDateString/);
 });
 
-test('attendance calendar date uses the shared Taiwan timezone formatter', () => {
-  const start = attendanceSource.indexOf('function attendanceTaipeiDateISO(');
-  const end = attendanceSource.indexOf('function attendanceEscape(', start);
-  assert.ok(start >= 0 && end > start, 'attendance Taiwan date helper must exist');
-  const sandbox = {
-    getTaiwanDateISO(dateValue) {
-      assert.equal(dateValue, undefined);
-      return '2027-01-01';
-    }
-  };
-  vm.runInNewContext(
-    attendanceSource.slice(start, end) +
-      '\n' + 'globalThis.attendanceTaipeiDateISO = attendanceTaipeiDateISO;',
-    sandbox
-  );
-  assert.equal(sandbox.attendanceTaipeiDateISO(), '2027-01-01');
-  assert.doesNotMatch(attendanceSource.slice(start, end), /new Intl\.DateTimeFormat/);
+test('attendance page directly reuses shared Taiwan date and HTML escaping utilities', () => {
+  assert.match(attendanceSource, /getTaiwanDateISO\\(\\)/);
+  assert.match(attendanceSource, /escapeHtml\\(/);
+  assert.doesNotMatch(attendanceSource, /function attendanceTaipeiDateISO\\(/);
+  assert.doesNotMatch(attendanceSource, /function attendanceEscape\\(/);
+  assert.doesNotMatch(attendanceSource, /new Intl\\.DateTimeFormat/);
 });
