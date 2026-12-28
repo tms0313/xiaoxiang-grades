@@ -93,7 +93,8 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.cleanupOldMissingExclusions === 'function',
     auth: typeof window.loginPage === 'function' &&
       typeof window.handleLogin === 'function' &&
-      typeof window.handleLogout === 'function' &&\n      typeof window.bindAccountActionButtons === 'function' &&
+      typeof window.handleLogout === 'function' &&
+      typeof window.bindAccountActionButtons === 'function' &&
       typeof window.loadCurrentProfile === 'function' &&
       typeof window.recordSuccessfulLogin === 'function' &&
       typeof window.renderFirstLoginPasswordChange === 'function' &&
