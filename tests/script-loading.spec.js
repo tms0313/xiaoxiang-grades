@@ -80,7 +80,8 @@ test('all local application scripts are versioned, present and loaded in depende
 
   const moduleEntrypoints = await page.evaluate(() => ({
     attendance: typeof window.renderAttendanceManagement === 'function',
-    utilities: typeof window.fetchAllRows === 'function',
+    utilities: typeof window.fetchAllRows === 'function' &&
+      typeof window.beginButtonLoadingState === 'function',
     export: typeof window.renderExport === 'function',
     students: typeof window.renderStudents === 'function',
     termExams: typeof window.renderTermExamEntry === 'function',
