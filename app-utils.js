@@ -62,6 +62,22 @@ function showMessage(message, type, keepScrollPosition) {
   }
 }
 
+// 統一表單動作按鈕的載入與還原；各頁仍自行管理 Session、資料操作及錯誤流程。
+function beginButtonLoadingState(button, loadingText, fallbackText) {
+  if (!button) return function () {};
+
+  const originalText = button.textContent;
+  const originalDisabled = button.disabled;
+  button.disabled = true;
+  button.textContent = loadingText;
+
+  return function restoreButtonState() {
+    if (button.isConnected === false) return;
+    button.disabled = originalDisabled;
+    button.textContent = originalText || fallbackText || "";
+  };
+}
+
 // 產生週考與出缺席共用的雙日期區間月曆；頁面各自處理日期狀態與選取事件。
 function buildDateRangeCalendarHtml(options) {
   const year = Number(options.year);
