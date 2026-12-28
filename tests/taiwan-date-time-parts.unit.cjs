@@ -68,9 +68,9 @@ test('alumni mock CSV export uses the shared Taiwan date for its filename', () =
 });
 
 test('attendance page directly reuses shared Taiwan date and HTML escaping utilities', () => {
-  assert.match(attendanceSource, /getTaiwanDateISO\\(\\)/);
-  assert.match(attendanceSource, /escapeHtml\\(/);
-  assert.doesNotMatch(attendanceSource, /function attendanceTaipeiDateISO\\(/);
-  assert.doesNotMatch(attendanceSource, /function attendanceEscape\\(/);
-  assert.doesNotMatch(attendanceSource, /new Intl\\.DateTimeFormat/);
+  assert.match(attendanceSource, /getTaiwanDateISO\(\)/);
+  assert.match(attendanceSource, /escapeHtml\(/);
+  assert.doesNotMatch(attendanceSource, /function attendanceTaipeiDateISO\(/);
+  assert.doesNotMatch(attendanceSource, /function attendanceEscape\(/);
+  assert.doesNotMatch(attendanceSource, /new Intl\.DateTimeFormat/);
 });
