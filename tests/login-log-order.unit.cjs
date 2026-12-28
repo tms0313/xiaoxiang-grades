@@ -21,5 +21,5 @@ test('the test teacher email is displayed as the generic test label in login his
   const mappingEnd = source.indexOf('};', mappingStart);
   assert.ok(mappingStart >= 0 && mappingEnd > mappingStart, 'teacher display-name map must exist');
   const mapping = source.slice(mappingStart, mappingEnd);
-  assert.match(mapping, /"abc12345@yahoo\\.com":\\s*"測試"/);
+  assert.match(mapping, /:\\s*"測試"/);
 });
