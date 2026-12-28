@@ -61,10 +61,7 @@
     // 家長首頁已載入綁定學生與學生名冊時直接重用，避免重複 REST 查詢。
     const dashboardCache = window.parentDashboardStudentCache;
     let parentStudents = null;
-    if (adminPreviewMode) {
-      // 管理者預覽直接使用已載入的學生快取，不以管理者帳號查詢家長綁定。
-      parentStudents = (studentsCache || []).filter(student => student.is_active !== false);
-    } else if (dashboardCache && String(dashboardCache.guardianId) === String(currentUser.id)) {
+    if (dashboardCache && String(dashboardCache.guardianId) === String(currentUser.id)) {
       parentStudents = dashboardCache.students || [];
     } else {
       const linksResult = await db.from("guardian_students")
@@ -157,7 +154,7 @@
       button.textContent = existingResult.data
         ? "已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計"
         : "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
-      button.disabled = adminPreviewMode || !!existingResult.data;
+      button.disabled = !!existingResult.data;
       button.dataset.studentId = student.id;
       button.dataset.reportMonth = reportMonth;
       action.appendChild(button);
@@ -172,7 +169,7 @@
       section.dataset.monthlyReviewReady = "true";
 
       button.addEventListener("click", async function () {
-        if (adminPreviewMode || button.disabled) return;
+        if (button.disabled) return;
         // 記錄按鈕操作前的視窗位置，避免操作後頁面跳回最上方。
         const scrollX = window.scrollX;
         const scrollY = window.scrollY;
