@@ -81,14 +81,6 @@ let attendanceCalendarMonth = "";
 let attendanceCalendarMarkedDates = new Set();
 let attendanceCalendarRequestId = 0;
 
-function attendanceTaipeiDateISO(dateValue) {
-  return getTaiwanDateISO(dateValue);
-}
-
-function attendanceEscape(value) {
-  return escapeHtml(value == null ? "" : value);
-}
-
 function normalizeAttendanceDraftRows(rows) {
   return (Array.isArray(rows) ? rows : [])
     .map(row => ({
@@ -259,7 +251,7 @@ function renderAttendanceCalendar(errorText) {
     "<div class='attendance-calendar-weekdays'>" + weekdays.map(day => "<span>" + day + "</span>").join("") + "</div>" +
     "<div class='attendance-calendar-days'>" + cells + "</div>" +
     "<p class='attendance-calendar-legend admin-feature-note'>紅點表示當日已有出缺席紀錄</p>" +
-    (errorText ? "<p class='attendance-calendar-error'>" + attendanceEscape(errorText) + "</p>" : "");
+    (errorText ? "<p class='attendance-calendar-error'>" + escapeHtml(errorText) + "</p>" : "");
 
   calendar.querySelectorAll("[data-attendance-calendar-date]").forEach(button => {
     button.addEventListener("click", function () {
@@ -359,7 +351,7 @@ function renderAttendanceOverviewDateCalendar() {
 
 function openAttendanceOverviewDateCalendar() {
   attendanceWeeklyOverviewCalendarOpen = true;
-  const date = attendanceWeeklyOverviewStart || attendanceTaipeiDateISO();
+  const date = attendanceWeeklyOverviewStart || getTaiwanDateISO();
   const parts = date.split("-").map(Number);
   attendanceWeeklyOverviewCalendarMonth = new Date(parts[0], parts[1] - 1, 1);
   attendanceWeeklyOverviewCalendarSelectingEnd = Boolean(attendanceWeeklyOverviewStart && !attendanceWeeklyOverviewEnd);
@@ -469,7 +461,7 @@ function isAttendanceExceptionRecord(record) {
 function renderAttendanceWeeklyOverview() {
   const host = document.getElementById("attendanceWeeklyOverview");
   if (!host) return;
-  const currentWeek = attendanceWeeklyOverviewGetWeek(attendanceTaipeiDateISO());
+  const currentWeek = attendanceWeeklyOverviewGetWeek(getTaiwanDateISO());
   if (!attendanceWeeklyOverviewStart) attendanceWeeklyOverviewStart = currentWeek.start;
   if (!attendanceWeeklyOverviewEnd) attendanceWeeklyOverviewEnd = currentWeek.end;
   host.innerHTML =
@@ -484,7 +476,7 @@ function renderAttendanceWeeklyOverview() {
           "</div></div>" +
         "<div class='attendance-weekly-filter'><label for='attendanceWeeklyClassSelect'>選擇班級</label>" +
           "<select id='attendanceWeeklyClassSelect'><option value=''>請選擇班級</option>" +
-            classOrder.map(name => "<option value='" + attendanceEscape(name) + "' " + (name === attendanceWeeklyOverviewClass ? "selected" : "") + ">" + attendanceEscape(name) + "</option>").join("") +
+            classOrder.map(name => "<option value='" + escapeHtml(name) + "' " + (name === attendanceWeeklyOverviewClass ? "selected" : "") + ">" + escapeHtml(name) + "</option>").join("") +
           "</select></div>" +
       "</div>" +
       "<div id='attendanceWeeklyOverviewResults'><div class='empty'>請選擇日期範圍及班級，查看全班統計。</div></div>" +
@@ -525,7 +517,7 @@ async function loadAttendanceWeeklyOverview() {
   ]);
   if (requestId !== attendanceWeeklyOverviewRequestId) return;
   if (studentsResult.error || sessionsResult.error) {
-    host.innerHTML = "<div class='attendance-status-message error'>讀取班級出缺席統計失敗：" + attendanceEscape((studentsResult.error || sessionsResult.error).message) + "</div>";
+    host.innerHTML = "<div class='attendance-status-message error'>讀取班級出缺席統計失敗：" + escapeHtml((studentsResult.error || sessionsResult.error).message) + "</div>";
     return;
   }
   const students = studentsResult.data || [];
@@ -535,7 +527,7 @@ async function loadAttendanceWeeklyOverview() {
     const recordsResult = await fetchAllRows(() => db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id)));
     if (requestId !== attendanceWeeklyOverviewRequestId) return;
     if (recordsResult.error) {
-      host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未帶卡紀錄失敗：" + attendanceEscape(recordsResult.error.message) + "</div>";
+      host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未帶卡紀錄失敗：" + escapeHtml(recordsResult.error.message) + "</div>";
       return;
     }
     records = recordsResult.data || [];
@@ -550,11 +542,11 @@ async function loadAttendanceWeeklyOverview() {
         ? "<strong class='attendance-weekly-alert'>" + Number(record.late_minutes) + "</strong> 分鐘" : "0 分鐘";
       const checkin = record.attendance_status !== "normal" ? "—" : record.checkin_status === "not_checked_in"
         ? "<strong class='attendance-weekly-alert'>未帶卡</strong>" : record.checkin_status === "checked_in" ? "已打卡" : "—";
-      return "<tr><td>" + attendanceEscape(formatDate(record.session.session_date)) + "</td><td>" + attendanceEscape(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
+      return "<tr><td>" + escapeHtml(formatDate(record.session.session_date)) + "</td><td>" + escapeHtml(record.session.subject) + "</td><td>" + status + "</td><td>" + late + "</td><td>" + checkin + "</td></tr>";
     }).join("");
     const hasAlert = summary.lateTotal > 0 || summary.uncheckedCount > 0 || summary.leaveCount > 0;
     const summaryContent =
-      "<span class='attendance-weekly-student-name'>" + attendanceEscape(summary.student.student_code) + "　" + attendanceEscape(summary.student.full_name) + "</span>" +
+      "<span class='attendance-weekly-student-name'>" + escapeHtml(summary.student.student_code) + "　" + escapeHtml(summary.student.full_name) + "</span>" +
       "<span class='attendance-weekly-student-summary'>" +
         "<span class='attendance-weekly-stat'>遲到 <strong" + (summary.lateTotal > 0 ? " class='is-alert'" : "") + ">" + summary.lateTotal + "</strong> 分鐘</span>" +
         "<span class='attendance-weekly-stat'>請假 <strong" + (summary.leaveCount > 0 ? " class='is-alert'" : "") + ">" + summary.leaveCount + "</strong> 次</span>" +
@@ -583,7 +575,7 @@ function renderAttendanceManagement() {
   // 重新繪製頁面時作廢舊請求，但保留目前日期與選取課堂，供切換頁籤返回時恢復。
   attendanceLoadRequestId++;
 
-  if (!attendanceSelectedDate) attendanceSelectedDate = attendanceTaipeiDateISO();
+  if (!attendanceSelectedDate) attendanceSelectedDate = getTaiwanDateISO();
 
   const date = new Date(attendanceSelectedDate + "T00:00:00");
   const day = date.getDay();
@@ -611,8 +603,8 @@ function renderAttendanceManagement() {
           (sessions.length
             ? "<div class='attendance-session-grid'>" + sessions.map((item, index) =>
                 "<button type='button' class='attendance-session-btn" + (attendanceSelectedSession && attendanceSelectedSession.className === item.className && attendanceSelectedSession.subject === item.subject && attendanceSelectedSession.time === item.time ? " active" : "") + "' data-attendance-session='" + index + "'>" +
-                  "<strong>" + attendanceEscape(item.time) + "　" + attendanceEscape(item.className) + "</strong>" +
-                  "<span>" + attendanceEscape(item.subject) + "</span>" +
+                  "<strong>" + escapeHtml(item.time) + "　" + escapeHtml(item.className) + "</strong>" +
+                  "<span>" + escapeHtml(item.subject) + "</span>" +
                 "</button>"
               ).join("") + "</div>"
             : "<div class='empty'>當日沒有排定課程。</div>") +
@@ -683,12 +675,12 @@ async function loadAttendanceSessionStudents() {
 
   if (sessionLookup.error) {
     panel.innerHTML = "<div class='attendance-status-message error'>讀取課堂資料失敗：" +
-      attendanceEscape(sessionLookup.error.message) + "</div>";
+      escapeHtml(sessionLookup.error.message) + "</div>";
     return;
   }
   if (studentsResult.error) {
     panel.innerHTML = "<div class='attendance-status-message error'>讀取學生名單失敗：" +
-      attendanceEscape(studentsResult.error.message) + "</div>";
+      escapeHtml(studentsResult.error.message) + "</div>";
     return;
   }
 
@@ -726,7 +718,7 @@ async function loadAttendanceSessionStudents() {
     const subjectEnrollmentsResult = followUpResults[resultIndex++];
     if (subjectEnrollmentsResult.error) {
       panel.innerHTML = "<div class='attendance-status-message error'>讀取學生修課科目失敗：" +
-        attendanceEscape(subjectEnrollmentsResult.error.message) + "</div>";
+        escapeHtml(subjectEnrollmentsResult.error.message) + "</div>";
       return;
     }
     enrolledStudentIds = new Set(
@@ -744,7 +736,7 @@ async function loadAttendanceSessionStudents() {
     const recordsResult = followUpResults[resultIndex];
     if (recordsResult.error) {
       panel.innerHTML = "<div class='attendance-status-message error'>讀取既有出缺席紀錄失敗：" +
-        attendanceEscape(recordsResult.error.message) + "</div>";
+        escapeHtml(recordsResult.error.message) + "</div>";
       return;
     }
     existingRecords = recordsResult.data || [];
@@ -756,15 +748,15 @@ async function loadAttendanceSessionStudents() {
     const status = record.attendance_status === "absent" ? "leave" : (record.attendance_status || "normal");
     const checkin = record.checkin_status || "";
     const inactiveCheckin = status !== "normal" ? "disabled" : "";
-    return "<tr data-attendance-row data-student-id='" + attendanceEscape(student.id) + "'>" +
-      "<td data-label='學生編號'>" + attendanceEscape(student.student_code) + "</td>" +
-      "<td data-label='學生姓名'><strong>" + attendanceEscape(student.full_name) + "</strong></td>" +
+    return "<tr data-attendance-row data-student-id='" + escapeHtml(student.id) + "'>" +
+      "<td data-label='學生編號'>" + escapeHtml(student.student_code) + "</td>" +
+      "<td data-label='學生姓名'><strong>" + escapeHtml(student.full_name) + "</strong></td>" +
       "<td data-label='出缺席'><select class='attendance-status-select' aria-label='出席狀態'>" +
         "<option value='normal' " + (status === "normal" ? "selected" : "") + ">出席</option>" +
         "<option value='leave' " + (status === "leave" ? "selected" : "") + ">請假</option>" +
       "</select></td>" +
       "<td data-label='遲到分鐘'><input class='attendance-late-input' type='number' min='0' step='1' value='" +
-        (status === "normal" ? attendanceEscape(record.late_minutes == null ? 0 : record.late_minutes) : "0") +
+        (status === "normal" ? escapeHtml(record.late_minutes == null ? 0 : record.late_minutes) : "0") +
         "' aria-label='遲到分鐘' " + (status !== "normal" ? "disabled" : "") + "></td>" +
       "<td data-label='打卡狀態'><select class='attendance-checkin-select' aria-label='打卡狀態' " + inactiveCheckin + ">" +
         "<option value=''>請選擇</option>" +
@@ -776,10 +768,10 @@ async function loadAttendanceSessionStudents() {
 
   panel.innerHTML =
     "<h3>課程學生出缺席登記</h3>" +
-    "<h3>" + attendanceEscape(formatDate(attendanceSelectedDate)) + "　" +
-      attendanceEscape(attendanceSelectedSession.time) + "　" +
-      attendanceEscape(attendanceSelectedSession.className) + "　" +
-      attendanceEscape(attendanceSelectedSession.subject) + "</h3>" +
+    "<h3>" + escapeHtml(formatDate(attendanceSelectedDate)) + "　" +
+      escapeHtml(attendanceSelectedSession.time) + "　" +
+      escapeHtml(attendanceSelectedSession.className) + "　" +
+      escapeHtml(attendanceSelectedSession.subject) + "</h3>" +
     (attendanceSavedSessionId
       ? "<p class='muted admin-feature-note'>已找到本堂既有紀錄；儲存時會更新原紀錄，不會重複新增。</p>"
       : "<p class='muted admin-feature-note'>這堂課尚未儲存紀錄，完成登錄後可一次儲存全班。</p>") +
