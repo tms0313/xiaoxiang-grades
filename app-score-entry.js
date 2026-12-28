@@ -39,20 +39,15 @@ function updateExamDateRangeDisplay() {
 function renderExamDateCalendar() {
   const panel = $("examDateCalendar");
   if (!panel) return;
-  const year = examCalendarMonth.getFullYear(), month = examCalendarMonth.getMonth();
-  const offset = new Date(year, month, 1).getDay(), count = new Date(year, month + 1, 0).getDate();
-  const start = $("examStart").value, end = $("examEnd").value, cells = [];
-  for (let i = 0; i < offset; i++) cells.push("<span class='attendance-calendar-empty'></span>");
-  for (let day = 1; day <= count; day++) {
-    const date = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
-    const selected = date === start || date === end, inRange = start && end && date > start && date < end;
-    cells.push("<button type='button' class='attendance-calendar-day" + (selected ? " selected" : "") + (inRange ? " in-range" : "") + "' data-exam-calendar-date='" + date + "'>" + day + "</button>");
-  }
-  panel.innerHTML = "<div class='attendance-calendar-heading'><button type='button' data-exam-calendar-nav='-1' aria-label='上個月'>‹</button><strong>" +
-    year + " 年 " + (month + 1) + " 月</strong><button type='button' data-exam-calendar-nav='1' aria-label='下個月'>›</button></div>" +
-    "<div class='attendance-calendar-weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>" +
-    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint admin-feature-note'>" +
-    (examCalendarSelectingEnd ? "請選擇結束日期" : "請選擇開始日期") + "</p>";
+  panel.innerHTML = buildDateRangeCalendarHtml({
+    year: examCalendarMonth.getFullYear(),
+    monthIndex: examCalendarMonth.getMonth(),
+    startDate: $("examStart").value,
+    endDate: $("examEnd").value,
+    selectingEnd: examCalendarSelectingEnd,
+    navAttribute: "data-exam-calendar-nav",
+    dateAttribute: "data-exam-calendar-date"
+  });
   panel.hidden = !examCalendarOpen;
 }
 function openExamDateCalendar() {

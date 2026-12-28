@@ -326,26 +326,15 @@ function updateAttendanceOverviewDateRangeDisplay() {
 function renderAttendanceOverviewDateCalendar() {
   const panel = document.getElementById("attendanceWeeklyDateCalendar");
   if (!panel) return;
-  const year = attendanceWeeklyOverviewCalendarMonth.getFullYear();
-  const month = attendanceWeeklyOverviewCalendarMonth.getMonth();
-  const offset = new Date(year, month, 1).getDay();
-  const count = new Date(year, month + 1, 0).getDate();
-  const cells = [];
-  for (let i = 0; i < offset; i++) cells.push("<span class='attendance-calendar-empty'></span>");
-  for (let day = 1; day <= count; day++) {
-    const date = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
-    const selected = date === attendanceWeeklyOverviewStart || date === attendanceWeeklyOverviewEnd;
-    const inRange = attendanceWeeklyOverviewStart && attendanceWeeklyOverviewEnd &&
-      date > attendanceWeeklyOverviewStart && date < attendanceWeeklyOverviewEnd;
-    cells.push("<button type='button' class='attendance-calendar-day" + (selected ? " selected" : "") +
-      (inRange ? " in-range" : "") + "' data-attendance-range-date='" + date + "'>" + day + "</button>");
-  }
-  panel.innerHTML =
-    "<div class='attendance-calendar-heading'><button type='button' data-attendance-range-nav='-1' aria-label='上個月'>‹</button><strong>" +
-    year + " 年 " + (month + 1) + " 月</strong><button type='button' data-attendance-range-nav='1' aria-label='下個月'>›</button></div>" +
-    "<div class='attendance-calendar-weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>" +
-    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint admin-feature-note'>" +
-    (attendanceWeeklyOverviewCalendarSelectingEnd ? "請選擇結束日期" : "請選擇開始日期") + "</p>";
+  panel.innerHTML = buildDateRangeCalendarHtml({
+    year: attendanceWeeklyOverviewCalendarMonth.getFullYear(),
+    monthIndex: attendanceWeeklyOverviewCalendarMonth.getMonth(),
+    startDate: attendanceWeeklyOverviewStart,
+    endDate: attendanceWeeklyOverviewEnd,
+    selectingEnd: attendanceWeeklyOverviewCalendarSelectingEnd,
+    navAttribute: "data-attendance-range-nav",
+    dateAttribute: "data-attendance-range-date"
+  });
   panel.hidden = !attendanceWeeklyOverviewCalendarOpen;
 }
 
