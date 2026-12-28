@@ -206,7 +206,7 @@ function renderAdminDashboard() {
     "</main>" +
     "<div class='footer admin-footer'>© 小象文教機構</div>";
 
-  $("logoutButton").addEventListener("click", handleLogout);
+  bindAccountActionButtons(appRoot, { logoutSelector: "#logoutButton" });
 
   activeTab = getAdminTabFromHash() || "overview";
   window.removeEventListener("hashchange", handleAdminTabHashChange);

@@ -43,3 +43,14 @@ test('failed logout restores activity tracking and returns without clearing sess
 test("manual logout defaults to the current browser session only", () => {
   assert.match(body, /const signOutOptions = \{ scope: options && options\.scope \? options\.scope : "local" \};/);
 });
+
+
+test('account action binding is shared and accepts role-specific selectors', () => {
+  const start = source.indexOf('function bindAccountActionButtons(root, selectors)');
+  assert.ok(start >= 0, 'shared account action binder must exist');
+  const body = source.slice(start, source.indexOf('\n}', start) + 2);
+  assert.match(body, /container\.querySelectorAll\(options\.passwordSelector\)/);
+  assert.match(body, /button\.addEventListener\("click", changeOwnPassword\)/);
+  assert.match(body, /container\.querySelectorAll\(options\.logoutSelector\)/);
+  assert.match(body, /button\.addEventListener\("click", handleLogout\)/);
+});

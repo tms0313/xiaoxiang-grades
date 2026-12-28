@@ -100,7 +100,7 @@ async function renderTeacherDashboard() {
       "<div class='topbar'><div><h1>小象文教機構｜教師專區 僅供查詢</h1><small>教師專區</small></div>" +
       "<main class='dashboard'><div class='system-message' style='display:block'>目前尚未設定授課權限，請聯絡管理員。</div></main>" +
       buildParentBottomNav();
-    bindParentActionButtons();
+    bindAccountActionButtons(document, { passwordSelector: ".parent-change-password", logoutSelector: ".parent-logout" });
     return;
   }
 
@@ -496,7 +496,7 @@ function renderTeacherResults() {
     "</main><div class='footer'>© 小象文教機構</div>" +
     buildParentBottomNav();
 
-  bindParentActionButtons();
+  bindAccountActionButtons(document, { passwordSelector: ".parent-change-password", logoutSelector: ".parent-logout" });
   if ($("teacherWeeklyViewButton")) $("teacherWeeklyViewButton").addEventListener("click", function () {
     teacherSelectedResultView = "weekly";
     renderTeacherResults();
