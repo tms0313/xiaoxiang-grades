@@ -282,7 +282,7 @@ function renderFirstLoginPasswordChange() {
       "</div>" +
     "</main><div class='footer'>© 小象文教機構</div>";
 
-  $("teacherFirstLoginLogout").addEventListener("click", handleLogout);
+  bindAccountActionButtons(appRoot, { logoutSelector: "#teacherFirstLoginLogout" });
   $("teacherFirstLoginPasswordForm").addEventListener("submit", saveTeacherFirstLoginPassword);
 }
 
