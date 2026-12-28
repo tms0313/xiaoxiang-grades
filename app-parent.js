@@ -12,14 +12,6 @@ function buildParentBottomNav() {
     "</nav>"
   );
 }
-function bindParentActionButtons() {
-  document.querySelectorAll(".parent-change-password").forEach(function (button) {
-    button.addEventListener("click", changeOwnPassword);
-  });
-  document.querySelectorAll(".parent-logout").forEach(function (button) {
-    button.addEventListener("click", handleLogout);
-  });
-}
 
 
 
@@ -253,7 +245,7 @@ async function renderParentDashboard(options) {
       "</main>" +
       buildParentBottomNav();
 
-    bindParentActionButtons();
+    bindAccountActionButtons(document, { passwordSelector: ".parent-change-password", logoutSelector: ".parent-logout" });
     return;
   }
 
@@ -741,7 +733,7 @@ async function renderParentDashboard(options) {
     "</main>" +
     (previewMode ? "" : "<div class='footer'>© 小象文教機構</div>" + buildParentBottomNav());
 
-  if (!previewMode) bindParentActionButtons();
+  if (!previewMode) bindAccountActionButtons(document, { passwordSelector: ".parent-change-password", logoutSelector: ".parent-logout" });
 
   content.querySelectorAll(".parent-review-btn").forEach(function (button) {
     button.addEventListener("click", async function () {
