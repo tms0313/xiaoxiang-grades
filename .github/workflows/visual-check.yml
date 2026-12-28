@@ -244,6 +244,8 @@ jobs:
         run: npm run test:taiwan-date-time-parts
       - name: Run shared date input display tests
         run: npm run test:shared-date-input-display
+      - name: Run shared date range calendar tests
+        run: npm run test:shared-date-range-calendar
       - name: Run parent review requirement tests
         run: npm run test:parent-review-requirement
       - name: Run teacher dashboard stale-load race regression tests
