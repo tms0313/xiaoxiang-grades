@@ -403,3 +403,21 @@ async function initializeApp() {
   }
 }
 
+
+// 管理者、教師與家長頁共用帳號操作事件綁定；頁面只提供各自的容器與選擇器。
+function bindAccountActionButtons(root, selectors) {
+  const container = root || document;
+  const options = selectors || {};
+
+  if (options.passwordSelector) {
+    container.querySelectorAll(options.passwordSelector).forEach(function (button) {
+      button.addEventListener("click", changeOwnPassword);
+    });
+  }
+
+  if (options.logoutSelector) {
+    container.querySelectorAll(options.logoutSelector).forEach(function (button) {
+      button.addEventListener("click", handleLogout);
+    });
+  }
+}
