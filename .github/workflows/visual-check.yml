@@ -32,6 +32,7 @@ jobs:
           node --check tests/exam-date-calendar-event-binding.unit.cjs
           node --check tests/score-entry-legacy-cleanup.unit.cjs
           node --check app-score-entry-bulk.js
+          node --check app-exam-management.js
           node --check app-parent.js
           node --check tests/parent-grade-tag-inline.unit.cjs
           node --check app-teacher-dashboard.js
@@ -39,11 +40,13 @@ jobs:
           node --check app-admin-dashboard.js
           node --check tests/admin-weekly-review-tab-order.unit.cjs
           node --check app-auth.js
+          node --check app-state.js
           node --check app-activity.js
           node --check tests/session-activity-runtime.unit.cjs
           node --check app-admin-data.js
           node --check tests/excluded-reminder-retention.unit.cjs
           node --check app-utils.js
+          node --check config.js
           node --check tests/fetch-all-rows-errors.unit.cjs
           node --check tests/release-time.unit.cjs
           node --check tests/admin-management.unit.cjs
