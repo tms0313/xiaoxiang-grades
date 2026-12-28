@@ -62,6 +62,40 @@ function showMessage(message, type, keepScrollPosition) {
   }
 }
 
+// 產生週考與出缺席共用的雙日期區間月曆；頁面各自處理日期狀態與選取事件。
+function buildDateRangeCalendarHtml(options) {
+  const year = Number(options.year);
+  const monthIndex = Number(options.monthIndex);
+  const startDate = options.startDate || "";
+  const endDate = options.endDate || "";
+  const navAttribute = options.navAttribute;
+  const dateAttribute = options.dateAttribute;
+  const offset = new Date(year, monthIndex, 1).getDay();
+  const count = new Date(year, monthIndex + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < offset; i++) {
+    cells.push("<span class='attendance-calendar-empty'></span>");
+  }
+
+  for (let day = 1; day <= count; day++) {
+    const date = year + "-" + String(monthIndex + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    const selected = date === startDate || date === endDate;
+    const inRange = startDate && endDate && date > startDate && date < endDate;
+    cells.push("<button type='button' class='attendance-calendar-day" +
+      (selected ? " selected" : "") + (inRange ? " in-range" : "") +
+      "' " + dateAttribute + "='" + date + "'>" + day + "</button>");
+  }
+
+  return "<div class='attendance-calendar-heading'><button type='button' " + navAttribute +
+    "='-1' aria-label='上個月'>‹</button><strong>" +
+    year + " 年 " + (monthIndex + 1) + " 月</strong><button type='button' " + navAttribute +
+    "='1' aria-label='下個月'>›</button></div>" +
+    "<div class='attendance-calendar-weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>" +
+    "<div class='attendance-calendar-days'>" + cells.join("") + "</div><p class='exam-calendar-hint admin-feature-note'>" +
+    (options.selectingEnd ? "請選擇結束日期" : "請選擇開始日期") + "</p>";
+}
+
 function formatDateInputDisplay(value) {
   return value ? value.replace(/-/g, "/") : "";
 }
