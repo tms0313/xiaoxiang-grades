@@ -77,6 +77,7 @@ jobs:
           node --check tests/monthly-review-leave-status.unit.cjs
           node --check tests/taiwan-date-time-parts.unit.cjs
           node --check tests/shared-date-input-display.unit.cjs
+          node --check tests/shared-date-range-calendar.unit.cjs
           node --check tests/admin-parent-preview.unit.cjs
           node --check tests/parent-review-requirement.unit.cjs
           node --check tests/teacher-dashboard-load-race.unit.cjs
