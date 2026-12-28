@@ -33,7 +33,7 @@ test('shared date range calendar renders month grid, selected dates and range wi
   assert.match(html, /data-test-nav='-1'/);
   assert.match(html, /data-test-nav='1'/);
   assert.match(html, /data-test-date='2024-02-10'>10<\/button>/);
-  assert.match(html, /data-test-date='2024-02-10'>10<\/button>/);
+  assert.match(html, /data-test-date='2024-02-12'>12<\/button>/);
   assert.match(html, /class='attendance-calendar-day selected'/);
   assert.match(html, /class='attendance-calendar-day in-range'/);
   assert.match(html, /請選擇開始日期/);
