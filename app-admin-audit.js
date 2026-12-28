@@ -88,7 +88,8 @@ async function renderLoginLogs(forceReload) {
     const teacherNamesByEmail = {
       "black951165@gmail.com": "王炫老師",
       "tingning1995120@gmail.com": "溫老師",
-      "nice0220@hotmail.com": "林一老師"
+      "nice0220@hotmail.com": "林一老師",
+      "abc12345@yahoo.com": "測試"
     };
 
     const rows = logs.map(function (log) {
