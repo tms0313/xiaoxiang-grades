@@ -234,11 +234,11 @@ async function saveStudent(event) {
   }
 
   const submitButton = $("studentForm").querySelector("button[type='submit']");
-  const originalButtonText = submitButton ? submitButton.textContent : "";
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = "儲存中…";
-  }
+  const restoreSubmitButton = beginButtonLoadingState(
+    submitButton,
+    "儲存中…",
+    "儲存學生資料"
+  );
 
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
@@ -328,9 +328,8 @@ async function saveStudent(event) {
       );
     }
   } finally {
-    if (isCurrentAppSession(sessionGeneration, sessionUserId) && submitButton && submitButton.isConnected) {
-      submitButton.disabled = false;
-      submitButton.textContent = originalButtonText || "儲存學生資料";
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
+      restoreSubmitButton();
     }
   }
 }
