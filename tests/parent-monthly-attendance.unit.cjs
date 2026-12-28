@@ -175,3 +175,21 @@ test('monthly review RLS allows linked guardians to read the shared student stat
   assert.doesNotMatch(migration, /CREATE POLICY[\s\S]*?FOR INSERT/,
     'this migration must not broaden parent insert permissions');
 });
+
+
+test('admin preview exits before parent-only review lookup and leaves no unreachable admin branches', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const start = source.indexOf('async function decorateParentMonthlySections()');
+  const end = source.indexOf('function installAdminIntegration()', start);
+  assert.ok(start >= 0 && end > start, 'monthly review decoration function must exist');
+  const decoration = source.slice(start, end);
+  const adminPreviewGuard = decoration.indexOf('if (adminPreviewMode) {');
+  const adminPreviewReturn = decoration.indexOf('return;', adminPreviewGuard);
+  const parentLookup = decoration.indexOf('const dashboardCache = window.parentDashboardStudentCache;');
+  assert.ok(adminPreviewGuard >= 0 && adminPreviewReturn > adminPreviewGuard,
+    'admin preview must have an explicit early return');
+  assert.ok(parentLookup > adminPreviewReturn,
+    'admin preview must exit before parent dashboard cache and guardian lookups');
+  assert.doesNotMatch(decoration.slice(adminPreviewReturn + 'return;'.length), /adminPreviewMode/,
+    'admin-only conditions must not remain in the parent-only review flow');
+});
