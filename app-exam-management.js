@@ -85,11 +85,11 @@ async function saveExam(event) {
   };
 
   const submitButton = $("examForm").querySelector("button[type='submit']");
-  const originalButtonText = submitButton ? submitButton.textContent : "";
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = "儲存中…";
-  }
+  const restoreSubmitButton = beginButtonLoadingState(
+    submitButton,
+    "儲存中…",
+    "儲存考試"
+  );
 
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
@@ -118,10 +118,7 @@ async function saveExam(event) {
   } catch (error) {
     showMessage("考試資料儲存失敗：" + error.message, "error");
   } finally {
-    if (submitButton && submitButton.isConnected) {
-      submitButton.disabled = false;
-      submitButton.textContent = originalButtonText || "儲存考試";
-    }
+    restoreSubmitButton();
   }
 }
 

@@ -110,6 +110,21 @@ function createHarness({ studentUpdateError = null, subjectUpsertError = null } 
     Boolean(context.currentUser) &&
     String(context.currentUser.id) === String(userId);
 
+  const utilsSource = fs.readFileSync(
+    path.join(__dirname, "..", "app-utils.js"),
+    "utf8"
+  );
+  const helperStart = utilsSource.indexOf("function beginButtonLoadingState(");
+  const helperEnd = utilsSource.indexOf("\n}", helperStart) + 2;
+  if (helperStart < 0 || helperEnd <= helperStart) {
+    throw new Error("Shared button loading helper is missing");
+  }
+  vm.runInNewContext(
+    utilsSource.slice(helperStart, helperEnd) +
+      "\nglobalThis.beginButtonLoadingState = beginButtonLoadingState;",
+    context,
+    { filename: "app-utils.js" }
+  );
   vm.runInNewContext(source, context, { filename: "app-students.js" });
   // Keep this unit test focused on save recovery rather than rendering DOM markup.
   context.renderStudents = () => {};

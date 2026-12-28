@@ -1,0 +1,70 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const utilsSource = read('app-utils.js');
+const sandbox = {};
+const helperStart = utilsSource.indexOf('function beginButtonLoadingState(');
+const helperEnd = utilsSource.indexOf('\n}', helperStart) + 2;
+assert.ok(helperStart >= 0 && helperEnd > helperStart, 'shared button loading helper must exist');
+vm.runInNewContext(
+  utilsSource.slice(helperStart, helperEnd) + '\nglobalThis.beginButtonLoadingState = beginButtonLoadingState;',
+  sandbox
+);
+
+test('shared button loading state disables the button and restores its original state', () => {
+  const button = { disabled: false, textContent: '儲存資料', isConnected: true };
+  const restore = sandbox.beginButtonLoadingState(button, '儲存中…', '儲存');
+  assert.equal(button.disabled, true);
+  assert.equal(button.textContent, '儲存中…');
+  restore();
+  assert.equal(button.disabled, false);
+  assert.equal(button.textContent, '儲存資料');
+});
+
+test('shared button loading state preserves an initially disabled button', () => {
+  const button = { disabled: true, textContent: '暫不可用', isConnected: true };
+  const restore = sandbox.beginButtonLoadingState(button, '處理中…', '執行');
+  restore();
+  assert.equal(button.disabled, true);
+  assert.equal(button.textContent, '暫不可用');
+});
+
+test('shared button loading state uses fallback text when the original label is empty', () => {
+  const button = { disabled: false, textContent: '', isConnected: true };
+  sandbox.beginButtonLoadingState(button, '載入中…', '送出')();
+  assert.equal(button.textContent, '送出');
+});
+
+test('shared button loading state safely handles missing or detached buttons', () => {
+  assert.doesNotThrow(() => sandbox.beginButtonLoadingState(null, '處理中…')());
+  const button = { disabled: false, textContent: '原始', isConnected: true };
+  const restore = sandbox.beginButtonLoadingState(button, '處理中…', '執行');
+  button.isConnected = false;
+  restore();
+  assert.equal(button.disabled, true);
+  assert.equal(button.textContent, '處理中…');
+});
+
+test('four admin forms use the same helper while keeping their own business flows', () => {
+  const cases = [
+    ['app-students.js', 'async function saveStudent(', 'async function toggleStudentStatus('],
+    ['app-exam-management.js', 'async function saveExam(', 'async function deleteExam('],
+    ['app-teachers.js', 'async function saveTeacherAssignment(', 'async function deleteTeacherAssignment('],
+    ['app-guardians.js', 'async function saveGuardianBinding(', 'async function removeGuardianBinding(']
+  ];
+  for (const [file, startMarker, endMarker] of cases) {
+    const source = read(file);
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start + startMarker.length);
+    assert.ok(start >= 0 && end > start, file + ' target function must exist');
+    const body = source.slice(start, end);
+    assert.match(body, /beginButtonLoadingState\(/, file + ' must use shared helper');
+    assert.match(body, /restoreButtonState|restoreSubmitButton/, file + ' must restore through helper');
+    assert.doesNotMatch(body, /button\.disabled\s*=\s*(true|false)|submitButton\.disabled\s*=\s*(true|false)/,
+      file + ' must not duplicate disabled-state handling');
+  }
+});
