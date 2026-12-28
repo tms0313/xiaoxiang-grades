@@ -109,7 +109,7 @@ test('all local application scripts are versioned, present and loaded in depende
       typeof window.renderTeacherResults === 'function',
     parentDashboard: typeof window.renderParentDashboard === 'function' &&
       typeof window.buildParentBottomNav === 'function' &&
-      typeof window.bindParentActionButtons === 'function',
+      typeof window.bindAccountActionButtons === 'function',
     scoreEntry: typeof window.renderScoreEntry === 'function' &&
       typeof window.saveScore !== 'function' &&
       typeof window.resetSingleScoreEntrySessionStateAfterLogout !== 'function',
