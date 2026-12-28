@@ -138,6 +138,8 @@ test('all local application scripts are versioned, present and loaded in depende
 
 
   expect(authSource).toMatch(/async function changeOwnPassword\(/);
+  expect(authSource).toContain('bindAccountActionButtons(appRoot, { logoutSelector: "#teacherFirstLoginLogout" });');
+  expect(authSource).not.toContain('$("teacherFirstLoginLogout").addEventListener("click", handleLogout)');
   expect(adminDataSource).not.toMatch(/function hasLatestExamReachedReleaseTime\(/);
   expect(scoreEntrySource).toContain('initializeWeeklyScoreEntryPanels();');
   expect(scoreEntrySource).not.toMatch(/renderExistingWeeklyScores\(\)|renderBulkScoreEntryRows\(\)|\bsaveBulkScores\b/);
