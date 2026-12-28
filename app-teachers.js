@@ -291,8 +291,7 @@ async function saveTeacherAssignment(event) {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "新增中……";
+  const restoreButtonState = beginButtonLoadingState(button, "新增中……", "新增授課權限");
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
   try {
@@ -324,10 +323,7 @@ async function saveTeacherAssignment(event) {
   } catch (error) {
     showMessage("新增授課權限失敗：" + error.message, "error");
   } finally {
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = "新增授課權限";
-    }
+    restoreButtonState();
   }
 }
 
