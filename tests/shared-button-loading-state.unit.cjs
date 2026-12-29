@@ -89,3 +89,16 @@ test('weekly score entry actions reuse the shared button loading state helper', 
       startMarker + ' must not duplicate button disabled-state handling');
   }
 });
+
+
+test('term exam refresh action reuses the shared button loading state helper', () => {
+  const source = read('app-term-exams.js');
+  const start = source.indexOf('async () => {', source.indexOf('termExamRefreshButton'));
+  const end = source.indexOf('});', start);
+  assert.ok(start >= 0 && end > start, 'term exam refresh handler must exist');
+  const body = source.slice(start, end);
+  assert.match(body, /beginButtonLoadingState\(/, 'refresh handler must use shared helper');
+  assert.match(body, /restoreButtonState\(\)/, 'refresh handler must restore through helper');
+  assert.doesNotMatch(body, /button\.disabled\s*=\s*(true|false)/,
+    'refresh handler must not duplicate disabled-state handling');
+});
