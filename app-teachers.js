@@ -162,8 +162,7 @@ async function createTeacherAccount(event) {
   if (!email) return;
 
   if (!confirm("確定建立教師帳號？\n\n登入帳號：" + email + "\n角色：教師")) return;
-  button.disabled = true;
-  button.textContent = "建立中……";
+  const restoreButtonState = beginButtonLoadingState(button, "建立中……", "建立教師帳號");
 
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
@@ -195,11 +194,7 @@ async function createTeacherAccount(event) {
   } catch (error) {
     showMessage("建立教師帳號失敗：" + error.message, "error");
   } finally {
-    const currentButton = $("createTeacherButton");
-    if (currentButton) {
-      currentButton.disabled = false;
-      currentButton.textContent = "建立教師帳號";
-    }
+    restoreButtonState();
   }
 }
 
