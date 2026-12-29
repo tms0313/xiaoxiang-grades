@@ -298,8 +298,7 @@ async function saveWeeklyScoreScopeEdit() {
   }
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
-  button.disabled = true;
-  button.textContent = "儲存中…";
+  const restoreButtonState = beginButtonLoadingState(button, "儲存中…", "儲存修改");
   try {
     const result = await db.rpc("rename_weekly_score_entry_scope", {
       p_exam_id: condition.exam_id,
@@ -344,10 +343,7 @@ async function saveWeeklyScoreScopeEdit() {
     message.className = "system-message error";
     message.style.display = "block";
   } finally {
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = "儲存修改";
-    }
+    restoreButtonState();
   }
 }
 
@@ -361,7 +357,7 @@ async function deleteWeeklyScoreScope() {
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
   const button = $("deleteWeeklyScoreScopeButton");
-  button.disabled = true;
+  const restoreButtonState = beginButtonLoadingState(button, button ? button.textContent : "", "移除考試範圍");
   try {
     const result = await db.rpc("delete_weekly_score_entry_scope", {
       p_exam_id: condition.exam_id,
@@ -386,7 +382,7 @@ async function deleteWeeklyScoreScope() {
     message.className = "system-message error";
     message.style.display = "block";
   } finally {
-    if (button.isConnected) button.disabled = false;
+    restoreButtonState();
   }
 }
 
@@ -402,7 +398,7 @@ async function saveWeeklyScoreEntryScope() {
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
   if (!sessionUserId) return;
-  button.disabled = true; button.textContent = "儲存中…";
+  const restoreButtonState = beginButtonLoadingState(button, "儲存中…", "預先儲存考試範圍");
   try {
     const existing = await db.from("weekly_score_entries").select("status")
       .match(condition).maybeSingle();
@@ -433,9 +429,7 @@ async function saveWeeklyScoreEntryScope() {
     message.textContent = "預先儲存考試範圍失敗：" + error.message;
     message.className = "system-message error"; message.style.display = "block";
   } finally {
-    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
-      button.disabled = false; button.textContent = "預先儲存考試範圍";
-    }
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) restoreButtonState();
   }
 }
 
@@ -486,7 +480,7 @@ async function completeWeeklyScoreEntry() {
   }
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
-  button.disabled = true; button.textContent = "確認中…";
+  const restoreButtonState = beginButtonLoadingState(button, "確認中…", "完成登錄");
   try {
     const entryResult = await db.from("weekly_score_entries").select("id,status")
       .match(condition).maybeSingle();
@@ -528,9 +522,7 @@ async function completeWeeklyScoreEntry() {
     message.textContent = "尚未完成登錄：" + error.message;
     message.className = "system-message error"; message.style.display = "block";
   } finally {
-    if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
-      button.disabled = false; button.textContent = "完成登錄";
-    }
+    if (isCurrentAppSession(sessionGeneration, sessionUserId)) restoreButtonState();
   }
 }
 
@@ -1219,8 +1211,7 @@ async function saveBulkScores() {
   );
   if (duplicates.length && !confirm("本次有 " + duplicates.length + " 位學生已有相同考試、科目及範圍的成績。確認後會逐筆覆蓋原成績；其他新資料則新增。是否繼續？")) return;
 
-  button.disabled = true;
-  button.textContent = "儲存中……";
+  const restoreButtonState = beginButtonLoadingState(button, "儲存中……", "儲存已填寫的成績");
   const contextControls = ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"]
     .map(id => $(id)).filter(Boolean);
   contextControls.forEach(control => { control.disabled = true; });
@@ -1305,8 +1296,7 @@ async function saveBulkScores() {
   } finally {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     contextControls.forEach(control => { control.disabled = false; });
-    button.disabled = false;
-    button.textContent = "儲存已填寫的成績";
+    restoreButtonState();
   }
 }
 
