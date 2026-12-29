@@ -68,3 +68,24 @@ test('four admin forms use the same helper while keeping their own business flow
       file + ' must not duplicate disabled-state handling');
   }
 });
+
+test('weekly score entry actions reuse the shared button loading state helper', () => {
+  const cases = [
+    ['app-score-entry-bulk.js', 'async function saveWeeklyScoreScopeEdit(', 'async function deleteWeeklyScoreScope('],
+    ['app-score-entry-bulk.js', 'async function deleteWeeklyScoreScope(', 'async function saveWeeklyScoreEntryScope('],
+    ['app-score-entry-bulk.js', 'async function saveWeeklyScoreEntryScope(', 'function clearCompletedWeeklyScoreEntryDraft('],
+    ['app-score-entry-bulk.js', 'async function completeWeeklyScoreEntry(', 'function initializeWeeklyScoreEntryPanels('],
+    ['app-score-entry-bulk.js', 'async function saveBulkScores(', 'function resetBulkScoreEntrySessionStateAfterLogout(']
+  ];
+  for (const [file, startMarker, endMarker] of cases) {
+    const source = read(file);
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start + startMarker.length);
+    assert.ok(start >= 0 && end > start, startMarker + ' target function must exist');
+    const body = source.slice(start, end);
+    assert.match(body, /beginButtonLoadingState\\(/, startMarker + ' must use shared helper');
+    assert.match(body, /restoreButtonState\\(\\)/, startMarker + ' must restore through helper');
+    assert.doesNotMatch(body, /button\\.disabled\\s*=\\s*(true|false)/,
+      startMarker + ' must not duplicate button disabled-state handling');
+  }
+});
