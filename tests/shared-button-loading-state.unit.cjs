@@ -138,9 +138,9 @@ test('teacher account creation and overview score edit reuse shared button loadi
     const end = source.indexOf(endMarker, start + startMarker.length);
     assert.ok(start >= 0 && end > start, file + ' target action must exist');
     const body = source.slice(start, end);
-    assert.match(body, /beginButtonLoadingState\\(/, file + ' must use shared helper');
-    assert.match(body, /restoreButtonState\\(\\)/, file + ' must restore through helper');
-    assert.doesNotMatch(body, /(?:button|saveButton|currentButton)\\.disabled\\s*=\\s*(?:true|false)/,
+    assert.match(body, /beginButtonLoadingState\(/, file + ' must use shared helper');
+    assert.match(body, /restoreButtonState\(\)/, file + ' must restore through helper');
+    assert.doesNotMatch(body, /(?:button|saveButton|currentButton)\.disabled\s*=\s*(?:true|false)/,
       file + ' must not duplicate disabled-state handling');
     assert.ok(body.includes(loadingText), file + ' must preserve loading label');
     assert.ok(body.includes(fallbackText), file + ' must preserve fallback label');
