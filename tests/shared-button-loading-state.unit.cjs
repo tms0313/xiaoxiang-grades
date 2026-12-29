@@ -83,9 +83,9 @@ test('weekly score entry actions reuse the shared button loading state helper', 
     const end = source.indexOf(endMarker, start + startMarker.length);
     assert.ok(start >= 0 && end > start, startMarker + ' target function must exist');
     const body = source.slice(start, end);
-    assert.match(body, /beginButtonLoadingState\\(/, startMarker + ' must use shared helper');
-    assert.match(body, /restoreButtonState\\(\\)/, startMarker + ' must restore through helper');
-    assert.doesNotMatch(body, /button\\.disabled\\s*=\\s*(true|false)/,
+    assert.match(body, /beginButtonLoadingState\(/, startMarker + ' must use shared helper');
+    assert.match(body, /restoreButtonState\(\)/, startMarker + ' must restore through helper');
+    assert.doesNotMatch(body, /button\.disabled\s*=\s*(true|false)/,
       startMarker + ' must not duplicate button disabled-state handling');
   }
 });
