@@ -1590,8 +1590,7 @@ async function editScore(scoreId, missingEntry) {
       correct_count: correctCount,
       grade_level: gradeLevel
     };
-    saveButton.disabled = true;
-    saveButton.textContent = "儲存中……";
+    const restoreButtonState = beginButtonLoadingState(saveButton, "儲存中……", isNewScore ? "新增成績" : "儲存修改");
     try {
       const result = isNewScore
         ? await db.from("scores")
@@ -1632,9 +1631,9 @@ async function editScore(scoreId, missingEntry) {
         : "「" + student.full_name + "」的成績已修改成功。", "success", true);
       window.scrollTo({ top: overviewScrollY, behavior: "auto" });
     } catch (error) {
-      saveButton.disabled = false;
-      saveButton.textContent = isNewScore ? "新增成績" : "儲存修改";
       showScoreEditError("修改成績失敗，原資料未變更。原因：" + error.message);
+    } finally {
+      restoreButtonState();
     }
   });
 }
