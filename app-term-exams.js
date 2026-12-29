@@ -320,10 +320,10 @@ async function renderTermExamEntry() {
     renderRoster();
     $("termExamRefreshButton").addEventListener("click", async () => {
       const button = $("termExamRefreshButton");
-      button.disabled = true;
+      const restoreButtonState = beginButtonLoadingState(button, "重新整理中…", "重新整理");
       try { await loadRecords($("termExamRecords"), true); }
       catch (error) { showMessage("段考成績重新整理失敗：" + error.message, "error", true); }
-      finally { if (button.isConnected) button.disabled = false; }
+      finally { restoreButtonState(); }
     });
     $("termExamRecords").addEventListener("click", async e => {
       const edit = e.target.closest("[data-term-edit]");
