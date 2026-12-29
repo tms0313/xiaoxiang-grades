@@ -102,3 +102,26 @@ test('term exam refresh action reuses the shared button loading state helper', (
   assert.doesNotMatch(body, /button\.disabled\s*=\s*(true|false)/,
     'refresh handler must not duplicate disabled-state handling');
 });
+
+
+test('guardian account create, reset, and delete actions reuse shared button loading state', () => {
+  const source = read('app-guardians.js');
+  const cases = [
+    ['async function createParentAccount(', 'async function saveGuardianBinding(', '建立中……', '建立家長帳號'],
+    ['async function resetParentPassword(', 'async function deleteParentAccount(', '重設中…', '重設密碼'],
+    ['async function deleteParentAccount(', '\n}', '刪除中…', '刪除帳號']
+  ];
+
+  for (const [startMarker, endMarker, loadingText, fallbackText] of cases) {
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start + startMarker.length);
+    assert.ok(start >= 0 && end > start, startMarker + ' target function must exist');
+    const body = source.slice(start, end);
+    assert.match(body, /beginButtonLoadingState\(/, startMarker + ' must use shared helper');
+    assert.match(body, /restoreButtonState\(\)/, startMarker + ' must restore through helper');
+    assert.doesNotMatch(body, /button\.disabled\s*=\s*(true|false)|currentButton\.disabled\s*=\s*(true|false)/,
+      startMarker + ' must not duplicate disabled-state handling');
+    assert.ok(body.includes(loadingText), startMarker + ' must preserve its loading label');
+    assert.ok(body.includes(fallbackText), startMarker + ' must preserve its fallback label');
+  }
+});
