@@ -559,8 +559,7 @@ async function createParentAccount(event) {
     "確認建立家長帳號嗎？"
   )) return;
 
-  button.disabled = true;
-  button.textContent = "建立中……";
+  const restoreButtonState = beginButtonLoadingState(button, "建立中……", "建立家長帳號");
 
   try {
     const result = await db.functions.invoke(
@@ -628,11 +627,7 @@ async function createParentAccount(event) {
       showMessage("建立家長帳號失敗：" + detail, "error");
     }
   } finally {
-    const currentButton = $("createParentButton");
-    if (currentButton) {
-      currentButton.disabled = false;
-      currentButton.textContent = "建立家長帳號";
-    }
+    restoreButtonState();
   }
 }
 
@@ -760,10 +755,7 @@ async function resetParentPassword(parentUserId) {
 
   const button = Array.from(document.querySelectorAll("[data-reset-parent]"))
     .find(item => String(item.dataset.resetParent) === String(parentUserId));
-  if (button) {
-    button.disabled = true;
-    button.textContent = "重設中…";
-  }
+  const restoreButtonState = beginButtonLoadingState(button, "重設中…", "重設密碼");
 
   try {
     const result = await db.functions.invoke("admin-reset-parent-password", {
@@ -789,17 +781,11 @@ async function resetParentPassword(parentUserId) {
       throw new Error("伺服器未回傳有效的臨時密碼。為避免提供錯誤密碼，系統不會顯示重設成功，請先確認帳號狀態。");
     }
 
-    if (button) {
-      button.disabled = false;
-      button.textContent = "重設密碼";
-    }
     showMessage("家長密碼已重設。臨時密碼：" + temporaryPassword.trim() + "。請將臨時密碼提供給家長。", "success");
   } catch (error) {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "重設密碼";
-    }
     showMessage("重設家長密碼失敗：" + error.message, "error");
+  } finally {
+    restoreButtonState();
   }
 }
 
@@ -827,10 +813,7 @@ async function deleteParentAccount(parentUserId) {
   if (!confirmed) return;
 
   const button = document.querySelector("[data-delete-parent='" + parentUserId + "']");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "刪除中…";
-  }
+  const restoreButtonState = beginButtonLoadingState(button, "刪除中…", "刪除帳號");
 
   try {
     const result = await db.functions.invoke("admin-delete-parent-account", {
@@ -858,11 +841,9 @@ async function deleteParentAccount(parentUserId) {
     renderGuardians();
     showMessage("家長帳號已刪除，學生資料及成績均已保留。", "success");
   } catch (error) {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "刪除帳號";
-    }
     showMessage("刪除家長帳號失敗：" + error.message, "error");
+  } finally {
+    restoreButtonState();
   }
 }
 
