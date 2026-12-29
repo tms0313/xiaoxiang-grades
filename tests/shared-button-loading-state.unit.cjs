@@ -146,3 +146,18 @@ test('teacher account creation and overview score edit reuse shared button loadi
     assert.ok(body.includes(fallbackText), file + ' must preserve fallback label');
   }
 });
+
+
+test('alumni mock score deletion reuses the shared button loading state helper', () => {
+  const source = read('app-alumni-mock.js');
+  const start = source.indexOf('const deleteButton = event.target.closest("[data-alumni-delete]");');
+  const end = source.indexOf('\\n  });\\n\\n  updateTotalPreview();', start);
+  assert.ok(start >= 0 && end > start, 'alumni delete handler must exist');
+  const body = source.slice(start, end);
+  assert.match(body, /beginButtonLoadingState\\(/, 'alumni delete handler must use shared helper');
+  assert.match(body, /restoreButtonState\\(\\)/, 'alumni delete handler must restore through helper');
+  assert.doesNotMatch(body, /deleteButton\\.disabled\\s*=\\s*(?:true|false)/,
+    'alumni delete handler must not duplicate disabled-state handling');
+  assert.ok(body.includes('刪除中……'), 'alumni delete handler must preserve loading label');
+  assert.ok(body.includes('"刪除"'), 'alumni delete handler must preserve fallback label');
+});
