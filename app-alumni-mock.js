@@ -479,8 +479,7 @@ async function renderAlumniMockScores() {
     if (!record) return;
     if (!confirm("確定要刪除「" + record.student_name + "」的「" + record.exam_scope + "」成績嗎？此動作無法復原。")) return;
 
-    deleteButton.disabled = true;
-    deleteButton.textContent = "刪除中……";
+    const restoreButtonState = beginButtonLoadingState(deleteButton, "刪除中……", "刪除");
     try {
       const result = await db.from("alumni_mock_scores").delete().eq("id", record.id);
       if (result.error) throw result.error;
@@ -491,10 +490,7 @@ async function renderAlumniMockScores() {
       console.error("刪除歷屆模考成績失敗：", error);
       alert("刪除歷屆成績失敗：" + (error && error.message ? error.message : "請確認網路連線後重試。"));
     } finally {
-      if (deleteButton.isConnected) {
-        deleteButton.disabled = false;
-        deleteButton.textContent = "刪除";
-      }
+      restoreButtonState();
     }
   });
 
