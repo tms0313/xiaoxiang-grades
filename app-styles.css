@@ -1657,3 +1657,10 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .month
   gap:8px;
   white-space:nowrap;
 }
+
+
+/* 教師頁底部「修改密碼／登出」按鈕與文字使用16px；管理者及家長頁維持共用20px。 */
+body.teacher-page:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .parent-bottom-nav .parent-action-btn,
+body.teacher-page:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .parent-bottom-nav .parent-action-btn span {
+  font-size:16px;
+}
