@@ -413,3 +413,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/record-session-activity-checked.integration.sql
+      - name: Run seven-day score retention PostgreSQL fixture integration tests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/score-retention-cleanup.integration.sql
