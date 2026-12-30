@@ -182,6 +182,8 @@ jobs:
         run: node --test tests/weekly-score-auto-completion.unit.cjs
       - name: Run exam date calendar event binding regression tests
         run: node --test tests/exam-date-calendar-event-binding.unit.cjs
+      - name: Run exam period deletion safeguards and layout tests
+        run: npm run test:exam-period-dropdown-management
       - name: Run session cache reset regression tests
         run: npm run test:session-cache-reset
       - name: Run successful login event regression tests
