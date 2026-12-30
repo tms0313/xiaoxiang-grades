@@ -155,13 +155,14 @@ function renderScoreEntry() {
     "<button class='btn btn-secondary' type='button' id='examCancel'>清除</button>" +
     "</div></form></div>" +
     "<div class='panel exam-management-panel'><h3>考試週期管理</h3>" +
-    "<div class='field'><label for='examManagementSelect'>選擇考試週期</label>" +
+    "<div class='exam-management-row'>" +
+    "<div class='field exam-management-field'><label for='examManagementSelect'>選擇考試週期</label>" +
     "<select id='examManagementSelect' " + (sortedExams.length ? "" : "disabled") + ">" +
     (examManagementOptions || "<option value=''>尚無考試週期</option>") + "</select></div>" +
     "<div class='toolbar exam-management-actions'>" +
     "<button class='btn btn-secondary' type='button' id='editSelectedExamButton' " + (sortedExams.length ? "" : "disabled") + ">修改日期</button>" +
     "<button class='btn btn-danger' type='button' id='deleteSelectedExamButton' " + (sortedExams.length ? "" : "disabled") + ">刪除考試週期</button>" +
-    "</div></div>" +
+    "</div></div></div>" +
     "<div class='panel'><h3>成績登錄</h3><div class='form-grid'>" +
     "<div class='field'><label>考試週期</label><select id='scoreExam' required><option value=''>請選擇考試週期</option>" + examOptions + "</select></div>" +
     "<div class='field'><label>班級篩選</label><select id='scoreClass'><option value=''>請選擇班級</option><option value='國一班'>國一班</option><option value='國二班'>國二班</option><option value='國三班'>國三班</option></select></div>" +
