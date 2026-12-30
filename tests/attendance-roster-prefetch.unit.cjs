@@ -40,7 +40,7 @@ test('attendance roster prefetch shares raw class/subject data while applying ea
     }
   };
   vm.runInNewContext(source.slice(start, end) +
-    '\nglobalThis.getRoster = getAttendanceRosterForSession;', sandbox);
+    '\nglobalThis.getRoster = getAttendanceRosterForSession; globalThis.getCacheSize = () => attendanceRosterCache.size;', sandbox);
 
   const included = { className: '國二班', subject: '數學', includeStudentNames: ['甲生'] };
   const excluded = { className: '國二班', subject: '數學', excludeStudentNames: ['甲生'] };
@@ -61,7 +61,7 @@ test('attendance roster prefetch shares raw class/subject data while applying ea
   assert.equal(secondResult.error, null);
   assert.deepEqual(JSON.parse(JSON.stringify(firstResult.data.map(item => item.full_name))), ['甲生']);
   assert.deepEqual(JSON.parse(JSON.stringify(secondResult.data.map(item => item.full_name))), ['乙生']);
-  assert.equal(sandbox.attendanceRosterCache.size, 1);
+  assert.equal(sandbox.getCacheSize(), 1);
   assert.deepEqual(calls, ['students', 'student_subjects']);
 });
 
