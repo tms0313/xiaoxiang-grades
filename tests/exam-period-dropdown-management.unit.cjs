@@ -12,7 +12,9 @@ test('weekly exam management uses a compact year-grouped dropdown instead of an 
   assert.match(scoreEntry, /<optgroup label='/);
   assert.match(scoreEntry, /考試週期管理/);
   assert.match(scoreEntry, /id='editSelectedExamButton'/);
-  assert.match(scoreEntry, /id='deleteSelectedExamButton'/);\n  assert.match(scoreEntry, /class='exam-management-row'/);\n  assert.match(scoreEntry, /class='field exam-management-field'/);
+  assert.match(scoreEntry, /id='deleteSelectedExamButton'/);
+  assert.match(scoreEntry, /class='exam-management-row'/);
+  assert.match(scoreEntry, /class='field exam-management-field'/);
   assert.doesNotMatch(scoreEntry, /exam-management-table/);
   assert.doesNotMatch(scoreEntry, /data-edit-exam=/);
   assert.match(scoreEntry, /getScoreEntryInitialExamId\(sortedExams\)/);
