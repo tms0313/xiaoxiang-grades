@@ -993,10 +993,14 @@ function confirmAttendanceSessionClear(sessionLabel) {
 
 async function clearAttendanceSessionRecords() {
   if (!attendanceSavedSessionId || attendanceSaveInProgress) return;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
   const sessionId = attendanceSavedSessionId;
   const sessionLabel = attendanceSelectedDate + " " + attendanceSelectedSession.time +
     " " + attendanceSelectedSession.className + " " + attendanceSelectedSession.subject;
   if (!confirmAttendanceSessionClear(sessionLabel)) return;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
   const button = $("attendanceClearSessionButton");
   const message = $("attendanceSaveMessage");
@@ -1008,10 +1012,12 @@ async function clearAttendanceSessionRecords() {
     // 外鍵 ON DELETE CASCADE 會一併清除本堂 attendance_records。
     const result = await db.from("attendance_sessions").delete().eq("id", sessionId);
     if (result.error) throw result.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     // 刪除整堂出缺席紀錄後，同步使管理員週考檢閱快取失效。
     if (typeof invalidateStudentReviewDataCache === "function") invalidateStudentReviewDataCache();
     attendanceSavedSessionId = "";
     await loadAttendanceSessionStudents();
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (attendanceSelectedDate.slice(0, 7) === attendanceCalendarMonth) loadAttendanceCalendarMarks();
     const currentMessage = $("attendanceSaveMessage");
     if (currentMessage) {
@@ -1019,6 +1025,7 @@ async function clearAttendanceSessionRecords() {
       currentMessage.textContent = "本堂所有出缺席紀錄已清除。";
     }
   } catch (error) {
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (button) {
       button.disabled = false;
       button.textContent = "清除整堂紀錄";
