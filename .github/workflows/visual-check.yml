@@ -119,6 +119,8 @@ jobs:
           node --check app-guardians.js
           node --check app-teachers.js
           node --check attendance.js
+          node --check tests/attendance-roster-prefetch.unit.cjs
+          node --check tests/attendance-session-load-race.unit.cjs
           node --check tests/attendance-daily-table-layout.unit.cjs
           node --check tests/attendance-extra-tutoring.unit.cjs
           node --check tests/admin-attendance-range-summary.unit.cjs
@@ -268,6 +270,10 @@ jobs:
         run: npm run test:admin-attendance-range-summary
       - name: Run daily attendance layout regression tests
         run: npm run test:attendance-daily-table-layout
+      - name: Run attendance roster prefetch performance regression tests
+        run: npm run test:attendance-roster-prefetch
+      - name: Run attendance session stale-load race regression tests
+        run: npm run test:attendance-session-load-race
       - name: Run removed extra tutoring feature regression tests
         run: npm run test:attendance-extra-tutoring
       - name: Run attendance record validation regression tests

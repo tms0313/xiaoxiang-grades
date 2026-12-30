@@ -32,6 +32,7 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
   const panel = { innerHTML: '' };
   const sandbox = {
     attendanceLoadRequestId: 0,
+    getAttendanceRosterForSession: () => studentsLookup.promise,
     attendanceSelectedDate: '2026-12-07',
     attendanceSelectedSession: {
       className: '國一班',
@@ -76,14 +77,11 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
   sandbox.attendanceInitialDraftRows = [{ student_id: 'current-student' }];
   sandbox.attendanceLoadedStudents = [{ id: 'current-student' }];
   sessionLookup.resolve({ data: { id: 'stale-session' }, error: null });
-  studentsLookup.resolve({
-    data: [{ id: 'stale-student', student_code: 'G999', full_name: '舊課堂學生' }],
-    error: null
-  });
+  studentsLookup.resolve({ data: [], error: null });
 
   await pendingLoad;
 
-  assert.deepEqual(calls, ['attendance_sessions', 'students']);
+  assert.deepEqual(calls, ['attendance_sessions']);
   assert.match(panel.innerHTML, /正在載入學生名單及既有紀錄/);
   assert.equal(sandbox.getSavedSessionId(), 'current-session');
   assert.deepEqual(
