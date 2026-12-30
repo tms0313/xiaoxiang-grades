@@ -35,6 +35,7 @@ function updateExamDateRangeDisplay() {
   const end = $("examEnd").value;
   display.value = start && end ? formatDateInputDisplay(start) + " ～ " + formatDateInputDisplay(end)
     : start ? formatDateInputDisplay(start) + " ～ 請選擇結束日期" : "請選擇開始日期與結束日期";
+  updateDeleteExamButtonState();
 }
 function renderExamDateCalendar() {
   const panel = $("examDateCalendar");
@@ -117,6 +118,23 @@ function bindExamDateCalendarEvents(content) {
   EXAM_DATE_CALENDAR_BOUND_CONTAINERS.add(content);
 }
 
+function findExamBySelectedDateRange() {
+  const startDate = $("examStart") && $("examStart").value;
+  const endDate = $("examEnd") && $("examEnd").value;
+  if (!startDate || !endDate) return null;
+  return examsCache.find(exam =>
+    String(exam.start_date || "") === startDate &&
+    String(exam.end_date || "") === endDate
+  ) || null;
+}
+
+function updateDeleteExamButtonState() {
+  const button = $("deleteExamByDateRangeButton");
+  if (!button) return;
+  const matchedExam = findExamBySelectedDateRange();
+  button.disabled = !matchedExam || Boolean($("examEditId") && $("examEditId").value);
+}
+
 function getScoreEntryInitialExamId(exams) {
   if (!Array.isArray(exams) || !exams.length) return "";
   return String(exams[0].id);
@@ -129,19 +147,6 @@ function renderScoreEntry() {
   const examOptions = sortedExams.map(function (exam) {
     return "<option value='" + escapeHtml(exam.id) + "'>" + escapeHtml(formatWeeklyExamDateRange(exam)) + "</option>";
   }).join("");
-  const examManagementOptions = sortedExams.reduce(function (groups, exam) {
-    const year = String(exam.start_date || "").slice(0, 4) || "其他年份";
-    let group = groups.find(item => item.year === year);
-    if (!group) {
-      group = { year: year, options: [] };
-      groups.push(group);
-    }
-    group.options.push("<option value='" + escapeHtml(exam.id) + "'>" +
-      escapeHtml(formatWeeklyExamDateRange(exam)) + "</option>");
-    return groups;
-  }, []).map(function (group) {
-    return "<optgroup label='" + escapeHtml(group.year) + "'>" + group.options.join("") + "</optgroup>";
-  }).join("");
   content.innerHTML =
     "<h2 class='section-title'>週成績登錄</h2>" +
     "<div class='panel'><h3 id='examFormTitle'>新增考試</h3><form id='examForm'><input type='hidden' id='examEditId'>" +
@@ -153,16 +158,8 @@ function renderScoreEntry() {
     "<input id='examStart' type='hidden'><input id='examEnd' type='hidden'></div>" +
     "<button class='btn btn-success' type='submit'>儲存考試</button>" +
     "<button class='btn btn-secondary' type='button' id='examCancel'>清除</button>" +
+    "<button class='btn btn-danger' type='button' id='deleteExamByDateRangeButton' disabled>刪除考試週期</button>" +
     "</div></form></div>" +
-    "<div class='panel exam-management-panel'><h3>考試週期管理</h3>" +
-    "<div class='exam-management-row'>" +
-    "<div class='field exam-management-field'><label for='examManagementSelect'>選擇考試週期</label>" +
-    "<select id='examManagementSelect' " + (sortedExams.length ? "" : "disabled") + ">" +
-    (examManagementOptions || "<option value=''>尚無考試週期</option>") + "</select></div>" +
-    "<div class='toolbar exam-management-actions'>" +
-    "<button class='btn btn-secondary' type='button' id='editSelectedExamButton' " + (sortedExams.length ? "" : "disabled") + ">修改日期</button>" +
-    "<button class='btn btn-danger' type='button' id='deleteSelectedExamButton' " + (sortedExams.length ? "" : "disabled") + ">刪除考試週期</button>" +
-    "</div></div></div>" +
     "<div class='panel'><h3>成績登錄</h3><div class='form-grid'>" +
     "<div class='field'><label>考試週期</label><select id='scoreExam' required><option value=''>請選擇考試週期</option>" + examOptions + "</select></div>" +
     "<div class='field'><label>班級篩選</label><select id='scoreClass'><option value=''>請選擇班級</option><option value='國一班'>國一班</option><option value='國二班'>國二班</option><option value='國三班'>國三班</option></select></div>" +
@@ -190,16 +187,11 @@ function renderScoreEntry() {
   $("examCancel").addEventListener("click", clearExamForm);
   // 同一個管理頁容器只綁定一次，避免每次重新進入頁面都累積事件監聽器。
   bindExamDateCalendarEvents(content);
-  const examManagementSelect = $("examManagementSelect");
-  if (examManagementSelect && initialExamId) examManagementSelect.value = initialExamId;
+  updateDeleteExamButtonState();
   content.onclick = async function (event) {
-    const selectedExamId = $("examManagementSelect") && $("examManagementSelect").value;
-    if (event.target.closest("#editSelectedExamButton") && selectedExamId) {
-      editExam(selectedExamId);
-      return;
-    }
-    if (event.target.closest("#deleteSelectedExamButton") && selectedExamId) {
-      await deleteExam(selectedExamId);
+    if (event.target.closest("#deleteExamByDateRangeButton")) {
+      const matchedExam = findExamBySelectedDateRange();
+      if (matchedExam) await deleteExam(matchedExam.id);
     }
   };
 }

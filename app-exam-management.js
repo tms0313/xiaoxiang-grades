@@ -126,9 +126,26 @@ async function deleteExam(id) {
   const exam = examsByIdCache.get(String(id));
   if (!exam) return;
 
+  // 以資料庫即時筆數為準，避免僅依前端快取誤判是否已有成績。
+  const scoreCheck = await db.from("scores")
+    .select("id", { count: "exact", head: true })
+    .eq("exam_id", id);
+  if (scoreCheck.error) {
+    showMessage("無法確認此考試週期是否已有成績，為避免誤刪已取消操作：" + scoreCheck.error.message, "error");
+    return;
+  }
+  const linkedScoreCount = Number(scoreCheck.count || 0);
+  if (linkedScoreCount > 0) {
+    showMessage(
+      "此考試週期已有 " + linkedScoreCount + " 筆成績資料，為保護既有成績，系統不允許刪除。",
+      "error"
+    );
+    return;
+  }
+
   if (!confirm(
-    "確定刪除考試場次「" + formatDateRange(exam) + "」？\n\n" +
-    "若已有成績資料，資料庫可能會拒絕刪除。"
+    "確定刪除考試週期「" + formatDateRange(exam) + "」？\n\n" +
+    "系統已確認此考試週期沒有任何成績資料。此操作無法復原。"
   )) return;
 
   const sessionGeneration = appSessionGeneration;
