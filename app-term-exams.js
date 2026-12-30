@@ -99,6 +99,9 @@ function getSortedTermExamRecords(records, studentsById, filters, sortKey, cache
 }
 
 async function renderTermExamEntry() {
+  const pageSessionGeneration = appSessionGeneration;
+  const pageSessionUserId = currentUser && currentUser.id;
+  if (!pageSessionUserId) return;
   const content=$("adminContent"), subjects=["國文","英文","數學","歷史","地理","公民","自然"];
   const keys=["subject_chinese","subject_english","subject_math","subject_history","subject_geography","subject_civics","subject_natural"];
   const classes=["國一班","國二班","國三班"], draftKey="xiaoxiang-term-exam-entry-draft-v2", prefKey="xiaoxiang-term-exam-entry-selection-v2";
@@ -226,29 +229,40 @@ async function renderTermExamEntry() {
         school_rank:sr===""?null:Number(sr),updated_at:new Date().toISOString()});
     }
     if(!payloads.length){alert("目前沒有可儲存的成績或排名。");return;}
+    const sessionGeneration = appSessionGeneration;
+    const sessionUserId = currentUser && currentUser.id;
+    if (!sessionUserId) return;
     if(oldCount&&!confirm("本次將儲存 "+payloads.length+" 位學生，其中 "+oldCount+" 位已有段考資料，是否確認更新？"))return;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     termExamSaveInProgress=true;
     setTermExamSaveUiLocked(true);
     setTermExamDeleteUiLocked(recordsRoot,true);
     try{
       const result=await db.from("term_exam_scores").upsert(payloads,{onConflict:"academic_year,semester,exam_number,student_id"});if(result.error)throw result.error;
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
       const all=drafts();delete all[cid(c)];write(draftKey,all);
       // 只刷新發起儲存的頁面，避免切頁後更新另一個段考頁面。
       if(rosterRoot.isConnected&&$("termExamRoster")===rosterRoot&&recordsRoot.isConnected&&$("termExamRecords")===recordsRoot){
         try{
           const refreshed=await loadRecords(recordsRoot,true);
+          if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           if(refreshed&&rosterRoot.isConnected&&$("termExamRoster")===rosterRoot){
             renderRoster();
             showMessage("整班段考成績已儲存，共 "+payloads.length+" 位學生。","success",true);
           }
         }catch(refreshError){
+          if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           console.error("段考成績已儲存，但總覽重新載入失敗：",refreshError);
           showMessage("整班成績已成功儲存，但段考總覽更新失敗，請重新整理頁面確認。","success",true);
         }
       }
-    }catch(error){alert("整班儲存失敗："+error.message+"。輸入暫存仍保留，可修正後再試。");}
+    }catch(error){
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+      alert("整班儲存失敗："+error.message+"。輸入暫存仍保留，可修正後再試。");
+    }
     finally{
       termExamSaveInProgress=false;
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
       setTermExamSaveUiLocked(false);
       const currentRecordsRoot=$("termExamRecords");
       if(currentRecordsRoot?.isConnected)setTermExamDeleteUiLocked(currentRecordsRoot,false);
@@ -303,7 +317,22 @@ async function renderTermExamEntry() {
     nameInput.addEventListener("input",filterNameRows);
     filterNameRows();
   }
-  async function loadRecords(expectedRoot,forceReload){if(!forceReload&&Array.isArray(termExamRecordsCache)){records=termExamRecordsCache;}else{const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");if(res.error)throw res.error;if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;records=res.data||[];termExamRecordsCache=records;}if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;overviewSortedCache.clear();recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
+  async function loadRecords(expectedRoot,forceReload){
+    const sessionGeneration = appSessionGeneration;
+    const sessionUserId = currentUser && currentUser.id;
+    if (!sessionUserId) return false;
+    if(!forceReload&&Array.isArray(termExamRecordsCache)){records=termExamRecordsCache;}
+    else{
+      const res=await db.from("term_exam_scores").select("id, academic_year, semester, exam_number, class_name, student_id, subject_chinese, subject_english, subject_math, subject_history, subject_geography, subject_civics, subject_natural, total_score, class_rank, school_rank").order("academic_year",{ascending:false}).order("semester").order("exam_number").order("class_name").order("student_id");
+      if(res.error)throw res.error;
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return false;
+      if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;
+      records=res.data||[];
+      termExamRecordsCache=records;
+    }
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return false;
+    if(expectedRoot&&(!expectedRoot.isConnected||$("termExamRecords")!==expectedRoot))return false;
+    overviewSortedCache.clear();recordsById=new Map(records.map(record=>[String(record.id),record]));recordsByStudentKey=new Map();records.forEach(record=>recordsByStudentKey.set(termRecordKey(record.academic_year,record.semester,record.exam_number,record.student_id),record));overviewStaticCache=null;renderRecords();return true;}
   const saved=read(prefKey,{});
   content.innerHTML="<h2 class='section-title'>段考成績登錄</h2><div class='panel term-exam-form'><div class='form-grid'>"+
     "<div class='field'><label for='termAcademicYear'>學年度（手動輸入）</label><input id='termAcademicYear' maxlength='20' placeholder='例如：115' value='"+escapeHtml(saved.year||"")+"'></div>"+
@@ -316,14 +345,26 @@ async function renderTermExamEntry() {
   try{
     const initialRecordsRoot = $("termExamRecords");
     await loadRecords(initialRecordsRoot, false);
+    if (!isCurrentAppSession(pageSessionGeneration, pageSessionUserId)) return;
     if (!content.isConnected || !initialRecordsRoot || !initialRecordsRoot.isConnected || $("termExamRecords") !== initialRecordsRoot) return;
     renderRoster();
     $("termExamRefreshButton").addEventListener("click", async () => {
       const button = $("termExamRefreshButton");
+      const sessionGeneration = appSessionGeneration;
+      const sessionUserId = currentUser && currentUser.id;
+      if (!sessionUserId) return;
       const restoreButtonState = beginButtonLoadingState(button, "重新整理中…", "重新整理");
-      try { await loadRecords($("termExamRecords"), true); }
-      catch (error) { showMessage("段考成績重新整理失敗：" + error.message, "error", true); }
-      finally { restoreButtonState(); }
+      try {
+        await loadRecords($("termExamRecords"), true);
+        if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+      }
+      catch (error) {
+        if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+        showMessage("段考成績重新整理失敗：" + error.message, "error", true);
+      }
+      finally {
+        if (isCurrentAppSession(sessionGeneration, sessionUserId)) restoreButtonState();
+      }
     });
     $("termExamRecords").addEventListener("click", async e => {
       const edit = e.target.closest("[data-term-edit]");
@@ -363,7 +404,10 @@ async function renderTermExamEntry() {
       const del = e.target.closest("[data-term-delete]");
       if (!del || del.disabled || termExamDeleteInProgress || termExamSaveInProgress) return;
       const rec = recordsById.get(del.dataset.termDelete);
-      if (!rec || !confirm("確定刪除這筆段考成績嗎？")) return;
+      const sessionGeneration = appSessionGeneration;
+      const sessionUserId = currentUser && currentUser.id;
+      if (!rec || !sessionUserId || !confirm("確定刪除這筆段考成績嗎？")) return;
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
       const recordsRoot = $("termExamRecords");
       const rosterRoot = $("termExamRoster");
@@ -373,17 +417,21 @@ async function renderTermExamEntry() {
       try {
         const result = await db.from("term_exam_scores").delete().eq("id", rec.id);
         if (result.error) throw result.error;
+        if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
         // 只刷新發起刪除操作的頁面，避免切頁後更新已卸載或新建立的畫面。
         if (recordsRoot.isConnected && $("termExamRecords") === recordsRoot) {
           const refreshed=await loadRecords(recordsRoot);
+          if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
           if (refreshed&&rosterRoot.isConnected && $("termExamRoster") === rosterRoot) renderRoster();
           if (refreshed) showMessage("段考成績已刪除。", "success", true);
         }
       } catch (error) {
+        if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
         console.error("刪除段考成績失敗：", error);
         alert("刪除段考成績失敗：" + (error?.message || "請稍後再試。"));
       } finally {
         termExamDeleteInProgress = false;
+        if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
         setTermExamSaveUiLocked(false);
         const currentRecordsRoot=$("termExamRecords");
         if(currentRecordsRoot?.isConnected)setTermExamDeleteUiLocked(currentRecordsRoot,false);
