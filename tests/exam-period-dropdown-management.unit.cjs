@@ -20,6 +20,8 @@ test('exam period deletion is blocked if score lookup fails or linked scores exi
   const management = fs.readFileSync(path.join(root, 'app-exam-management.js'), 'utf8');
   assert.match(management, /select\("id", \{ count: "exact", head: true \}\)/);
   assert.match(management, /if \(scoreCheck\.error\)/);
+  assert.match(management, /const sessionGeneration = appSessionGeneration/);
+  assert.match(management, /if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return/);
   assert.match(management, /if \(linkedScoreCount > 0\)/);
   assert.match(management, /為保護既有成績，系統不允許刪除/);
   assert.match(management, /此考試週期沒有任何成績資料/);
