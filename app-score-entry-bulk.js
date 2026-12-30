@@ -489,6 +489,7 @@ async function completeWeeklyScoreEntry() {
   }
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
   const restoreButtonState = beginButtonLoadingState(button, "確認中…", "完成登錄");
   try {
     const entryResult = await db.from("weekly_score_entries").select("id,status")
@@ -1028,10 +1029,11 @@ async function saveExistingWeeklyScore(row) {
     }
     score = value;
   }
-  button.disabled = true;
-  button.textContent = "儲存中…";
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
+  button.disabled = true;
+  button.textContent = "儲存中…";
   try {
     // 寫入前推進版本，避免儲存期間啟動的舊查詢在稍後覆蓋本次修改。
     markScoresCacheChanged();
