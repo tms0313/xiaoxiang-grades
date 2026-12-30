@@ -103,7 +103,8 @@
     "test:overview-auto-refresh-background": "node --test tests/overview-auto-refresh-background.unit.cjs",
     "test:admin-parent-preview": "node --test tests/admin-parent-preview.unit.cjs",
     "test:shared-date-range-calendar": "node --test tests/shared-date-range-calendar.unit.cjs",
-    "test:shared-button-loading-state": "node --test tests/shared-button-loading-state.unit.cjs"
+    "test:shared-button-loading-state": "node --test tests/shared-button-loading-state.unit.cjs",
+    "test:student-management-save-race": "node --test tests/student-management-save-race.unit.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"

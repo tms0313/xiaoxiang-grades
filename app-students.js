@@ -233,12 +233,22 @@ async function saveStudent(event) {
     return;
   }
 
-  const submitButton = $("studentForm").querySelector("button[type='submit']");
+  const form = $("studentForm");
+  const submitButton = form.querySelector("button[type='submit']");
   const restoreSubmitButton = beginButtonLoadingState(
     submitButton,
     "儲存中…",
     "儲存學生資料"
   );
+  // 在任何非同步寫入前固定本次表單內容，避免等待期間變更勾選科目而寫入另一份資料。
+  const selectedSubjects = Array.from(form.querySelectorAll("input[name='studentSubject']:checked"))
+    .map(checkbox => checkbox.value);
+  // 儲存期間鎖定其他欄位與清除按鈕，避免新草稿被舊請求完成後清除。
+  const formControls = Array.from(form.querySelectorAll("input, select, button"));
+  const previousDisabledStates = formControls.map(control => control.disabled);
+  formControls.forEach(control => {
+    if (control !== submitButton) control.disabled = true;
+  });
 
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
@@ -264,8 +274,6 @@ async function saveStudent(event) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     studentWriteCompleted = true;
 
-    const selectedSubjects = Array.from(document.querySelectorAll("input[name='studentSubject']:checked"))
-      .map(checkbox => checkbox.value);
     const subjectRows = SUBJECTS.map(subject => ({
       student_id: studentId,
       subject: subject,
@@ -329,6 +337,9 @@ async function saveStudent(event) {
     }
   } finally {
     if (isCurrentAppSession(sessionGeneration, sessionUserId)) {
+      formControls.forEach((control, index) => {
+        if (control.isConnected) control.disabled = previousDisabledStates[index];
+      });
       restoreSubmitButton();
     }
   }
