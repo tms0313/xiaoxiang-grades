@@ -41,7 +41,7 @@ test("single and batch missing-reminder mutations guard stale sessions before ca
 });
 
 test("restore reminder and score mutations guard stale sessions before applying returned data", () => {
-  const restore = extractAsyncFunction("restoreMissingReminder", "\n\n\n// ==================================================");
+  const restore = extractAsyncFunction("restoreMissingReminder", "\n// ==================================================");
   const edit = extractAsyncFunction("editScore", "\nasync function deleteScore");
   const remove = extractAsyncFunction("deleteScore", "\n}");
   assert.match(restore, /if \(result\.error\) throw result\.error;\s*if \(!isOverviewSessionCurrent\(sessionGeneration, sessionUserId\)\) return;/);
