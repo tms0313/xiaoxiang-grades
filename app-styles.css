@@ -1657,3 +1657,41 @@ body:has(#appRoot):not(:has(.login-wrap)):not(:has(.login-page)) #appRoot .month
   gap:8px;
   white-space:nowrap;
 }
+
+
+/* 考試週期管理：選單寬度與新增考試日期欄一致，操作按鈕與選單同列。 */
+#adminContent .exam-management-row {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+}
+#adminContent .exam-management-field {
+  flex:0 1 420px;
+  width:420px;
+  max-width:100%;
+  min-width:260px;
+  margin:0;
+}
+#adminContent .exam-management-field > select {
+  display:block;
+  width:100%;
+  margin:0;
+}
+#adminContent .exam-management-actions {
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  gap:10px;
+  margin:0;
+}
+@media(max-width:600px) {
+  #adminContent .exam-management-field {
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+  }
+  #adminContent .exam-management-actions {
+    flex-wrap:wrap;
+  }
+}
