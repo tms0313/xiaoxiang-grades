@@ -13,6 +13,8 @@ test('weekly exam management uses a compact year-grouped dropdown instead of an 
   assert.match(scoreEntry, /考試週期管理/);
   assert.match(scoreEntry, /id='editSelectedExamButton'/);
   assert.match(scoreEntry, /id='deleteSelectedExamButton'/);
+  assert.match(scoreEntry, /class='exam-management-row'/);
+  assert.match(scoreEntry, /class='field exam-management-field'/);
   assert.doesNotMatch(scoreEntry, /exam-management-table/);
   assert.doesNotMatch(scoreEntry, /data-edit-exam=/);
   assert.match(scoreEntry, /getScoreEntryInitialExamId\(sortedExams\)/);
@@ -26,4 +28,11 @@ test('exam management dropdown inherits the fixed 45px control height and 20px a
   assert.match(selectRule[1], /max-height:\s*45px/);
   assert.match(styles, /#appRoot \*,[\s\S]*font-size:20px/);
   assert.doesNotMatch(scoreEntry + styles, /!\s*important/i);
+});
+
+test('exam management selector matches the 420px exam date control and keeps actions inline', () => {
+  assert.match(styles, /#adminContent \.exam-management-row\s*\{[^}]*display:flex/s);
+  assert.match(styles, /#adminContent \.exam-management-field\s*\{[^}]*flex:0 1 420px/s);
+  assert.match(styles, /#adminContent \.exam-management-actions\s*\{[^}]*display:flex/s);
+  assert.match(styles, /@media\(max-width:600px\)\s*\{\s*#adminContent \.exam-management-field\s*\{[^}]*width:100%/s);
 });
