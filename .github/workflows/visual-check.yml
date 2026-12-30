@@ -200,6 +200,8 @@ jobs:
         run: npm run test:score-entry-default-exam
       - name: Run student management sorting tests
         run: npm run test:student-management-sort
+      - name: Run student management save race regression tests
+        run: npm run test:student-management-save-race
       - name: Run weekly score entry student option cache tests
         run: npm run test:score-entry-legacy-cleanup
       - name: Run admin weekly review tab order regression test
