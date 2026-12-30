@@ -82,6 +82,8 @@ function getWeeklyScoreEntryCompletionState(students, scores, condition) {
 }
 
 async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) {
+  const sessionGeneration = appSessionGeneration;
+  if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;
   if (!entry || !entry.id) return entry;
   const students = getSortedWeeklyScoreEntryStudents(
     scoreEntryStudentsByClassSubject.get(JSON.stringify([condition.class_name, condition.subject])) || []
@@ -94,12 +96,14 @@ async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) 
     .eq("subject", condition.subject)
     .eq("scope", condition.scope);
   if (scoreResult.error) throw scoreResult.error;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;
 
   const completionState = getWeeklyScoreEntryCompletionState(students, scoreResult.data, condition);
   const missing = completionState.missing;
   const hasAnyScores = students.some(student => completionState.byStudent.has(String(student.id)));
   const nextStatus = !hasAnyScores ? "draft" : missing.length === 0 ? "completed" : "in_progress";
   if (entry.status === nextStatus) return entry;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;
 
   const update = await db.from("weekly_score_entries").update({
     status: nextStatus,
@@ -107,6 +111,7 @@ async function reconcileWeeklyScoreEntryStatus(entry, condition, sessionUserId) 
     updated_at: new Date().toISOString()
   }).eq("id", entry.id).select("id,status").single();
   if (update.error) throw update.error;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;
   return update.data;
 }
 
@@ -123,6 +128,7 @@ async function loadWeeklyScoreEntryScopes() {
   const requestId = ++weeklyScoreEntryScopesRequestId;
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
   if (!condition.exam_id || !condition.class_name || !condition.subject) {
     select.innerHTML = "<option value=''>請先選擇考試週期、班級及科目</option>";
     select.disabled = true;
@@ -175,6 +181,7 @@ async function loadWeeklyScoreEntryStatus() {
   const requestId = ++weeklyScoreEntryStatusRequestId;
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
   if (!condition.exam_id || !condition.class_name || !condition.subject || !condition.scope) {
     target.dataset.entryId = "";
     target.dataset.entryStatus = "";
@@ -403,6 +410,7 @@ async function saveWeeklyScoreEntryScope() {
     const existing = await db.from("weekly_score_entries").select("status")
       .match(condition).maybeSingle();
     if (existing.error) throw existing.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     const result = await db.from("weekly_score_entries").upsert({
       ...condition,
       status: existing.data ? existing.data.status : "draft",
@@ -414,6 +422,7 @@ async function saveWeeklyScoreEntryScope() {
     if (result.error) throw result.error;
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     await loadWeeklyScoreEntryScopes();
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     const savedScopeSelect = $("savedWeeklyScoreScope");
     if (savedScopeSelect) savedScopeSelect.value = condition.scope;
     const target = $("weeklyScoreEntryStatus");
@@ -485,6 +494,7 @@ async function completeWeeklyScoreEntry() {
     const entryResult = await db.from("weekly_score_entries").select("id,status")
       .match(condition).maybeSingle();
     if (entryResult.error) throw entryResult.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (!entryResult.data) throw new Error("請先按「預先儲存考試範圍」。");
     const students = getSortedWeeklyScoreEntryStudents(
       scoreEntryStudentsByClassSubject.get(JSON.stringify([condition.class_name, condition.subject])) || []
@@ -496,6 +506,7 @@ async function completeWeeklyScoreEntry() {
       .eq("subject", condition.subject)
       .eq("scope", condition.scope);
     if (scoreResult.error) throw scoreResult.error;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     const completionState = getWeeklyScoreEntryCompletionState(students, scoreResult.data, condition);
     const missing = completionState.missing;
     if (missing.length) {
@@ -503,6 +514,7 @@ async function completeWeeklyScoreEntry() {
       const suffix = missing.length > names.length ? "等" + missing.length + "位" : "";
       throw new Error("尚有 " + missing.length + " 位學生未完成成績或請假登記：" + names.join("、") + suffix);
     }
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     const update = await db.from("weekly_score_entries").update({
       status: "completed", updated_by: sessionUserId, updated_at: new Date().toISOString()
     }).eq("id", entryResult.data.id).select("id,status").single();
@@ -1036,6 +1048,7 @@ async function saveExistingWeeklyScore(row) {
     invalidateAdminHighestPreviewCache();
     renderExistingWeeklyScores();
     await loadWeeklyScoreEntryStatus();
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     showMessage(student.full_name + "（" + item.scope + "）成績已更新。", "success", true);
   } catch (error) {
     if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
@@ -1103,6 +1116,7 @@ async function refreshScoreCacheForScope(examId, subject, scope) {
 async function saveBulkScores() {
   const sessionGeneration = appSessionGeneration;
   const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId) return;
   const button = $("saveBulkScoresButton");
   const message = $("bulkScoreEntryMessage");
   if (button.disabled) return;
@@ -1210,6 +1224,7 @@ async function saveBulkScores() {
     existingScoreByStudent.has(String(entry.studentId))
   );
   if (duplicates.length && !confirm("本次有 " + duplicates.length + " 位學生已有相同考試、科目及範圍的成績。確認後會逐筆覆蓋原成績；其他新資料則新增。是否繼續？")) return;
+  if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
 
   const restoreButtonState = beginButtonLoadingState(button, "儲存中……", "儲存已填寫的成績");
   const contextControls = ["scoreExam", "scoreClass", "scoreSubject", "scoreScope"]
@@ -1224,6 +1239,7 @@ async function saveBulkScores() {
     // 每批最多同時送出 8 筆，降低逐筆等待時間，也避免一次大量請求造成負載尖峰。
     const batchSize = 8;
     for (let start = 0; start < entries.length; start += batchSize) {
+      if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
       const batch = entries.slice(start, start + batchSize);
       // 寫入開始前先讓既有查詢失效；成功回應後會再推進一次，涵蓋寫入期間啟動的查詢。
       markScoresCacheChanged();
