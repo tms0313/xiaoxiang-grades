@@ -238,3 +238,63 @@ test('term exam overview sorting can use roster-completed rows rather than only 
   assert.match(source, /function getSortedTermExamRecords\(records, studentsById, filters, sortKey, cache, sourceRecords = records\)/);
   assert.match(source, /const sorted = sourceRecords\.filter\(/);
 });
+
+
+test('term exam batch save is bound to the initiating authenticated session', () => {
+  const handler = getSaveClassSource();
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration');
+  const confirm = handler.indexOf('if(oldCount&&!confirm(');
+  const beforeWrite = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', confirm);
+  const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
+  const afterWrite = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', upsert);
+  const draftClear = handler.indexOf('const all=drafts();delete all[cid(c)];');
+  const catchBlock = handler.indexOf('}catch(error){', upsert);
+  const catchGuard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', catchBlock);
+  const finallyBlock = handler.indexOf('finally{', catchBlock);
+  const finallyGuard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', finallyBlock);
+  assert.ok(capture >= 0 && capture < confirm);
+  assert.ok(beforeWrite > confirm && beforeWrite < upsert);
+  assert.ok(afterWrite > upsert && afterWrite < draftClear);
+  assert.ok(catchGuard > catchBlock);
+  assert.ok(finallyGuard > finallyBlock);
+});
+
+test('term exam record deletion checks the initiating session before and after the database mutation', () => {
+  const start = source.indexOf('const del = e.target.closest("[data-term-delete]");');
+  const end = source.indexOf('});', start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration');
+  const confirm = handler.indexOf('confirm("確定刪除這筆段考成績嗎？")');
+  const beforeDelete = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', confirm);
+  const deletion = handler.indexOf('await db.from("term_exam_scores").delete()');
+  const afterDelete = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', deletion);
+  const refresh = handler.indexOf('await loadRecords(recordsRoot)');
+  const afterRefresh = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', refresh);
+  assert.ok(capture >= 0 && capture < confirm);
+  assert.ok(beforeDelete > confirm && beforeDelete < deletion);
+  assert.ok(afterDelete > deletion && afterDelete < refresh);
+  assert.ok(afterRefresh > refresh);
+  assert.match(handler, /catch \(error\) \{\s*if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+  assert.match(handler, /finally \{\s*termExamDeleteInProgress = false;\s*if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
+});
+
+test('term exam record loading cannot apply a response from a stale authenticated session', () => {
+  const start = source.indexOf('async function loadRecords(');
+  const end = source.indexOf('const saved=read(prefKey', start);
+  const loader = source.slice(start, end);
+  const capture = loader.indexOf('const sessionGeneration = appSessionGeneration');
+  const query = loader.indexOf('await db.from("term_exam_scores").select');
+  const guard = loader.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return false;', query);
+  const cacheWrite = loader.indexOf('termExamRecordsCache=records');
+  const renderGuard = loader.lastIndexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return false;');
+  assert.ok(capture >= 0 && capture < query);
+  assert.ok(guard > query && guard < cacheWrite);
+  assert.ok(renderGuard > cacheWrite);
+});
+
+test('term exam page initialization is bound to its initiating authenticated session', () => {
+  assert.match(source, /async function renderTermExamEntry\(\) \{\s*const pageSessionGeneration = appSessionGeneration;\s*const pageSessionUserId = currentUser && currentUser.id;\s*if \(!pageSessionUserId\) return;/);
+  const initialLoad = source.indexOf('await loadRecords(initialRecordsRoot, false);');
+  const guard = source.indexOf('if (!isCurrentAppSession(pageSessionGeneration, pageSessionUserId)) return;', initialLoad);
+  assert.ok(initialLoad >= 0 && guard > initialLoad);
+});
