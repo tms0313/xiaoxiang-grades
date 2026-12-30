@@ -108,6 +108,10 @@ function startOverviewAutoRefresh() {
   }, 60000);
 }
 
+function isOverviewSessionCurrent(sessionGeneration, sessionUserId) {
+  return isCurrentAppSession(sessionGeneration, sessionUserId);
+}
+
 function resetOverviewSessionStateAfterLogout() {
   stopOverviewAutoRefresh();
   overviewCurrentPage = 0;
@@ -1265,6 +1269,8 @@ async function excludeMissingRemindersBatch(items) {
     "\n\n只會排除提醒，不會刪除任何成績或學生資料。"
   )) return;
 
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   const overviewScrollY = window.scrollY;
   const overviewFilters = getOverviewFiltersFromControls();
   const excludedPanel = $("excludedRemindersPanel");
@@ -1274,17 +1280,20 @@ async function excludeMissingRemindersBatch(items) {
   for (const item of uniqueItems) {
     try {
       const exclusionRow = await insertOrGetOverviewMissingExclusion(item);
+      if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
       if (!exclusionRow) throw new Error("無法確認排除紀錄");
       missingExclusionsCache = upsertOverviewMissingExclusion(
         missingExclusionsCache, exclusionRow
       );
       successCount++;
     } catch (error) {
+      if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
       const student = studentsByIdCache.get(String(item.studentId));
       failures.push((student ? student.full_name : item.studentId) + "：" + error.message);
     }
   }
 
+  if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
   renderOverview(overviewFilters, keepPanelOpen);
   window.scrollTo({ top: overviewScrollY, behavior: "auto" });
   if (failures.length) {
@@ -1320,8 +1329,11 @@ async function excludeMissingReminder(item) {
   );
   if (!confirmed) return;
 
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   try {
     const exclusionRow = await insertOrGetOverviewMissingExclusion(item);
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
 
     if (!exclusionRow) {
       throw new Error("無法確認未登錄提醒的排除紀錄，請重新整理後再試。");
@@ -1336,6 +1348,7 @@ async function excludeMissingReminder(item) {
     // 排除提醒後維持原本的捲動位置，讓使用者留在剛才操作的學生附近。
     window.scrollTo({ top: overviewScrollY, behavior: "auto" });
   } catch (error) {
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
     showMessage("刪除未登錄提醒失敗：" + error.message, "error", true);
   }
 }
@@ -1373,11 +1386,14 @@ async function restoreMissingReminder(exclusionId) {
     "恢復後，系統會重新檢查並顯示這筆未登錄提醒。"
   )) return;
 
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   try {
     const result = await db.from("score_missing_exclusions")
       .delete()
       .eq("id", exclusionId);
     if (result.error) throw result.error;
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
 
     missingExclusionsCache = removeOverviewMissingExclusion(
       missingExclusionsCache, exclusionId
@@ -1387,6 +1403,7 @@ async function restoreMissingReminder(exclusionId) {
     if (systemMessage) systemMessage.style.display = "none";
     window.scrollTo({ top: overviewScrollY, behavior: "auto" });
   } catch (error) {
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
     showMessage("恢復未登錄提醒失敗：" + error.message, "error", true);
   }
 }
@@ -1591,6 +1608,8 @@ async function editScore(scoreId, missingEntry) {
       grade_level: gradeLevel
     };
     const restoreButtonState = beginButtonLoadingState(saveButton, "儲存中……", isNewScore ? "新增成績" : "儲存修改");
+    const sessionGeneration = appSessionGeneration;
+    const sessionUserId = currentUser && currentUser.id;
     try {
       const result = isNewScore
         ? await db.from("scores")
@@ -1607,6 +1626,7 @@ async function editScore(scoreId, missingEntry) {
             .select("id, student_id, exam_id, subject, scope, score, correct_count, grade_level")
             .single();
       if (result.error) throw result.error;
+      if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
       if (!result.data) throw new Error("資料已送出，但未取得成績內容，請重新整理確認。");
 
       if (isNewScore) {
@@ -1631,9 +1651,10 @@ async function editScore(scoreId, missingEntry) {
         : "「" + student.full_name + "」的成績已修改成功。", "success", true);
       window.scrollTo({ top: overviewScrollY, behavior: "auto" });
     } catch (error) {
+      if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
       showScoreEditError("修改成績失敗，原資料未變更。原因：" + error.message);
     } finally {
-      restoreButtonState();
+      if (isOverviewSessionCurrent(sessionGeneration, sessionUserId)) restoreButtonState();
     }
   });
 }
@@ -1683,9 +1704,12 @@ async function deleteScore(scoreId) {
 
   if (!confirmed) return;
 
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
   try {
     const result = await db.from("scores").delete().eq("id", scoreId);
     if (result.error) throw result.error;
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
 
     // 刪除成功後直接從本機成績快取移除，避免為單筆刪除重新下載全體成績。
     removeScoreFromLocalCache(scoreId);
@@ -1697,6 +1721,7 @@ async function deleteScore(scoreId) {
     window.scrollTo({ top: overviewScrollY, behavior: "auto" });
 
   } catch (error) {
+    if (!isOverviewSessionCurrent(sessionGeneration, sessionUserId)) return;
     showMessage("刪除成績失敗：" + error.message, "error");
   }
 }

@@ -220,6 +220,8 @@ jobs:
         run: npm run test:overview-auto-refresh-filters
       - name: Run weekly overview auto-refresh background behavior tests
         run: npm run test:overview-auto-refresh-background
+      - name: Run weekly overview stale session mutation guard tests
+        run: npm run test:overview-session-guard
       - name: Run weekly overview render index reuse tests
         run: npm run test:overview-render-index-reuse
       - name: Run weekly overview row renderer tests
