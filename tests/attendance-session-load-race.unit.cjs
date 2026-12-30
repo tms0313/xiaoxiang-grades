@@ -93,3 +93,22 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
     [{ id: 'current-student' }]
   );
 });
+
+const clearStart = source.indexOf('async function clearAttendanceSessionRecords()');
+const clearEnd = source.indexOf('\nfunction resetAttendanceStateAfterLogout()', clearStart);
+assert.ok(clearStart >= 0 && clearEnd > clearStart, 'attendance session clear handler must exist');
+const clearHandler = source.slice(clearStart, clearEnd);
+
+test('clearing an attendance session is bound to the initiating authenticated session', () => {
+  const capture = clearHandler.indexOf('const sessionGeneration = appSessionGeneration');
+  const confirm = clearHandler.indexOf('confirmAttendanceSessionClear(sessionLabel)');
+  const beforeDelete = clearHandler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', confirm);
+  const deletion = clearHandler.indexOf('await db.from("attendance_sessions").delete()');
+  const afterDelete = clearHandler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', deletion);
+  const catchBlock = clearHandler.indexOf('catch (error)');
+  const catchGuard = clearHandler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', catchBlock);
+  assert.ok(capture >= 0 && capture < confirm);
+  assert.ok(beforeDelete > confirm && beforeDelete < deletion);
+  assert.ok(afterDelete > deletion);
+  assert.ok(catchGuard > catchBlock);
+});
