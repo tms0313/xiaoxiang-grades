@@ -260,3 +260,22 @@ test('single existing-score save does not report success after the session chang
   const success = handler.indexOf('成績已更新', refresh);
   assert.ok(guard > refresh && guard < success);
 });
+
+
+test('weekly score completion and single-score writes require an active authenticated session before starting', () => {
+  const completionStart = bulk.indexOf('async function completeWeeklyScoreEntry()');
+  const completionEnd = bulk.indexOf('function initializeWeeklyScoreEntryPanels()', completionStart);
+  const completion = bulk.slice(completionStart, completionEnd);
+  const completionCapture = completion.indexOf('const sessionUserId = currentUser && currentUser.id;');
+  const completionGuard = completion.indexOf('if (!sessionUserId) return;', completionCapture);
+  const loading = completion.indexOf('beginButtonLoadingState(button, "確認中…"');
+  assert.ok(completionGuard > completionCapture && completionGuard < loading);
+
+  const saveStart = bulk.indexOf('async function saveExistingWeeklyScore(');
+  const saveEnd = bulk.indexOf('async function refreshScoreCacheForScope(', saveStart);
+  const save = bulk.slice(saveStart, saveEnd);
+  const saveCapture = save.indexOf('const sessionUserId = currentUser && currentUser.id;');
+  const saveGuard = save.indexOf('if (!sessionUserId) return;', saveCapture);
+  const disable = save.indexOf('button.disabled = true;');
+  assert.ok(saveGuard > saveCapture && saveGuard < disable);
+});
