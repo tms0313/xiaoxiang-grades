@@ -159,13 +159,11 @@ begin
     raise exception 'Row at the exact seven-day cutoff should be retained';
   end if;
 
-  if not has_function_privilege('anon', 'public.cleanup_stale_unentered_student_subject_scores()', 'EXECUTE')
-     = false then
+  if has_function_privilege('anon', 'public.cleanup_stale_unentered_student_subject_scores()', 'EXECUTE') then
     raise exception 'anon unexpectedly has execute permission';
   end if;
 
-  if not has_function_privilege('authenticated', 'public.cleanup_stale_unentered_student_subject_scores()', 'EXECUTE')
-     = false then
+  if has_function_privilege('authenticated', 'public.cleanup_stale_unentered_student_subject_scores()', 'EXECUTE') then
     raise exception 'authenticated unexpectedly has execute permission';
   end if;
 
