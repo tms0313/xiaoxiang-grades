@@ -18,12 +18,24 @@ function createHarness({ studentUpdateError = null, subjectUpsertError = null } 
     textContent: "儲存學生資料",
     isConnected: true
   };
+  const selectedSubjectCheckboxes = [
+    { value: "國文", checked: true, disabled: false },
+    { value: "英文", checked: true, disabled: false }
+  ];
+  const studentForm = {
+    querySelector: () => submitButton,
+    querySelectorAll(selector) {
+      if (selector === "input[name='studentSubject']:checked") return selectedSubjectCheckboxes;
+      if (selector === "input, select, button") return [...selectedSubjectCheckboxes, submitButton];
+      return [];
+    }
+  };
   const elements = {
     studentEditId: { value: "student-1" },
     studentCode: { value: "G101" },
     studentName: { value: "測試學生" },
     studentClass: { value: "國一班" },
-    studentForm: { querySelector: () => submitButton }
+    studentForm
   };
   const context = {
     console,
