@@ -53,7 +53,7 @@ test('term exam batch save rejects concurrent clicks and locks editing before aw
   assert.ok(uiLock > lockStart && uiLock < upsert);
   assert.ok(upsert > uiLock);
   assert.ok(unlock > upsert);
-  assert.match(handler, /finally\s*\{\s*termExamSaveInProgress=false;\s*setTermExamSaveUiLocked\(false\);/);
+  assert.match(handler, /finally\\s*\\{\\s*termExamSaveInProgress=false;\\s*if \\(!isCurrentAppSession\\(sessionGeneration, sessionUserId\\)\\) return;\\s*setTermExamSaveUiLocked\\(false\\);/);
 });
 
 test('save and delete mutations are mutually exclusive', () => {
@@ -177,7 +177,7 @@ test('successful term exam batch save clears only the saved criteria draft after
   const upsert = handler.indexOf('await db.from("term_exam_scores").upsert');
   const clear = handler.indexOf('const all=drafts();delete all[cid(c)];write(draftKey,all);');
   assert.ok(upsert >= 0 && clear > upsert);
-  assert.match(handler, /if\(result\.error\)throw result\.error;\s*const all=drafts\(\);delete all\[cid\(c\)\]/);
+  assert.match(handler, /if\\(result\\.error\\)throw result\\.error;\\s*if \\(!isCurrentAppSession\\(sessionGeneration, sessionUserId\\)\\) return;\\s*const all=drafts\\(\\);delete all\\[cid\\(c\\)\\]/);
 });
 
 test('failed term exam batch save preserves the local draft', () => {
