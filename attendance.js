@@ -340,6 +340,9 @@ function renderAttendanceCalendar(errorText) {
 }
 
 async function loadAttendanceCalendarMarks() {
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   const requestId = ++attendanceCalendarRequestId;
   const range = attendanceCalendarMonthRange(attendanceCalendarMonth);
   // 管理員可讀取課堂及其出缺席紀錄；透過 FK 巢狀查詢一次取得有紀錄的日期，
@@ -348,7 +351,7 @@ async function loadAttendanceCalendarMarks() {
     .select("id,session_date,attendance_records(id)")
     .gte("session_date", range.first)
     .lte("session_date", range.last);
-  if (requestId !== attendanceCalendarRequestId) return;
+  if (requestId !== attendanceCalendarRequestId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (sessionsResult.error) {
     renderAttendanceCalendar("日期紀錄讀取失敗：" + sessionsResult.error.message);
     return;
@@ -547,6 +550,9 @@ function renderAttendanceWeeklyOverview() {
 async function loadAttendanceWeeklyOverview() {
   const host = document.getElementById("attendanceWeeklyOverviewResults");
   if (!host) return;
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   const requestId = ++attendanceWeeklyOverviewRequestId;
   const startDate = attendanceWeeklyOverviewStart;
   const endDate = attendanceWeeklyOverviewEnd;
@@ -565,7 +571,7 @@ async function loadAttendanceWeeklyOverview() {
     fetchAllRows(() => db.from("students").select("id,student_code,full_name,class_name").eq("class_name", className).eq("is_active", true).order("student_code", { ascending: true })),
     fetchAllRows(() => db.from("attendance_sessions").select("id,session_date,class_name,subject,start_time").eq("class_name", className).gte("session_date", startDate).lte("session_date", endDate).order("session_date", { ascending: true }).order("start_time", { ascending: true }))
   ]);
-  if (requestId !== attendanceWeeklyOverviewRequestId) return;
+  if (requestId !== attendanceWeeklyOverviewRequestId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (studentsResult.error || sessionsResult.error) {
     host.innerHTML = "<div class='attendance-status-message error'>讀取班級出缺席統計失敗：" + escapeHtml((studentsResult.error || sessionsResult.error).message) + "</div>";
     return;
@@ -575,7 +581,7 @@ async function loadAttendanceWeeklyOverview() {
   let records = [];
   if (sessions.length) {
     const recordsResult = await fetchAllRows(() => db.from("attendance_records").select("session_id,student_id,attendance_status,late_minutes,checkin_status").in("session_id", sessions.map(item => item.id)));
-    if (requestId !== attendanceWeeklyOverviewRequestId) return;
+    if (requestId !== attendanceWeeklyOverviewRequestId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (recordsResult.error) {
       host.innerHTML = "<div class='attendance-status-message error'>讀取學生遲到／未帶卡紀錄失敗：" + escapeHtml(recordsResult.error.message) + "</div>";
       return;
@@ -696,6 +702,9 @@ async function loadAttendanceSessionStudents() {
   if (!panel || !attendanceSelectedSession) return;
 
   // 避免快速切換課堂時，較慢的舊請求覆蓋最新畫面。
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   const requestId = ++attendanceLoadRequestId;
   const selectedDate = attendanceSelectedDate;
   const selectedSession = { ...attendanceSelectedSession };
@@ -717,7 +726,7 @@ async function loadAttendanceSessionStudents() {
     getAttendanceRosterForSession(selectedSession)
   ]);
 
-  if (requestId !== attendanceLoadRequestId) return;
+  if (requestId !== attendanceLoadRequestId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
   if (sessionLookup.error) {
     panel.innerHTML = "<div class='attendance-status-message error'>讀取課堂資料失敗：" +
       escapeHtml(sessionLookup.error.message) + "</div>";
@@ -739,7 +748,7 @@ async function loadAttendanceSessionStudents() {
       .from("attendance_records")
       .select("id,student_id,attendance_status,late_minutes,checkin_status")
       .eq("session_id", savedSessionId);
-    if (requestId !== attendanceLoadRequestId) return;
+    if (requestId !== attendanceLoadRequestId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
     if (recordsResult.error) {
       panel.innerHTML = "<div class='attendance-status-message error'>讀取既有出缺席紀錄失敗：" +
         escapeHtml(recordsResult.error.message) + "</div>";
