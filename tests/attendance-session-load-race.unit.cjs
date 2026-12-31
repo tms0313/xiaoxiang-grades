@@ -79,6 +79,9 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
 
   // 模擬新課堂已開始載入，並建立新課堂自己的狀態快照。
   sandbox.attendanceLoadRequestId = 2;
+  // 模擬帳號已切換；舊 Session 的非同步結果不得更新新帳號畫面。
+  sandbox.appSessionGeneration = 2;
+  sandbox.currentUser = { id: 'new-admin-user' };
   sandbox.attendanceSavedSessionId = 'current-session';
   sandbox.attendanceInitialDraftRows = [{ student_id: 'current-student' }];
   sandbox.attendanceLoadedStudents = [{ id: 'current-student' }];
