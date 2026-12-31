@@ -112,3 +112,48 @@ test('clearing an attendance session is bound to the initiating authenticated se
   assert.ok(afterDelete > deletion);
   assert.ok(catchGuard > catchBlock);
 });
+
+
+test('attendance calendar marks are bound to the initiating authenticated session', () => {
+  const start = source.indexOf('async function loadAttendanceCalendarMarks()');
+  const end = source.indexOf('// 管理員：自訂日期範圍', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const session = handler.indexOf('const sessionUserId = currentUser && currentUser.id;', capture);
+  const initialGuard = handler.indexOf('if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;', session);
+  const read = handler.indexOf('await db.from("attendance_sessions")');
+  const afterRead = handler.indexOf('!isCurrentAppSession(sessionGeneration, sessionUserId)', read);
+  assert.ok(capture >= 0 && capture < session && session < initialGuard && initialGuard < read);
+  assert.ok(afterRead > read);
+});
+
+test('attendance weekly overview checks the initiating session after each asynchronous data load', () => {
+  const start = source.indexOf('async function loadAttendanceWeeklyOverview()');
+  const end = source.indexOf('// 在原有出缺席管理頁面上方', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const firstRead = handler.indexOf('await Promise.all([');
+  const firstGuard = handler.indexOf('!isCurrentAppSession(sessionGeneration, sessionUserId)', firstRead);
+  const secondRead = handler.indexOf('await fetchAllRows(() => db.from("attendance_records")', firstRead);
+  const secondGuard = handler.indexOf('!isCurrentAppSession(sessionGeneration, sessionUserId)', secondRead);
+  assert.ok(capture >= 0 && capture < firstRead);
+  assert.ok(firstGuard > firstRead && firstGuard < secondRead);
+  assert.ok(secondGuard > secondRead);
+});
+
+test('attendance session roster and records reads cannot update a different authenticated session', () => {
+  const start = source.indexOf('async function loadAttendanceSessionStudents()');
+  const end = source.indexOf('\\nlet attendanceSaveInProgress', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const firstRead = handler.indexOf('await Promise.all([');
+  const firstGuard = handler.indexOf('!isCurrentAppSession(sessionGeneration, sessionUserId)', firstRead);
+  const secondRead = handler.indexOf('await db');
+  const secondGuard = handler.indexOf('!isCurrentAppSession(sessionGeneration, sessionUserId)', secondRead);
+  assert.ok(capture >= 0 && capture < firstRead);
+  assert.ok(firstGuard > firstRead && firstGuard < secondRead);
+  assert.ok(secondGuard > secondRead);
+});
