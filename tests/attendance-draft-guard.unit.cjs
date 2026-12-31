@@ -210,3 +210,21 @@ test('an active attendance save prevents leaving the attendance admin tab', () =
   assert.equal(result.calls.renders, 0);
   assert.deepEqual(result.calls.replace[0], [null, '', '#admin/attendance']);
 });
+
+
+test('attendance save requires the initiating authenticated session before reading controls or locking the save button', () => {
+  const start = source.indexOf('async function saveAttendanceSessionRecords()');
+  const end = source.indexOf('function confirmAttendanceSessionClear(', start);
+  assert.ok(start >= 0 && end > start, 'attendance save handler must exist');
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const user = handler.indexOf('const sessionUserId = currentUser && currentUser.id;', capture);
+  const guard = handler.indexOf('if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;', user);
+  const firstDomRead = handler.indexOf('const button = $("attendanceSaveButton");');
+  const lock = handler.indexOf('attendanceSaveInProgress = true;');
+  const write = handler.indexOf('await db');
+  assert.ok(capture >= 0 && capture < user);
+  assert.ok(user > capture && user < guard);
+  assert.ok(guard > user && guard < firstDomRead);
+  assert.ok(firstDomRead < lock && lock < write);
+});
