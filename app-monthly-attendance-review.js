@@ -30,6 +30,10 @@
   async function decorateParentMonthlySections() {
     if (!currentUser || !currentProfile ||
         !["parent", "admin"].includes(currentProfile.role)) return;
+    const sessionGeneration = appSessionGeneration;
+    const sessionUserId = currentUser.id;
+    if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+    const isCurrentSession = () => isCurrentAppSession(sessionGeneration, sessionUserId);
     const adminPreviewMode = currentProfile.role === "admin";
     const sections = Array.from(document.querySelectorAll(".parent-monthly-attendance"))
       .filter(section => !section.dataset.monthlyReviewReady &&
@@ -65,7 +69,8 @@
       parentStudents = dashboardCache.students || [];
     } else {
       const linksResult = await db.from("guardian_students")
-        .select("student_id").eq("guardian_id", currentUser.id);
+        .select("student_id").eq("guardian_id", sessionUserId);
+      if (!isCurrentSession()) return;
       if (linksResult.error) {
         resetLoadingSections();
         console.error("讀取每月出席檢閱綁定資料失敗：", linksResult.error);
@@ -79,6 +84,7 @@
       const studentsResult = await db.from("students")
         .select("id, student_code, full_name, class_name")
         .in("id", ids).order("student_code");
+      if (!isCurrentSession()) return;
       if (studentsResult.error) {
         resetLoadingSections();
         console.error("讀取每月出席檢閱學生資料失敗：", studentsResult.error);
@@ -95,6 +101,7 @@
     ]));
 
     for (const section of sections) {
+      if (!isCurrentSession()) return;
       const title = section.querySelector(".parent-attendance-month-title");
       const reportMonth = getReportMonthFromLabel(title && title.textContent);
       const card = section.closest(".student-card");
@@ -138,6 +145,7 @@
         .order("reviewed_at", { ascending: true })
         .limit(1)
         .maybeSingle();
+      if (!isCurrentSession()) return;
       if (existingResult.error) {
         section.dataset.monthlyReviewReady = "";
         console.error("讀取每月出席檢閱紀錄失敗：", existingResult.error);
@@ -169,7 +177,7 @@
       section.dataset.monthlyReviewReady = "true";
 
       button.addEventListener("click", async function () {
-        if (button.disabled) return;
+        if (button.disabled || !isCurrentSession()) return;
         // 記錄按鈕操作前的視窗位置，避免操作後頁面跳回最上方。
         const scrollX = window.scrollX;
         const scrollY = window.scrollY;
@@ -185,8 +193,6 @@
         };
         button.disabled = true;
         button.textContent = "正在儲存……";
-        const sessionGeneration = appSessionGeneration;
-        const sessionUserId = currentUser && currentUser.id;
         try {
           const result = await db.from("monthly_attendance_review_records").insert({
             guardian_id: currentUser.id,
@@ -194,7 +200,7 @@
             report_month: reportMonth
           });
           if (result.error && result.error.code !== "23505") throw result.error;
-          if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+          if (!isCurrentSession()) return;
           button.textContent = "已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
           button.disabled = true;
           button.classList.add("is-reviewed");
@@ -205,7 +211,7 @@
           action.appendChild(time);
           restoreScrollPosition();
         } catch (error) {
-          if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+          if (!isCurrentSession()) return;
           button.disabled = false;
           button.textContent = "我已檢閱" + Number(reportMonth.slice(5, 7)) + "月出席統計";
           restoreScrollPosition();
@@ -244,7 +250,10 @@
 
   async function renderMonthlyAttendanceReviewRecords() {
     const content = document.getElementById("adminContent");
-    if (!content) return;
+    if (!content || !currentUser || !isCurrentAppSession(appSessionGeneration, currentUser.id)) return;
+    const sessionGeneration = appSessionGeneration;
+    const sessionUserId = currentUser.id;
+    const isCurrentSession = () => isCurrentAppSession(sessionGeneration, sessionUserId);
     const now = taiwanYearMonth();
     const defaultMonth = now.month === 1 ? (now.year - 1) + "-12" :
       now.year + "-" + String(now.month - 1).padStart(2, "0");
@@ -273,6 +282,7 @@
     let latestRequestId = 0;
 
     async function loadRecords(forceReload) {
+      if (!isCurrentSession()) return;
       const requestId = ++latestRequestId;
       const selectedMonth = monthInput.value;
       const selectedClass = classSelect.value;
@@ -285,7 +295,7 @@
             .select("student_id, reviewed_at")
             .eq("report_month", selectedMonth + "-01");
           if (reviewResult && reviewResult.error) throw reviewResult.error;
-          if (requestId !== latestRequestId) return;
+          if (requestId !== latestRequestId || !isCurrentSession()) return;
 
           if (reviewResult) {
             // 同一學生若有多位家長，任何一位完成檢閱即標記學生已檢閱；
@@ -301,7 +311,7 @@
             cachedMonth = selectedMonth;
           }
         }
-        if (requestId !== latestRequestId) return;
+        if (requestId !== latestRequestId || !isCurrentSession()) return;
         // 每月出席檢閱名單以所有明確啟用的學生為準，
         // 不依家長是否綁定，也不依學生是否有啟用修課科目篩選。
         // 未綁定家長或尚無檢閱紀錄的學生仍列入名單，狀態顯示「未檢閱」。
@@ -342,7 +352,7 @@
             "<td>" + escapeHtml(reviewedAt) + "</td>" +
           "</tr>");
         });
-        if (requestId !== latestRequestId) return;
+        if (requestId !== latestRequestId || !isCurrentSession()) return;
         const pendingCount = visibleCount - reviewedCount;
         const completionRate = visibleCount ? Math.round(reviewedCount / visibleCount * 100) : 0;
         resultBox.innerHTML =
@@ -358,11 +368,11 @@
             (rows.join("") || "<tr><td colspan='5' class='empty'>目前沒有符合條件的在學學生。</td></tr>") +
           "</tbody></table></div>";
       } catch (error) {
-        if (requestId !== latestRequestId) return;
+        if (requestId !== latestRequestId || !isCurrentSession()) return;
         resultBox.innerHTML = "<div class='system-message error' style='display:block'>讀取檢閱紀錄失敗：" +
           escapeHtml(error.message) + "</div>";
       } finally {
-        if (requestId === latestRequestId) refreshButton.disabled = false;
+        if (requestId === latestRequestId && isCurrentSession()) refreshButton.disabled = false;
       }
     }
     monthInput.addEventListener("change", () => loadRecords(true));
