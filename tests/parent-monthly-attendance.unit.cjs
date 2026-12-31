@@ -193,3 +193,53 @@ test('admin preview exits before parent-only review lookup and leaves no unreach
   assert.doesNotMatch(decoration.slice(adminPreviewReturn + 'return;'.length), /adminPreviewMode/,
     'admin-only conditions must not remain in the parent-only review flow');
 });
+
+
+test('monthly parent review decoration is bound to its initiating session after each lookup', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const start = source.indexOf('async function decorateParentMonthlySections()');
+  const end = source.indexOf('function installAdminIntegration()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const guard = handler.indexOf('if (!isCurrentSession()) return;', capture);
+  const links = handler.indexOf('await db.from("guardian_students")');
+  const linksGuard = handler.indexOf('if (!isCurrentSession()) return;', links);
+  const students = handler.indexOf('await db.from("students")');
+  const studentsGuard = handler.indexOf('if (!isCurrentSession()) return;', students);
+  const review = handler.indexOf('await db.from("monthly_attendance_review_records")');
+  const reviewGuard = handler.indexOf('if (!isCurrentSession()) return;', review);
+  assert.ok(capture >= 0 && guard > capture && guard < links);
+  assert.ok(linksGuard > links && linksGuard < students);
+  assert.ok(studentsGuard > students && studentsGuard < review);
+  assert.ok(reviewGuard > review);
+});
+
+test('monthly parent review action checks the session before locking and after writing', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const start = source.indexOf('button.addEventListener("click", async function ()');
+  const end = source.indexOf('      });', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const initial = handler.indexOf('if (button.disabled || !isCurrentSession()) return;');
+  const lock = handler.indexOf('button.disabled = true;');
+  const write = handler.indexOf('await db.from("monthly_attendance_review_records").insert');
+  const afterWrite = handler.indexOf('if (!isCurrentSession()) return;', write);
+  assert.ok(initial >= 0 && initial < lock && lock < write && afterWrite > write);
+});
+
+test('monthly admin review list discards stale reads and does not update controls after logout', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app-monthly-attendance-review.js'), 'utf8');
+  const start = source.indexOf('async function renderMonthlyAttendanceReviewRecords()');
+  const end = source.indexOf('function installParentObserver()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
+  const read = handler.indexOf('await db.from("monthly_attendance_review_records")');
+  const afterRead = handler.indexOf('!isCurrentSession()', read);
+  const catchGuard = handler.indexOf('requestId !== latestRequestId || !isCurrentSession()', read);
+  const finallyGuard = handler.indexOf('requestId === latestRequestId && isCurrentSession()');
+  assert.ok(capture >= 0 && capture < read);
+  assert.ok(afterRead > read && catchGuard > read);
+  assert.ok(finallyGuard > read);
+});
