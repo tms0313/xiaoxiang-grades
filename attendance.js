@@ -880,6 +880,10 @@ function buildAttendanceRecordPayload(rows) {
 }
 
 async function saveAttendanceSessionRecords() {
+  const sessionGeneration = appSessionGeneration;
+  const sessionUserId = currentUser && currentUser.id;
+  if (!sessionUserId || !isCurrentAppSession(sessionGeneration, sessionUserId)) return;
+
   const button = $("attendanceSaveButton");
   const message = $("attendanceSaveMessage");
   if (!button || !message || !attendanceSelectedSession || attendanceSaveInProgress) return;
@@ -910,8 +914,6 @@ async function saveAttendanceSessionRecords() {
     return;
   }
 
-  const sessionGeneration = appSessionGeneration;
-  const sessionUserId = currentUser && currentUser.id;
   attendanceSaveInProgress = true;
   button.disabled = true;
   button.textContent = "儲存中……";
