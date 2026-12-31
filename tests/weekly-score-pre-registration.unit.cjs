@@ -186,3 +186,96 @@ test('bulk save refreshes the missing-score list after partial success and prese
   assert.match(handler, /await setWeeklyScoreEntryStatus\("in_progress"\)[\s\S]*?if \(!isCurrentAppSession\(sessionGeneration, sessionUserId\)\) return;/);
   assert.match(handler, /失敗項目可修正後重新儲存/);
 });
+
+
+test('weekly score status reconciliation checks the initiating session around reads and writes', () => {
+  const start = bulk.indexOf('async function reconcileWeeklyScoreEntryStatus(');
+  const end = bulk.indexOf('function getWeeklyScoreEntryStatusLabel(', start);
+  assert.ok(start >= 0 && end > start);
+  const helper = bulk.slice(start, end);
+  const capture = helper.indexOf('const sessionGeneration = appSessionGeneration;');
+  const read = helper.indexOf('await db.from("scores")');
+  const afterRead = helper.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;', read);
+  const write = helper.indexOf('await db.from("weekly_score_entries").update({');
+  const beforeWrite = helper.lastIndexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;', write);
+  const afterWrite = helper.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return entry;', write);
+  assert.ok(capture >= 0 && capture < read);
+  assert.ok(afterRead > read && afterRead < write);
+  assert.ok(beforeWrite > read && beforeWrite < write);
+  assert.ok(afterWrite > write);
+});
+
+test('weekly score scope pre-registration stops after a stale lookup and after refreshing scopes', () => {
+  const start = bulk.indexOf('async function saveWeeklyScoreEntryScope()');
+  const end = bulk.indexOf('function clearCompletedWeeklyScoreEntryDraft(', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  const lookup = handler.indexOf('await db.from("weekly_score_entries").select("status")');
+  const guardBeforeWrite = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', lookup);
+  const write = handler.indexOf('await db.from("weekly_score_entries").upsert({');
+  const refresh = handler.indexOf('await loadWeeklyScoreEntryScopes();');
+  const guardAfterRefresh = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', refresh);
+  const domUpdate = handler.indexOf('const savedScopeSelect = $("savedWeeklyScoreScope");');
+  assert.ok(guardBeforeWrite > lookup && guardBeforeWrite < write);
+  assert.ok(guardAfterRefresh > refresh && guardAfterRefresh < domUpdate);
+});
+
+test('weekly score completion checks the session after every read and before status mutation', () => {
+  const start = bulk.indexOf('async function completeWeeklyScoreEntry()');
+  const end = bulk.indexOf('function initializeWeeklyScoreEntryPanels()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  const entryRead = handler.indexOf('await db.from("weekly_score_entries").select("id,status")');
+  const firstGuard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', entryRead);
+  const scoreRead = handler.indexOf('await db.from("scores")');
+  const secondGuard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', firstGuard + 1);
+  const update = handler.indexOf('await db.from("weekly_score_entries").update({');
+  const thirdGuard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', secondGuard + 1);
+  assert.ok(firstGuard > entryRead && firstGuard < scoreRead);
+  assert.ok(secondGuard > scoreRead && secondGuard < update);
+  assert.ok(thirdGuard > secondGuard && thirdGuard < update);
+});
+
+test('bulk score saving rechecks the active session after overwrite confirmation and before each batch', () => {
+  const start = bulk.indexOf('async function saveBulkScores()');
+  const end = bulk.indexOf('function resetBulkScoreEntrySessionStateAfterLogout()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  const confirm = handler.indexOf('if (duplicates.length && !confirm(');
+  const afterConfirm = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', confirm);
+  const loop = handler.indexOf('for (let start = 0; start < entries.length; start += batchSize)');
+  const beforeBatch = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', loop);
+  const write = handler.indexOf('Promise.all(batch.map');
+  assert.ok(afterConfirm > confirm && afterConfirm < loop);
+  assert.ok(beforeBatch > loop && beforeBatch < write);
+});
+
+test('single existing-score save does not report success after the session changes during status refresh', () => {
+  const start = bulk.indexOf('async function saveExistingWeeklyScore(');
+  const end = bulk.indexOf('async function refreshScoreCacheForScope(', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = bulk.slice(start, end);
+  const refresh = handler.indexOf('await loadWeeklyScoreEntryStatus();');
+  const guard = handler.indexOf('if (!isCurrentAppSession(sessionGeneration, sessionUserId)) return;', refresh);
+  const success = handler.indexOf('成績已更新', refresh);
+  assert.ok(guard > refresh && guard < success);
+});
+
+
+test('weekly score completion and single-score writes require an active authenticated session before starting', () => {
+  const completionStart = bulk.indexOf('async function completeWeeklyScoreEntry()');
+  const completionEnd = bulk.indexOf('function initializeWeeklyScoreEntryPanels()', completionStart);
+  const completion = bulk.slice(completionStart, completionEnd);
+  const completionCapture = completion.indexOf('const sessionUserId = currentUser && currentUser.id;');
+  const completionGuard = completion.indexOf('if (!sessionUserId) return;', completionCapture);
+  const loading = completion.indexOf('beginButtonLoadingState(button, "確認中…"');
+  assert.ok(completionGuard > completionCapture && completionGuard < loading);
+
+  const saveStart = bulk.indexOf('async function saveExistingWeeklyScore(');
+  const saveEnd = bulk.indexOf('async function refreshScoreCacheForScope(', saveStart);
+  const save = bulk.slice(saveStart, saveEnd);
+  const saveCapture = save.indexOf('const sessionUserId = currentUser && currentUser.id;');
+  const saveGuard = save.indexOf('if (!sessionUserId) return;', saveCapture);
+  const disable = save.indexOf('button.disabled = true;');
+  assert.ok(saveGuard > saveCapture && saveGuard < disable);
+});
