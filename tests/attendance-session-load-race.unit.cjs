@@ -31,6 +31,12 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
   const calls = [];
   const panel = { innerHTML: '' };
   const sandbox = {
+    appSessionGeneration: 1,
+    currentUser: { id: 'admin-user' },
+    isCurrentAppSession: (generation, userId) =>
+      generation === sandbox.appSessionGeneration &&
+      Boolean(sandbox.currentUser) &&
+      String(sandbox.currentUser.id) === String(userId),
     attendanceLoadRequestId: 0,
     getAttendanceRosterForSession: () => studentsLookup.promise,
     attendanceSelectedDate: '2026-12-07',
