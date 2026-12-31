@@ -81,6 +81,12 @@ test("attendance calendar loads marked dates with one nested session-record quer
     then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); }
   };
   const sandbox = {
+    appSessionGeneration: 1,
+    currentUser: { id: "admin-user" },
+    isCurrentAppSession: (generation, userId) =>
+      generation === sandbox.appSessionGeneration &&
+      Boolean(sandbox.currentUser) &&
+      String(sandbox.currentUser.id) === String(userId),
     attendanceCalendarRequestId: 0,
     attendanceCalendarMonth: "2026-12",
     attendanceCalendarMonthRange: () => ({ first: "2026-12-01", last: "2026-12-31" }),
