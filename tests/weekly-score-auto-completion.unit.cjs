@@ -25,6 +25,8 @@ async function runReconcile({ students, scores, initialStatus = 'in_progress', c
   let updatedStatus = null;
   const entry = { id: 'entry-1', status: initialStatus };
   const context = {
+    appSessionGeneration: 1,
+    isCurrentAppSession: (generation, userId) => generation === 1 && userId === 'user-1',
     scoreEntryStudentsByClassSubject: new Map([[JSON.stringify([className, subject]), students]]),
     getSortedWeeklyScoreEntryStudents: rows => rows,
     isGrade3Class: name => name === '國三班',
