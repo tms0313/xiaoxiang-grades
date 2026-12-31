@@ -145,7 +145,7 @@ test('attendance weekly overview checks the initiating session after each asynch
 
 test('attendance session roster and records reads cannot update a different authenticated session', () => {
   const start = source.indexOf('async function loadAttendanceSessionStudents()');
-  const end = source.indexOf('\\nlet attendanceSaveInProgress', start);
+  const end = source.indexOf('\nlet attendanceSaveInProgress', start);
   assert.ok(start >= 0 && end > start);
   const handler = source.slice(start, end);
   const capture = handler.indexOf('const sessionGeneration = appSessionGeneration;');
