@@ -38,10 +38,6 @@ test('a stale first-stage attendance load cannot start follow-up queries or repl
       Boolean(sandbox.currentUser) &&
       String(sandbox.currentUser.id) === String(userId),
     attendanceLoadRequestId: 0,
-    appSessionGeneration: 1,
-    currentUser: { id: 'active-admin' },
-    isCurrentAppSession: (generation, userId) =>
-      generation === 1 && userId === 'active-admin',
     getAttendanceRosterForSession: () => studentsLookup.promise,
     attendanceSelectedDate: '2026-12-07',
     attendanceSelectedSession: {
